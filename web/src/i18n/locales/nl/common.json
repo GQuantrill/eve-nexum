@@ -2123,6 +2123,12 @@
       "west": "Links (west)",
       "north": "Boven (noord)"
     },
+    "placementPattern": "Plaatsingspatroon",
+    "placementPatternOptions": {
+      "clockwise": "Met de klok mee",
+      "flower": "Bloem (experimenteel)"
+    },
+    "placementPatternFlowerHint": "Experimenteel: nieuwe systemen komen in de volgende kolom, eerst op gelijke hoogte, dan erboven, dan eronder, afwisselend naar buiten. De richting volgt de plaatsingsrichting hierboven.",
     "position": "Positie",
     "poweredBy": "Mogelijk gemaakt door",
     "proximityHint": "Geef een signaal als een incursion-, insurgency- of vijandig sov-systeem binnen bereik van je huidige locatie ligt.",

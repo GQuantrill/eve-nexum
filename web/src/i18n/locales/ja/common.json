@@ -2123,6 +2123,12 @@
       "west": "左（西）",
       "north": "上（北）"
     },
+    "placementPattern": "配置パターン",
+    "placementPatternOptions": {
+      "clockwise": "時計回り",
+      "flower": "フラワー（実験的）"
+    },
+    "placementPatternFlowerHint": "実験的：新しい星系は次の列に置かれます。まず同じ高さ、次に上、次に下と、交互に外側へ広がります。向きは上の配置方向に従います。",
     "position": "位置",
     "poweredBy": "提供",
     "proximityHint": "インカージョン、反乱、または敵対主権の星系が現在地の範囲内にあるときに通知します。",

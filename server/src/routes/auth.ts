@@ -1008,6 +1008,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.heatmap',
   'nexum.map.heatIntensity',
   'nexum.map.placement',
+  'nexum.map.placementPattern',
   'nexum.map.centerOnJump',
   'nexum.map.centerOnSelect',
   'nexum.map.invertZoom',

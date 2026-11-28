@@ -2123,6 +2123,12 @@
       "west": "Left (west)",
       "north": "Above (north)"
     },
+    "placementPattern": "Placement pattern",
+    "placementPatternOptions": {
+      "clockwise": "Clockwise",
+      "flower": "Flower (experimental)"
+    },
+    "placementPatternFlowerHint": "Experimental: new systems go in the next column out, level first, then above, then below, alternating outwards. It opens towards the placement direction above.",
     "position": "Position",
     "poweredBy": "Powered by",
     "proximityHint": "Ping when an incursion, insurgency, or hostile-sov system is within range of your current location.",

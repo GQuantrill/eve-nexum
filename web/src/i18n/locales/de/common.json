@@ -2123,6 +2123,12 @@
       "west": "Links (Westen)",
       "north": "Oben (Norden)"
     },
+    "placementPattern": "Platzierungsmuster",
+    "placementPatternOptions": {
+      "clockwise": "Im Uhrzeigersinn",
+      "flower": "Blume (experimentell)"
+    },
+    "placementPatternFlowerHint": "Experimentell: Neue Systeme kommen in die nächste Spalte, zuerst auf gleicher Höhe, dann darüber, dann darunter, abwechselnd nach außen. Die Richtung folgt der Platzierungsrichtung oben.",
     "position": "Position",
     "poweredBy": "Bereitgestellt von",
     "proximityHint": "Warnen, wenn ein Inkursions-, Aufstands- oder feindliches Sov-System in Reichweite deines aktuellen Standorts ist.",

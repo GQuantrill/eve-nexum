@@ -70,7 +70,7 @@ import { truesecColor } from '../../utils/truesec';
 import { readUserSetting } from '../../hooks/useUserSetting';
 import { linkEndSigs, LINK_SIG_IDS_KEY } from '../../utils/linkSigIds';
 import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
-import { findFreePosition, normalizePlacement, PLACEMENT_GAP } from '../../hooks/useLocationTracking';
+import { findFreePosition, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
@@ -1831,7 +1831,7 @@ export function MapCanvas() {
         // `systems` each call means successive adds don't overlap each other.
         const cell = getPlacementCell();
         const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
-        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid);
+        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern());
         const newId = addSystem(adj.name, adj.systemClass as SystemClass, pos, {
           eveSystemId: adj.eveSystemId,
           regionName:  adj.regionName,
@@ -1867,7 +1867,7 @@ export function MapCanvas() {
           // free slot around the source in the user's preferred direction.
           const cell = getPlacementCell();
           const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
-          const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid);
+          const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern());
           setConnectAdd({ nodeId: contextMenu.nodeId!, position: pos });
         },
       }] : [];

@@ -2123,6 +2123,12 @@
       "west": "左侧（西）",
       "north": "上方（北）"
     },
+    "placementPattern": "放置样式",
+    "placementPatternOptions": {
+      "clockwise": "顺时针",
+      "flower": "花形（实验性）"
+    },
+    "placementPatternFlowerHint": "实验性：新星系放在下一列，先与来源同一水平，然后在上方，再在下方，依次向外交替。方向跟随上方的放置方向。",
     "position": "位置",
     "poweredBy": "制作:",
     "proximityHint": "当入侵、叛乱或敌对主权星系在你当前位置的可达范围内时发出提示。",
