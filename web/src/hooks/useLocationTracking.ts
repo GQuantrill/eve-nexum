@@ -120,6 +120,38 @@ const OFFSETS_BY_DIR: Record<PlacementDirection, [number, number][]> = {
   west:  [[-1, 0], [0, -1], [1, 0], [0, 1], [-1, -1], [1, -1], [1, 1], [-1, 1]],
   north: [[0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [1, 1], [-1, 1], [-1, -1]],
 };
+// How the slots are tried. 'clockwise' rings round the source (above).
+// 'flower' (experimental) fans out into the next column in the preferred
+// direction: level with the source first, then one row to one side (above,
+// for east), one to the other, two each way and so on, so a system's
+// branches line up in a column like a tree.
+export type PlacementPattern = 'clockwise' | 'flower';
+export const PLACEMENT_PATTERN_KEY = 'nexum.map.placementPattern';
+export const normalizePlacementPattern = (v: string | null | undefined): PlacementPattern =>
+  v === 'flower' ? 'flower' : 'clockwise';
+export const readPlacementPattern = (): PlacementPattern =>
+  normalizePlacementPattern(readUserSetting<string>(PLACEMENT_PATTERN_KEY, 'clockwise'));
+
+const FLOWER_COLUMNS = 3;  // columns out from the source before giving up
+const FLOWER_SPREAD  = 8;  // rows each side of level within a column
+
+/** Flower slots in step units: column k out in `direction`, then level,
+ *  side A, side B, alternating outwards. Side A is a quarter turn
+ *  anticlockwise from the direction (east -> above, south -> right). */
+export function flowerOffsets(direction: PlacementDirection): [number, number][] {
+  const [fx, fy] = FALLBACK_BY_DIR[direction];
+  const [ax, ay] = [fy, -fx];
+  const out: [number, number][] = [];
+  for (let k = 1; k <= FLOWER_COLUMNS; k++) {
+    out.push([fx * k, fy * k]);
+    for (let j = 1; j <= FLOWER_SPREAD; j++) {
+      out.push([fx * k + ax * j, fy * k + ay * j]);
+      out.push([fx * k - ax * j, fy * k - ay * j]);
+    }
+  }
+  return out;
+}
+
 // Dense-map fallback: a single step in the preferred direction.
 const FALLBACK_BY_DIR: Record<PlacementDirection, [number, number]> = {
   east: [1, 0], south: [0, 1], west: [-1, 0], north: [0, -1],
@@ -138,6 +170,7 @@ export function findFreePosition(
   gap: number,
   direction: PlacementDirection,
   snap: boolean,
+  pattern: PlacementPattern = 'clockwise',
 ): { x: number; y: number } {
   // When snap-to-grid is on and the source isn't grid-aligned, `place()` rounds
   // each candidate up to GRID/2 toward its neighbours. The up/left cardinal
@@ -154,9 +187,15 @@ export function findFreePosition(
   // When snap-to-grid is on, the final position is rounded onto the grid too.
   const place = (x: number, y: number) =>
     snap ? { x: roundToGrid(x), y: roundToGrid(y) } : { x, y };
-  const offsets = OFFSETS_BY_DIR[direction];
   const stepX = ceilToGrid(w) + gap;
   const stepY = ceilToGrid(h) + gap;
+  if (pattern === 'flower') {
+    for (const [dx, dy] of flowerOffsets(direction)) {
+      const c = place(source.x + dx * stepX, source.y + dy * stepY);
+      if (!collides(c.x, c.y)) return c;
+    }
+  }
+  const offsets = OFFSETS_BY_DIR[direction];
   for (let ring = 1; ring <= 6; ring++) {
     for (const [dx, dy] of offsets) {
       const c = place(source.x + dx * ring * stepX, source.y + dy * ring * stepY);
@@ -263,7 +302,7 @@ export function applyJump(
       };
     }
     const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
-    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid);
+    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid, readPlacementPattern());
     mapSystemId = addSystem(system.name, system.systemClass as SystemClass, position, {
       eveSystemId: system.eveSystemId,
       effect:      system.effect as WormholeEffect,

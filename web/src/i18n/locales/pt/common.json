@@ -2123,6 +2123,12 @@
       "west": "Esquerda (oeste)",
       "north": "Acima (norte)"
     },
+    "placementPattern": "Padrão de posicionamento",
+    "placementPatternOptions": {
+      "clockwise": "Sentido horário",
+      "flower": "Flor (experimental)"
+    },
+    "placementPatternFlowerHint": "Experimental: os novos sistemas vão para a próxima coluna, primeiro no mesmo nível, depois acima, depois abaixo, alternando para fora. Abre-se na direção de posicionamento acima.",
     "position": "Posição",
     "poweredBy": "Desenvolvido por",
     "proximityHint": "Avisar quando um sistema de incursão, insurgência ou sov hostil estiver dentro do alcance da tua localização atual.",

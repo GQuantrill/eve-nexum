@@ -22,7 +22,7 @@ import {
 } from "../../hooks/useMinimapPosition";
 import type { Density } from '../../utils/density';
 import { useUserSetting } from "../../hooks/useUserSetting";
-import { normalizePlacement } from "../../hooks/useLocationTracking";
+import { normalizePlacement, normalizePlacementPattern, PLACEMENT_PATTERN_KEY } from "../../hooks/useLocationTracking";
 import { NOTIFY, notifyDefault, previewAlertVolume, INTEL_SOUND_NAME_KEY, SOUNDS_ON_KEY, ALERT_VOLUME_KEY, ALERT_VOLUME_DEFAULT, EXITS_MIN_SECURITY_KEY, EXITS_MIN_SECURITY_DEFAULT, EXITS_MIN_SECURITY_OFF, KILLS_FILTER_KEY, KILLS_FILTER_DEFAULT, type KillsFilter } from "../../utils/notificationPrefs";
 import { useResettableState } from "../../hooks/useResettableState";
 import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT, SITE_BOOKMARK_TOKENS, K162_BOOKMARK_FORMAT_KEY } from "../../utils/signatureBookmark";
@@ -1010,6 +1010,7 @@ export function MapSidebar() {
   const setShowMinimap = useMapStore((s) => s.setShowMinimap);
   const [minimapPosition, setMinimapPosition] = useMinimapPosition();
   const [placement, setPlacement] = useUserSetting<string>("nexum.map.placement", "east");
+  const [placementPattern, setPlacementPattern] = useUserSetting<string>(PLACEMENT_PATTERN_KEY, "clockwise");
   const [colorVision, setColorVision] = useUserSetting<string>("nexum.a11y.colorVision", "off");
   const [homeColor, setHomeColor] = useUserSetting<string>(HOME_COLOR_KEY, HOME_COLOR_DEFAULT);
   const [hereColor, setHereColor] = useUserSetting<string>(HERE_COLOR_KEY, HERE_COLOR_DEFAULT);
@@ -2267,6 +2268,16 @@ export function MapSidebar() {
                       { value: "north", label: t("mapSidebar.placementOptions.north") },
                     ]} />
                   </div>
+                  <div className="map-sidebar__row">
+                    <label className="map-sidebar__label" htmlFor="placement-pattern">{t("mapSidebar.placementPattern")}</label>
+                    <Select id="placement-pattern" value={normalizePlacementPattern(placementPattern)} onChange={(v) => setPlacementPattern(v)} options={[
+                      { value: "clockwise", label: t("mapSidebar.placementPatternOptions.clockwise") },
+                      { value: "flower", label: t("mapSidebar.placementPatternOptions.flower") },
+                    ]} />
+                  </div>
+                  {normalizePlacementPattern(placementPattern) === "flower" && (
+                    <div className="map-sidebar__hint">{t("mapSidebar.placementPatternFlowerHint")}</div>
+                  )}
                 </>
               )}
 
