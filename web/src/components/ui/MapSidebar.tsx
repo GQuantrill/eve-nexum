@@ -1722,9 +1722,9 @@ export function MapSidebar() {
           {routeMode === "safer" && (
             <div className="map-sidebar__row" data-tooltip={t("routePlanner.strictnessHint", { count: cleanDangerWeight(dangerWeight) })}>
               <label className="map-sidebar__label" htmlFor="route-danger">{t("routePlanner.strictness")}</label>
-              <div className="map-sidebar__zoom">
-                <input id="route-danger" type="range" min={1} max={10} step={1} value={cleanDangerWeight(dangerWeight)} onChange={(e) => setDangerWeight(Number(e.target.value))} className="map-sidebar__zoom-slider" />
-                <span className="map-sidebar__zoom-value">{cleanDangerWeight(dangerWeight)}</span>
+              <div className="map-sidebar__danger">
+                <input id="route-danger" type="range" min={1} max={10} step={1} value={cleanDangerWeight(dangerWeight)} onChange={(e) => setDangerWeight(Number(e.target.value))} />
+                <span className="map-sidebar__danger-value">{cleanDangerWeight(dangerWeight)}</span>
               </div>
             </div>
           )}
