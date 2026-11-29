@@ -81,7 +81,7 @@ const nodeSizes = new Map<string, { w: number; h: number; countHeight: boolean }
 const GRID = 20;
 const snapUpToGrid = (n: number) => (n > 0 ? Math.ceil(n / GRID) * GRID : 0);
 const roundToGrid  = (n: number) => Math.round(n / GRID) * GRID;
-const PLACEMENT_GAP = 3 * GRID; // keep in sync with useLocationTracking
+const PLACEMENT_GAP = 4 * GRID; // keep in sync with useLocationTracking
 
 // One-shot post-measure placement fixes. A node auto-placed *above* or *left*
 // of its source can overlap it once it renders taller/wider than the placement
