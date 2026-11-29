@@ -3000,7 +3000,8 @@
       "safer": "Gefahr meiden"
     },
     "theraTurnur": "Thera & Turnur",
-    "routingLocalHint": "Nur dieser Planer routet so. Der Rest der Karte behält deine Routen-Einstellungen; kartierte Ketten, Ansiblex und deine Meiden-Liste gelten weiterhin. „Gefahr meiden“ umgeht Systeme mit Spieler-Kills in der letzten Stunde."
+    "wormholes": "Kartierte Wurmlöcher",
+    "routingLocalHint": "Nur dieser Planer routet so. Der Rest der Karte behält deine Routen-Einstellungen; Ansiblex und deine Meiden-Liste gelten weiterhin. Kartierte Wurmlöcher sind die Kette dieser Karte. „Gefahr meiden“ umgeht Systeme mit Spieler-Kills in der letzten Stunde."
   },
   "flagPresets": {
     "title": "Flaggen-Vorlagen",

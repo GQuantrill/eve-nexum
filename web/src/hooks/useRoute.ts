@@ -9,11 +9,11 @@ export const ROUTE_AVOID_KEY = 'nexum.route.avoid';
 export interface AvoidedSystem { id: number; name: string }
 
 /** A pane's own routing, in place of the user's global route settings: the
- *  mode and the Thera / Turnur shortcuts. Everything else (mapped chains,
- *  Ansiblex, the avoid list, skipping EOL holes) still follows the global
- *  settings. Only the Route Planner offers it. */
+ *  mode, the Thera / Turnur shortcuts and the active map's wormholes.
+ *  Everything else (Ansiblex, the avoid list, skipping EOL holes) still
+ *  follows the global settings. Only the Route Planner offers it. */
 export type LocalRouteMode = 'shortest' | 'secure' | 'safer';
-export interface LocalRouting { mode: LocalRouteMode; theraTurnur: boolean }
+export interface LocalRouting { mode: LocalRouteMode; theraTurnur: boolean; wormholes: boolean }
 
 // Metadata for a shortcut hop (wormhole chain link / Thera / Turnur scout
 // connection) — mirrors the server EdgeMeta, used to mark the gap between two
@@ -159,7 +159,7 @@ export function useRouteResult(
   const wantTurnur = (local ? local.theraTurnur : inclTurnur) || opts.viaScout === 'turnur';
   // In 'all' scope the server resolves the map set itself, so no active map is
   // required — the chains still apply when routing from another region's tab.
-  const wantWh   = inclWormholes && (allScope || !!activeMapId);
+  const wantWh   = (local ? local.wormholes : inclWormholes) && (allScope || !!activeMapId);
   const wantAnsi = inclAnsiblex  && (allScope || !!activeMapId);
   const chainRevision = useChainRevision(wantWh || wantAnsi);
 

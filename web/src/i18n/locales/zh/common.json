@@ -2996,7 +2996,8 @@
       "safer": "规避危险"
     },
     "theraTurnur": "Thera 和 Turnur",
-    "routingLocalHint": "仅此规划器按此方式计算。地图其他部分仍使用你的路线设置；已映射的链、Ansiblex 和你的规避列表仍然生效。“规避危险”会绕开过去一小时内有玩家击杀的星系。"
+    "wormholes": "已映射的虫洞",
+    "routingLocalHint": "仅此规划器按此方式计算。地图其他部分仍使用你的路线设置；Ansiblex 和你的规避列表仍然生效。已映射的虫洞指本地图的链。“规避危险”会绕开过去一小时内有玩家击杀的星系。"
   },
   "flagPresets": {
     "title": "标记预设",

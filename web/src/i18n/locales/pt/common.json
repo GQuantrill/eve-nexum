@@ -3000,7 +3000,8 @@
       "safer": "Evitar perigo"
     },
     "theraTurnur": "Thera e Turnur",
-    "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; cadeias mapeadas, Ansiblex e sua lista de evitar continuam valendo. Evitar perigo contorna sistemas com abates de jogadores na última hora."
+    "wormholes": "Buracos de minhoca mapeados",
+    "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; Ansiblex e sua lista de evitar continuam valendo. Buracos de minhoca mapeados são a cadeia deste mapa. Evitar perigo contorna sistemas com abates de jogadores na última hora."
   },
   "flagPresets": {
     "title": "Predefinições de marca",

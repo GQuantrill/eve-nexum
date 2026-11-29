@@ -3000,7 +3000,8 @@
       "safer": "Éviter le danger"
     },
     "theraTurnur": "Thera & Turnur",
-    "routingLocalHint": "Seul ce planificateur calcule ainsi. Le reste de la carte garde vos paramètres d'itinéraire ; les chaînes cartographiées, les Ansiblex et votre liste d'évitement s'appliquent toujours. Éviter le danger contourne les systèmes avec des kills de joueurs dans la dernière heure."
+    "wormholes": "Trous de ver cartographiés",
+    "routingLocalHint": "Seul ce planificateur calcule ainsi. Le reste de la carte garde vos paramètres d'itinéraire ; les Ansiblex et votre liste d'évitement s'appliquent toujours. Les trous de ver cartographiés sont la chaîne de cette carte. Éviter le danger contourne les systèmes avec des kills de joueurs dans la dernière heure."
   },
   "flagPresets": {
     "title": "Modèles de marqueur",

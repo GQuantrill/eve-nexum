@@ -3000,7 +3000,8 @@
       "safer": "Evitar peligro"
     },
     "theraTurnur": "Thera y Turnur",
-    "routingLocalHint": "Solo este planificador calcula así. El resto del mapa mantiene tus ajustes de ruta; las cadenas mapeadas, los Ansiblex y tu lista de evitados siguen aplicándose. Evitar peligro rodea sistemas con muertes de jugadores en la última hora."
+    "wormholes": "Agujeros de gusano mapeados",
+    "routingLocalHint": "Solo este planificador calcula así. El resto del mapa mantiene tus ajustes de ruta; los Ansiblex y tu lista de evitados siguen aplicándose. Los agujeros de gusano mapeados son la cadena de este mapa. Evitar peligro rodea sistemas con muertes de jugadores en la última hora."
   },
   "flagPresets": {
     "title": "Plantillas de marca",

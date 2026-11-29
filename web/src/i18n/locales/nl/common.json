@@ -3000,7 +3000,8 @@
       "safer": "Gevaar mijden"
     },
     "theraTurnur": "Thera & Turnur",
-    "routingLocalHint": "Alleen deze planner routeert zo. De rest van de kaart houdt je route-instellingen; gekaarte ketens, Ansiblex en je vermijdlijst blijven gelden. Gevaar mijden gaat om systemen met spelerkills in het afgelopen uur heen."
+    "wormholes": "Gekaarte wormholes",
+    "routingLocalHint": "Alleen deze planner routeert zo. De rest van de kaart houdt je route-instellingen; Ansiblex en je vermijdlijst blijven gelden. Gekaarte wormholes zijn de keten van deze kaart. Gevaar mijden gaat om systemen met spelerkills in het afgelopen uur heen."
   },
   "flagPresets": {
     "title": "Markeringsvoorinstellingen",

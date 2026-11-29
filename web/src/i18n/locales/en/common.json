@@ -3000,7 +3000,8 @@
       "safer": "Avoid danger"
     },
     "theraTurnur": "Thera & Turnur",
-    "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; mapped chains, Ansiblex and your avoid list still apply. Avoid danger steers round systems with player kills in the last hour."
+    "wormholes": "Mapped wormholes",
+    "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; Ansiblex and your avoid list still apply. Mapped wormholes are this map's chain. Avoid danger steers round systems with player kills in the last hour."
   },
   "flagPresets": {
     "title": "Flag presets",

@@ -189,6 +189,7 @@ function SystemSearchField({ label, value, onPick, extra }: {
 
 const ROUTING_KEY = 'nexum.routePlanner.routing';
 const THERA_TURNUR_KEY = 'nexum.routePlanner.theraTurnur';
+const WORMHOLES_KEY = 'nexum.routePlanner.wormholes';
 const ROUTINGS = ['global', 'shortest', 'secure', 'safer'] as const;
 
 export function RoutePlannerPane() {
@@ -225,8 +226,9 @@ export function RoutePlannerPane() {
   const globalMode = useMapStore((s) => s.routeMode);
   const [routingRaw, setRouting] = useUserSetting<string>(ROUTING_KEY, 'global');
   const [theraTurnur, setTheraTurnur] = useUserSetting<boolean>(THERA_TURNUR_KEY, false);
+  const [wormholes, setWormholes] = useUserSetting<boolean>(WORMHOLES_KEY, false);
   const routing: 'global' | LocalRouteMode = ROUTINGS.includes(routingRaw as never) ? routingRaw as never : 'global';
-  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur };
+  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes };
   const routeMode: LocalRouteMode = local?.mode ?? globalMode;
 
   // Only ask for a route once both ends are known and distinct.
@@ -357,6 +359,12 @@ export function RoutePlannerPane() {
           <label className="route-planner__check">
             <input type="checkbox" checked={!!theraTurnur} onChange={(e) => setTheraTurnur(e.target.checked)} />
             {t('routePlanner.theraTurnur')}
+          </label>
+        )}
+        {local && (
+          <label className="route-planner__check">
+            <input type="checkbox" checked={!!wormholes} onChange={(e) => setWormholes(e.target.checked)} />
+            {t('routePlanner.wormholes')}
           </label>
         )}
       </div>
