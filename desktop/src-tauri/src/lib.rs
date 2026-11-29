@@ -47,12 +47,14 @@ const START_HIDDEN_ARG: &str = "--minimised";
 pub(crate) const STORE: bool = cfg!(feature = "store");
 /// EVE's login. The only other site the window may navigate to.
 const EVE_SSO_HOST: &str = "login.eveonline.com";
-/// EVE's login offers "Log in with Steam", which signs in on Steam's OpenID
+/// EVE's login offers "Log in with Steam", which signs in on Steam's login
 /// page and comes back to EVE's login. That page has to stay in the app's
 /// window: handed to the system browser, the login finished there, without the
-/// app's session, and failed.
-const STEAM_OPENID_HOST: &str = "steamcommunity.com";
-const STEAM_OPENID_PATH: &str = "/openid/";
+/// app's session, and failed. EVE now uses Steam's OAuth login
+/// (/oauth/login, then /oauth/loginform/); /login/ is Steam's own sign-in,
+/// which the form can fall back to; the OpenID one is kept in case.
+const STEAM_LOGIN_HOST: &str = "steamcommunity.com";
+const STEAM_LOGIN_PATHS: [&str; 3] = ["/oauth/", "/login/", "/openid/"];
 
 // ── Commands the Nexum site may call ──────────────────────────────────────
 
@@ -430,8 +432,8 @@ fn allowed_in_window(target: &url::Url, server: &url::Url) -> bool {
             target.origin() == server.origin()
                 || target.host_str() == Some(EVE_SSO_HOST)
                 || (target.scheme() == "https"
-                    && target.host_str() == Some(STEAM_OPENID_HOST)
-                    && target.path().starts_with(STEAM_OPENID_PATH))
+                    && target.host_str() == Some(STEAM_LOGIN_HOST)
+                    && STEAM_LOGIN_PATHS.iter().any(|p| target.path().starts_with(p)))
         }
         // about:blank only. data:/blob: pages could pose as Nexum inside
         // the app's own window.
@@ -642,7 +644,11 @@ mod tests {
         assert!(ok("https://eve-nexum.com/map"));
         assert!(ok("https://login.eveonline.com/v2/oauth/authorize?x=1"));
         assert!(!ok("https://zkillboard.com/kill/1/"));
-        // EVE's "Log in with Steam": only Steam's OpenID login stays in the app.
+        // EVE's "Log in with Steam": only Steam's login pages stay in the app.
+        assert!(ok("https://steamcommunity.com/oauth/login?response_type=code&client_id=x"));
+        assert!(ok("https://steamcommunity.com/oauth/loginform/?goto=x"));
+        assert!(!ok("http://steamcommunity.com/oauth/login"));
+        assert!(ok("https://steamcommunity.com/login/home/?goto=x"));
         assert!(ok("https://steamcommunity.com/openid/login?openid.mode=checkid_setup"));
         assert!(!ok("http://steamcommunity.com/openid/login"));
         assert!(!ok("https://steamcommunity.com/id/someone"));
