@@ -135,6 +135,21 @@ export function reevaluateConnectionsForSystem(
       continue;
     }
 
+    // The deleted sig led to the other end's class and nothing here leads
+    // there any more. A link jumped before its hole was scanned never gets
+    // tied to the sig (a class match found later isn't trusted as the backing
+    // one) or typed from it, so the tests above passed it by: the hole to Paala
+    // vanished from a re-scan and its link stayed live. With no sig left that
+    // could be that hole, it has gone. Only untyped links: a typed one is
+    // handled above by its type.
+    if (breakOnOrphan && !conn.broken && oldSig && !conn.type && conn[endField] == null &&
+        (oldSig.sigType === 'wormhole' || !!oldType) &&
+        (oldLeads === oc || oldLeads === on) && backing.length === 0 &&
+        !allSigs.some((s) => s.id !== oldSig.id && (s.whLeadsTo ?? '').toUpperCase() === oc)) {
+      updateConnection(conn.id, { broken: true });
+      continue;
+    }
+
     const patch: Partial<Omit<MapConnection, 'id'>> = {};
 
     if (best) {

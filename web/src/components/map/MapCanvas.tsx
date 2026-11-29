@@ -1928,11 +1928,15 @@ export function MapCanvas() {
     // Systems a pilot is in: you, anyone else viewing this map, your alts and
     // your fleet. Both sweeps skip them. A hole whose only link expired is
     // still where you're sitting, and deleting it under you loses its sigs.
+    // An alt that's logged off counts only in a wormhole, where it's parked and
+    // the system's sigs matter. Its last k-space system kept stale highsec
+    // stops (Autama) on the map that neither sweep would offer to remove.
+    const kspace = (s: typeof systems[number]) => KSPACE_CLASSES.has(s.systemClass);
     const occupied = (s: typeof systems[number]) =>
       s.id === currentSystemId ||
       (s.eveSystemId != null && (
         !!presenceBySystem.get(s.eveSystemId)?.length ||
-        !!accountLocations.bySystem.get(s.eveSystemId)?.length ||
+        !!accountLocations.bySystem.get(s.eveSystemId)?.some((c) => c.online || !kspace(s)) ||
         !!heatFleet.bySystem.get(s.eveSystemId)?.length
       ));
 

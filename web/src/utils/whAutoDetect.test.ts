@@ -134,6 +134,33 @@ describe('deleting a sig severs the hole it backed', () => {
     expect(broken()).toBe(false);
   });
 
+  // Jumped first, scanned after: the link is untyped and not tied to the sig.
+  it('breaks an untyped link when the only hole leading to its class goes', () => {
+    seedTheraLink({ type: null });
+    reevaluateConnectionsForSystem('far', [], sig('K-1', 'K162', 'Thera'), true);
+    expect(broken()).toBe(true);
+  });
+
+  it('keeps an untyped link while another sig still leads to that class', () => {
+    seedTheraLink({ type: null });
+    const left = [sig('K-2', 'K162', 'Thera')];
+    reevaluateConnectionsForSystem('far', left, sig('K-1', 'K162', 'Thera'), true);
+    expect(broken()).toBe(false);
+  });
+
+  it('keeps an untyped link while a sig with no type yet still leads to that class', () => {
+    seedTheraLink({ type: null });
+    const left = [sig('X-1', '', 'Thera')];
+    reevaluateConnectionsForSystem('far', left, sig('K-1', 'K162', 'Thera'), true);
+    expect(broken()).toBe(false);
+  });
+
+  it('does not break an untyped link on an edit', () => {
+    seedTheraLink({ type: null });
+    reevaluateConnectionsForSystem('far', [], sig('K-1', 'K162', 'Thera'), false);
+    expect(broken()).toBe(false);
+  });
+
   it('breaks the link of a hole pinned by name with no type filled in', () => {
     // Jumped before it was scanned: the pilot said which sig, so it leads to
     // Thera, but nobody typed its code. It vanishing must still cut the link.
