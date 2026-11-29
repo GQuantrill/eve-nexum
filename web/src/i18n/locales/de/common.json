@@ -3001,6 +3001,9 @@
     },
     "theraTurnur": "Thera & Turnur",
     "wormholes": "Kartierte Wurmlöcher",
+    "strictness": "Strenge",
+    "strictnessHint_one": "Höher ist strenger: Ein Kill in der letzten Stunde ist {{count}} Sprung Umweg wert.",
+    "strictnessHint_other": "Höher ist strenger: Ein Kill in der letzten Stunde ist {{count}} Sprünge Umweg wert.",
     "routingLocalHint": "Nur dieser Planer routet so. Der Rest der Karte behält deine Routen-Einstellungen; Ansiblex und deine Meiden-Liste gelten weiterhin. Kartierte Wurmlöcher sind die Kette dieser Karte. „Gefahr meiden“ umgeht Systeme mit Spieler-Kills in der letzten Stunde."
   },
   "flagPresets": {

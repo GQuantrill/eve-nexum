@@ -2997,6 +2997,8 @@
     },
     "theraTurnur": "Thera & Turnur",
     "wormholes": "매핑된 웜홀",
+    "strictness": "엄격도",
+    "strictnessHint_other": "높을수록 엄격합니다: 지난 1시간의 킬 1회는 {{count}}점프 돌아갈 만한 가치가 있습니다.",
     "routingLocalHint": "이 플래너만 이 방식으로 경로를 계산합니다. 나머지 지도는 경로 설정을 그대로 사용하며, Ansiblex와 회피 목록은 계속 적용됩니다. 매핑된 웜홀은 이 지도의 체인입니다. 위험 회피는 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다."
   },
   "flagPresets": {

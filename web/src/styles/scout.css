@@ -551,6 +551,9 @@
    is already positioned and themed for the other system searches. */
 .route-planner { gap: 8px; }
 .route-planner__routing { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.route-planner__strictness { display: flex; align-items: center; gap: 8px; }
+.route-planner__strictness > input { flex: 1; min-width: 0; }
+.route-planner__strictness-value { min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 .route-planner__check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .route-planner__field { display: flex; flex-direction: column; gap: 3px; }
 .route-planner__label {

@@ -13,7 +13,11 @@ export interface AvoidedSystem { id: number; name: string }
  *  Everything else (Ansiblex, the avoid list, skipping EOL holes) still
  *  follows the global settings. Only the Route Planner offers it. */
 export type LocalRouteMode = 'shortest' | 'secure' | 'safer';
-export interface LocalRouting { mode: LocalRouteMode; theraTurnur: boolean; wormholes: boolean }
+export interface LocalRouting {
+  mode: LocalRouteMode; theraTurnur: boolean; wormholes: boolean;
+  /** 'safer' only: extra jumps one recent kill is worth, 1-10. */
+  dangerWeight?: number;
+}
 
 // Metadata for a shortcut hop (wormhole chain link / Thera / Turnur scout
 // connection) — mirrors the server EdgeMeta, used to mark the gap between two
@@ -167,6 +171,7 @@ export function useRouteResult(
   let url: string | null = null;
   if (from && targetsKey) {
     url = `/api/route?from=${from}&to=${targetsKey}&mode=${routeMode}`;
+    if (routeMode === 'safer' && local?.dangerWeight) url += `&dangerWeight=${local.dangerWeight}`;
     if (wantThera)  url += '&includeThera=true';
     if (wantTurnur) url += '&includeTurnur=true';
     if (wantWh)     url += '&includeWormholes=true';

@@ -1012,6 +1012,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.routePlanner.routing',
   'nexum.routePlanner.theraTurnur',
   'nexum.routePlanner.wormholes',
+  'nexum.routePlanner.dangerWeight',
   'nexum.map.centerOnJump',
   'nexum.map.centerOnSelect',
   'nexum.map.invertZoom',

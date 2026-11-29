@@ -3001,6 +3001,9 @@
     },
     "theraTurnur": "Thera & Turnur",
     "wormholes": "Gekaarte wormholes",
+    "strictness": "Strengheid",
+    "strictnessHint_one": "Hoger is strenger: één kill in het afgelopen uur is {{count}} sprong omweg waard.",
+    "strictnessHint_other": "Hoger is strenger: één kill in het afgelopen uur is {{count}} sprongen omweg waard.",
     "routingLocalHint": "Alleen deze planner routeert zo. De rest van de kaart houdt je route-instellingen; Ansiblex en je vermijdlijst blijven gelden. Gekaarte wormholes zijn de keten van deze kaart. Gevaar mijden gaat om systemen met spelerkills in het afgelopen uur heen."
   },
   "flagPresets": {

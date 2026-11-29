@@ -3001,6 +3001,9 @@
     },
     "theraTurnur": "Thera & Turnur",
     "wormholes": "Mapped wormholes",
+    "strictness": "Strictness",
+    "strictnessHint_one": "Higher is stricter: one kill in the last hour is worth going {{count}} jump out of the way to avoid.",
+    "strictnessHint_other": "Higher is stricter: one kill in the last hour is worth going {{count}} jumps out of the way to avoid.",
     "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; Ansiblex and your avoid list still apply. Mapped wormholes are this map's chain. Avoid danger steers round systems with player kills in the last hour."
   },
   "flagPresets": {

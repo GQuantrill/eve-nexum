@@ -3001,6 +3001,9 @@
     },
     "theraTurnur": "Thera e Turnur",
     "wormholes": "Buracos de minhoca mapeados",
+    "strictness": "Rigor",
+    "strictnessHint_one": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} salto.",
+    "strictnessHint_other": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} saltos.",
     "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; Ansiblex e sua lista de evitar continuam valendo. Buracos de minhoca mapeados são a cadeia deste mapa. Evitar perigo contorna sistemas com abates de jogadores na última hora."
   },
   "flagPresets": {

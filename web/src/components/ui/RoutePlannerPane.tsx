@@ -190,7 +190,12 @@ function SystemSearchField({ label, value, onPick, extra }: {
 const ROUTING_KEY = 'nexum.routePlanner.routing';
 const THERA_TURNUR_KEY = 'nexum.routePlanner.theraTurnur';
 const WORMHOLES_KEY = 'nexum.routePlanner.wormholes';
+// Avoid danger's strictness: extra jumps one recent kill is worth (server default).
+const DANGER_WEIGHT_KEY = 'nexum.routePlanner.dangerWeight';
+const DANGER_WEIGHT_DEFAULT = 4;
 const ROUTINGS = ['global', 'shortest', 'secure', 'safer'] as const;
+type Routing = (typeof ROUTINGS)[number];
+const isRouting = (v: unknown): v is Routing => (ROUTINGS as readonly unknown[]).includes(v);
 
 export function RoutePlannerPane() {
   const { t } = useTranslation();
@@ -227,8 +232,10 @@ export function RoutePlannerPane() {
   const [routingRaw, setRouting] = useUserSetting<string>(ROUTING_KEY, 'global');
   const [theraTurnur, setTheraTurnur] = useUserSetting<boolean>(THERA_TURNUR_KEY, false);
   const [wormholes, setWormholes] = useUserSetting<boolean>(WORMHOLES_KEY, false);
-  const routing: 'global' | LocalRouteMode = ROUTINGS.includes(routingRaw as never) ? routingRaw as never : 'global';
-  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes };
+  const [dangerRaw, setDangerWeight] = useUserSetting<number>(DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
+  const dangerWeight = Number.isInteger(dangerRaw) && dangerRaw >= 1 && dangerRaw <= 10 ? dangerRaw : DANGER_WEIGHT_DEFAULT;
+  const routing: Routing = isRouting(routingRaw) ? routingRaw : 'global';
+  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes, dangerWeight };
   const routeMode: LocalRouteMode = local?.mode ?? globalMode;
 
   // Only ask for a route once both ends are known and distinct.
@@ -368,6 +375,17 @@ export function RoutePlannerPane() {
           </label>
         )}
       </div>
+      {routing === 'safer' && (
+        <label className="route-planner__strictness" data-tooltip={t('routePlanner.strictnessHint', { count: dangerWeight })}>
+          <span className="route-planner__label">{t('routePlanner.strictness')}</span>
+          <input
+            type="range" min={1} max={10} step={1} value={dangerWeight}
+            onChange={(e) => setDangerWeight(Number(e.target.value))}
+            aria-label={t('routePlanner.strictness')}
+          />
+          <span className="route-planner__strictness-value">{dangerWeight}</span>
+        </label>
+      )}
       {local && <div className="scout-pane__note">{t('routePlanner.routingLocalHint')}</div>}
 
       {followingPilot && from && (

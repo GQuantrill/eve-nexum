@@ -47,18 +47,25 @@ export interface RouteEntry {
 
 export type RouteMode = 'shortest' | 'secure' | 'safer';
 
-/** Recent player kills per system (ship + pod), for the 'safer' mode. */
-export type DangerMap = ReadonlyMap<number, number>;
+/** The 'safer' mode's inputs: recent player kills per system (ship + pod),
+ *  and how strictly to avoid them. */
+export interface DangerMap {
+  kills:   ReadonlyMap<number, number>;
+  /** Extra jumps one kill is worth, 1-10: the planner's strictness slider. */
+  perKill: number;
+}
 
-// The 'safer' mode: every jump costs 1, plus DANGER_PER_KILL for each recent
-// kill in the system it enters, capped so a bloodbath costs a long detour
-// rather than an impossible one. One kill makes a system cost 5 jumps (a
-// route goes up to 4 jumps out of its way to skip it); a busy camp, 49.
-// Jita to Amarr with 13 kills in Ahbazon: 30 quiet jumps beat the 11.
-const DANGER_PER_KILL = 4;
+// The 'safer' mode: every jump costs 1, plus `perKill` for each recent kill in
+// the system it enters, capped so a bloodbath costs a long detour rather than
+// an impossible one. At the default 4, one kill makes a system cost 5 jumps (a
+// route goes up to 4 jumps out of its way to skip it) and a busy camp 49:
+// Jita to Amarr with 13 kills in Ahbazon takes 30 quiet jumps over the 11.
+export const DANGER_PER_KILL_DEFAULT = 4;
+export const DANGER_PER_KILL_MIN = 1;
+export const DANGER_PER_KILL_MAX = 10;
 const DANGER_MAX_KILLS = 12;
-export function dangerCost(kills: number | undefined): number {
-  return 1 + DANGER_PER_KILL * Math.min(DANGER_MAX_KILLS, Math.max(0, kills ?? 0));
+export function dangerCost(kills: number | undefined, perKill = DANGER_PER_KILL_DEFAULT): number {
+  return 1 + perKill * Math.min(DANGER_MAX_KILLS, Math.max(0, kills ?? 0));
 }
 
 // Penalty weights for the secure mode. EVE's in-game route planner uses
@@ -276,7 +283,7 @@ function searchRoutes(
       if (neighbors.length === 0) continue;
       for (const n of neighbors) {
         const w = mode === 'safer'
-          ? dangerCost(danger?.get(n))
+          ? dangerCost(danger?.kills.get(n), danger?.perKill)
           : edgeCost(infoOf(n)?.security ?? 0, 'secure', specialKind(node, n), baseAdj.has(n));
         const newCost = cost + w;
         if (newCost < (dist.get(n) ?? Infinity)) {

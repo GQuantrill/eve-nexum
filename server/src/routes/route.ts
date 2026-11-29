@@ -1,7 +1,8 @@
 import { Router, type Request } from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
-import { shortestRoutes, nearestRoutes, type RouteMode, type RouteOverlay, type DangerMap } from '../services/routeGraph.js';
+import { shortestRoutes, nearestRoutes, type RouteMode, type RouteOverlay, type DangerMap,
+  DANGER_PER_KILL_DEFAULT, DANGER_PER_KILL_MIN, DANGER_PER_KILL_MAX } from '../services/routeGraph.js';
 import { currentPvpKills } from './activity.js';
 import { isServerKind, serverKindTargets, systemRegions } from '../services/nearestSets.js';
 import { buildRouteOverlay } from '../services/routeOverlay.js';
@@ -22,7 +23,7 @@ const VALID_MODES = new Set<RouteMode>(['shortest', 'secure', 'safer']);
 // The avoidance list rides on every route request, so keep it bounded.
 const MAX_AVOID = 200;
 
-// GET /api/route?from=<systemId>&to=<id1>,<id2>,...&mode=shortest|secure|safer[&avoid=<id>,...]
+// GET /api/route?from=<systemId>&to=<id1>,<id2>,...&mode=shortest|secure|safer[&dangerWeight=1-10][&avoid=<id>,...]
 // Returns { [targetId]: { jumps, path } } for each reachable target.
 router.get('/', async (req, res) => {
   const from = Number(req.query.from);
@@ -76,6 +77,12 @@ async function readRouteOptions(
   if (avoidIds.length > MAX_AVOID) return { error: `Too many avoided systems (max ${MAX_AVOID})`, status: 400 };
   const avoid = avoidIds.length ? new Set(avoidIds) : undefined;
 
+  // How strictly a 'safer' route avoids kills: the planner's slider.
+  const perKillRaw = Number(src.dangerWeight);
+  const perKill = Number.isInteger(perKillRaw)
+    ? Math.min(DANGER_PER_KILL_MAX, Math.max(DANGER_PER_KILL_MIN, perKillRaw))
+    : DANGER_PER_KILL_DEFAULT;
+
   const modeRaw = String(src.mode ?? 'shortest') as RouteMode;
   const mode: RouteMode = VALID_MODES.has(modeRaw) ? modeRaw : 'shortest';
 
@@ -113,7 +120,7 @@ async function readRouteOptions(
   return {
     mode,
     avoid,
-    danger: async () => (mode === 'safer' ? currentPvpKills() : undefined),
+    danger: async () => (mode === 'safer' ? { kills: await currentPvpKills(), perKill } : undefined),
     overlay: async () => {
       // Only worth the lookup when a scout hub is actually in play.
       const expiredScout = (includeThera || includeTurnur) ? await expiredScoutIds(req) : undefined;

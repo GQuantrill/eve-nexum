@@ -3001,6 +3001,9 @@
     },
     "theraTurnur": "Thera y Turnur",
     "wormholes": "Agujeros de gusano mapeados",
+    "strictness": "Rigor",
+    "strictnessHint_one": "Cuanto más alto, más estricto: una muerte en la última hora vale un desvío de {{count}} salto.",
+    "strictnessHint_other": "Cuanto más alto, más estricto: una muerte en la última hora vale un desvío de {{count}} saltos.",
     "routingLocalHint": "Solo este planificador calcula así. El resto del mapa mantiene tus ajustes de ruta; los Ansiblex y tu lista de evitados siguen aplicándose. Los agujeros de gusano mapeados son la cadena de este mapa. Evitar peligro rodea sistemas con muertes de jugadores en la última hora."
   },
   "flagPresets": {

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { setRouteGraphForTest, shortestRoutes } from './routeGraph.js';
+import { setRouteGraphForTest, shortestRoutes, dangerCost } from './routeGraph.js';
 
 // A - B - C - D, with a longer way round A - E - F - G - D.
 const EDGES: [number, number][] = [[1, 2], [2, 3], [3, 4], [1, 5], [5, 6], [6, 7], [7, 4]];
@@ -94,21 +94,28 @@ describe('secure routes through Thera', () => {
 describe("'safer' routes round recent kills", () => {
   // Short way A-Uedama-C-D (3 jumps), long way A-E-F-G-D (4 jumps).
   it('takes the short way when nothing has died', async () => {
-    expect(ids(await shortestRoutes(1, [4], 'safer', undefined, undefined, new Map()), 4)).toEqual([1, 2, 3, 4]);
+    expect(ids(await shortestRoutes(1, [4], 'safer', undefined, undefined, { kills: new Map(), perKill: 4 }), 4)).toEqual([1, 2, 3, 4]);
   });
 
   it('goes one jump out of its way to skip a system with a kill', async () => {
-    const r = await shortestRoutes(1, [4], 'safer', undefined, undefined, new Map([[2, 1]]));
+    const r = await shortestRoutes(1, [4], 'safer', undefined, undefined, { kills: new Map([[2, 1]]), perKill: 4 });
     expect(ids(r, 4)).toEqual([1, 5, 6, 7, 4]);
     expect(r[4].jumps).toBe(4);
   });
 
   it('takes the quieter of two bloody ways', async () => {
-    const r = await shortestRoutes(1, [4], 'safer', undefined, undefined, new Map([[2, 5], [6, 1]]));
+    const r = await shortestRoutes(1, [4], 'safer', undefined, undefined, { kills: new Map([[2, 5], [6, 1]]), perKill: 4 });
     expect(ids(r, 4)).toEqual([1, 5, 6, 7, 4]);
   });
 
+  it('weighs each kill by the strictness, up to a cap', () => {
+    expect(dangerCost(0, 10)).toBe(1);
+    expect(dangerCost(1, 1)).toBe(2);
+    expect(dangerCost(1, 10)).toBe(11);
+    expect(dangerCost(50, 4)).toBe(dangerCost(12, 4));
+  });
+
   it('still arrives at a target with kills in it', async () => {
-    expect(ids(await shortestRoutes(1, [2], 'safer', undefined, undefined, new Map([[2, 9]])), 2)).toEqual([1, 2]);
+    expect(ids(await shortestRoutes(1, [2], 'safer', undefined, undefined, { kills: new Map([[2, 9]]), perKill: 4 }), 2)).toEqual([1, 2]);
   });
 });

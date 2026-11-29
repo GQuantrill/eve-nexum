@@ -2997,6 +2997,8 @@
     },
     "theraTurnur": "Thera 和 Turnur",
     "wormholes": "已映射的虫洞",
+    "strictness": "严格程度",
+    "strictnessHint_other": "数值越高越严格：过去一小时内的一次击杀值得绕路 {{count}} 跳去规避。",
     "routingLocalHint": "仅此规划器按此方式计算。地图其他部分仍使用你的路线设置；Ansiblex 和你的规避列表仍然生效。已映射的虫洞指本地图的链。“规避危险”会绕开过去一小时内有玩家击杀的星系。"
   },
   "flagPresets": {
