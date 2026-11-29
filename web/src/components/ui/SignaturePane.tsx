@@ -1093,6 +1093,25 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }
   }, [sigs, systemId, canEdit, isShareMode]);
 
+  // A wormhole link that turns up after its signature was typed (scan, then
+  // jump) used to keep no type and the default Large size until someone opened
+  // the connection panel, so an XL hole showed as Large on the map. Match this
+  // system's typed sigs against its links whenever a link is added or the sigs
+  // load: the same fill a sig edit does, which also sets the size from the
+  // type. Only empty / K162 types are filled; anything typed by hand is kept.
+  const linkKey = useMemo(
+    () => mapConnections
+      .filter((c) => c.connectionType === 'standard' && (c.sourceId === systemId || c.targetId === systemId))
+      .map((c) => `${c.id}:${c.type ?? ''}`)
+      .join(','),
+    [mapConnections, systemId],
+  );
+  useEffect(() => {
+    if (!canEdit || isShareMode || sigs.length === 0 || !linkKey) return;
+    if (sigsSystemRef.current !== systemId) return;
+    reevaluateConnectionsForSystem(systemId, sigs, undefined, false);
+  }, [linkKey, sigs, systemId, canEdit, isShareMode]);
+
   // Drop any pending overwrite-removal timer/indicator for this id (the row is
   // being deleted now, whether by the timer firing or a manual delete).
   const clearRemoval = (id: string) => {
