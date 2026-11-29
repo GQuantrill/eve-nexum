@@ -7,6 +7,7 @@
     "showRoute": "{{mode}} route tonen",
     "hideRoute": "{{mode}} route verbergen",
     "modeShortest": "kortste",
+    "modeSafer": "gevaar mijden",
     "modeSecure": "veiligste"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Intrekken",
     "revokeShareFailed": "Sharelink intrekken mislukt",
     "routeHint": "Kortste: het minste aantal sprongen, ongeacht de beveiliging. Veiligste: voorkeur voor high-sec, met een omweg door low/null alleen als er geen high-sec-route is.",
+    "routeSaferHint": "Gevaar mijden: minste sprongen, maar gaat om systemen met spelerkills in het afgelopen uur heen. Strengheid bepaalt hoe ver het omrijdt.",
     "routeIncludeAnsiblex": "Ansiblex jump gates meenemen",
     "routeAvoidEol": "End-of-life-gaten vermijden",
     "routeIncludeThera": "Thera-verbindingen meenemen",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Wormgatketen meenemen",
     "routePreference": "Routevoorkeur",
     "routeSecure": "Veiligste",
+    "routeSafer": "Gevaar mijden",
     "routeShortcutNote": "Routes via een wormgat, Thera, Turnur of jump gate kun je niet als bestemming of waypoint in het spel instellen — rechtsklik in plaats daarvan een k-space-systeem in de route om er een naartoe te zetten.",
     "routeAvoid": "Systemen vermijden",
     "routeAvoidAdd": "Systeem toevoegen om te vermijden",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Sorteren",
     "sortAge": "Levensduur wormgat",
     "sortShortest": "Kortste route",
+    "sortSafer": "Gevaar mijden",
     "sortSecure": "Veiligste route",
     "inSig": "inSig",
     "outSig": "outSig",

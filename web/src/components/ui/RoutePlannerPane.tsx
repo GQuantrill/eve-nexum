@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useSearchKeys } from '../../hooks/useSearchKeys';
 import { useEsiSearch, systemResultLabel } from '../../hooks/useEsiSearch';
-import { useRoute, type LocalRouting, type LocalRouteMode } from '../../hooks/useRoute';
+import { useRoute, cleanDangerWeight, DANGER_WEIGHT_DEFAULT, type LocalRouting, type LocalRouteMode } from '../../hooks/useRoute';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { Select } from './Select';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
 import { useMapStore } from '../../store/mapStore';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
@@ -190,9 +191,8 @@ function SystemSearchField({ label, value, onPick, extra }: {
 const ROUTING_KEY = 'nexum.routePlanner.routing';
 const THERA_TURNUR_KEY = 'nexum.routePlanner.theraTurnur';
 const WORMHOLES_KEY = 'nexum.routePlanner.wormholes';
-// Avoid danger's strictness: extra jumps one recent kill is worth (server default).
+// Avoid danger's strictness, the planner's own (the global one is in Settings).
 const DANGER_WEIGHT_KEY = 'nexum.routePlanner.dangerWeight';
-const DANGER_WEIGHT_DEFAULT = 4;
 const ROUTINGS = ['global', 'shortest', 'secure', 'safer'] as const;
 type Routing = (typeof ROUTINGS)[number];
 const isRouting = (v: unknown): v is Routing => (ROUTINGS as readonly unknown[]).includes(v);
@@ -233,7 +233,7 @@ export function RoutePlannerPane() {
   const [theraTurnur, setTheraTurnur] = useUserSetting<boolean>(THERA_TURNUR_KEY, false);
   const [wormholes, setWormholes] = useUserSetting<boolean>(WORMHOLES_KEY, false);
   const [dangerRaw, setDangerWeight] = useUserSetting<number>(DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
-  const dangerWeight = Number.isInteger(dangerRaw) && dangerRaw >= 1 && dangerRaw <= 10 ? dangerRaw : DANGER_WEIGHT_DEFAULT;
+  const dangerWeight = cleanDangerWeight(dangerRaw);
   const routing: Routing = isRouting(routingRaw) ? routingRaw : 'global';
   const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes, dangerWeight };
   const routeMode: LocalRouteMode = local?.mode ?? globalMode;
@@ -408,8 +408,7 @@ export function RoutePlannerPane() {
           <div className="route-planner__jumps">
             {jumpsLabel(t, route.jumps)}
             <span className="route-planner__mode">
-              {routeMode === 'safer' ? t('routePlanner.routingOptions.safer')
-                : t(routeMode === 'secure' ? 'a0.modeSecure' : 'a0.modeShortest')}
+              {routeMode === 'safer' ? t('routePlanner.routingOptions.safer') : routeModeLabel(t, routeMode)}
             </span>
           </div>
           <RouteSquares route={route} />

@@ -7,6 +7,7 @@
     "showRoute": "{{mode}} Route anzeigen",
     "hideRoute": "{{mode}} Route ausblenden",
     "modeShortest": "kürzeste",
+    "modeSafer": "Gefahr meiden",
     "modeSecure": "sichere"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Widerrufen",
     "revokeShareFailed": "Freigabe-Link konnte nicht widerrufen werden",
     "routeHint": "Kürzeste: wenigste Sprünge unabhängig von der Sicherheit. Sicher: bevorzugt High-Sec, Umweg über Low/Null nur wenn kein High-Sec-Pfad verfügbar ist.",
+    "routeSaferHint": "Gefahr meiden: wenigste Sprünge, umgeht aber Systeme mit Spieler-Kills in der letzten Stunde. Die Strenge legt fest, wie groß der Umweg sein darf.",
     "routeIncludeAnsiblex": "Ansiblex-Sprungtore einbeziehen",
     "routeAvoidEol": "End-of-Life-Löcher meiden",
     "routeIncludeThera": "Thera-Verbindungen einbeziehen",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Wurmlochkette einbeziehen",
     "routePreference": "Routenpräferenz",
     "routeSecure": "Sicher",
+    "routeSafer": "Gefahr meiden",
     "routeShortcutNote": "Routen über ein Wurmloch, Thera, Turnur oder ein Sprungtor können nicht als spielinternes Ziel oder Wegpunkt gesetzt werden — Rechtsklick auf ein K-Space-System in der Route, um stattdessen dorthin zu navigieren.",
     "routeAvoid": "Systeme meiden",
     "routeAvoidAdd": "System zum Meiden hinzufügen",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Sortieren",
     "sortAge": "Wurmloch-Lebensdauer",
     "sortShortest": "Kürzeste Route",
+    "sortSafer": "Gefahr meiden",
     "sortSecure": "Sichere Route",
     "inSig": "inSig",
     "outSig": "outSig",

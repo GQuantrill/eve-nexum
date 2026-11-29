@@ -7,6 +7,7 @@
     "showRoute": "显示{{mode}}路线",
     "hideRoute": "隐藏{{mode}}路线",
     "modeShortest": "最短",
+    "modeSafer": "规避危险",
     "modeSecure": "安全"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "撤销",
     "revokeShareFailed": "撤销共享链接失败",
     "routeHint": "最短：不考虑安全等级、跳数最少。安全：优先高安，仅在没有高安路径时才绕行低安/零安。",
+    "routeSaferHint": "规避危险：跳数最少，但会绕开过去一小时内有玩家击杀的星系。严格程度决定绕路的远近。",
     "routeIncludeAnsiblex": "包含 Ansiblex 跳跃门",
     "routeAvoidEol": "避开寿命将尽的虫洞",
     "routeIncludeThera": "包含 Thera 连接",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "包含虫洞链",
     "routePreference": "路线偏好",
     "routeSecure": "安全",
+    "routeSafer": "规避危险",
     "routeShortcutNote": "使用虫洞、Thera、Turnur 或跳跃门的路线无法设为游戏内目的地或途经点——右键点击路线中的已知空间星系以前往该处。",
     "routeAvoid": "避开星系",
     "routeAvoidAdd": "添加要避开的星系",
@@ -2475,6 +2478,7 @@
     "sortLabel": "排序",
     "sortAge": "虫洞剩余寿命",
     "sortShortest": "最短路线",
+    "sortSafer": "规避危险",
     "sortSecure": "安全路线",
     "inSig": "入口签名",
     "outSig": "出口签名",

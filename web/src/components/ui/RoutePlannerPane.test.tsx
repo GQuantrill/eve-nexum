@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 // these cases are about the pane's own behaviour: what it asks for and what it
 // renders back.
 const useRoute = vi.hoisted(() => vi.fn());
-vi.mock('../../hooks/useRoute', () => ({ useRoute }));
+vi.mock('../../hooks/useRoute', () => ({ useRoute, cleanDangerWeight: (v: unknown) => (typeof v === 'number' ? v : 4), DANGER_WEIGHT_DEFAULT: 4 }));
 
 const useRouteOrigin = vi.hoisted(() => vi.fn());
 vi.mock('../../hooks/useRouteOrigin', () => ({ useRouteOrigin }));

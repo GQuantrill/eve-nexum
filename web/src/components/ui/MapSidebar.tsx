@@ -14,6 +14,7 @@ import { useAuth, isAdminRole, isAllianceAdminRole, type Role } from "../../cont
 import { api } from "../../api/client";
 import { toast } from '../../utils/toastStore';
 import { Select } from "./Select";
+import { ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT, cleanDangerWeight } from "../../hooks/useRoute";
 import { useProximityThreshold } from "../../hooks/useProximityAlerts";
 import { useStaleThreshold } from "../../hooks/useStaleThreshold";
 import {
@@ -1055,6 +1056,7 @@ export function MapSidebar() {
   const setConnectionThickness = useMapStore((s) => s.setConnectionThickness);
   const routeMode = useMapStore((s) => s.routeMode);
   const setRouteMode = useMapStore((s) => s.setRouteMode);
+  const [dangerWeight, setDangerWeight] = useUserSetting<number>(ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
   const uiZoom = useMapStore((s) => s.uiZoom);
   const [density, setDensity] = useUserSetting<Density>('nexum.ui.density', 'comfortable');
   const setUiZoom = useMapStore((s) => s.setUiZoom);
@@ -1709,15 +1711,26 @@ export function MapSidebar() {
             <Select
               id="route-mode"
               value={routeMode}
-              onChange={(v) => setRouteMode(v as "shortest" | "secure")}
+              onChange={(v) => setRouteMode(v as "shortest" | "secure" | "safer")}
               options={[
                 { value: "shortest", label: t("mapSidebar.routeShortest") },
                 { value: "secure", label: t("mapSidebar.routeSecure") },
+                { value: "safer", label: t("mapSidebar.routeSafer") },
               ]}
             />
           </div>
+          {routeMode === "safer" && (
+            <div className="map-sidebar__row" data-tooltip={t("routePlanner.strictnessHint", { count: cleanDangerWeight(dangerWeight) })}>
+              <label className="map-sidebar__label" htmlFor="route-danger">{t("routePlanner.strictness")}</label>
+              <div className="map-sidebar__zoom">
+                <input id="route-danger" type="range" min={1} max={10} step={1} value={cleanDangerWeight(dangerWeight)} onChange={(e) => setDangerWeight(Number(e.target.value))} className="map-sidebar__zoom-slider" />
+                <span className="map-sidebar__zoom-value">{cleanDangerWeight(dangerWeight)}</span>
+              </div>
+            </div>
+          )}
           <p className="map-sidebar__hint">
             {t("mapSidebar.routeHint")}
+            {routeMode === "safer" && <> {t("mapSidebar.routeSaferHint")}</>}
           </p>
           <SettingToggle
             settingKey="nexum.route.includeThera"

@@ -7,6 +7,7 @@
     "showRoute": "Mostrar ruta {{mode}}",
     "hideRoute": "Ocultar ruta {{mode}}",
     "modeShortest": "más corta",
+    "modeSafer": "evitar peligro",
     "modeSecure": "segura"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Revocar",
     "revokeShareFailed": "No se pudo revocar el enlace de compartir",
     "routeHint": "Más corta: menos saltos sin tener en cuenta la seguridad. Segura: prioriza high-sec, desvía por low/null solo cuando no hay ruta por high-sec disponible.",
+    "routeSaferHint": "Evitar peligro: menos saltos, pero rodea sistemas con muertes de jugadores en la última hora. El rigor fija cuánto se desvía.",
     "routeIncludeAnsiblex": "Incluir puertas Ansiblex",
     "routeAvoidEol": "Evitar agujeros al final de su vida",
     "routeIncludeThera": "Incluir conexiones de Thera",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Incluir cadena de agujeros de gusano",
     "routePreference": "Preferencia de ruta",
     "routeSecure": "Segura",
+    "routeSafer": "Evitar peligro",
     "routeShortcutNote": "Las rutas que usan un agujero de gusano, Thera, Turnur o una puerta de salto no se pueden establecer como destino o punto de ruta en el juego; haz clic derecho en un sistema k-space de la ruta para ir a él.",
     "routeAvoid": "Evitar sistemas",
     "routeAvoidAdd": "Añadir un sistema a evitar",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Ordenar",
     "sortAge": "Vida del wormhole",
     "sortShortest": "Ruta más corta",
+    "sortSafer": "Evitar peligro",
     "sortSecure": "Ruta segura",
     "inSig": "inSig",
     "outSig": "outSig",

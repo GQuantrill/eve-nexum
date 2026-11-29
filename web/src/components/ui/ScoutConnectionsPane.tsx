@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel, routeSortLabel } from '../../utils/routeModeLabel';
 import type { TFunction } from 'i18next';
 import { useScoutConnections, setScoutExpired } from '../../hooks/useScoutConnections';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
@@ -276,7 +277,7 @@ export function ScoutConnectionsPane({ scoutSystem }: Props) {
           onChange={(v) => changeSort(v as ScoutSort)}
           options={[
             { value: 'age', label: t('scout.sortAge') },
-            { value: 'closest', label: t(routeMode === 'secure' ? 'scout.sortSecure' : 'scout.sortShortest') },
+            { value: 'closest', label: routeSortLabel(t, routeMode) },
           ]}
         />
       </div>
@@ -412,7 +413,7 @@ export function ScoutConnectionsPane({ scoutSystem }: Props) {
                   aria-expanded={isOpen}
                 >
                   {t(isOpen ? 'a0.hideRoute' : 'a0.showRoute', {
-                    mode: t(routeMode === 'secure' ? 'a0.modeSecure' : 'a0.modeShortest'),
+                    mode: routeModeLabel(t, routeMode),
                   })}
                 </button>
               )}

@@ -7,6 +7,7 @@
     "showRoute": "Afficher l'itinéraire {{mode}}",
     "hideRoute": "Masquer l'itinéraire {{mode}}",
     "modeShortest": "le plus court",
+    "modeSafer": "éviter le danger",
     "modeSecure": "sécurisé"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Révoquer",
     "revokeShareFailed": "Échec de la révocation du lien de partage",
     "routeHint": "Le plus court : le moins de sauts quelle que soit la sécurité. Sécurisé : privilégie le high-sec, ne passe par low/null que si aucun chemin high-sec n'est disponible.",
+    "routeSaferHint": "Éviter le danger : le moins de sauts, mais contourne les systèmes avec des kills de joueurs dans la dernière heure. La sévérité fixe la longueur du détour.",
     "routeIncludeAnsiblex": "Inclure les portes Ansiblex",
     "routeAvoidEol": "Éviter les trous en fin de vie",
     "routeIncludeThera": "Inclure les connexions Thera",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Inclure la chaîne de trous de ver",
     "routePreference": "Préférence d'itinéraire",
     "routeSecure": "Sécurisé",
+    "routeSafer": "Éviter le danger",
     "routeShortcutNote": "Les itinéraires passant par un trou de ver, Thera, Turnur ou une porte de saut ne peuvent pas être définis comme destination ou point de passage en jeu — faites un clic droit sur un système k-space de l’itinéraire pour vous y rendre.",
     "routeAvoid": "Systèmes à éviter",
     "routeAvoidAdd": "Ajouter un système à éviter",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Trier",
     "sortAge": "Durée de vie du wormhole",
     "sortShortest": "Route la plus courte",
+    "sortSafer": "Éviter le danger",
     "sortSecure": "Route sécurisée",
     "inSig": "inSig",
     "outSig": "outSig",

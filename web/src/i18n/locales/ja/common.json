@@ -7,6 +7,7 @@
     "showRoute": "{{mode}}ルートを表示",
     "hideRoute": "{{mode}}ルートを非表示",
     "modeShortest": "最短",
+    "modeSafer": "危険を回避",
     "modeSecure": "安全"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "取り消し",
     "revokeShareFailed": "共有リンクの取り消しに失敗しました",
     "routeHint": "最短: セキュリティに関係なく最少ジャンプ。安全: ハイセクを優先し、ハイセクの経路がない場合のみロー/ヌルを迂回します。",
+    "routeSaferHint": "危険を回避: ジャンプ数を最小にしつつ、過去1時間にプレイヤーのキルがあった星系を避けます。厳しさで遠回りの大きさを設定します。",
     "routeIncludeAnsiblex": "Ansiblex ジャンプゲートを含める",
     "routeAvoidEol": "寿命間近のホールを避ける",
     "routeIncludeThera": "Thera 接続を含める",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "ワームホールチェーンを含める",
     "routePreference": "ルート設定",
     "routeSecure": "安全",
+    "routeSafer": "危険を回避",
     "routeShortcutNote": "ワームホール、Thera、Turnur、ジャンプゲートを経由するルートはゲーム内の目的地や経由地に設定できません — ルート上のK-スペースシステムを右クリックしてそこへ向かってください。",
     "routeAvoid": "回避する星系",
     "routeAvoidAdd": "回避する星系を追加",
@@ -2475,6 +2478,7 @@
     "sortLabel": "並び替え",
     "sortAge": "ワームホール寿命",
     "sortShortest": "最短ルート",
+    "sortSafer": "危険を回避",
     "sortSecure": "安全ルート",
     "inSig": "入口シグ",
     "outSig": "出口シグ",

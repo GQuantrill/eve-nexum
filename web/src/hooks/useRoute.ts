@@ -78,6 +78,14 @@ function useChainRevision(enabled: boolean): string {
   return settled;
 }
 
+/** Avoid danger's strictness: extra jumps one recent kill is worth, 1-10.
+ *  The global setting; the Route Planner keeps its own. */
+export const ROUTE_DANGER_WEIGHT_KEY = 'nexum.route.dangerWeight';
+export const DANGER_WEIGHT_DEFAULT = 4;
+export function cleanDangerWeight(v: unknown): number {
+  return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 10 ? (v as number) : DANGER_WEIGHT_DEFAULT;
+}
+
 // The server's kill counts move with CCP's hourly snapshot and the live feed.
 const DANGER_REFRESH_MS = 5 * 60_000;
 function useDangerTick(enabled: boolean): number {
@@ -143,6 +151,7 @@ export function useRouteResult(
   const [inclAnsiblex]  = useUserSetting<boolean>('nexum.route.includeAnsiblex', false);
   const [avoidEol]      = useUserSetting<boolean>('nexum.route.avoidEol', false);
   const [avoided]       = useUserSetting<AvoidedSystem[]>(ROUTE_AVOID_KEY, []);
+  const [globalDanger]  = useUserSetting<number>(ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
   const avoidKey = (Array.isArray(avoided) ? avoided : [])
     .map((a) => a.id).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b).join(',');
   // Bumped when a scout connection is flagged/unflagged collapsed. The server
@@ -171,7 +180,7 @@ export function useRouteResult(
   let url: string | null = null;
   if (from && targetsKey) {
     url = `/api/route?from=${from}&to=${targetsKey}&mode=${routeMode}`;
-    if (routeMode === 'safer' && local?.dangerWeight) url += `&dangerWeight=${local.dangerWeight}`;
+    if (routeMode === 'safer') url += `&dangerWeight=${cleanDangerWeight(local?.dangerWeight ?? globalDanger)}`;
     if (wantThera)  url += '&includeThera=true';
     if (wantTurnur) url += '&includeTurnur=true';
     if (wantWh)     url += '&includeWormholes=true';
@@ -212,6 +221,7 @@ export interface RouteOptionsBody {
   includeAnsiblex?: boolean;
   avoidEol?: boolean;
   avoid?: number[];
+  dangerWeight?: number;
   whScope?: 'all';
   mapId?: string;
 }
@@ -225,7 +235,9 @@ export function useRouteOptions(whScope: 'active' | 'all'): { body: RouteOptions
   const [inclAnsiblex]  = useUserSetting<boolean>('nexum.route.includeAnsiblex', false);
   const [avoidEol]      = useUserSetting<boolean>('nexum.route.avoidEol', false);
   const [avoided]       = useUserSetting<AvoidedSystem[]>(ROUTE_AVOID_KEY, []);
+  const [dangerWeight]  = useUserSetting<number>(ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
   const flagRevision = useScoutFlagRevision();
+  const dangerTick = useDangerTick(routeMode === 'safer');
   const allScope = whScope === 'all';
   const wantWh   = inclWormholes && (allScope || !!activeMapId);
   const wantAnsi = inclAnsiblex  && (allScope || !!activeMapId);
@@ -234,6 +246,7 @@ export function useRouteOptions(whScope: 'active' | 'all'): { body: RouteOptions
   const avoid = (Array.isArray(avoided) ? avoided : [])
     .map((a) => a.id).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
   const body: RouteOptionsBody = { mode: routeMode };
+  if (routeMode === 'safer') body.dangerWeight = cleanDangerWeight(dangerWeight);
   if (inclThera)  body.includeThera = true;
   if (inclTurnur) body.includeTurnur = true;
   if (wantWh)     body.includeWormholes = true;
@@ -244,5 +257,5 @@ export function useRouteOptions(whScope: 'active' | 'all'): { body: RouteOptions
     if (allScope) body.whScope = 'all';
     else if (activeMapId) body.mapId = activeMapId;
   }
-  return { body, revision: `${flagRevision}|${chainRevision}` };
+  return { body, revision: `${flagRevision}|${chainRevision}|${dangerTick}` };
 }
