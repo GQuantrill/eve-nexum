@@ -8,6 +8,13 @@ import { useScoutFlagRevision } from './useScoutConnections';
 export const ROUTE_AVOID_KEY = 'nexum.route.avoid';
 export interface AvoidedSystem { id: number; name: string }
 
+/** A pane's own routing, in place of the user's global route settings: the
+ *  mode and the Thera / Turnur shortcuts. Everything else (mapped chains,
+ *  Ansiblex, the avoid list, skipping EOL holes) still follows the global
+ *  settings. Only the Route Planner offers it. */
+export type LocalRouteMode = 'shortest' | 'secure' | 'safer';
+export interface LocalRouting { mode: LocalRouteMode; theraTurnur: boolean }
+
 // Metadata for a shortcut hop (wormhole chain link / Thera / Turnur scout
 // connection) — mirrors the server EdgeMeta, used to mark the gap between two
 // route squares and flag risky holes.
@@ -67,6 +74,18 @@ function useChainRevision(enabled: boolean): string {
   return settled;
 }
 
+// The server's kill counts move with CCP's hourly snapshot and the live feed.
+const DANGER_REFRESH_MS = 5 * 60_000;
+function useDangerTick(enabled: boolean): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const id = setInterval(() => setTick((n) => n + 1), DANGER_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [enabled]);
+  return enabled ? tick : 0;
+}
+
 /**
  * Fetch shortest-route jump count + path from `from` to each of `targets`.
  * Routing mode is read from the user prefs store ('shortest' for fewest jumps,
@@ -97,7 +116,7 @@ export function useRoute(
   from: number | null,
   targets: number[],
   whScope: 'active' | 'all' = 'active',
-  opts: { viaScout?: 'thera' | 'turnur' } = {},
+  opts: { viaScout?: 'thera' | 'turnur'; local?: LocalRouting } = {},
 ): Record<string, RouteEntry> {
   return useRouteResult(from, targets, whScope, opts).routes;
 }
@@ -108,10 +127,11 @@ export function useRouteResult(
   from: number | null,
   targets: number[],
   whScope: 'active' | 'all' = 'active',
-  opts: { viaScout?: 'thera' | 'turnur' } = {},
+  opts: { viaScout?: 'thera' | 'turnur'; local?: LocalRouting } = {},
 ): { routes: Record<string, RouteEntry>; settled: boolean } {
   const [data, setData] = useState<{ url: string | null; routes: Record<string, RouteEntry> }>({ url: null, routes: {} });
-  const routeMode   = useMapStore((s) => s.routeMode);
+  const globalMode  = useMapStore((s) => s.routeMode);
+  const routeMode: LocalRouteMode = opts.local?.mode ?? globalMode;
   const activeMapId = useMapStore((s) => s.activeMapId);
   const [inclThera]     = useUserSetting<boolean>('nexum.route.includeThera', false);
   const [inclTurnur]    = useUserSetting<boolean>('nexum.route.includeTurnur', false);
@@ -125,14 +145,18 @@ export function useRouteResult(
   // reads the flags, but they're invisible to this request's inputs, so without
   // this the stale route would stand.
   const flagRevision = useScoutFlagRevision();
+  // A 'safer' route steers round the kills of the last hour, which change
+  // while the request doesn't: ask again every few minutes.
+  const dangerTick = useDangerTick(routeMode === 'safer');
 
   const allScope = whScope === 'all';
   const targetsKey = [...targets].sort((a, b) => a - b).join(',');
   // A scout pane's own hub always counts: you're looking at Turnur's holes, so
   // the trip through one of them is the trip. The OTHER hub follows the user's
   // route settings, so a route only borrows a shortcut they've opted into.
-  const wantThera  = inclThera  || opts.viaScout === 'thera';
-  const wantTurnur = inclTurnur || opts.viaScout === 'turnur';
+  const local = opts.local;
+  const wantThera  = (local ? local.theraTurnur : inclThera)  || opts.viaScout === 'thera';
+  const wantTurnur = (local ? local.theraTurnur : inclTurnur) || opts.viaScout === 'turnur';
   // In 'all' scope the server resolves the map set itself, so no active map is
   // required — the chains still apply when routing from another region's tab.
   const wantWh   = inclWormholes && (allScope || !!activeMapId);
@@ -166,7 +190,7 @@ export function useRouteResult(
       .catch(() => { if (!cancelled) setData({ url: asked, routes: {} }); });
     return () => { cancelled = true; };
     // flagRevision / chainRevision: the server's inputs changed though the url didn't.
-  }, [url, flagRevision, chainRevision]);
+  }, [url, flagRevision, chainRevision, dangerTick]);
 
   // Settled when the answer held is the one for the current request.
   return { routes: data.routes, settled: url !== null && data.url === url };

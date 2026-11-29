@@ -1009,6 +1009,8 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.heatIntensity',
   'nexum.map.placement',
   'nexum.map.placementPattern',
+  'nexum.routePlanner.routing',
+  'nexum.routePlanner.theraTurnur',
   'nexum.map.centerOnJump',
   'nexum.map.centerOnSelect',
   'nexum.map.invertZoom',

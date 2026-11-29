@@ -2987,7 +2987,16 @@
     "highlight": "在地图上高亮",
     "highlightOff": "取消高亮",
     "highlightHint": "在当前地图上高亮这条路线的星系和连接，并淡化其余部分。",
-    "highlightNone": "这条路线的星系都不在当前地图上。"
+    "highlightNone": "这条路线的星系都不在当前地图上。",
+    "routing": "路线方式",
+    "routingOptions": {
+      "global": "全局设置",
+      "shortest": "最短",
+      "secure": "安全",
+      "safer": "规避危险"
+    },
+    "theraTurnur": "Thera 和 Turnur",
+    "routingLocalHint": "仅此规划器按此方式计算。地图其他部分仍使用你的路线设置；已映射的链、Ansiblex 和你的规避列表仍然生效。“规避危险”会绕开过去一小时内有玩家击杀的星系。"
   },
   "flagPresets": {
     "title": "标记预设",

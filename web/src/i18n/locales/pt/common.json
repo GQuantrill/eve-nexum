@@ -2991,7 +2991,16 @@
     "highlight": "Destacar no mapa",
     "highlightOff": "Deixar de destacar",
     "highlightHint": "Destaca os sistemas e ligações desta rota no mapa aberto e esbate o resto.",
-    "highlightNone": "Nenhum sistema desta rota está no mapa aberto."
+    "highlightNone": "Nenhum sistema desta rota está no mapa aberto.",
+    "routing": "Rota",
+    "routingOptions": {
+      "global": "Configurações globais",
+      "shortest": "Mais curta",
+      "secure": "Segura",
+      "safer": "Evitar perigo"
+    },
+    "theraTurnur": "Thera e Turnur",
+    "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; cadeias mapeadas, Ansiblex e sua lista de evitar continuam valendo. Evitar perigo contorna sistemas com abates de jogadores na última hora."
   },
   "flagPresets": {
     "title": "Predefinições de marca",

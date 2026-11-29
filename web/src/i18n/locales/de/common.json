@@ -2991,7 +2991,16 @@
     "highlight": "Auf Karte zeigen",
     "highlightOff": "Nicht mehr zeigen",
     "highlightHint": "Hebt die Systeme und Verbindungen dieser Route auf der geöffneten Karte hervor und blendet den Rest ab.",
-    "highlightNone": "Keines der Systeme dieser Route ist auf der geöffneten Karte."
+    "highlightNone": "Keines der Systeme dieser Route ist auf der geöffneten Karte.",
+    "routing": "Routing",
+    "routingOptions": {
+      "global": "Globale Einstellungen",
+      "shortest": "Kürzeste",
+      "secure": "Sicher",
+      "safer": "Gefahr meiden"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "routingLocalHint": "Nur dieser Planer routet so. Der Rest der Karte behält deine Routen-Einstellungen; kartierte Ketten, Ansiblex und deine Meiden-Liste gelten weiterhin. „Gefahr meiden“ umgeht Systeme mit Spieler-Kills in der letzten Stunde."
   },
   "flagPresets": {
     "title": "Flaggen-Vorlagen",

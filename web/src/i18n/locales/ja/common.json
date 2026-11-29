@@ -2987,7 +2987,16 @@
     "highlight": "マップで強調",
     "highlightOff": "強調をやめる",
     "highlightHint": "開いているマップでこのルートの星系と接続を強調し、それ以外を暗くします。",
-    "highlightNone": "このルートの星系は開いているマップにありません。"
+    "highlightNone": "このルートの星系は開いているマップにありません。",
+    "routing": "ルート方式",
+    "routingOptions": {
+      "global": "全体設定",
+      "shortest": "最短",
+      "secure": "安全",
+      "safer": "危険を回避"
+    },
+    "theraTurnur": "TheraとTurnur",
+    "routingLocalHint": "このプランナーだけがこの方式で計算します。マップの他の部分はルート設定のままで、マップ済みチェーン、Ansiblex、回避リストは引き続き適用されます。「危険を回避」は過去1時間にプレイヤーのキルがあった星系を避けます。"
   },
   "flagPresets": {
     "title": "フラグのプリセット",

@@ -1,7 +1,8 @@
 import { Router, type Request } from 'express';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
-import { shortestRoutes, nearestRoutes, type RouteMode, type RouteOverlay } from '../services/routeGraph.js';
+import { shortestRoutes, nearestRoutes, type RouteMode, type RouteOverlay, type DangerMap } from '../services/routeGraph.js';
+import { currentPvpKills } from './activity.js';
 import { isServerKind, serverKindTargets, systemRegions } from '../services/nearestSets.js';
 import { buildRouteOverlay } from '../services/routeOverlay.js';
 import { expiredScoutIds } from './scout.js';
@@ -17,11 +18,11 @@ const log = createLogger('route');
 // fans out across every hostile-sov system, which can run into the
 // hundreds for users with wide negative-standing contact lists.
 const MAX_TARGETS = 2000;
-const VALID_MODES = new Set<RouteMode>(['shortest', 'secure']);
+const VALID_MODES = new Set<RouteMode>(['shortest', 'secure', 'safer']);
 // The avoidance list rides on every route request, so keep it bounded.
 const MAX_AVOID = 200;
 
-// GET /api/route?from=<systemId>&to=<id1>,<id2>,...&mode=shortest|secure[&avoid=<id>,...]
+// GET /api/route?from=<systemId>&to=<id1>,<id2>,...&mode=shortest|secure|safer[&avoid=<id>,...]
 // Returns { [targetId]: { jumps, path } } for each reachable target.
 router.get('/', async (req, res) => {
   const from = Number(req.query.from);
@@ -45,7 +46,7 @@ router.get('/', async (req, res) => {
   if ('error' in opts) return res.status(opts.status).json({ error: opts.error });
 
   try {
-    const result = await shortestRoutes(from, targets, opts.mode, await opts.overlay(), opts.avoid);
+    const result = await shortestRoutes(from, targets, opts.mode, await opts.overlay(), opts.avoid, await opts.danger());
     return res.json(result);
   } catch (err) {
     log.error('Route compute failed:', err);
@@ -60,6 +61,8 @@ type RouteOptions = {
   mode: RouteMode;
   avoid?: Set<number>;
   overlay: () => Promise<RouteOverlay | undefined>;
+  /** Recent kills per system, only looked up for the 'safer' mode. */
+  danger: () => Promise<DangerMap | undefined>;
 };
 async function readRouteOptions(
   req: Request, src: Record<string, unknown>,
@@ -110,6 +113,7 @@ async function readRouteOptions(
   return {
     mode,
     avoid,
+    danger: async () => (mode === 'safer' ? currentPvpKills() : undefined),
     overlay: async () => {
       // Only worth the lookup when a scout hub is actually in play.
       const expiredScout = (includeThera || includeTurnur) ? await expiredScoutIds(req) : undefined;
@@ -146,6 +150,7 @@ router.post('/nearest', async (req, res) => {
 
   try {
     const overlay = await opts.overlay();
+    const danger = await opts.danger();
     const out: Record<string, unknown[]> = {};
     for (const [name, spec] of sets) {
       if (!/^[a-z0-9:-]{1,40}$/i.test(name)) continue;
@@ -154,7 +159,7 @@ router.post('/nearest', async (req, res) => {
         const regions = await systemRegions();
         const own = regions.get(from)?.id;
         const groupOf = (id: number) => { const r = regions.get(id)?.id; return r === own ? undefined : r; };
-        const found = await nearestRoutes(from, regions.keys(), limit, opts.mode, overlay, opts.avoid, groupOf);
+        const found = await nearestRoutes(from, regions.keys(), limit, opts.mode, overlay, opts.avoid, groupOf, danger);
         out[name] = found.map((r) => ({ ...r, regionName: regions.get(r.id)?.name ?? '' }));
         continue;
       }
@@ -177,7 +182,7 @@ router.post('/nearest', async (req, res) => {
         ids = list;
       }
       const wanted = exclude?.size ? [...ids].filter((id) => !exclude.has(id)) : ids;
-      const found = await nearestRoutes(from, wanted, limit, opts.mode, overlay, opts.avoid);
+      const found = await nearestRoutes(from, wanted, limit, opts.mode, overlay, opts.avoid, undefined, danger);
       out[name] = found.map((r) => (detail?.has(r.id) ? { ...r, detail: detail.get(r.id) } : r));
     }
     return res.json(out);

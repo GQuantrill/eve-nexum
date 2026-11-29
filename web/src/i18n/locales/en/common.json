@@ -2991,7 +2991,16 @@
     "highlight": "Highlight on map",
     "highlightOff": "Stop highlighting",
     "highlightHint": "Light up this route's systems and links on the open map, and dim the rest.",
-    "highlightNone": "None of this route's systems are on the open map."
+    "highlightNone": "None of this route's systems are on the open map.",
+    "routing": "Routing",
+    "routingOptions": {
+      "global": "Global settings",
+      "shortest": "Shortest",
+      "secure": "Secure",
+      "safer": "Avoid danger"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; mapped chains, Ansiblex and your avoid list still apply. Avoid danger steers round systems with player kills in the last hour."
   },
   "flagPresets": {
     "title": "Flag presets",

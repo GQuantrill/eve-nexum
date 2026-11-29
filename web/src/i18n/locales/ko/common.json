@@ -2987,7 +2987,16 @@
     "highlight": "지도에 강조",
     "highlightOff": "강조 해제",
     "highlightHint": "열린 지도에서 이 경로의 성계와 연결을 강조하고 나머지는 흐리게 합니다.",
-    "highlightNone": "이 경로의 성계 중 열린 지도에 있는 것이 없습니다."
+    "highlightNone": "이 경로의 성계 중 열린 지도에 있는 것이 없습니다.",
+    "routing": "경로 방식",
+    "routingOptions": {
+      "global": "전역 설정",
+      "shortest": "최단",
+      "secure": "안전",
+      "safer": "위험 회피"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "routingLocalHint": "이 플래너만 이 방식으로 경로를 계산합니다. 나머지 지도는 경로 설정을 그대로 사용하며, 매핑된 체인, Ansiblex, 회피 목록은 계속 적용됩니다. 위험 회피는 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다."
   },
   "flagPresets": {
     "title": "플래그 프리셋",

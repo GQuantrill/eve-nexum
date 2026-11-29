@@ -45,7 +45,21 @@ export interface RouteEntry {
   usesSpecial: boolean;  // path traverses at least one wormhole/Thera/Turnur hop
 }
 
-export type RouteMode = 'shortest' | 'secure';
+export type RouteMode = 'shortest' | 'secure' | 'safer';
+
+/** Recent player kills per system (ship + pod), for the 'safer' mode. */
+export type DangerMap = ReadonlyMap<number, number>;
+
+// The 'safer' mode: every jump costs 1, plus DANGER_PER_KILL for each recent
+// kill in the system it enters, capped so a bloodbath costs a long detour
+// rather than an impossible one. One kill makes a system cost 5 jumps (a
+// route goes up to 4 jumps out of its way to skip it); a busy camp, 49.
+// Jita to Amarr with 13 kills in Ahbazon: 30 quiet jumps beat the 11.
+const DANGER_PER_KILL = 4;
+const DANGER_MAX_KILLS = 12;
+export function dangerCost(kills: number | undefined): number {
+  return 1 + DANGER_PER_KILL * Math.min(DANGER_MAX_KILLS, Math.max(0, kills ?? 0));
+}
 
 // Penalty weights for the secure mode. EVE's in-game route planner uses
 // similar tiering — high-sec hops are free, low-sec is expensive, null-sec
@@ -150,8 +164,9 @@ export async function shortestRoutes(
   mode: RouteMode = 'shortest',
   overlay?: RouteOverlay,
   avoid?: ReadonlySet<number>,
+  danger?: DangerMap,
 ): Promise<Record<number, RouteEntry>> {
-  return searchRoutes(source, targets, mode, overlay, avoid).result;
+  return searchRoutes(source, targets, mode, overlay, avoid, Infinity, undefined, danger).result;
 }
 
 /**
@@ -171,9 +186,10 @@ export async function nearestRoutes(
   /** One hit per group (e.g. per region): a target whose group was already
    *  found, or that has none, doesn't count. */
   groupOf?: (id: number) => number | undefined,
+  danger?: DangerMap,
 ): Promise<Array<{ id: number } & RouteEntry>> {
   const ids = [...targets].filter((t) => t !== source);
-  const { result, order } = searchRoutes(source, ids, mode, overlay, avoid, limit, groupOf);
+  const { result, order } = searchRoutes(source, ids, mode, overlay, avoid, limit, groupOf, danger);
   return order.map((id) => ({ id, ...result[id] }));
 }
 
@@ -185,6 +201,7 @@ function searchRoutes(
   avoid: ReadonlySet<number> | undefined,
   maxFound = Infinity,
   groupOf?: (id: number) => number | undefined,
+  danger?: DangerMap,
 ): { result: Record<number, RouteEntry>; order: number[] } {
   if (!adjacency || !systemInfo) throw new Error('Route graph not loaded');
   const baseAdj  = adjacency;
@@ -258,7 +275,9 @@ function searchRoutes(
       const neighbors = neighborsOf(node);
       if (neighbors.length === 0) continue;
       for (const n of neighbors) {
-        const w = edgeCost(infoOf(n)?.security ?? 0, 'secure', specialKind(node, n), baseAdj.has(n));
+        const w = mode === 'safer'
+          ? dangerCost(danger?.get(n))
+          : edgeCost(infoOf(n)?.security ?? 0, 'secure', specialKind(node, n), baseAdj.has(n));
         const newCost = cost + w;
         if (newCost < (dist.get(n) ?? Infinity)) {
           dist.set(n, newCost);

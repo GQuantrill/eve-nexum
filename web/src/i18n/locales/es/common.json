@@ -2991,7 +2991,16 @@
     "highlight": "Resaltar en el mapa",
     "highlightOff": "Dejar de resaltar",
     "highlightHint": "Resalta los sistemas y conexiones de esta ruta en el mapa abierto y atenúa el resto.",
-    "highlightNone": "Ninguno de los sistemas de esta ruta está en el mapa abierto."
+    "highlightNone": "Ninguno de los sistemas de esta ruta está en el mapa abierto.",
+    "routing": "Ruta",
+    "routingOptions": {
+      "global": "Ajustes globales",
+      "shortest": "Más corta",
+      "secure": "Segura",
+      "safer": "Evitar peligro"
+    },
+    "theraTurnur": "Thera y Turnur",
+    "routingLocalHint": "Solo este planificador calcula así. El resto del mapa mantiene tus ajustes de ruta; las cadenas mapeadas, los Ansiblex y tu lista de evitados siguen aplicándose. Evitar peligro rodea sistemas con muertes de jugadores en la última hora."
   },
   "flagPresets": {
     "title": "Plantillas de marca",

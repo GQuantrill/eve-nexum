@@ -2991,7 +2991,16 @@
     "highlight": "Op kaart tonen",
     "highlightOff": "Niet meer tonen",
     "highlightHint": "Licht de systemen en verbindingen van deze route op de geopende kaart op en dimt de rest.",
-    "highlightNone": "Geen van de systemen van deze route staat op de geopende kaart."
+    "highlightNone": "Geen van de systemen van deze route staat op de geopende kaart.",
+    "routing": "Routering",
+    "routingOptions": {
+      "global": "Globale instellingen",
+      "shortest": "Kortste",
+      "secure": "Veilig",
+      "safer": "Gevaar mijden"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "routingLocalHint": "Alleen deze planner routeert zo. De rest van de kaart houdt je route-instellingen; gekaarte ketens, Ansiblex en je vermijdlijst blijven gelden. Gevaar mijden gaat om systemen met spelerkills in het afgelopen uur heen."
   },
   "flagPresets": {
     "title": "Markeringsvoorinstellingen",
