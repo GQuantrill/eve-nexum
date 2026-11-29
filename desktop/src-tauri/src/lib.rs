@@ -51,9 +51,10 @@ const EVE_SSO_HOST: &str = "login.eveonline.com";
 /// page and comes back to EVE's login. That page has to stay in the app's
 /// window: handed to the system browser, the login finished there, without the
 /// app's session, and failed. EVE now uses Steam's OAuth login
-/// (/oauth/login, then /oauth/loginform/); the OpenID one is kept in case.
+/// (/oauth/login, then /oauth/loginform/); /login/ is Steam's own sign-in,
+/// which the form can fall back to; the OpenID one is kept in case.
 const STEAM_LOGIN_HOST: &str = "steamcommunity.com";
-const STEAM_LOGIN_PATHS: [&str; 2] = ["/oauth/", "/openid/"];
+const STEAM_LOGIN_PATHS: [&str; 3] = ["/oauth/", "/login/", "/openid/"];
 
 // ── Commands the Nexum site may call ──────────────────────────────────────
 
@@ -647,6 +648,7 @@ mod tests {
         assert!(ok("https://steamcommunity.com/oauth/login?response_type=code&client_id=x"));
         assert!(ok("https://steamcommunity.com/oauth/loginform/?goto=x"));
         assert!(!ok("http://steamcommunity.com/oauth/login"));
+        assert!(ok("https://steamcommunity.com/login/home/?goto=x"));
         assert!(ok("https://steamcommunity.com/openid/login?openid.mode=checkid_setup"));
         assert!(!ok("http://steamcommunity.com/openid/login"));
         assert!(!ok("https://steamcommunity.com/id/someone"));
