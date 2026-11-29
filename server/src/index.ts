@@ -66,6 +66,7 @@ import { authLimiter, esiLimiter, publicLimiter, appLimiter } from './middleware
 import { originGuard } from './middleware/originGuard.js';
 import { slowRequests } from './middleware/slowRequests.js';
 import { startFreezeDetector } from './services/freezeDetector.js';
+import { startHangWatchdog } from './services/hangWatchdog.js';
 import { createLogger } from './utils/logger.js';
 
 const rootLog = createLogger('http');
@@ -252,6 +253,7 @@ migrate()
     startSightingSweeper();
     startMapAuditPruner();
     startFreezeDetector();
+    startHangWatchdog();
     startBlueLootRefresher();
     void startTelemetry();
   })
