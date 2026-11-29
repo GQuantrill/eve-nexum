@@ -47,6 +47,12 @@ const START_HIDDEN_ARG: &str = "--minimised";
 pub(crate) const STORE: bool = cfg!(feature = "store");
 /// EVE's login. The only other site the window may navigate to.
 const EVE_SSO_HOST: &str = "login.eveonline.com";
+/// EVE's login offers "Log in with Steam", which signs in on Steam's OpenID
+/// page and comes back to EVE's login. That page has to stay in the app's
+/// window: handed to the system browser, the login finished there, without the
+/// app's session, and failed.
+const STEAM_OPENID_HOST: &str = "steamcommunity.com";
+const STEAM_OPENID_PATH: &str = "/openid/";
 
 // ── Commands the Nexum site may call ──────────────────────────────────────
 
@@ -414,13 +420,18 @@ pub(crate) fn open_settings(app: &AppHandle) {
         .build();
 }
 
-/// Where the Nexum window may go: its own server and EVE's login. Anything
+/// Where the Nexum window may go: its own server, EVE's login and Steam's
+/// login page (for EVE's "Log in with Steam"). Anything
 /// else (a zKillboard link, Dotlan, the help pages of another site) opens in
 /// the pilot's normal browser instead.
 fn allowed_in_window(target: &url::Url, server: &url::Url) -> bool {
     match target.scheme() {
         "http" | "https" => {
-            target.origin() == server.origin() || target.host_str() == Some(EVE_SSO_HOST)
+            target.origin() == server.origin()
+                || target.host_str() == Some(EVE_SSO_HOST)
+                || (target.scheme() == "https"
+                    && target.host_str() == Some(STEAM_OPENID_HOST)
+                    && target.path().starts_with(STEAM_OPENID_PATH))
         }
         // about:blank only. data:/blob: pages could pose as Nexum inside
         // the app's own window.
@@ -631,6 +642,11 @@ mod tests {
         assert!(ok("https://eve-nexum.com/map"));
         assert!(ok("https://login.eveonline.com/v2/oauth/authorize?x=1"));
         assert!(!ok("https://zkillboard.com/kill/1/"));
+        // EVE's "Log in with Steam": only Steam's OpenID login stays in the app.
+        assert!(ok("https://steamcommunity.com/openid/login?openid.mode=checkid_setup"));
+        assert!(!ok("http://steamcommunity.com/openid/login"));
+        assert!(!ok("https://steamcommunity.com/id/someone"));
+        assert!(!ok("https://steamcommunity.com.evil.example/openid/login"));
         assert!(!ok("http://eve-nexum.com/"));
         assert!(!ok("https://eve-nexum.com.evil.example/"));
         assert!(!ok("file:///etc/passwd"));
