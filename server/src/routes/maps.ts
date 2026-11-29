@@ -586,8 +586,8 @@ async function computeExitIntel(mapId: string, exitNodeId: string): Promise<Exit
   const [sysRes, connRes] = await Promise.all([
     db.query<{ id: string; name: string; eve_system_id: number | null; is_home: boolean }>(
       `SELECT id, name, eve_system_id, is_home FROM map_systems WHERE map_id = $1`, [mapId]),
-    db.query<{ source_id: string; target_id: string; connection_type: string; size: string | null }>(
-      `SELECT source_id, target_id, connection_type, size FROM map_connections WHERE map_id = $1 AND broken = FALSE`, [mapId]),
+    db.query<{ id: string; source_id: string; target_id: string; connection_type: string }>(
+      `SELECT id, source_id, target_id, connection_type FROM map_connections WHERE map_id = $1 AND broken = FALSE`, [mapId]),
   ]);
 
   const nodes = new Map<string, { name: string; eve: number | null }>();
@@ -602,15 +602,15 @@ async function computeExitIntel(mapId: string, exitNodeId: string): Promise<Exit
   // type so chain hops can be split into wormhole vs gate below.
   const adj = new Map<string, string[]>();
   const edgeType = new Map<string, string>();         // "a|b" (both directions) -> connection_type
-  const edgeSize = new Map<string, string | null>();  // "a|b" -> jump-size class (wormholes only matter)
-  const link = (a: string, b: string, type: string, size: string | null) => {
+  const edgeConn = new Map<string, string>();         // "a|b" -> connection id (for its size)
+  const link = (a: string, b: string, type: string, id: string) => {
     const l = adj.get(a); if (l) l.push(b); else adj.set(a, [b]);
     edgeType.set(`${a}|${b}`, type);
-    edgeSize.set(`${a}|${b}`, size);
+    edgeConn.set(`${a}|${b}`, id);
   };
   for (const c of connRes.rows) {
-    link(c.source_id, c.target_id, c.connection_type, c.size);
-    link(c.target_id, c.source_id, c.connection_type, c.size);
+    link(c.source_id, c.target_id, c.connection_type, c.id);
+    link(c.target_id, c.source_id, c.connection_type, c.id);
   }
 
   // BFS home → exit, tracking predecessors to rebuild the shortest path.
@@ -643,18 +643,18 @@ async function computeExitIntel(mapId: string, exitNodeId: string): Promise<Exit
   // crosses k-space by gate isn't miscounted as wormholes. Collect the wormhole
   // hops' sizes so the tightest (largest ship that fits the whole trip) shows.
   let whJumps = 0, gateJumps = 0;
-  const whSizes: string[] = [];
+  const whConnIds: string[] = [];
   for (let i = 1; i < idPath.length; i++) {
     const key = `${idPath[i - 1]}|${idPath[i]}`;
     if (edgeType.get(key) === 'standard') {
       whJumps++;
-      const sz = edgeSize.get(key);
-      if (sz) whSizes.push(sz);
+      const id = edgeConn.get(key);
+      if (id) whConnIds.push(id);
     } else {
       gateJumps++;
     }
   }
-  const maxShipSize = chainMaxSize(whSizes);
+  const maxShipSize = chainMaxSize(await holeSizes(whConnIds));
 
   // Nearest trade hub by stargate jumps from the exit's eve system.
   const exitEve = nodes.get(exitNodeId)?.eve ?? null;
@@ -955,6 +955,44 @@ function chainMaxSize(sizes: string[]): string {
   return tightest ? (SIZE_LABEL[tightest] ?? tightest) : 'Any (gates)';
 }
 
+// Each wormhole connection's size for a Discord post, as the map would show it
+// once its type is known. The saved size starts at Large and was only updated
+// from the hole type when someone opened the connection panel, so an XL hole
+// typed from the signature list went out as "Large". Type: the connection's,
+// else the scanned signature backing it (wormholeEvidence). Falls back to the
+// saved size when no type is known, and holds a hole touching a C1 to Medium
+// as the web app does (sizeCapForClasses).
+export async function holeSizes(connIds: string[]): Promise<string[]> {
+  if (connIds.length === 0) return [];
+  const { rows } = await db.query<{
+    size: string | null; whType: string | null; sourceId: string; targetId: string;
+    a: string; b: string; classA: string | null; classB: string | null;
+  }>(
+    `SELECT c.size, c.wh_type AS "whType", c.source_id AS "sourceId", c.target_id AS "targetId",
+            sa.name AS a, sb.name AS b, sa.system_class AS "classA", sb.system_class AS "classB"
+       FROM map_connections c
+       JOIN map_systems sa ON sa.id = c.source_id
+       JOIN map_systems sb ON sb.id = c.target_id
+      WHERE c.id = ANY($1::uuid[]) AND c.connection_type = 'standard'`,
+    [connIds],
+  );
+  const known = (code: string | null | undefined) => {
+    const c = (code ?? '').trim().toUpperCase();
+    return c !== '' && c !== 'K162' ? c : null;
+  };
+  return Promise.all(rows.map(async (r) => {
+    let code = known(r.whType);
+    if (!code) {
+      const ev = await wormholeEvidence(r.sourceId, r.targetId, r.a, r.classA ?? '', r.b, r.classB ?? '');
+      code = known(ev.whType);
+    }
+    let size: string | null = (code ? await whSizeForCode(code) : null) ?? r.size;
+    const c1 = (r.classA ?? '').toUpperCase() === 'C1' || (r.classB ?? '').toUpperCase() === 'C1';
+    if (c1 && size && size in SIZE_RANK && SIZE_RANK[size] > SIZE_RANK.medium) size = 'medium';
+    return size ?? '';
+  })).then((sizes) => sizes.filter((x) => x !== ''));
+}
+
 // Broadcast a saved wormhole chain. Same gates as the other notifications (org
 // webhook + per-map opt-out + region filter) plus the notify_chains toggle. The
 // region check uses the chain's endpoint systems.
@@ -967,22 +1005,19 @@ function dispatchChainSaved(
   db.query<{
     startName: string; endName: string; startRegion: string | null; endRegion: string | null;
     mapName: string; mapEnabled: boolean; allRegions: boolean; regions: string[]; notifyChains: boolean;
-    sizes: string[]; chainsWebhook: string | null;
+    chainsWebhook: string | null;
   }>(
     `SELECT sn.name AS "startName", en.name AS "endName",
             sn.region_name AS "startRegion", en.region_name AS "endRegion",
             m.name AS "mapName", m.discord_notify AS "mapEnabled",
-            ${DISCORD_SETTINGS_COLS},
-            COALESCE((SELECT array_agg(c.size)
-                        FROM map_connections c
-                       WHERE c.id = ANY($4::uuid[]) AND c.connection_type = 'standard'), '{}'::text[]) AS sizes
+            ${DISCORD_SETTINGS_COLS}
        FROM maps m
        JOIN map_systems sn ON sn.id = $2
        JOIN map_systems en ON en.id = $3
        ${DISCORD_SETTINGS_JOIN}
       WHERE m.id = $1`,
-    [mapId, startId, endId, route.connectionIds],
-  ).then(({ rows }) => {
+    [mapId, startId, endId],
+  ).then(async ({ rows }) => {
     const r = rows[0];
     if (!r) { discordLog.warn(`chain dispatch: endpoints not found`); return; }
     if (!r.chainsWebhook) { discordLog.info(`chain "${route.name}" suppressed — no chains webhook configured`); return; }
@@ -996,7 +1031,7 @@ function dispatchChainSaved(
       name:    route.name,
       start:   r.startName,
       end:     r.endName,
-      maxSize: chainMaxSize(r.sizes),
+      maxSize: chainMaxSize(await holeSizes(route.connectionIds)),
       hops:    route.connectionIds.length,
       mapName: r.mapName,
       actor,
