@@ -312,7 +312,7 @@ const DEFAULT_WIDTHS: Record<ColKey, number> = {
   type:    108,
   whtype:  170,
   leadsto: 190,
-  whstate: 104,
+  whstate: 206, // = WHSTATE_MIN_WIDTH (defined below)
   name:    140,
   safe:    52,
   notes:   220,
@@ -331,6 +331,12 @@ const TYPE_ICON_WIDTH = 44;
 // on the column width so neither a squeezed narrow viewport nor a saved-narrow
 // layout can clip it.
 const LEADSTO_MIN_WIDTH = 132;
+
+// The State cell holds three dropdowns (size, mass, life), about 195px at 100%
+// text size plus the cell's padding. The old default (104) dates from the small
+// chips; once columns stopped stretching to fill the pane, the life dropdown
+// slid under Leads To and looked gone. A floor like Leads To's.
+const WHSTATE_MIN_WIDTH = 206;
 
 // Columns the user can hide to slim the pane down (handy for an undocked, narrow
 // window). ID / Group / Type / Leads To always stay — they're the core scan
@@ -577,6 +583,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
   const colWidths = useMemo(() => {
     const merged = { ...DEFAULT_WIDTHS, ...savedColWidths } as Record<ColKey, number>;
     merged.leadsto = Math.max(LEADSTO_MIN_WIDTH, merged.leadsto);
+    merged.whstate = Math.max(WHSTATE_MIN_WIDTH, merged.whstate);
     if (typeIcons) merged.type = TYPE_ICON_WIDTH;
     for (const k of Object.keys(merged) as ColKey[]) merged[k] = Math.round(merged[k] * uiZoom);
     return merged;
