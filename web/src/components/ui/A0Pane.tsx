@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { MapPinSimpleIcon, PathIcon } from '../../icons';
 import { jumps } from '../../i18n/format';
 import { useA0Systems } from '../../hooks/useA0Systems';
@@ -104,7 +105,7 @@ export function A0Pane() {
                   aria-expanded={isOpen}
                 >
                   {(() => {
-                    const mode = routeMode === 'secure' ? t('a0.modeSecure') : t('a0.modeShortest');
+                    const mode = routeModeLabel(t, routeMode);
                     return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
                   })()}
                 </button>

@@ -7,6 +7,7 @@
     "showRoute": "Mostrar rota {{mode}}",
     "hideRoute": "Ocultar rota {{mode}}",
     "modeShortest": "mais curta",
+    "modeSafer": "evitar perigo",
     "modeSecure": "segura"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Revogar",
     "revokeShareFailed": "Falha ao revogar a ligação de partilha",
     "routeHint": "Mais curta: menos saltos independentemente da segurança. Segura: prioriza high-sec, desvia por low/null apenas quando não há rota por high-sec disponível.",
+    "routeSaferHint": "Evitar perigo: menos saltos, mas contorna sistemas com abates de jogadores na última hora. O rigor define o tamanho do desvio.",
     "routeIncludeAnsiblex": "Incluir portões Ansiblex",
     "routeAvoidEol": "Evitar buracos em fim de vida",
     "routeIncludeThera": "Incluir conexões de Thera",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Incluir cadeia de buracos de minhoca",
     "routePreference": "Preferência de rota",
     "routeSecure": "Segura",
+    "routeSafer": "Evitar perigo",
     "routeShortcutNote": "Rotas que usam um buraco de minhoca, Thera, Turnur ou um portão de salto não podem ser definidas como destino ou ponto de rota no jogo — clique com o botão direito em um sistema k-space da rota para ir até ele.",
     "routeAvoid": "Evitar sistemas",
     "routeAvoidAdd": "Adicionar um sistema a evitar",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Ordenar",
     "sortAge": "Tempo de vida do wormhole",
     "sortShortest": "Rota mais curta",
+    "sortSafer": "Evitar perigo",
     "sortSecure": "Rota segura",
     "inSig": "inSig",
     "outSig": "outSig",
@@ -2991,7 +2995,20 @@
     "highlight": "Destacar no mapa",
     "highlightOff": "Deixar de destacar",
     "highlightHint": "Destaca os sistemas e ligações desta rota no mapa aberto e esbate o resto.",
-    "highlightNone": "Nenhum sistema desta rota está no mapa aberto."
+    "highlightNone": "Nenhum sistema desta rota está no mapa aberto.",
+    "routing": "Rota",
+    "routingOptions": {
+      "global": "Configurações globais",
+      "shortest": "Mais curta",
+      "secure": "Segura",
+      "safer": "Evitar perigo"
+    },
+    "theraTurnur": "Thera e Turnur",
+    "wormholes": "Buracos de minhoca mapeados",
+    "strictness": "Rigor",
+    "strictnessHint_one": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} salto.",
+    "strictnessHint_other": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} saltos.",
+    "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; Ansiblex e sua lista de evitar continuam valendo. Buracos de minhoca mapeados são a cadeia deste mapa. Evitar perigo contorna sistemas com abates de jogadores na última hora."
   },
   "flagPresets": {
     "title": "Predefinições de marca",

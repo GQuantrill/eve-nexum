@@ -7,6 +7,7 @@
     "showRoute": "{{mode}} route tonen",
     "hideRoute": "{{mode}} route verbergen",
     "modeShortest": "kortste",
+    "modeSafer": "gevaar mijden",
     "modeSecure": "veiligste"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Intrekken",
     "revokeShareFailed": "Sharelink intrekken mislukt",
     "routeHint": "Kortste: het minste aantal sprongen, ongeacht de beveiliging. Veiligste: voorkeur voor high-sec, met een omweg door low/null alleen als er geen high-sec-route is.",
+    "routeSaferHint": "Gevaar mijden: minste sprongen, maar gaat om systemen met spelerkills in het afgelopen uur heen. Strengheid bepaalt hoe ver het omrijdt.",
     "routeIncludeAnsiblex": "Ansiblex jump gates meenemen",
     "routeAvoidEol": "End-of-life-gaten vermijden",
     "routeIncludeThera": "Thera-verbindingen meenemen",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Wormgatketen meenemen",
     "routePreference": "Routevoorkeur",
     "routeSecure": "Veiligste",
+    "routeSafer": "Gevaar mijden",
     "routeShortcutNote": "Routes via een wormgat, Thera, Turnur of jump gate kun je niet als bestemming of waypoint in het spel instellen — rechtsklik in plaats daarvan een k-space-systeem in de route om er een naartoe te zetten.",
     "routeAvoid": "Systemen vermijden",
     "routeAvoidAdd": "Systeem toevoegen om te vermijden",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Sorteren",
     "sortAge": "Levensduur wormgat",
     "sortShortest": "Kortste route",
+    "sortSafer": "Gevaar mijden",
     "sortSecure": "Veiligste route",
     "inSig": "inSig",
     "outSig": "outSig",
@@ -2991,7 +2995,20 @@
     "highlight": "Op kaart tonen",
     "highlightOff": "Niet meer tonen",
     "highlightHint": "Licht de systemen en verbindingen van deze route op de geopende kaart op en dimt de rest.",
-    "highlightNone": "Geen van de systemen van deze route staat op de geopende kaart."
+    "highlightNone": "Geen van de systemen van deze route staat op de geopende kaart.",
+    "routing": "Routering",
+    "routingOptions": {
+      "global": "Globale instellingen",
+      "shortest": "Kortste",
+      "secure": "Veilig",
+      "safer": "Gevaar mijden"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "wormholes": "Gekaarte wormholes",
+    "strictness": "Strengheid",
+    "strictnessHint_one": "Hoger is strenger: één kill in het afgelopen uur is {{count}} sprong omweg waard.",
+    "strictnessHint_other": "Hoger is strenger: één kill in het afgelopen uur is {{count}} sprongen omweg waard.",
+    "routingLocalHint": "Alleen deze planner routeert zo. De rest van de kaart houdt je route-instellingen; Ansiblex en je vermijdlijst blijven gelden. Gekaarte wormholes zijn de keten van deze kaart. Gevaar mijden gaat om systemen met spelerkills in het afgelopen uur heen."
   },
   "flagPresets": {
     "title": "Markeringsvoorinstellingen",

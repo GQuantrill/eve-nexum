@@ -774,7 +774,7 @@ authRouter.patch('/preferences', async (req, res) => {
   if (!req.session.userId) { res.status(401).json({ error: 'Not authenticated' }); return; }
   const { compactMode, snapToGrid, showMinimap, uniformSize, showStatics, easyConnect, connectionThickness, routeMode, uiZoom, panelOrder } = req.body as { compactMode?: boolean; snapToGrid?: boolean; showMinimap?: boolean; uniformSize?: boolean; showStatics?: boolean; easyConnect?: boolean; connectionThickness?: string; routeMode?: string; uiZoom?: number; panelOrder?: unknown };
   const VALID_THICKNESS = new Set(['thin', 'standard', 'thick', 'extra']);
-  const VALID_ROUTE_MODE = new Set(['shortest', 'secure']);
+  const VALID_ROUTE_MODE = new Set(['shortest', 'secure', 'safer']);
 
   const sets: string[] = [];
   const vals: unknown[] = [];
@@ -1009,6 +1009,11 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.heatIntensity',
   'nexum.map.placement',
   'nexum.map.placementPattern',
+  'nexum.routePlanner.routing',
+  'nexum.routePlanner.theraTurnur',
+  'nexum.routePlanner.wormholes',
+  'nexum.routePlanner.dangerWeight',
+  'nexum.route.dangerWeight',
   'nexum.map.centerOnJump',
   'nexum.map.centerOnSelect',
   'nexum.map.invertZoom',

@@ -327,6 +327,23 @@ async function kills24h(): Promise<Map<number, number>> {
   return out;
 }
 
+/** Player kills (ship + pod) per system right now, the numbers the kills
+ *  heatmap shows: CCP's last hourly snapshot, with the live feed's count
+ *  taking over for any system it has seen recently. For 'safer' routes. */
+export async function currentPvpKills(): Promise<Map<number, number>> {
+  const out = new Map<number, number>();
+  const snap = await fetchEsi();
+  if (snap) for (const [id, k] of snap.kills) {
+    const n = k.ship_kills + k.pod_kills;
+    if (n > 0) out.set(id, n);
+  }
+  for (const [id, c] of liveKillCounts(config.killFeed.heatWindowSeconds * 1_000)) {
+    const n = c.shipKills + c.podKills;
+    if (n > 0) out.set(id, n); else out.delete(id);
+  }
+  return out;
+}
+
 // Snapshot of the current ESI kills cache, used to highlight "hot" systems on
 // the map. One ESI call covers the whole cluster, already cached for 5 min by
 // fetchEsi(), so this endpoint adds no extra upstream load.

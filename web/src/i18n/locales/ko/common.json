@@ -7,6 +7,7 @@
     "showRoute": "{{mode}} 경로 표시",
     "hideRoute": "{{mode}} 경로 숨기기",
     "modeShortest": "최단",
+    "modeSafer": "위험 회피",
     "modeSecure": "안전"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "취소",
     "revokeShareFailed": "공유 링크 취소 실패",
     "routeHint": "최단: 보안 등급과 무관하게 점프 수가 가장 적은 경로. 안전: 하이섹을 우선하고, 하이섹 경로가 없을 때만 로우/널로 우회합니다.",
+    "routeSaferHint": "위험 회피: 점프 수는 최소로 하되, 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다. 엄격도는 얼마나 돌아갈지를 정합니다.",
     "routeIncludeAnsiblex": "Ansiblex 점프 게이트 포함",
     "routeAvoidEol": "수명이 다해가는 웜홀 피하기",
     "routeIncludeThera": "Thera 연결 포함",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "웜홀 체인 포함",
     "routePreference": "경로 선호",
     "routeSecure": "안전",
+    "routeSafer": "위험 회피",
     "routeShortcutNote": "웜홀, Thera, Turnur 또는 점프 게이트를 사용하는 경로는 게임 내 목적지나 경유지로 설정할 수 없습니다 — 경로의 K-스페이스 시스템을 우클릭하여 그곳으로 이동하세요.",
     "routeAvoid": "회피 성계",
     "routeAvoidAdd": "회피할 성계 추가",
@@ -2475,6 +2478,7 @@
     "sortLabel": "정렬",
     "sortAge": "웜홀 수명",
     "sortShortest": "최단 경로",
+    "sortSafer": "위험 회피",
     "sortSecure": "안전 경로",
     "inSig": "입구 시그",
     "outSig": "출구 시그",
@@ -2987,7 +2991,19 @@
     "highlight": "지도에 강조",
     "highlightOff": "강조 해제",
     "highlightHint": "열린 지도에서 이 경로의 성계와 연결을 강조하고 나머지는 흐리게 합니다.",
-    "highlightNone": "이 경로의 성계 중 열린 지도에 있는 것이 없습니다."
+    "highlightNone": "이 경로의 성계 중 열린 지도에 있는 것이 없습니다.",
+    "routing": "경로 방식",
+    "routingOptions": {
+      "global": "전역 설정",
+      "shortest": "최단",
+      "secure": "안전",
+      "safer": "위험 회피"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "wormholes": "매핑된 웜홀",
+    "strictness": "엄격도",
+    "strictnessHint_other": "높을수록 엄격합니다: 지난 1시간의 킬 1회는 {{count}}점프 돌아갈 만한 가치가 있습니다.",
+    "routingLocalHint": "이 플래너만 이 방식으로 경로를 계산합니다. 나머지 지도는 경로 설정을 그대로 사용하며, Ansiblex와 회피 목록은 계속 적용됩니다. 매핑된 웜홀은 이 지도의 체인입니다. 위험 회피는 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다."
   },
   "flagPresets": {
     "title": "플래그 프리셋",

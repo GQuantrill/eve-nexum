@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
@@ -103,7 +104,7 @@ function Row({ item, route, isOpen, onToggle, onRemove, routeMode }: RowProps) {
             aria-expanded={isOpen}
           >
             {(() => {
-              const mode = routeMode === 'secure' ? t('a0.modeSecure') : t('a0.modeShortest');
+              const mode = routeModeLabel(t, routeMode);
               return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
             })()}
           </button>

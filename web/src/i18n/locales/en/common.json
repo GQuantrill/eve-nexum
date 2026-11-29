@@ -7,6 +7,7 @@
     "showRoute": "Show {{mode}} route",
     "hideRoute": "Hide {{mode}} route",
     "modeShortest": "shortest",
+    "modeSafer": "avoid danger",
     "modeSecure": "secure"
   },
   "account": {
@@ -2146,6 +2147,7 @@
     "revoke": "Revoke",
     "revokeShareFailed": "Failed to revoke share link",
     "routeHint": "Shortest: fewest jumps regardless of security. Secure: prefer high-sec, detour through low/null only when no high-sec path is available.",
+    "routeSaferHint": "Avoid danger: fewest jumps, but steers round systems with player kills in the last hour. Strictness sets how far out of the way it goes.",
     "routeIncludeAnsiblex": "Include Ansiblex jump gates",
     "routeAvoidEol": "Avoid end-of-life holes",
     "routeIncludeThera": "Include Thera connections",
@@ -2153,6 +2155,7 @@
     "routeIncludeWormholes": "Include wormhole chain",
     "routePreference": "Route Preference",
     "routeSecure": "Secure",
+    "routeSafer": "Avoid danger",
     "routeShortcutNote": "Routes using a wormhole, Thera, Turnur, or jump gate can't be set as an in-game destination or waypoint — right-click a k-space system in the route to set one to it instead.",
     "routeAvoid": "Avoid systems",
     "routeAvoidAdd": "Add a system to avoid",
@@ -2477,6 +2480,7 @@
     "sortLabel": "Sort",
     "sortAge": "Wormhole Lifetime",
     "sortShortest": "Shortest route",
+    "sortSafer": "Avoid danger",
     "sortSecure": "Secure route",
     "inSig": "inSig",
     "outSig": "outSig",
@@ -2991,7 +2995,20 @@
     "highlight": "Highlight on map",
     "highlightOff": "Stop highlighting",
     "highlightHint": "Light up this route's systems and links on the open map, and dim the rest.",
-    "highlightNone": "None of this route's systems are on the open map."
+    "highlightNone": "None of this route's systems are on the open map.",
+    "routing": "Routing",
+    "routingOptions": {
+      "global": "Global settings",
+      "shortest": "Shortest",
+      "secure": "Secure",
+      "safer": "Avoid danger"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "wormholes": "Mapped wormholes",
+    "strictness": "Strictness",
+    "strictnessHint_one": "Higher is stricter: one kill in the last hour is worth going {{count}} jump out of the way to avoid.",
+    "strictnessHint_other": "Higher is stricter: one kill in the last hour is worth going {{count}} jumps out of the way to avoid.",
+    "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; Ansiblex and your avoid list still apply. Mapped wormholes are this map's chain. Avoid danger steers round systems with player kills in the last hour."
   },
   "flagPresets": {
     "title": "Flag presets",

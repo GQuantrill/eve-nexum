@@ -89,10 +89,10 @@ export function respawnedDocked(shipKnown: boolean, dockedBefore: boolean, docke
 
 // Snap-grid size — must match MapCanvas's snapGrid ([20,20]) and mapStore's GRID.
 const GRID = 20;
-// Auto-placed systems always sit a consistent 3 grid squares clear of the
+// Auto-placed systems always sit a consistent 4 grid squares clear of the
 // system they're placed next to — rather than a node-width-dependent gap that
 // drifted as the uniform-size max grew.
-export const PLACEMENT_GAP = 3 * GRID;
+export const PLACEMENT_GAP = 4 * GRID;
 const ceilToGrid  = (n: number) => Math.ceil(n / GRID) * GRID;
 const roundToGrid = (n: number) => Math.round(n / GRID) * GRID;
 

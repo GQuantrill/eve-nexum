@@ -81,7 +81,7 @@ const nodeSizes = new Map<string, { w: number; h: number; countHeight: boolean }
 const GRID = 20;
 const snapUpToGrid = (n: number) => (n > 0 ? Math.ceil(n / GRID) * GRID : 0);
 const roundToGrid  = (n: number) => Math.round(n / GRID) * GRID;
-const PLACEMENT_GAP = 3 * GRID; // keep in sync with useLocationTracking
+const PLACEMENT_GAP = 4 * GRID; // keep in sync with useLocationTracking
 
 // One-shot post-measure placement fixes. A node auto-placed *above* or *left*
 // of its source can overlap it once it renders taller/wider than the placement
@@ -266,7 +266,7 @@ interface MapStore {
   uniformSize: boolean;
   showStatics: boolean;
   connectionThickness: 'thin' | 'standard' | 'thick' | 'extra';
-  routeMode: 'shortest' | 'secure';
+  routeMode: 'shortest' | 'secure' | 'safer';
   uiZoom: number;
   trackJumps: boolean;
   // Largest natural node dimensions seen so far — used as the min-width /
@@ -330,7 +330,7 @@ interface MapStore {
   setUniformSize: (v: boolean) => void;
   setShowStatics: (v: boolean) => void;
   setConnectionThickness: (v: 'thin' | 'standard' | 'thick' | 'extra') => void;
-  setRouteMode: (v: 'shortest' | 'secure') => void;
+  setRouteMode: (v: 'shortest' | 'secure' | 'safer') => void;
   setUiZoom: (v: number) => void;
   setTrackJumps: (v: boolean) => void;
   setEasyConnect: (v: boolean) => void;
@@ -788,8 +788,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
       ];
       const VALID_THICK = new Set(['thin', 'standard', 'thick', 'extra']);
       const safeThickness = (VALID_THICK.has(connectionThickness) ? connectionThickness : 'standard') as 'thin' | 'standard' | 'thick' | 'extra';
-      const VALID_ROUTE = new Set(['shortest', 'secure']);
-      const safeRouteMode = (VALID_ROUTE.has(routeMode) ? routeMode : 'shortest') as 'shortest' | 'secure';
+      const VALID_ROUTE = new Set(['shortest', 'secure', 'safer']);
+      const safeRouteMode = (VALID_ROUTE.has(routeMode) ? routeMode : 'shortest') as 'shortest' | 'secure' | 'safer';
       const safeZoom = Number.isFinite(uiZoom) ? Math.min(1.5, Math.max(0.8, uiZoom)) : 1;
       set({ compactMode, snapToGrid, showMinimap, uniformSize, showStatics, easyConnect, connectionThickness: safeThickness, routeMode: safeRouteMode, uiZoom: safeZoom, panelOrder: merged });
     },

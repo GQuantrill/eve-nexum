@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { useSearchKeys } from '../../hooks/useSearchKeys';
 import { useEsiSearch, systemResultLabel } from '../../hooks/useEsiSearch';
-import { useRoute } from '../../hooks/useRoute';
+import { useRoute, cleanDangerWeight, DANGER_WEIGHT_DEFAULT, type LocalRouting, type LocalRouteMode } from '../../hooks/useRoute';
+import { useUserSetting } from '../../hooks/useUserSetting';
+import { Select } from './Select';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
 import { useMapStore } from '../../store/mapStore';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
@@ -185,6 +188,15 @@ function SystemSearchField({ label, value, onPick, extra }: {
   );
 }
 
+const ROUTING_KEY = 'nexum.routePlanner.routing';
+const THERA_TURNUR_KEY = 'nexum.routePlanner.theraTurnur';
+const WORMHOLES_KEY = 'nexum.routePlanner.wormholes';
+// Avoid danger's strictness, the planner's own (the global one is in Settings).
+const DANGER_WEIGHT_KEY = 'nexum.routePlanner.dangerWeight';
+const ROUTINGS = ['global', 'shortest', 'secure', 'safer'] as const;
+type Routing = (typeof ROUTINGS)[number];
+const isRouting = (v: unknown): v is Routing => (ROUTINGS as readonly unknown[]).includes(v);
+
 export function RoutePlannerPane() {
   const { t } = useTranslation();
   const origin = useRouteOrigin();
@@ -213,12 +225,22 @@ export function RoutePlannerPane() {
     : (origin.systemId != null ? { id: origin.systemId, name: origin.name ?? String(origin.systemId) } : null);
   const followingPilot = fromOverride === undefined && origin.systemId != null;
 
-  // Same source the other route panes read -- the store, not a settings key.
-  const routeMode = useMapStore((s) => s.routeMode);
+  // The planner's own routing: 'global' follows the route settings every
+  // other pane uses; anything else applies here only, for trying a route a
+  // few ways without changing how the rest of the map routes.
+  const globalMode = useMapStore((s) => s.routeMode);
+  const [routingRaw, setRouting] = useUserSetting<string>(ROUTING_KEY, 'global');
+  const [theraTurnur, setTheraTurnur] = useUserSetting<boolean>(THERA_TURNUR_KEY, false);
+  const [wormholes, setWormholes] = useUserSetting<boolean>(WORMHOLES_KEY, false);
+  const [dangerRaw, setDangerWeight] = useUserSetting<number>(DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
+  const dangerWeight = cleanDangerWeight(dangerRaw);
+  const routing: Routing = isRouting(routingRaw) ? routingRaw : 'global';
+  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes, dangerWeight };
+  const routeMode: LocalRouteMode = local?.mode ?? globalMode;
 
   // Only ask for a route once both ends are known and distinct.
   const targets = from && to && from.id !== to.id ? [to.id] : [];
-  const routes = useRoute(from?.id ?? null, targets);
+  const routes = useRoute(from?.id ?? null, targets, 'active', { local });
   const route = to ? routes[String(to.id)] : undefined;
 
   // Set Route: the autopilot goes to From first, then To. EVE's waypoint list
@@ -332,6 +354,40 @@ export function RoutePlannerPane() {
 
       <SystemSearchField label={t('routePlanner.to')} value={to} onPick={setTo} />
 
+      <div className="route-planner__routing">
+        <span className="route-planner__label">{t('routePlanner.routing')}</span>
+        <Select
+          value={routing}
+          onChange={(v) => setRouting(v)}
+          ariaLabel={t('routePlanner.routing')}
+          options={ROUTINGS.map((r) => ({ value: r, label: t(`routePlanner.routingOptions.${r}`) }))}
+        />
+        {local && (
+          <label className="route-planner__check">
+            <input type="checkbox" checked={!!theraTurnur} onChange={(e) => setTheraTurnur(e.target.checked)} />
+            {t('routePlanner.theraTurnur')}
+          </label>
+        )}
+        {local && (
+          <label className="route-planner__check">
+            <input type="checkbox" checked={!!wormholes} onChange={(e) => setWormholes(e.target.checked)} />
+            {t('routePlanner.wormholes')}
+          </label>
+        )}
+      </div>
+      {routing === 'safer' && (
+        <label className="route-planner__strictness" data-tooltip={t('routePlanner.strictnessHint', { count: dangerWeight })}>
+          <span className="route-planner__label">{t('routePlanner.strictness')}</span>
+          <input
+            type="range" min={1} max={10} step={1} value={dangerWeight}
+            onChange={(e) => setDangerWeight(Number(e.target.value))}
+            aria-label={t('routePlanner.strictness')}
+          />
+          <span className="route-planner__strictness-value">{dangerWeight}</span>
+        </label>
+      )}
+      {local && <div className="scout-pane__note">{t('routePlanner.routingLocalHint')}</div>}
+
       {followingPilot && from && (
         <div className="scout-pane__note scout-pane__note--lastknown">
           {origin.fromLastKnown
@@ -352,7 +408,7 @@ export function RoutePlannerPane() {
           <div className="route-planner__jumps">
             {jumpsLabel(t, route.jumps)}
             <span className="route-planner__mode">
-              {t(routeMode === 'secure' ? 'a0.modeSecure' : 'a0.modeShortest')}
+              {routeMode === 'safer' ? t('routePlanner.routingOptions.safer') : routeModeLabel(t, routeMode)}
             </span>
           </div>
           <RouteSquares route={route} />

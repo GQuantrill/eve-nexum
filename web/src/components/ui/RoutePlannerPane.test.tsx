@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 // these cases are about the pane's own behaviour: what it asks for and what it
 // renders back.
 const useRoute = vi.hoisted(() => vi.fn());
-vi.mock('../../hooks/useRoute', () => ({ useRoute }));
+vi.mock('../../hooks/useRoute', () => ({ useRoute, cleanDangerWeight: (v: unknown) => (typeof v === 'number' ? v : 4), DANGER_WEIGHT_DEFAULT: 4 }));
 
 const useRouteOrigin = vi.hoisted(() => vi.fn());
 vi.mock('../../hooks/useRouteOrigin', () => ({ useRouteOrigin }));
@@ -89,7 +89,7 @@ describe('RoutePlannerPane', () => {
     fireEvent.click(await screen.findByText('Staging'));
 
     // Routed by the real system, shown by the alias with the real name beside it.
-    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id]));
+    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id], 'active', { local: undefined }));
     expect(screen.getByText('Staging', { selector: 'strong' })).toBeTruthy();
     expect(container.querySelector('.route-planner__real-name')?.textContent).toBe('Amarr');
   });
@@ -109,7 +109,7 @@ describe('RoutePlannerPane', () => {
     render(<RoutePlannerPane />);
     await waitFor(() => expect(screen.getByText('routePlanner.pickBoth')).toBeTruthy());
     // An empty target list is what stops useRoute hitting /api/route.
-    expect(useRoute).toHaveBeenCalledWith(null, []);
+    expect(useRoute).toHaveBeenCalledWith(null, [], 'active', { local: undefined });
   });
 
   it('starts from the pilot location without making them pick it', async () => {
@@ -117,7 +117,7 @@ describe('RoutePlannerPane', () => {
     render(<RoutePlannerPane />);
     await waitFor(() => expect(screen.getByText('Jita')).toBeTruthy());
     // Origin known, destination not: still no route request.
-    expect(useRoute).toHaveBeenCalledWith(JITA.id, []);
+    expect(useRoute).toHaveBeenCalledWith(JITA.id, [], 'active', { local: undefined });
   });
 
   it('routes once a destination is picked, and renders the jumps and the path', async () => {
@@ -135,7 +135,7 @@ describe('RoutePlannerPane', () => {
     const option = await screen.findByText('Amarr');
     fireEvent.click(option);
 
-    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id]));
+    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id], 'active', { local: undefined }));
     expect(screen.getByText(/units\.jumps.*45/)).toBeTruthy();
     expect(screen.getByTestId('squares').textContent).toBe('2');
   });
@@ -148,7 +148,7 @@ describe('RoutePlannerPane', () => {
     fireEvent.click(await screen.findByText('Jita', { selector: '.search-results__item' }));
 
     await waitFor(() => expect(screen.getByText('routePlanner.sameSystem')).toBeTruthy());
-    expect(useRoute).toHaveBeenLastCalledWith(JITA.id, []);
+    expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [], 'active', { local: undefined });
   });
 
   it('reports no route when the engine omits the target', async () => {
@@ -171,7 +171,7 @@ describe('RoutePlannerPane', () => {
 
     const chip = await screen.findByText('Trade run');
     fireEvent.click(chip);
-    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id]));
+    await waitFor(() => expect(useRoute).toHaveBeenLastCalledWith(JITA.id, [AMARR.id], 'active', { local: undefined }));
   });
 
   it('saves the current pair under the typed name', async () => {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent, Modifier } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from '@dnd-kit/sortable';
@@ -361,7 +362,7 @@ export function UsefulSystemsPane() {
                         <button type="button" className="sys-btn scout-row__btn"
                           onClick={() => setOpen(isOpen ? null : rowKey)} aria-expanded={isOpen}>
                           {(() => {
-                            const mode = routeMode === 'secure' ? t('a0.modeSecure') : t('a0.modeShortest');
+                            const mode = routeModeLabel(t, routeMode);
                             return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
                           })()}
                         </button>
