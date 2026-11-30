@@ -28,6 +28,8 @@ export const MAX_LOCAL_NAMES = 3_000;
 // A full 5,000-line scan is ~200 KB; this leaves room without letting one
 // anonymous request park megabytes for a day.
 export const MAX_PASTE_CHARS = 400_000;
+/** Longer than any distance EVE prints ("1,234,567,890 km"). */
+const MAX_DISTANCE_CHARS = 40;
 
 /** Things this close count as on grid. Grids vary, but 10,000 km covers the
  *  usual one with room to spare and is what pilots expect to see split out. */
@@ -53,10 +55,16 @@ export interface DscanRow {
  * exactly three digits is a thousands separator, anything else is the decimal.
  */
 export function parseDistanceKm(raw: string): number | null {
+  // Number and unit are matched apart: one pattern for both (a lazy run
+  // that can take spaces, then \s*) backtracked quadratically, and a 400K-char
+  // run of spaces held the server for minutes. A real distance is short.
   const s = raw.trim();
-  const m = /^([\d.,'\s  ]+?)\s*(m|km|au)$/i.exec(s);
-  if (!m) return null;
-  let num = m[1].replace(/[\s  ']/g, '');
+  if (s.length > MAX_DISTANCE_CHARS) return null;
+  const u = /(?:m|km|au)$/i.exec(s);
+  if (!u) return null;
+  const numPart = s.slice(0, u.index).trimEnd();
+  if (!/^[\d.,'\s  ]+$/.test(numPart)) return null;
+  let num = numPart.replace(/[\s  ']/g, '');
   const last = Math.max(num.lastIndexOf(','), num.lastIndexOf('.'));
   if (last >= 0) {
     const intPart = num.slice(0, last).replace(/[.,]/g, '');
@@ -65,7 +73,7 @@ export function parseDistanceKm(raw: string): number | null {
   }
   const v = Number(num);
   if (!Number.isFinite(v)) return null;
-  const unit = m[2].toLowerCase();
+  const unit = u[0].toLowerCase();
   return unit === 'm' ? v / 1000 : unit === 'au' ? v * AU_KM : v;
 }
 
@@ -103,7 +111,7 @@ export type ParsedPaste =
  * that isn't one means it wasn't a local paste.
  */
 export function parsePaste(text: string): ParsedPaste {
-  const lines = text.split(/\r?\n/).map((l) => l.replace(/\s+$/, '')).filter((l) => l.trim() !== '');
+  const lines = text.split(/\r?\n/).map((l) => l.trimEnd()).filter((l) => l !== '');
   if (lines.length === 0) return { kind: 'error', error: 'empty' };
 
   const rows: DscanRow[] = [];
