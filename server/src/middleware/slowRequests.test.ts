@@ -13,6 +13,7 @@ function app() {
   a.use(slowRequests);
   a.get('/api/maps/:id', (_req, res) => { clock.advance(); res.json({ ok: true }); });
   a.get('/api/share/:token', (_req, res) => { clock.advance(); res.json({ ok: true }); });
+  a.get('/api/usage/:token', (_req, res) => { clock.advance(); res.json({ ok: true }); });
   a.get('/api/maps/:id/events', (_req, res) => { clock.advance(); res.json({ ok: true }); });
   return a;
 }
@@ -43,7 +44,9 @@ describe('slowRequests', () => {
     elapsed = 5_000;
     await request(app()).get('/api/maps/abc?code=SECRET').expect(200);
     await request(app()).get('/api/share/tok3n-SECRET').expect(200);
+    await request(app()).get('/api/usage/us4ge-SECRET').expect(200);
     expect(logged()).not.toContain('SECRET');
+    expect(logged()).toContain('/api/usage/:token');
     expect(logged()).toContain('/api/share/:token');
   });
 

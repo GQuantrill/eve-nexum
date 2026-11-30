@@ -8,9 +8,12 @@ const log = createLogger('slow');
 const SLOW_MS = 3_000;
 
 // Path only: the query string can carry an SSO code or state, and a share
-// link's token is the whole credential, so neither is written to the log.
+// link's or usage report's token is the whole credential, so none of them
+// is written to the log.
 function logPath(req: Request): string {
-  return req.originalUrl.split('?')[0].replace(/^\/api\/share\/[^/]+/, '/api/share/:token');
+  return req.originalUrl.split('?')[0]
+    .replace(/^\/api\/share\/[^/]+/, '/api/share/:token')
+    .replace(/^\/api\/usage\/[^/]+/, '/api/usage/:token');
 }
 
 /**
