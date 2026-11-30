@@ -809,6 +809,12 @@ export async function migrate() {
     CREATE UNIQUE INDEX IF NOT EXISTS uq_map_systems_eve_system
       ON map_systems (map_id, eve_system_id)
       WHERE eve_system_id IS NOT NULL;
+    -- By EVE system alone, for lookups across every map: the kill feed's
+    -- webhook check runs one per kill, and the cross-map sync per jump.
+    -- (map_id, eve_system_id) can't serve a query without the map_id.
+    CREATE INDEX IF NOT EXISTS idx_map_systems_eve_system
+      ON map_systems (eve_system_id)
+      WHERE eve_system_id IS NOT NULL;
     CREATE INDEX IF NOT EXISTS idx_map_connections_map   ON map_connections (map_id);
     -- FK referencing columns on map_connections. Postgres does NOT auto-index a
     -- referencing side, so without these every map_signatures DELETE (the wh /

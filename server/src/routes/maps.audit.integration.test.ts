@@ -16,6 +16,8 @@ import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationD
 import { db } from '../db.js';
 import { mapsRouter } from './maps.js';
 import { pruneMapAudit, writeMapAudit } from '../services/mapAudit.js';
+import { subscribeMap } from '../services/mapEvents.js';
+import type { Response } from 'express';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -61,6 +63,27 @@ describe.skipIf(!dbReady)('map audit log (integration — real SQL)', () => {
     await truncateAll();
     state.over = { corpMode: true, corpIds: [1000], allianceMode: false, corpMapShared: false };
     owner = await mkUser(900);
+  });
+
+  it('checks system edits and only sends viewers the fields it accepted', async () => {
+    // The raw body used to go to every viewer: any keys, any size.
+    const mapId = await seedMap(owner.id);
+    const app = appFor(owner);
+    const a = randomUUID();
+    await request(app).post(`/api/maps/${mapId}/systems`).send({ id: a, name: 'Alpha', systemClass: 'C2', position: { x: 0, y: 0 } }).expect(201);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ notes: 'x'.repeat(20_001) }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ notes: { $gt: 1 } }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ status: 'pwned' }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ position: { x: 'NaN' } }).expect(400);
+
+    const seen: string[] = [];
+    const off = subscribeMap(mapId, { write: (s: string) => { seen.push(s); return true; } } as unknown as Response);
+    try {
+      await request(app).patch(`/api/maps/${mapId}/systems/${a}`)
+        .send({ notes: 'ok', junk: 'y'.repeat(1000), alias: '  Home  ' }).expect(200);
+    } finally { off(); }
+    const ev = JSON.parse(seen.join('').replace(/^data: /, '').trim());
+    expect(ev.updates).toEqual({ notes: 'ok', alias: 'Home' });
   });
 
   it('records system and connection changes with who made them, but not node drags', async () => {

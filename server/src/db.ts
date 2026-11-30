@@ -14,4 +14,8 @@ export const db = new Pool({
   idleTimeoutMillis:       30_000,
   connectionTimeoutMillis: 5_000,
   statement_timeout:       15_000,
+  // A transaction left open (the server stalled between its queries) holds
+  // its row locks until it ends; Postgres ends it after this. The 2026-11-29
+  // freeze left a paste's transaction open for 37 minutes, blocking a deploy.
+  idle_in_transaction_session_timeout: 60_000,
 });

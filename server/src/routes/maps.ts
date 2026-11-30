@@ -3277,6 +3277,37 @@ mapsRouter.delete('/:mapId/systems/:systemId/signatures/:sigId/chain-number', as
   res.status(cleared ? 200 : 409).json({ ok: cleared });
 });
 
+// Custom labels: '<kind>:<color>:<value>', kind t|i, color '#RRGGBB' or empty;
+// legacy '<kind>:<value>' without a colour still accepted.
+const CUSTOM_LABEL_PATTERNS = [
+  /^t:(#[0-9a-fA-F]{6})?:.{1,40}$/,
+  /^i:(#[0-9a-fA-F]{6})?:[A-Za-z0-9]{1,40}$/,
+  /^t:.{1,40}$/,
+  /^i:[A-Za-z0-9]{1,40}$/,
+];
+const SYSTEM_STATUSES = new Set(['unknown', 'visited', 'cleared']);
+const MAX_SYSTEM_NOTES = 20_000; // as a backup import allows
+// Accepted keys outside the plain column map, sent on to viewers when present.
+const SYSTEM_UPDATE_EXTRA_KEYS = ['keep', 'intel', 'tag', 'alias', 'labels', 'customLabels', 'chainLabel', 'position'];
+
+/** The first plain system field that is the wrong type or too big, if any. */
+export function invalidSystemField(u: Record<string, unknown>): string | null {
+  const str = (v: unknown, max: number, nullable = false) =>
+    (nullable && v === null) || (typeof v === 'string' && v.length <= max);
+  if ('name' in u && !str(u.name, 64)) return 'name';
+  if ('systemClass' in u && !str(u.systemClass, 16)) return 'systemClass';
+  if ('effect' in u && !str(u.effect, 64, true)) return 'effect';
+  if ('regionName' in u && !str(u.regionName, 64, true)) return 'regionName';
+  if ('npcType' in u && !str(u.npcType, 64, true)) return 'npcType';
+  if ('notes' in u && !str(u.notes, MAX_SYSTEM_NOTES, true)) return 'notes';
+  if ('status' in u && !(typeof u.status === 'string' && SYSTEM_STATUSES.has(u.status))) return 'status';
+  if ('isHome' in u && typeof u.isHome !== 'boolean') return 'isHome';
+  if ('locked' in u && typeof u.locked !== 'boolean') return 'locked';
+  if ('statics' in u && !(Array.isArray(u.statics) && u.statics.length <= 6
+      && u.statics.every((x) => typeof x === 'string' && x.length <= 8))) return 'statics';
+  return null;
+}
+
 mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
   const { mapId, systemId } = req.params;
   const updates = { ...(req.body as Record<string, unknown>) };
@@ -3296,6 +3327,11 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
       delete updates.statics;
     }
   }
+
+  // Check each plain column's type and size. These are written to the row and
+  // sent on to every viewer of the map, so nothing unchecked gets through.
+  const bad = invalidSystemField(updates);
+  if (bad) { res.status(400).json({ error: `invalid ${bad}` }); return; }
 
   // map camelCase → snake_case for the DB columns we accept
   const colMap: Record<string, string> = {
@@ -3356,6 +3392,7 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
     const clean = typeof v === 'string' ? v.trim().slice(0, 32) : '';
     sets.push(`alias = $${vals.length + 1}`);
     vals.push(clean || null);
+    updates.alias = clean || null;
   }
 
   // Predefined labels — applied as coloured pills above the node. A subset of
@@ -3368,6 +3405,7 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
     }
     sets.push(`labels = $${vals.length + 1}`);
     vals.push([...new Set(v as string[])]);
+    updates.labels = [...new Set(v as string[])];
   }
 
   // Custom labels — up to 3 entries, each '<kind>:<color>:<value>' where kind
@@ -3375,14 +3413,7 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
   // Phosphor icon name. Legacy '<kind>:<value>' (no colour) still accepted.
   if ('customLabels' in updates) {
     const v = updates.customLabels;
-    const COLOR = '(#[0-9a-fA-F]{6})?';
-    const valid = (s: unknown) =>
-      typeof s === 'string' && (
-        new RegExp(`^t:${COLOR}:.{1,40}$`).test(s) ||
-        new RegExp(`^i:${COLOR}:[A-Za-z0-9]{1,40}$`).test(s) ||
-        /^t:.{1,40}$/.test(s) ||              // legacy text
-        /^i:[A-Za-z0-9]{1,40}$/.test(s)       // legacy icon
-      );
+    const valid = (s: unknown) => typeof s === 'string' && CUSTOM_LABEL_PATTERNS.some((re) => re.test(s));
     if (!Array.isArray(v) || v.length > 3 || v.some((x) => !valid(x))) {
       res.status(400).json({ error: 'invalid customLabels' }); return;
     }
@@ -3405,9 +3436,12 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
 
   // handle position separately
   if (updates.position && typeof updates.position === 'object') {
-    const pos = updates.position as { x?: number; y?: number };
+    const pos = updates.position as { x?: unknown; y?: unknown };
+    const ok = (v: unknown) => v === undefined || (typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6);
+    if (!ok(pos.x) || !ok(pos.y)) { res.status(400).json({ error: 'invalid position' }); return; }
     if (pos.x !== undefined) { sets.push(`position_x = $${vals.length + 1}`); vals.push(pos.x); }
     if (pos.y !== undefined) { sets.push(`position_y = $${vals.length + 1}`); vals.push(pos.y); }
+    updates.position = { ...(pos.x !== undefined ? { x: pos.x } : {}), ...(pos.y !== undefined ? { y: pos.y } : {}) };
   }
 
   if (!sets.length) { res.status(400).json({ error: 'Nothing to update' }); return; }
@@ -3443,7 +3477,10 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
     [...vals, systemId, mapId],
   );
   await touchMap(mapId);
-  publishToMap(mapId, { type: 'system.update', actor: req.get('x-client-id') ?? null, id: systemId, updates });
+  // Only what was accepted goes out; the request body can carry anything.
+  const sent: Record<string, unknown> = {};
+  for (const k of [...Object.keys(colMap), ...SYSTEM_UPDATE_EXTRA_KEYS]) if (k in updates) sent[k] = updates[k];
+  publishToMap(mapId, { type: 'system.update', actor: req.get('x-client-id') ?? null, id: systemId, updates: sent });
   // Renumbered by hand: the numbers beneath it move with it (7 to 3 takes 71
   // to 31). Cleared: they go.
   if ('chainLabel' in updates && updated.length && oldChain && oldChain !== updates.chainLabel) {
@@ -3461,7 +3498,7 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
     publishToMap(mapId, { type: 'sig.changed', actor: null, systemId });
   }
   // Moving a node isn't a change worth auditing; anything else on the row is.
-  const changed = Object.keys(updates).filter((k) => k !== 'position');
+  const changed = Object.keys(sent).filter((k) => k !== 'position');
   if (updated.length && changed.length) {
     recordMapAudit(req, mapId, { action: 'system.update', targetId: systemId, subject: systemLabel(updated[0]), details: { fields: changed } });
   }
