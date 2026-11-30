@@ -21,6 +21,7 @@ import { resolveOwnerId } from '../utils/owner.js';
 import { mapCapFor, countPersonalMaps, mapAllowanceFor } from '../services/mapAllowance.js';
 import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS } from '../services/mapBackup.js';
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
+import { untangleLayout, MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
 import {
   assignChainNumber, reserveChainNumbers, clearChainReservation, dropStaleReservations, dropOrphanedChainNumbers,
   chainLabelCheck, moveChainNumbers, clearReservationsFor,
@@ -3976,166 +3977,11 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
     const sysRows = sysQ.rows;
     if (sysRows.length < 2) { res.json({ ok: true, repositioned: 0 }); return; }
 
-    const K      = 300;             // ideal edge length driving the force sim
-    const CUTOFF = 1200;            // ignore repulsion beyond this — keeps the map compact
-    const TARGET = 280;             // final edge length after normalisation
-    const BOX_W  = 245, BOX_H = 160; // nominal node footprint for de-overlap
-    const GAP    = 400;             // padding between packed components
-    const MARGIN = 120;
-    type Pt = { id: string; x: number; y: number };
-
-    const deOverlap = (nodes: Pt[], fixed?: Set<string>) => {
-      for (let iter = 0; iter < 400; iter++) {
-        let moved = false;
-        for (let a = 0; a < nodes.length; a++) {
-          for (let b = a + 1; b < nodes.length; b++) {
-            const dx = nodes[b].x - nodes[a].x;
-            const dy = nodes[b].y - nodes[a].y;
-            const ox = BOX_W - Math.abs(dx);
-            const oy = BOX_H - Math.abs(dy);
-            if (ox <= 0 || oy <= 0) continue;
-            const fa = fixed?.has(nodes[a].id) ?? false;
-            const fb = fixed?.has(nodes[b].id) ?? false;
-            if (fa && fb) continue;
-            const sa = fa ? 0 : (fb ? 1 : 0.5);
-            const sb = fb ? 0 : (fa ? 1 : 0.5);
-            if (ox < oy) {
-              const push = ox * (dx < 0 ? -1 : 1);
-              nodes[a].x -= push * sa; nodes[b].x += push * sb;
-            } else {
-              const push = oy * (dy < 0 ? -1 : 1);
-              nodes[a].y -= push * sa; nodes[b].y += push * sb;
-            }
-            moved = true;
-          }
-        }
-        if (!moved) break;
-      }
-    };
-
-    // Locked systems are excluded from the untangle (kept at their pinned spot)
-    // but act as fixed obstacles in the final de-overlap.
-    const lockedPos = new Map<string, Pt>();
-    for (const r of sysRows) if (r.locked && r.curX != null && r.curY != null) lockedPos.set(r.id, { id: r.id, x: r.curX, y: r.curY });
-    const movableIds = sysRows.filter((r) => !r.locked).map((r) => r.id);
-    const movableSet = new Set(movableIds);
-
-    // Adjacency over movable systems only.
-    const adj = new Map<string, string[]>();
-    for (const id of movableIds) adj.set(id, []);
-    for (const c of connQ.rows) {
-      if (movableSet.has(c.sourceId) && movableSet.has(c.targetId)) {
-        adj.get(c.sourceId)!.push(c.targetId);
-        adj.get(c.targetId)!.push(c.sourceId);
-      }
+    if (sysRows.length > MAX_UNTANGLE_SYSTEMS) {
+      res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS });
+      return;
     }
-
-    // Connected components via union-find.
-    const parent = new Map<string, string>(movableIds.map((id) => [id, id]));
-    const find = (x: string): string => {
-      let r = x;
-      while (parent.get(r) !== r) r = parent.get(r)!;
-      while (parent.get(x) !== r) { const n = parent.get(x)!; parent.set(x, r); x = n; }
-      return r;
-    };
-    for (const id of movableIds) for (const nb of adj.get(id)!) if (id < nb) parent.set(find(id), find(nb));
-    const groups = new Map<string, string[]>();
-    for (const id of movableIds) { const r = find(id); const g = groups.get(r); if (g) g.push(id); else groups.set(r, [id]); }
-
-    // Force-directed (Fruchterman-Reingold) layout of one component: repulsion
-    // spreads all systems apart, edge springs pull neighbours to ~one hop, then
-    // normalise so the median edge length is TARGET, de-overlap, and translate to
-    // a (0,0) origin. Returns positions + block size for packing.
-    const layoutComponent = (ids: string[]): { pos: Pt[]; w: number; h: number } => {
-      const N = ids.length;
-      const idx = new Map(ids.map((id, i) => [id, i]));
-      const GA = Math.PI * (3 - Math.sqrt(5)); // golden-angle spiral seed (deterministic)
-      const P: (Pt & { dx: number; dy: number })[] = ids.map((id, i) => {
-        const r = K * 0.6 * Math.sqrt(i + 1);
-        return { id, x: Math.cos(i * GA) * r, y: Math.sin(i * GA) * r, dx: 0, dy: 0 };
-      });
-      if (N > 1) {
-        let temp = K * 1.6;
-        for (let it = 0; it < 700; it++) {
-          for (const p of P) { p.dx = 0; p.dy = 0; }
-          for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
-            const dx = P[a].x - P[b].x, dy = P[a].y - P[b].y, d = Math.hypot(dx, dy) || 0.01;
-            if (d > CUTOFF) continue; // distant nodes don't repel — stops the layout ballooning
-            const f = (K * K) / d, ux = dx / d, uy = dy / d;
-            P[a].dx += ux * f; P[a].dy += uy * f; P[b].dx -= ux * f; P[b].dy -= uy * f;
-          }
-          for (const id of ids) for (const nb of adj.get(id)!) if (id < nb) {
-            const A = P[idx.get(id)!], B = P[idx.get(nb)!];
-            const dx = A.x - B.x, dy = A.y - B.y, d = Math.hypot(dx, dy) || 0.01;
-            const f = (d * d) / K, ux = dx / d, uy = dy / d;
-            A.dx -= ux * f; A.dy -= uy * f; B.dx += ux * f; B.dy += uy * f;
-          }
-          for (const p of P) { p.dx += -p.x * 0.015; p.dy += -p.y * 0.015; } // mild centring gravity
-          for (const p of P) { const d = Math.hypot(p.dx, p.dy) || 0.01; p.x += (p.dx / d) * Math.min(d, temp); p.y += (p.dy / d) * Math.min(d, temp); }
-          temp *= 0.992;
-        }
-        // Normalise so the median edge length is TARGET (uniform scale preserves
-        // the crossing count and the shape).
-        const el: number[] = [];
-        for (const id of ids) for (const nb of adj.get(id)!) if (id < nb) {
-          const A = P[idx.get(id)!], B = P[idx.get(nb)!];
-          el.push(Math.hypot(A.x - B.x, A.y - B.y));
-        }
-        el.sort((a, b) => a - b);
-        const med = el.length ? el[el.length >> 1] : TARGET;
-        const s = med > 0 ? TARGET / med : 1;
-        for (const p of P) { p.x *= s; p.y *= s; }
-      }
-      // Orthogonalisation: nudge each edge's endpoints toward a shared axis so
-      // most links become horizontal/vertical (the aligned "hand-arranged" look)
-      // while staying compact. A soft pass aligns everything it can; the second
-      // "crisp" pass only snaps edges already near an axis, leaving genuine
-      // diagonal cross-links alone (forcing those just reintroduces stretch).
-      const orthoPass = (iters: number, damp: number, onlyNear: boolean) => {
-        for (let it = 0; it < iters; it++) {
-          const mvx = new Float64Array(N), mvy = new Float64Array(N), mvn = new Int32Array(N);
-          for (const id of ids) for (const nb of adj.get(id)!) if (id < nb) {
-            const A = P[idx.get(id)!], B = P[idx.get(nb)!];
-            const dx = B.x - A.x, dy = B.y - A.y;
-            if (onlyNear) {
-              const ang = (Math.atan2(Math.abs(dy), Math.abs(dx)) * 180) / Math.PI;
-              if (ang >= 25 && ang <= 65) continue; // leave genuine diagonals
-            }
-            const iu = idx.get(id)!, iv = idx.get(nb)!;
-            if (Math.abs(dx) >= Math.abs(dy)) { const mY = (A.y + B.y) / 2; mvy[iu] += mY - A.y; mvn[iu]++; mvy[iv] += mY - B.y; mvn[iv]++; }
-            else { const mX = (A.x + B.x) / 2; mvx[iu] += mX - A.x; mvn[iu]++; mvx[iv] += mX - B.x; mvn[iv]++; }
-          }
-          for (let i = 0; i < N; i++) if (mvn[i]) { P[i].x += (damp * mvx[i]) / mvn[i]; P[i].y += (damp * mvy[i]) / mvn[i]; }
-          deOverlap(P);
-        }
-      };
-      if (N > 2) { orthoPass(400, 0.8, false); orthoPass(150, 0.9, true); }
-      deOverlap(P);
-      const nx = Math.min(...P.map((p) => p.x)), ny = Math.min(...P.map((p) => p.y));
-      const pos = P.map((p) => ({ id: p.id, x: Math.round(p.x - nx), y: Math.round(p.y - ny) }));
-      const w = Math.max(...P.map((p) => p.x)) - nx + BOX_W;
-      const h = Math.max(...P.map((p) => p.y)) - ny + BOX_H;
-      return { pos, w, h };
-    };
-
-    const blobs = [...groups.values()].map(layoutComponent);
-
-    // Shelf-pack the components into a compact ~square.
-    blobs.sort((a, b) => b.h - a.h);
-    const targetW = Math.max(BOX_W, Math.sqrt(blobs.reduce((s, b) => s + b.w * b.h, 0)) * 1.4);
-    const placed = new Map<string, Pt>();
-    let cx = 0, cy = 0, rowH = 0;
-    for (const bl of blobs) {
-      if (cx > 0 && cx + bl.w > targetW) { cx = 0; cy += rowH + GAP; rowH = 0; }
-      for (const p of bl.pos) placed.set(p.id, { id: p.id, x: p.x + cx + MARGIN, y: p.y + cy + MARGIN });
-      cx += bl.w + GAP; rowH = Math.max(rowH, bl.h);
-    }
-    for (const p of lockedPos.values()) placed.set(p.id, p);
-
-    const all = [...placed.values()];
-    deOverlap(all, new Set(lockedPos.keys()));
-    const movable = all.filter((p) => !lockedPos.has(p.id));
-    for (const p of movable) { p.x = Math.round(p.x); p.y = Math.round(p.y); }
+    const { placed, movable } = untangleLayout(sysRows, connQ.rows);
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];

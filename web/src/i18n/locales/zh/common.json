@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "正在理顺…",
     "untangleLayoutDone": "已理顺 {{n}} 个星系",
     "untangleLayoutFailed": "理顺失败",
+    "untangleLayoutTooLarge": "此地图太大，无法整理（超过 {{max}} 个星系）",
     "untangleLayoutTooltip": "按连接（而非地理位置）重新排列，使相连星系聚拢并缩短交叉连线",
     "updateSettingFailed": "更新设置失败",
     "updateShareFailed": "更新共享选项失败",

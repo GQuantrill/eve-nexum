@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "整理中…",
     "untangleLayoutDone": "{{n}} 件のシステムを整理しました",
     "untangleLayoutFailed": "整理に失敗しました",
+    "untangleLayoutTooLarge": "このマップは大きすぎて整理できません（{{max}} 星系超）",
     "untangleLayoutTooltip": "地理ではなく接続に基づいて再配置し、つながったシステムを近づけて交差する線を短くします",
     "updateSettingFailed": "設定の更新に失敗しました",
     "updateShareFailed": "共有オプションの更新に失敗しました",

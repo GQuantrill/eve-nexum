@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "Ontwarren…",
     "untangleLayoutDone": "{{n}} systeem(en) ontward",
     "untangleLayoutFailed": "Ontwarren mislukt",
+    "untangleLayoutTooLarge": "Deze kaart is te groot om te ontwarren (meer dan {{max}} systemen)",
     "untangleLayoutTooltip": "Herschik op basis van verbindingen (niet van geografie) om verbonden systemen bij elkaar te trekken en kruisende lijnen korter te maken",
     "updateSettingFailed": "Instelling bijwerken mislukt",
     "updateShareFailed": "Share-opties bijwerken mislukt",

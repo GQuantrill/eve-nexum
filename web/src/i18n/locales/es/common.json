@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "Desenredando…",
     "untangleLayoutDone": "{{n}} sistema(s) desenredado(s)",
     "untangleLayoutFailed": "Error al desenredar",
+    "untangleLayoutTooLarge": "Este mapa es demasiado grande para desenredarlo (más de {{max}} sistemas)",
     "untangleLayoutTooltip": "Reorganizar por conexiones (no por geografía) para juntar los sistemas enlazados y acortar las líneas que se cruzan",
     "updateSettingFailed": "No se pudo actualizar el ajuste",
     "updateShareFailed": "No se pudieron actualizar las opciones de compartir",

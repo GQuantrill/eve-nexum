@@ -2274,6 +2274,7 @@
     "untangleLayoutBusy": "Распутывание…",
     "untangleLayoutDone": "Распутано систем: {{n}}",
     "untangleLayoutFailed": "Ошибка распутывания",
+    "untangleLayoutTooLarge": "Эта карта слишком велика для распутывания (более {{max}} систем)",
     "untangleLayoutTooltip": "Переставить по связям (а не по географии), чтобы сблизить связанные системы и укоротить пересекающиеся линии",
     "updateSettingFailed": "Не удалось обновить настройку",
     "updateShareFailed": "Не удалось обновить параметры доступа",

@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "정리 중…",
     "untangleLayoutDone": "성계 {{n}}개를 정리함",
     "untangleLayoutFailed": "정렬 풀기 실패",
+    "untangleLayoutTooLarge": "이 지도는 너무 커서 정리할 수 없습니다 ({{max}}개 이상의 성계)",
     "untangleLayoutTooltip": "지리가 아닌 연결을 기준으로 재배치하여 연결된 성계를 모으고 교차하는 선을 줄입니다",
     "updateSettingFailed": "설정 업데이트 실패",
     "updateShareFailed": "공유 옵션 업데이트 실패",

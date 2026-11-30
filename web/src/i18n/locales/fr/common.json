@@ -2250,6 +2250,7 @@
     "untangleLayoutBusy": "Démêlage…",
     "untangleLayoutDone": "{{n}} système(s) démêlé(s)",
     "untangleLayoutFailed": "Échec du démêlage",
+    "untangleLayoutTooLarge": "Cette carte est trop grande pour être démêlée (plus de {{max}} systèmes)",
     "untangleLayoutTooltip": "Réorganiser selon les connexions (et non la géographie) pour rapprocher les systèmes liés et raccourcir les lignes qui se croisent",
     "updateSettingFailed": "Échec de la mise à jour du paramètre",
     "updateShareFailed": "Échec de la mise à jour des options de partage",
