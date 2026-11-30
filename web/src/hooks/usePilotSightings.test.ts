@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, waitFor } from '@testing-library/react';
 
-const api = vi.fn(async (_url: string) => [{ characterId: 7 }]);
+const api = vi.fn(async (url: string) => (url ? [{ characterId: 7 }] : []));
 vi.mock('../api/client', () => ({ api: (url: string) => api(url) }));
 
 import { usePilotSightings, NO_SIGHTINGS, sightingsUrl } from './usePilotSightings';
