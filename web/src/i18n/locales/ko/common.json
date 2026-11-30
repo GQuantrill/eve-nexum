@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "정리 중…",
     "tidyLayoutDone": "성계 {{n}}개를 재배치함",
     "tidyLayoutFailed": "배치 실패",
+    "tidyLayoutTooLarge": "이 지도는 너무 커서 배치를 정돈할 수 없습니다 ({{max}}개 이상의 성계)",
     "tidyLayoutTooltip": "알려진 성계를 게임 내 지도의 실제 위치로 되돌립니다",
     "uniformSize": "균일 크기",
     "untangleLayout": "✳ 정렬 풀기",

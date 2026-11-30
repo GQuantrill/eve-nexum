@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "Ordenando…",
     "tidyLayoutDone": "{{n}} sistema(s) reposicionado(s)",
     "tidyLayoutFailed": "Error en la disposición",
+    "tidyLayoutTooLarge": "Este mapa es demasiado grande para ordenarlo (más de {{max}} sistemas)",
     "tidyLayoutTooltip": "Volver a colocar los sistemas conocidos en su posición real del mapa del juego",
     "uniformSize": "Tamaño uniforme",
     "untangleLayout": "✳ Desenredar",

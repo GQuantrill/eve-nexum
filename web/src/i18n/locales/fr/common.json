@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "Rangement…",
     "tidyLayoutDone": "{{n}} système(s) repositionné(s)",
     "tidyLayoutFailed": "Échec de la disposition",
+    "tidyLayoutTooLarge": "Cette carte est trop grande pour être réorganisée (plus de {{max}} systèmes)",
     "tidyLayoutTooltip": "Replacer les systèmes connus à leur vraie position sur la carte du jeu",
     "uniformSize": "Taille uniforme",
     "untangleLayout": "✳ Démêler",

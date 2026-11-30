@@ -3822,6 +3822,11 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     ]);
     const sysRows = sysQ.rows;
     if (sysRows.length < 2) { res.json({ ok: true, repositioned: 0 }); return; }
+    // The de-overlap below is O(n^2) per sweep on the server's only thread;
+    // same ceiling as untangle.
+    if (sysRows.length > MAX_UNTANGLE_SYSTEMS) {
+      res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS }); return;
+    }
 
     const PITCH  = 340;             // target gap between neighbouring systems
     const BOX_W  = 270, BOX_H = 175; // nominal node footprint for de-overlap

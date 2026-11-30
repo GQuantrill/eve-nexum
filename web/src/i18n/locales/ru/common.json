@@ -2268,6 +2268,7 @@
     "tidyLayoutBusy": "Упорядочивание…",
     "tidyLayoutDone": "Перемещено систем: {{n}}",
     "tidyLayoutFailed": "Ошибка построения схемы",
+    "tidyLayoutTooLarge": "Эта карта слишком велика для упорядочивания (более {{max}} систем)",
     "tidyLayoutTooltip": "Вернуть известные системы на их реальные позиции игровой карты",
     "uniformSize": "Единый размер",
     "untangleLayout": "✳ Распутать",

@@ -1098,8 +1098,12 @@ export function MapSidebar() {
       const r = await api<{ repositioned: number }>(
         `/api/maps/${mapId}/geographic-layout`, { method: "POST" });
       toast.success(t("mapSidebar.tidyLayoutDone", { n: r.repositioned }));
-    } catch {
-      toast.error(t("mapSidebar.tidyLayoutFailed"));
+    } catch (err) {
+      const max = err instanceof ApiError && err.code === "too_large"
+        ? (err.body as { max?: unknown }).max : undefined;
+      toast.error(typeof max === "number"
+        ? t("mapSidebar.tidyLayoutTooLarge", { max })
+        : t("mapSidebar.tidyLayoutFailed"));
     } finally {
       setTimeout(() => setTidyingLayout(false), 450);
     }

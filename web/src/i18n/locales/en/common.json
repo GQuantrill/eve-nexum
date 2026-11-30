@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "Tidying…",
     "tidyLayoutDone": "Repositioned {{n}} system(s)",
     "tidyLayoutFailed": "Layout failed",
+    "tidyLayoutTooLarge": "This map is too big to tidy (over {{max}} systems)",
     "tidyLayoutTooltip": "Snap known systems back to their real in-game map positions",
     "uniformSize": "Uniform Size",
     "untangleLayout": "✳ Untangle",

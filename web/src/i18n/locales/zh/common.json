@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "正在整理…",
     "tidyLayoutDone": "已重新定位 {{n}} 个星系",
     "tidyLayoutFailed": "布局失败",
+    "tidyLayoutTooLarge": "此地图太大，无法整理布局（超过 {{max}} 个星系）",
     "tidyLayoutTooltip": "将已知星系还原到其在游戏星图中的真实位置",
     "uniformSize": "统一大小",
     "untangleLayout": "✳ 理顺布局",

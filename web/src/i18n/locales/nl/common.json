@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "Opruimen…",
     "tidyLayoutDone": "{{n}} systeem(en) verplaatst",
     "tidyLayoutFailed": "Indeling mislukt",
+    "tidyLayoutTooLarge": "Deze kaart is te groot om op te ruimen (meer dan {{max}} systemen)",
     "tidyLayoutTooltip": "Zet bekende systemen terug op hun echte positie op de kaart in het spel",
     "uniformSize": "Gelijke grootte",
     "untangleLayout": "✳ Ontwarren",

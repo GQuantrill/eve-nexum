@@ -2244,6 +2244,7 @@
     "tidyLayoutBusy": "Wird aufgeräumt…",
     "tidyLayoutDone": "{{n}} System(e) neu positioniert",
     "tidyLayoutFailed": "Layout fehlgeschlagen",
+    "tidyLayoutTooLarge": "Diese Karte ist zu groß zum Aufräumen (über {{max}} Systeme)",
     "tidyLayoutTooltip": "Bekannte Systeme an ihre echten Positionen auf der Ingame-Karte zurücksetzen",
     "uniformSize": "Einheitliche Größe",
     "untangleLayout": "✳ Entwirren",
