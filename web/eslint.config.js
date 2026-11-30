@@ -27,6 +27,16 @@ export default defineConfig([
       // data hooks. The root fix is the shared resource-hook factories (tracked
       // separately); until then keep it as a warning so CI stays green.
       'react-hooks/set-state-in-effect': 'warn',
+      // One value import from the Phosphor barrel puts the whole ~1MB-gzipped
+      // icon set on every cold load. Icons come from src/icons.ts; the full
+      // set is lazy-loaded by utils/phosphorIcons.ts (the one allowed place).
+      '@typescript-eslint/no-restricted-imports': ['error', {
+        paths: [{
+          name: '@phosphor-icons/react',
+          message: "Import icons from src/icons.ts; the barrel loads the whole set.",
+          allowTypeImports: true,
+        }],
+      }],
     },
   },
 ])

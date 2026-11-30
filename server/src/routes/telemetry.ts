@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db.js';
 import { createLogger } from '../utils/logger.js';
+import { ipKeyGenerator } from 'express-rate-limit';
 
 export const telemetryRouter = Router();
 const log = createLogger('telemetry');
@@ -52,6 +53,24 @@ function cleanStats(v: unknown): Record<string, unknown> {
   return out;
 }
 
+// New installs announced per address per day. The endpoint is open by design,
+// so without this one address could mint any number of fake instances and
+// skew the usage page. A real address hosts a handful (three share one IP in
+// production); installs already known keep pinging regardless. Held in
+// memory only: no address is ever stored.
+const MAX_NEW_PER_ADDRESS_PER_DAY = 5;
+const newByAddress = new Map<string, number>();
+let newByAddressDay = '';
+function allowNewInstance(address: string): boolean {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== newByAddressDay) { newByAddress.clear(); newByAddressDay = today; }
+  const n = newByAddress.get(address) ?? 0;
+  if (n >= MAX_NEW_PER_ADDRESS_PER_DAY) return false;
+  if (newByAddress.size > 50_000) newByAddress.clear();
+  newByAddress.set(address, n + 1);
+  return true;
+}
+
 telemetryRouter.post('/', async (req, res) => {
   const body = (req.body ?? {}) as { version?: unknown; instanceId?: unknown; mapCount?: unknown; userCount?: unknown };
   const instanceId = typeof body.instanceId === 'string' ? body.instanceId.trim() : '';
@@ -68,6 +87,10 @@ telemetryRouter.post('/', async (req, res) => {
   const stats = cleanStats((req.body as { stats?: unknown }).stats);
 
   try {
+    const known = (await db.query(`SELECT 1 FROM telemetry_pings WHERE instance_id = $1`, [instanceId])).rowCount;
+    if (!known && !allowNewInstance(ipKeyGenerator(req.ip ?? ''))) {
+      return res.status(429).json({ error: 'too many new instances' });
+    }
     // One row per install per day: the history the usage page sums by month.
     await db.query(
       `INSERT INTO telemetry_daily (instance_id, day, version, stats) VALUES ($1, CURRENT_DATE, $2, $3)

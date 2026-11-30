@@ -4,6 +4,7 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { WALLET_SCOPE } from '../services/iskDonations.js';
 import { encryptToken } from '../utils/tokenCrypto.js';
+import { verifyEveAccessToken } from '../utils/eveJwt.js';
 import { createLogger } from '../utils/logger.js';
 import { esiFetch } from '../utils/esi.js';
 import { forgetPersonalStandings, refreshStandingsForUser } from '../services/standings.js';
@@ -165,9 +166,12 @@ async function completeWalletReaderAuth(code: string, res: Response): Promise<vo
   if (!tokenRes.ok) { res.redirect(`${FRONTEND_URL}/admin?wallet_error=token_exchange`); return; }
 
   const tokens = await tokenRes.json() as { access_token: string; refresh_token: string };
-  const claims = JSON.parse(
-    Buffer.from(tokens.access_token.split('.')[1], 'base64url').toString('utf8'),
-  ) as { sub: string; name?: string; scp?: string | string[] };
+  let claims: { sub: string; name?: string; scp?: string | string[] };
+  try { claims = await verifyEveAccessToken(tokens.access_token, CLIENT_ID); }
+  catch (err) {
+    log.error('Wallet reader token failed verification:', err);
+    res.redirect(`${FRONTEND_URL}/admin?wallet_error=token_exchange`); return;
+  }
 
   const characterId = parseInt(claims.sub.split(':')[2], 10);
   if (characterId !== config.iskMaps.readerCharId) {
@@ -261,10 +265,15 @@ authRouter.get('/callback', async (req, res) => {
       expires_in: number;
     };
 
-    // Decode the JWT payload to extract character info (EVE SSO v2)
-    const jwtPayload = JSON.parse(
-      Buffer.from(tokens.access_token.split('.')[1], 'base64url').toString('utf8'),
-    ) as { sub: string; name: string };
+    // Character info from the JWT (EVE SSO v2), once its signature, issuer,
+    // audience and expiry check out.
+    let jwtPayload: { sub: string; name: string };
+    try { jwtPayload = await verifyEveAccessToken(tokens.access_token, CLIENT_ID); }
+    catch (err) {
+      log.error('SSO token failed verification:', err);
+      res.status(502).json({ error: 'Could not verify the login token' });
+      return;
+    }
 
     // sub format: "CHARACTER:EVE:12345678"
     const characterId = parseInt(jwtPayload.sub.split(':')[2], 10);
@@ -512,6 +521,12 @@ authRouter.get('/callback', async (req, res) => {
 // POST /auth/logout
 authRouter.post('/logout', (req, res) => {
   req.session.destroy(() => {
+    // The session row is gone; drop the cookie too, so the browser stops
+    // sending a dead id (path and flags must match how it was set).
+    res.clearCookie('connect.sid', {
+      path: '/', httpOnly: true, sameSite: 'lax',
+      secure: (process.env.FRONTEND_URL ?? '').startsWith('https://'),
+    });
     res.json({ ok: true });
   });
 });

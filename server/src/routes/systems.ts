@@ -272,8 +272,11 @@ systemsRouter.get('/lookup', async (req, res) => {
 });
 
 systemsRouter.get('/search', async (req, res) => {
-  const q = String(req.query.q ?? '').trim();
+  // System names are short; the cap keeps this public lookup cheap. % and _
+  // are LIKE wildcards, so they're escaped to match literally.
+  const q = String(req.query.q ?? '').trim().slice(0, 40);
   if (q.length < 2) return res.json([]);
+  const like = q.replace(/[\\%_]/g, (c) => `\\${c}`);
 
   try {
     const { rows } = await db.query(
@@ -286,7 +289,7 @@ systemsRouter.get('/search', async (req, res) => {
          CASE WHEN LOWER(s.name) = LOWER($2) THEN 0 ELSE 1 END,
          s.name
        LIMIT 15`,
-      [`${q}%`, q],
+      [`${like}%`, q],
     );
     return res.json(rows);
   } catch (err) {

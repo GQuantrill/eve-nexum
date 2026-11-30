@@ -3,6 +3,8 @@ import { db } from '../db.js';
 import { hashApiKey } from '../utils/apiKeys.js';
 import type { Role, ApiScope } from './authContext.js';
 import { createLogger } from '../utils/logger.js';
+import { config } from '../config.js';
+import { isLoginPermitted, standingsPermitLogin } from '../services/accessGrants.js';
 
 const log = createLogger('apiKeyAuth');
 
@@ -10,6 +12,26 @@ const log = createLogger('apiKeyAuth');
 // per request — once a minute per key is plenty to spot a stale/leaked key.
 const LAST_USED_THROTTLE_MS = 60_000;
 const lastUsedWrittenAt = new Map<string, number>();
+
+// A key works only while its character could still log in. Blocking a user,
+// or the revalidation sweep finding they are no longer admitted, ends their
+// sessions; a key must stop with them, or a removed corp member keeps reading
+// (and with a write key, editing) corp maps through /api/v1. The login gate
+// is a couple of DB lookups, so its answer is cached for a few minutes per
+// character -- the same order as the sweep's own cadence.
+const PERMIT_TTL_MS = 5 * 60_000;
+const permitCache = new Map<number, { ok: boolean; at: number }>();
+
+async function stillPermitted(ids: { characterId: number; corpId: number | null; allianceId: number | null }): Promise<boolean> {
+  if (!config.restrictedMode) return true;            // open deployment: no gate
+  if (ids.characterId === config.adminCharId) return true; // the safety hatch, as at login
+  const hit = permitCache.get(ids.characterId);
+  if (hit && Date.now() - hit.at < PERMIT_TTL_MS) return hit.ok;
+  const ok = await isLoginPermitted(ids) || await standingsPermitLogin(ids);
+  if (permitCache.size > 10_000) permitCache.clear();
+  permitCache.set(ids.characterId, { ok, at: Date.now() });
+  return ok;
+}
 
 // Resolve an `Authorization: Bearer <key>` into req.apiAuth. If no Bearer
 // header is present this is a no-op (next()) so the route's own requireAuth /
@@ -27,6 +49,7 @@ export async function apiKeyAuth(req: Request, res: Response, next: NextFunction
       id: string; ownerId: number; contextUserId: number | null;
       scope: string; expiresAt: Date | null;
       role: Role | null; corpId: number | null; allianceId: number | null; characterId: number | null; characterName: string | null;
+      blocked: boolean | null;
     }>(
       `SELECT t.id,
               t.owner_id          AS "ownerId",
@@ -37,7 +60,8 @@ export async function apiKeyAuth(req: Request, res: Response, next: NextFunction
               u.corp_id           AS "corpId",
               u.alliance_id       AS "allianceId",
               u.character_id      AS "characterId",
-              u.character_name    AS "characterName"
+              u.character_name    AS "characterName",
+              u.blocked
          FROM api_tokens t
          LEFT JOIN users u ON u.id = t.context_user_id
         WHERE t.token_hash = $1`,
@@ -53,6 +77,12 @@ export async function apiKeyAuth(req: Request, res: Response, next: NextFunction
     // headless). The owner rebinds or revokes it from the key list.
     if (row.contextUserId == null || row.role == null || row.characterId == null) {
       res.status(401).json({ error: 'API key is inactive (bound character removed)' }); return;
+    }
+    // Blocked, or no longer admitted to this deployment: the key stops with the
+    // sessions. Not revoked, so it works again if access is restored.
+    const ids = { characterId: row.characterId, corpId: row.corpId, allianceId: row.allianceId };
+    if ((row.blocked && row.characterId !== config.adminCharId) || !(await stillPermitted(ids))) {
+      res.status(401).json({ error: 'API key is inactive (access removed)' }); return;
     }
 
     const scope: ApiScope = row.scope === 'write' ? 'write' : row.scope === 'events' ? 'events' : 'read';

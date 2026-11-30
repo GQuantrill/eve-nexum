@@ -11,7 +11,7 @@ import {
 import { expiresIn } from "../../i18n/format";
 import { useMapStore } from "../../store/mapStore";
 import { useAuth, isAdminRole, isAllianceAdminRole, type Role } from "../../context/AuthContext";
-import { api } from "../../api/client";
+import { api, ApiError } from "../../api/client";
 import { toast } from '../../utils/toastStore';
 import { Select } from "./Select";
 import { ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT, cleanDangerWeight } from "../../hooks/useRoute";
@@ -30,7 +30,7 @@ import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT,
 import { COPY_BOOKMARK_ON_JUMP } from "../../hooks/whJumpConfirm";
 import { toBlob } from "html-to-image";
 import { saveFile } from "../../utils/saveFile";
-import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
 import { AnnouncerSection } from "./AnnouncerSection";
@@ -1098,8 +1098,12 @@ export function MapSidebar() {
       const r = await api<{ repositioned: number }>(
         `/api/maps/${mapId}/geographic-layout`, { method: "POST" });
       toast.success(t("mapSidebar.tidyLayoutDone", { n: r.repositioned }));
-    } catch {
-      toast.error(t("mapSidebar.tidyLayoutFailed"));
+    } catch (err) {
+      const max = err instanceof ApiError && err.code === "too_large"
+        ? (err.body as { max?: unknown }).max : undefined;
+      toast.error(typeof max === "number"
+        ? t("mapSidebar.tidyLayoutTooLarge", { max })
+        : t("mapSidebar.tidyLayoutFailed"));
     } finally {
       setTimeout(() => setTidyingLayout(false), 450);
     }
@@ -1117,8 +1121,13 @@ export function MapSidebar() {
       const r = await api<{ repositioned: number }>(
         `/api/maps/${mapId}/untangle-layout`, { method: "POST" });
       toast.success(t("mapSidebar.untangleLayoutDone", { n: r.repositioned }));
-    } catch {
-      toast.error(t("mapSidebar.untangleLayoutFailed"));
+    } catch (err) {
+      // Too big a map: the server says how big it allows.
+      const max = err instanceof ApiError && err.code === "too_large"
+        ? (err.body as { max?: unknown }).max : undefined;
+      toast.error(typeof max === "number"
+        ? t("mapSidebar.untangleLayoutTooLarge", { max })
+        : t("mapSidebar.untangleLayoutFailed"));
     } finally {
       setTimeout(() => setUntangling(false), 450);
     }

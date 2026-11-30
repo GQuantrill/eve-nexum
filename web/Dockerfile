@@ -26,6 +26,10 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 # at container start, writing the result to /etc/nginx/conf.d/. Listing the
 # only var we want substituted keeps nginx's own $vars (resolver, etc.) intact.
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+# Put the build's inline-script hashes into the CSP (see the template comment).
+RUN sed -i "s|__CSP_SCRIPT_HASHES__|$(cat /usr/share/nginx/html/csp-script-hashes.txt)|" \
+      /etc/nginx/templates/default.conf.template \
+ && rm /usr/share/nginx/html/csp-script-hashes.txt
 ENV NGINX_ENVSUBST_TEMPLATE_SUFFIX=.template
 ENV NGINX_ENVSUBST_FILTER='^API_PORT$'
 EXPOSE 80

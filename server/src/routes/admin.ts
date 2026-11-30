@@ -57,85 +57,62 @@ reportsRouter.use(requireReportsAccess);
 const ROLES = ['alliance_admin', 'admin', 'full', 'edit', 'contributor', 'readonly'] as const;
 type Role = (typeof ROLES)[number];
 
-// Small in-memory cache for ESI corporation lookups. Tickers don't change
-// often (and an admin page reload would re-warm anyway), so a 1-hour TTL is
-// plenty. Keyed by corp ID → { ticker, name } or null if ESI returned 404.
+// In-memory caches of corporation / alliance tickers and names for the admin
+// user list. The list used to wait on one ESI call per corp whenever an entry
+// was over an hour old -- all of them at once, so a reload after an hour took
+// seconds and spent the shared ESI error budget. Now a known entry is served
+// at once and refreshed in the background when old; only ids never seen are
+// waited for, a few at a time. An ESI failure isn't cached (only a 404 is).
 interface CorpInfo { ticker: string; name: string }
-const CORP_TTL_MS = 60 * 60 * 1000;
-const corpCache = new Map<number, { value: CorpInfo | null; at: number }>();
+const NAME_TTL_MS = 6 * 60 * 60 * 1000;
+const NAME_FETCH_CONCURRENCY = 8;
 
-async function resolveCorps(ids: number[]): Promise<Map<number, CorpInfo | null>> {
-  const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
-  const now    = Date.now();
-  const out    = new Map<number, CorpInfo | null>();
-  const todo: number[] = [];
+function tickerResolver(kind: 'corporation' | 'alliance', url: (id: number) => string) {
+  const cache = new Map<number, { value: CorpInfo | null; at: number }>();
+  const refreshing = new Set<number>();
 
-  for (const id of unique) {
-    const cached = corpCache.get(id);
-    if (cached && now - cached.at < CORP_TTL_MS) out.set(id, cached.value);
-    else todo.push(id);
+  async function fetchOne(id: number): Promise<void> {
+    try {
+      const r = await esiFetch(url(id));
+      if (r.status === 404) { cache.set(id, { value: null, at: Date.now() }); return; }
+      if (!r.ok) return;
+      const data = await r.json() as { name?: string; ticker?: string };
+      cache.set(id, { value: data.ticker && data.name ? { ticker: data.ticker, name: data.name } : null, at: Date.now() });
+    } catch (err) {
+      log.error(`${kind} lookup failed for ${id}:`, err);
+    }
   }
 
-  await Promise.all(todo.map(async (id) => {
-    try {
-      const r = await esiFetch(`https://esi.evetech.net/v5/corporations/${id}/`);
-      if (!r.ok) {
-        corpCache.set(id, { value: null, at: now });
-        out.set(id, null);
-        return;
-      }
-      const data = await r.json() as { name?: string; ticker?: string };
-      const info: CorpInfo | null = (data.ticker && data.name)
-        ? { ticker: data.ticker, name: data.name }
-        : null;
-      corpCache.set(id, { value: info, at: now });
-      out.set(id, info);
-    } catch (err) {
-      log.error(`corp lookup failed for ${id}:`, err);
-      out.set(id, null);
-    }
-  }));
-
-  return out;
-}
-
-// Same shape + cache pattern as resolveCorps, but for alliances. ESI uses
-// `name` + `ticker` here too.
-const allianceCache = new Map<number, { value: CorpInfo | null; at: number }>();
-async function resolveAlliances(ids: number[]): Promise<Map<number, CorpInfo | null>> {
-  const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
-  const now    = Date.now();
-  const out    = new Map<number, CorpInfo | null>();
-  const todo: number[] = [];
-
-  for (const id of unique) {
-    const cached = allianceCache.get(id);
-    if (cached && now - cached.at < CORP_TTL_MS) out.set(id, cached.value);
-    else todo.push(id);
+  async function fetchAll(ids: number[]): Promise<void> {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(NAME_FETCH_CONCURRENCY, ids.length) }, async () => {
+      while (next < ids.length) await fetchOne(ids[next++]);
+    }));
   }
 
-  await Promise.all(todo.map(async (id) => {
-    try {
-      const r = await esiFetch(`https://esi.evetech.net/v3/alliances/${id}/`);
-      if (!r.ok) {
-        allianceCache.set(id, { value: null, at: now });
-        out.set(id, null);
-        return;
-      }
-      const data = await r.json() as { name?: string; ticker?: string };
-      const info: CorpInfo | null = (data.ticker && data.name)
-        ? { ticker: data.ticker, name: data.name }
-        : null;
-      allianceCache.set(id, { value: info, at: now });
-      out.set(id, info);
-    } catch (err) {
-      log.error(`alliance lookup failed for ${id}:`, err);
-      out.set(id, null);
+  return async function resolve(ids: number[]): Promise<Map<number, CorpInfo | null>> {
+    const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
+    const now = Date.now();
+    const missing: number[] = [];
+    const stale: number[] = [];
+    for (const id of unique) {
+      const c = cache.get(id);
+      if (!c) missing.push(id);
+      else if (now - c.at >= NAME_TTL_MS && !refreshing.has(id)) stale.push(id);
     }
-  }));
-
-  return out;
+    if (stale.length) {
+      for (const id of stale) refreshing.add(id);
+      void fetchAll(stale).finally(() => { for (const id of stale) refreshing.delete(id); });
+    }
+    if (missing.length) await fetchAll(missing);
+    const out = new Map<number, CorpInfo | null>();
+    for (const id of unique) out.set(id, cache.get(id)?.value ?? null);
+    return out;
+  };
 }
+
+const resolveCorps = tickerResolver('corporation', (id) => `https://esi.evetech.net/v5/corporations/${id}/`);
+const resolveAlliances = tickerResolver('alliance', (id) => `https://esi.evetech.net/v3/alliances/${id}/`);
 
 // GET /api/admin/users — all users with activity stats + corp/blocked status
 adminReadRouter.get('/users', async (_req, res) => {

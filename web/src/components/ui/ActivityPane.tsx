@@ -9,6 +9,7 @@ import { api } from '../../api/client';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { normaliseSeries, peakOf, alignHourly } from '../../utils/activitySeries';
 import styles from './ActivityPane.module.css';
+import { everyWhileVisible } from '../../utils/everyWhileVisible';
 
 interface HoverState { index: number; xPct: number; yPct: number; value: number }
 
@@ -527,8 +528,7 @@ export function ActivityPane({ eveSystemId }: { eveSystemId: number | null }) {
 
     load().finally(() => setLoading(false));
 
-    const id = setInterval(load, 5 * 60 * 1000);
-    return () => clearInterval(id);
+    return everyWhileVisible(() => void load(), 5 * 60 * 1000);
   }, [eveSystemId]);
 
   if (!eveSystemId) return <div className="sig-pane__empty">{t('panes.noEveSystem')}</div>;

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api/client';
+import { everyWhileVisible } from '../utils/everyWhileVisible';
 
 export type KillTag = 'gate' | 'hic' | 'dic' | 'sb' | 'solo' | 'ganked' | 'awox' | 'padding' | 'npc';
 export type KillWindow = '1h' | '24h' | '7d';
@@ -27,6 +28,8 @@ export interface ZkbKill {
     ship_type_id?:     number;
     final_blow:        boolean;
   }>;
+  /** Set when `attackers` holds only the final blow (live-feed kills). */
+  attacker_count?: number;
   zkb: {
     hash: string;
     totalValue: number;
@@ -124,11 +127,11 @@ export function useKillboard(eveSystemId: number | null, options: UseKillboardOp
 
     cancelledRef.current = false;
     refresh();
-    const interval = setInterval(() => refresh(), CACHE_TTL_MS);
+    const stop = everyWhileVisible(() => void refresh(), CACHE_TTL_MS);
 
     return () => {
       cancelledRef.current = true;
-      clearInterval(interval);
+      stop();
     };
   }, [source, refresh]);
 

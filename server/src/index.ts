@@ -62,7 +62,7 @@ import { startSightingSweeper } from './services/pilotSightings.js';
 import { startMapAuditPruner } from './services/mapAudit.js';
 import { startPvpHistory } from './services/pvpHistory.js';
 import { startKillStore } from './services/killStore.js';
-import { authLimiter, esiLimiter, publicLimiter, appLimiter } from './middleware/rateLimits.js';
+import { authLimiter, esiLimiter, publicLimiter, appLimiter, apiKeyLimiter } from './middleware/rateLimits.js';
 import { originGuard } from './middleware/originGuard.js';
 import { slowRequests } from './middleware/slowRequests.js';
 import { startFreezeDetector } from './services/freezeDetector.js';
@@ -179,13 +179,13 @@ app.use('/api/admin',             appLimiter, adminReadRouter);
 app.use('/api/admin',             appLimiter, adminRouter);
 app.use('/api/standings',         appLimiter, standingsRouter);
 app.use('/api/keys',              appLimiter, keysRouter);
-// External read API (Bearer key or session). Reuses the app limiter for now;
-// a per-key limiter (keyed on token id) is a planned safety follow-up.
+// External read API (Bearer key or session). The app limiter per user/IP,
+// plus a per-key one (rateLimits.ts apiKeyLimiter).
 // DISABLE_EXTERNAL_API turns the whole surface off (403) without revoking keys.
 app.use('/api/v1', (req, res, next) => {
   if (config.externalApiDisabled) return res.status(403).json({ error: 'External API is disabled' });
   next();
-}, appLimiter, apiV1Router);
+}, appLimiter, apiKeyLimiter, apiV1Router);
 app.use('/api/search',            esiLimiter, searchRouter);
 // D-scan analyser. Public: creating and viewing a scan needs no login (the
 // app limiter keys anonymous callers by IP; creation has its own tighter cap).

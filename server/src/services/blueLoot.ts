@@ -112,10 +112,16 @@ export async function refreshBlueLoot(): Promise<void> {
     try {
       await client.query('BEGIN');
       await client.query('DELETE FROM blue_loot_buyers');
-      for (const [station, b] of buyers) {
+      // One statement for every station rather than one round trip each
+      // (hundreds) while the transaction holds the table.
+      const rows = [...buyers].map(([station, b]) => ({ s: station, y: b.systemId, t: [...b.types].sort() }));
+      if (rows.length) {
         await client.query(
-          `INSERT INTO blue_loot_buyers (station_id, solar_system_id, type_ids) VALUES ($1, $2, $3)`,
-          [station, b.systemId, [...b.types].sort()]);
+          `INSERT INTO blue_loot_buyers (station_id, solar_system_id, type_ids)
+           SELECT (e->>'s')::bigint, (e->>'y')::int,
+                  ARRAY(SELECT jsonb_array_elements_text(e->'t')::int)
+             FROM jsonb_array_elements($1::jsonb) e`,
+          [JSON.stringify(rows)]);
       }
       await client.query(
         `INSERT INTO blue_loot_refresh (id, finished_at) VALUES (TRUE, NOW())
