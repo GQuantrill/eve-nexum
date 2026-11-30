@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
 import { api } from '../api/client';
@@ -741,25 +742,43 @@ export const useMapStore = create<MapStore>()((set, get) => {
     sigIndexMapId: null,
     setSigIndexMapId: (id) => set({ sigIndexMapId: id }),
     scanBySystem: {},
-    setScanBulk: (next) => set({ scanBySystem: next }),
+    setScanBulk: (next) => set((s) => {
+      const v = shareRecord(s.scanBySystem, next);
+      return v === s.scanBySystem ? s : { scanBySystem: v };
+    }),
     setSystemScan: (systemId, value) => set((st) => ({
       scanBySystem: { ...st.scanBySystem, [systemId]: value },
     })),
-    setSigTypesBulk: (next) => set({ sigTypesBySystem: next }),
+    setSigTypesBulk: (next) => set((s) => {
+      const v = shareRecord(s.sigTypesBySystem, next);
+      return v === s.sigTypesBySystem ? s : { sigTypesBySystem: v };
+    }),
     setSystemSigTypes: (systemId, types) => set((s) => ({
       sigTypesBySystem: { ...s.sigTypesBySystem, [systemId]: types },
     })),
     contentBySystem: {},
-    setContentBulk: (next) => set({ contentBySystem: next }),
+    setContentBulk: (next) => set((s) => {
+      const v = shareRecord(s.contentBySystem, next);
+      return v === s.contentBySystem ? s : { contentBySystem: v };
+    }),
     whSigsBySystem: {},
-    setWhSigsBulk: (next) => set({ whSigsBySystem: next }),
+    setWhSigsBulk: (next) => set((s) => {
+      const v = shareRecord(s.whSigsBySystem, next);
+      return v === s.whSigsBySystem ? s : { whSigsBySystem: v };
+    }),
     setSystemWhSigs: (systemId, sigs) => set((s) => ({
       whSigsBySystem: { ...s.whSigsBySystem, [systemId]: sigs },
     })),
     leadsToClassesBySystem: {},
-    setLeadsToClasses: (next) => set({ leadsToClassesBySystem: next }),
+    setLeadsToClasses: (next) => set((s) => {
+      const v = shareRecord(s.leadsToClassesBySystem, next);
+      return v === s.leadsToClassesBySystem ? s : { leadsToClassesBySystem: v };
+    }),
     undivedWhBySystem: {},
-    setUndivedWhBulk: (next) => set({ undivedWhBySystem: next }),
+    setUndivedWhBulk: (next) => set((s) => {
+      const v = shareRecord(s.undivedWhBySystem, next);
+      return v === s.undivedWhBySystem ? s : { undivedWhBySystem: v };
+    }),
     contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false },
     setContentFilter: (next) => set((s) => ({ contentFilter: { ...s.contentFilter, ...next } })),
     clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),

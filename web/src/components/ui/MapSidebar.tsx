@@ -30,7 +30,7 @@ import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT,
 import { COPY_BOOKMARK_ON_JUMP } from "../../hooks/whJumpConfirm";
 import { toBlob } from "html-to-image";
 import { saveFile } from "../../utils/saveFile";
-import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
 import { AnnouncerSection } from "./AnnouncerSection";

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { useMapStore } from '../store/mapStore';
 import { useUserSetting } from './useUserSetting';
@@ -63,12 +63,16 @@ const CHAIN_SETTLE_MS = 1500;
  * first saw: a link added, cut or brought back by undo never reached it.
  */
 function useChainRevision(enabled: boolean): string {
-  const chainKey = useMapStore((s) => (enabled
-    ? s.map.connections
+  // Built from the connections array, not inside the selector: a selector runs
+  // on every store change (drags, presence, sig ticks), and this sort is the
+  // whole chain, once per mounted route pane.
+  const connections = useMapStore((s) => s.map.connections);
+  const chainKey = useMemo(() => (enabled
+    ? connections
         .map((c) => `${c.id}:${c.connectionType}:${c.broken ? 1 : 0}:${c.massStatus ?? ''}:${c.timeStatus ?? ''}`)
         .sort()
         .join('|')
-    : ''));
+    : ''), [connections, enabled]);
   const [settled, setSettled] = useState(chainKey);
   useEffect(() => {
     if (chainKey === settled) return;

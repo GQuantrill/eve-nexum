@@ -1,5 +1,5 @@
 import { OffMapNotice } from './components/map/OffMapNotice';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ReactFlowProvider } from '@xyflow/react';
 import { AuthProvider } from './context/AuthProvider';
 import { useAuth, isAdminRole } from './context/AuthContext';
@@ -267,41 +267,60 @@ function AppShell() {
   // on success or ?link_error=<code> on failure (e.g. the character isn't in
   // the corp). Toast the outcome once, then strip the params so a refresh
   // doesn't re-toast.
-  useEffect(() => {
+  //
+  // Anyone can put these params on a link to nexum, so nothing here trusts
+  // them on their own: a name is only shown when it is one of the signed-in
+  // account's characters (otherwise "Character 're-login at evil.example'
+  // added" would show as a green success toast), and the login event needs a
+  // signed-in user and fires once per tab session.
+  const [urlFlash] = useState(() => {
     const params = new URLSearchParams(window.location.search);
-    const added = params.get('added');
-    // After "Change what nexum can access": the character re-authorised with its
-    // new set of scopes.
-    const accessUpdated = params.get('access_updated');
-    const linkError = params.get('link_error');
-    // The server adds ?login=success only on the redirect right after a real
-    // EVE SSO login — so this fires once per login, not on every page load.
-    const loggedIn = params.get('login') === 'success';
+    const flash = {
+      added: params.get('added'),
+      // After "Change what nexum can access": the character re-authorised
+      // with its new set of scopes.
+      accessUpdated: params.get('access_updated'),
+      linkError: params.get('link_error'),
+      // The server adds ?login=success on the redirect right after an EVE SSO login.
+      loggedIn: params.get('login') === 'success',
+    };
+    if (flash.added || flash.accessUpdated || flash.linkError || flash.loggedIn) {
+      // Strip at once so a refresh doesn't repeat the toast or the event.
+      const url = new URL(window.location.href);
+      for (const k of ['added', 'access_updated', 'link_error', 'login']) url.searchParams.delete(k);
+      window.history.replaceState({}, '', url.toString());
+    }
+    return flash;
+  });
+  const flashDone = useRef(false);
+  useEffect(() => {
+    if (flashDone.current || loading) return;
+    const { added, accessUpdated, linkError, loggedIn } = urlFlash;
     if (!added && !accessUpdated && !linkError && !loggedIn) return;
-    // Strip the params synchronously so a refresh — or StrictMode's dev
-    // re-run of this effect — doesn't repeat the toast / re-fire analytics.
-    const url = new URL(window.location.href);
-    url.searchParams.delete('added');
-    url.searchParams.delete('access_updated');
-    url.searchParams.delete('link_error');
-    url.searchParams.delete('login');
-    window.history.replaceState({}, '', url.toString());
+    flashDone.current = true;
+    const mine = (name: string | null) =>
+      !!name && !!user && (user.characterName === name || user.characters.some((c) => c.characterName === name));
 
     // Push a GTM "login" event so a tag can record the sign-in. dataLayer is
     // created by the GTM snippet in index.html; guard in case it's absent.
-    if (loggedIn) {
-      window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({ event: 'login', method: 'eve_sso' });
+    if (loggedIn && user) {
+      const key = `nexum.loginTracked.${user.characterId}`;
+      let seen = false;
+      try { seen = sessionStorage.getItem(key) === '1'; sessionStorage.setItem(key, '1'); } catch { /* storage blocked */ }
+      if (!seen) {
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push({ event: 'login', method: 'eve_sso' });
+      }
     }
     // Emit on a macrotask so the Toaster (a sibling) has subscribed before we
     // notify, and deliberately do NOT clear it on cleanup — otherwise
     // StrictMode's mount/unmount/remount would cancel it and nothing shows.
     setTimeout(() => {
-      if (added) toast.success(i18n.t('account.characterAdded', { name: added }));
-      if (accessUpdated) toast.success(i18n.t('scopes.updated', { name: accessUpdated }));
-      if (linkError) toast.error(i18n.t(linkError === 'not_in_corp' ? 'account.linkFailedNotInCorp' : 'account.linkFailed'));
+      if (mine(added)) toast.success(i18n.t('account.characterAdded', { name: added }));
+      if (mine(accessUpdated)) toast.success(i18n.t('scopes.updated', { name: accessUpdated }));
+      if (linkError && user) toast.error(i18n.t(linkError === 'not_in_corp' ? 'account.linkFailedNotInCorp' : 'account.linkFailed'));
     }, 0);
-  }, []);
+  }, [urlFlash, loading, user]);
 
   // Share links bypass the entire auth gate — a guest with the URL should
   // be able to load the map without ever seeing the landing page. Matched

@@ -2957,6 +2957,7 @@
     "step1": "Open je Tripwire-tabblad en log in zoals gewoonlijk.",
     "step2": "Open de browserconsole (F12), plak het script hieronder en druk op Enter. Het verzamelt je Tripwire-kaart en kopieert die naar het klembord - bij een lange keten duurt dat een paar seconden. Voer het één keer uit, vanuit elk systeem.",
     "step3": "Plak het hier en importeer. Er wordt nooit om je Tripwire-wachtwoord gevraagd.",
+    "consoleWarning": "Plak alleen een script dat uit dit venster komt. Plak nooit code die iemand je stuurt in een browserconsole: die draait als jou, op die site.",
     "pasteLabel": "Ketengegevens",
     "pastePlaceholder": "Plak de gekopieerde JSON hier",
     "extraLabel": "Andere systemen (optioneel)",

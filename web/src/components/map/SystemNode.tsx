@@ -198,7 +198,9 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // staleHours === 0 is the "Never fade" sentinel: no system is ever stale.
   const isStale         = staleHours > 0 && !!sys.lastActivityAt &&
                           (now - new Date(sys.lastActivityAt).getTime()) > staleHours * 3_600_000;
-  const connection      = useConnection();
+  // A primitive, not the whole connection state: that is a new object on
+  // every pointer move, which re-rendered every node while a link was drawn.
+  const draggingToMe    = useConnection((c) => c.inProgress && c.fromNode?.id !== sys.id);
   const [customIntel]   = useCustomIntel();
   const intelColor      = resolveIntelColor(sys.intel, customIntel);
   const intelLabel      = resolveIntelLabel(sys.intel, customIntel, t);
@@ -263,7 +265,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // "this node is a candidate", so they share the highlight.
   const connectSourceId = useMapStore((s) => s.connectSourceId);
   const intelPulse      = useIntelPulse(sys.id);
-  const isTarget        = (connection.inProgress && connection.fromNode?.id !== sys.id)
+  const isTarget        = draggingToMe
                           || (!!connectSourceId && connectSourceId !== sys.id);
   const isConnectSource = connectSourceId === sys.id;
 

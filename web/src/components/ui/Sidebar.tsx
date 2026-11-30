@@ -151,22 +151,25 @@ export function Sidebar() {
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
-  useEffect(() => { localStorage.setItem(WIDTH_KEY, String(width)); }, [width]);
-
   const startResize = (e: React.PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     const handle = e.currentTarget;
     handle.setPointerCapture(e.pointerId);
     const startX = e.clientX;
     const startW = width;
+    let w = startW;
     const onMove = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
       // Drag direction is reversed when the sidebar lives on the right —
       // dragging the handle leftward should widen the panel in that case.
       const delta = side === 'left' ? dx : -dx;
-      setWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startW + delta)));
+      w = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startW + delta));
+      setWidth(w);
     };
     const onUp = () => {
+      // Saved once the drag ends: writing on every move also fired a storage
+      // event in every other open tab, per frame.
+      try { localStorage.setItem(WIDTH_KEY, String(w)); } catch { /* storage blocked */ }
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       document.body.style.cursor = '';

@@ -141,8 +141,7 @@ function DemoSystemNode({ data, selected }: NodeProps) {
   const { t } = useTranslation();
   const sys = data as unknown as DemoSys;
   const color = CLASS_COLORS[sys.systemClass];
-  const connection = useConnection();
-  const isTarget = connection.inProgress && connection.fromNode?.id !== sys.id;
+  const isTarget = useConnection((c) => c.inProgress && c.fromNode?.id !== sys.id);
 
   return (
     <div
