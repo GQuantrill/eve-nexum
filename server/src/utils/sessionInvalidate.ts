@@ -1,5 +1,6 @@
 import { db } from '../db.js';
 import { createLogger } from './logger.js';
+import { closeStreamsForUser } from '../services/mapStream.js';
 
 const log = createLogger('sessions');
 
@@ -16,6 +17,9 @@ const log = createLogger('sessions');
  * Safe to call when the user has no sessions — returns 0.
  */
 export async function invalidateSessionsForUser(userId: number): Promise<number> {
+  // Live map streams were authorised when they opened; without this a blocked
+  // user kept receiving every edit until they disconnected.
+  closeStreamsForUser(userId);
   try {
     const { rowCount } = await db.query(
       `DELETE FROM sessions WHERE sess->>'userId' = $1`,
