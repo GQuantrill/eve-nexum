@@ -9,6 +9,7 @@ import {
 } from '../../utils/pvpForecast';
 import { Combobox } from './Combobox';
 import styles from './PvpPane.module.css';
+import { everyWhileVisible } from '../../utils/everyWhileVisible';
 
 const REFRESH_MS = 10 * 60 * 1000;
 const TICKS = [0, 6, 12, 18, 24];
@@ -39,8 +40,8 @@ export function PvpPane({ eveSystemId }: { eveSystemId: number | null }) {
         .then((data) => { if (live) setState({ id: eveSystemId, data }); })
         .catch(() => { if (live) setState((s) => s?.id === eveSystemId && s.data ? s : { id: eveSystemId, data: null }); });
     void load();
-    const timer = setInterval(load, REFRESH_MS);
-    return () => { live = false; clearInterval(timer); };
+    const stop = everyWhileVisible(() => void load(), REFRESH_MS);
+    return () => { live = false; stop(); };
   }, [eveSystemId]);
 
   const current = state?.id === eveSystemId ? state : null;
