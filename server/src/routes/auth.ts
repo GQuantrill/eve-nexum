@@ -512,6 +512,12 @@ authRouter.get('/callback', async (req, res) => {
 // POST /auth/logout
 authRouter.post('/logout', (req, res) => {
   req.session.destroy(() => {
+    // The session row is gone; drop the cookie too, so the browser stops
+    // sending a dead id (path and flags must match how it was set).
+    res.clearCookie('connect.sid', {
+      path: '/', httpOnly: true, sameSite: 'lax',
+      secure: (process.env.FRONTEND_URL ?? '').startsWith('https://'),
+    });
     res.json({ ok: true });
   });
 });
