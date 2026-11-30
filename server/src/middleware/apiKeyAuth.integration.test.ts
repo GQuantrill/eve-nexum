@@ -1,4 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// A corp-restricted deployment, whatever the environment running the tests is.
+vi.mock('../config.js', async (importActual) => {
+  const base = (await importActual<typeof import('../config.js')>()).config as Record<string, unknown>;
+  return { config: new Proxy({}, { get: (_t, k: string) => (k === 'restrictedMode' ? true : base[k]) }) };
+});
 import express from 'express';
 import request from 'supertest';
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
