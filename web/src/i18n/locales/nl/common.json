@@ -2414,6 +2414,8 @@
     "activity": "Activiteit",
     "undock": "Losmaken naar een zwevend venster",
     "redock": "Weer vastzetten",
+    "pin": "Vastpinnen: blijft open als er geen systeem is geselecteerd",
+    "unpin": "Losmaken",
     "pvp": "PvP-activiteit"
   },
   "panes": {

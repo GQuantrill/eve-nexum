@@ -20,6 +20,7 @@ import { whDestClass } from '../../utils/whDest';
 import { SIDE_KEY, clampSide, readSideWidth } from '../../utils/panelSideWidth';
 import { DraggableCard } from './DraggableCard';
 import { FloatingPanel, type PanelGeometry } from './FloatingPanel';
+import { FLOATING_KEY, useLastSystemId, usePinnedPanels } from './pinnedPanels';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import {
   clampColumnCount, bucketIntoColumns, movePane, reorderWithinColumn, columnOf,
@@ -251,12 +252,18 @@ export function SystemPanel() {
 
   // Undocked (floating) panels: id -> {x,y,w,h}, persisted per user. `topFloat`
   // is the last-focused floating window, lifted above the others.
-  const [floatingPanels, setFloatingPanels] = useUserSetting<Record<string, PanelGeometry>>('nexum.floatingPanels', {});
+  const [floatingPanels, setFloatingPanels] = useUserSetting<Record<string, PanelGeometry>>(FLOATING_KEY, {});
   // Last geometry each pane had while undocked, kept after it is redocked so
   // popping it out again restores the window you had sized rather than the
   // default 460x320 every time.
   const [lastFloatGeo, setLastFloatGeo] = useUserSetting<Record<string, PanelGeometry>>('nexum.floatingPanelsLast', {});
   const [topFloat, setTopFloat] = useState<string | null>(null);
+  // Nothing selected but a pane is pinned: only the pinned panes show, for the
+  // last system selected (App keeps this panel mounted for them).
+  const [pinnedIds, togglePin] = usePinnedPanels();
+  const lastSystemId = useLastSystemId();
+  const floatsOnly = !selectedSystemId;
+  const shownId = selectedSystemId ?? lastSystemId;
 
   const [height, setHeight] = useState(() => {
     const v = localStorage.getItem(HEIGHT_KEY);
@@ -298,7 +305,7 @@ export function SystemPanel() {
 
   const [waypointStatus, setWaypointStatus] = useState<'idle' | 'ok' | 'err'>('idle');
 
-  const sys       = systems.find((s) => s.id === selectedSystemId);
+  const sys       = systems.find((s) => s.id === shownId);
   const sov       = useSovData(sys?.eveSystemId ?? null);
   const standings = useStandings();
   const esiSys    = useSystemInfo(sys?.eveSystemId ?? null);
@@ -473,7 +480,11 @@ export function SystemPanel() {
     }
     return { ...prev, [id]: geo };
   });
-  const redock = (id: string) => setFloatingPanels((prev) => {
+  const redock = (id: string) => {
+    if (pinnedIds.includes(id)) togglePin(id); // back in the dock: no longer pinned
+    redockGeo(id);
+  };
+  const redockGeo = (id: string) => setFloatingPanels((prev) => {
     // Remember where and how big it was before it goes away, so the next
     // undock is not back to square one.
     if (prev[id]) setLastFloatGeo((last) => ({ ...last, [id]: prev[id] }));
@@ -495,7 +506,10 @@ export function SystemPanel() {
   // Hidden also means hidden when popped out — otherwise switching a pane off
   // would leave its floating window on screen with no way to reach it.
   const floatingIds = Object.keys(floatingPanels)
-    .filter((id) => cards[id] && shareVisible(id) && !hiddenPanes.has(id));
+    .filter((id) => cards[id] && shareVisible(id) && !hiddenPanes.has(id))
+    .filter((id) => !floatsOnly || pinnedIds.includes(id));
+  // A pinned pane names its system: it can be showing one that isn't selected.
+  const sysLabel = sys.alias || sys.name;
 
   const columnsOfIds = bucketIntoColumns(dockedIds, paneColumns, colCount);
 
@@ -537,6 +551,7 @@ export function SystemPanel() {
 
   return (
     <>
+    {!floatsOnly && (
     <aside
       className={`system-panel${sideBySide ? ' system-panel--side' : ''}`}
       style={sideBySide ? { width: sideWidth } : { height }}
@@ -1060,8 +1075,9 @@ export function SystemPanel() {
       </div>
       </div>
     </aside>
+    )}
 
-    {panesOpen && (
+    {!floatsOnly && panesOpen && (
       <PanelVisibilityModal
         title={t('systemPanel.panesTitle')}
         hint={t('systemPanel.panesHint')}
@@ -1072,14 +1088,17 @@ export function SystemPanel() {
       />
     )}
 
-    {/* Undocked panes — portaled floating windows that follow the selection. */}
+    {/* Undocked panes — portaled floating windows that follow the selection.
+        Pinned ones also stay up when nothing is selected. */}
     {floatingIds.map((id) => (
       <FloatingPanel
         key={id}
-        title={panelTitle[id] ?? id}
+        title={pinnedIds.includes(id) ? `${panelTitle[id] ?? id} - ${sysLabel}` : (panelTitle[id] ?? id)}
         geometry={floatingPanels[id]}
         onCommit={(g) => commitGeo(id, g)}
         onRedock={() => redock(id)}
+        pinned={pinnedIds.includes(id)}
+        onTogglePin={() => togglePin(id)}
         onFocus={() => setTopFloat(id)}
         zIndex={id === topFloat ? 46 : 41}
       >

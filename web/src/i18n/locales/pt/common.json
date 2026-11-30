@@ -2414,6 +2414,8 @@
     "activity": "Atividade",
     "undock": "Desacoplar para uma janela flutuante",
     "redock": "Reacoplar",
+    "pin": "Fixar: fica aberto mesmo sem nenhum sistema selecionado",
+    "unpin": "Desafixar",
     "pvp": "Atividade PvP"
   },
   "panes": {

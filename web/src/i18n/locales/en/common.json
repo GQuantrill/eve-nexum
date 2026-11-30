@@ -2414,6 +2414,8 @@
     "activity": "Activity",
     "undock": "Undock to a floating window",
     "redock": "Dock back",
+    "pin": "Pin: stays open when no system is selected",
+    "unpin": "Unpin",
     "pvp": "PvP activity"
   },
   "panes": {
