@@ -105,6 +105,11 @@ import { PilotSightContext } from '../../context/PilotSightContext';
 import { usePilotSightings } from '../../hooks/usePilotSightings';
 import { resolveIntelColor } from '../../utils/intelColors';
 
+// Shared empties for the heatmap / sightings contexts: a fresh Map each render
+// would change the context value and re-render every system node.
+const NO_PILOT_HEAT: Map<number, number> = new Map();
+const NO_PILOT_SIGHTS: Map<number, PilotSight[]> = new Map();
+
 // Modifier keys that add a system to the current selection on click, alongside
 // the shift-drag selection box.
 //
@@ -324,12 +329,12 @@ export function MapCanvas() {
   const heatPilotId = heatMetric === 'pilot' && heatPilot && !shareView ? heatPilot.id : null;
   const pilotRows = usePilotSightings(heatPilotId != null ? [...watchedIds, heatPilotId] : watchedIds, pilotMapFilter);
   const pilotHeat = useMemo(
-    () => (pilotRows && heatPilotId != null ? heatBySystem(pilotRows, heatPilotId) : new Map<number, number>()),
+    () => (pilotRows && heatPilotId != null ? heatBySystem(pilotRows, heatPilotId) : NO_PILOT_HEAT),
     [pilotRows, heatPilotId],
   );
   const watchedKey = watchedIds.join(',');
   const pilotSights = useMemo(
-    () => (pilotRows && watchedKey ? sightsBySystem(pilotRows, new Set(watchedKey.split(',').map(Number))) : new Map<number, PilotSight[]>()),
+    () => (pilotRows && watchedKey ? sightsBySystem(pilotRows, new Set(watchedKey.split(',').map(Number))) : NO_PILOT_SIGHTS),
     [pilotRows, watchedKey],
   );
   const heatMax = useMemo(() => {
