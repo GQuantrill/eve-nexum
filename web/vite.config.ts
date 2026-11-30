@@ -77,12 +77,15 @@ export default defineConfig(({ mode }) => {
           // Split big / slow-changing deps into their own cacheable chunks so the
           // entry stays lean and these aren't re-downloaded on every app deploy
           // (the app ships often; the icon set and translations rarely change).
-          // NOTE: the current rolldown-vite groups node_modules at the package
-          // level, so we can't further split the Phosphor set into an on-demand
-          // chunk here — it loads with the app but is cached separately. A curated
-          // icon set would be needed to make the picker's full set truly lazy.
+          // No manual chunk for Phosphor. A group takes in everything its
+          // modules import, so naming the full set (index.es.js, which only
+          // the icon picker loads, lazily) pulled every single-icon module
+          // with it, and the entry's ~100 icons (src/icons.ts) then made the
+          // whole 1MB-gzipped set load with the app. Left alone, the icons the
+          // app uses stay in the entry and the full set is its own lazy chunk.
+          // Import icons from src/icons.ts, never from '@phosphor-icons/react':
+          // one static barrel import makes the full set eager again.
           manualChunks(id) {
-            if (id.includes('@phosphor-icons')) return 'phosphor';
             if (id.includes('@xyflow') || id.includes('@dnd-kit')) return 'xyflow';
             if (id.includes('chart.js')) return 'chartjs';
             // No manual chunk for locales: each non-English file is its own
