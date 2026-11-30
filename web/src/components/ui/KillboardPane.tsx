@@ -170,6 +170,7 @@ function KillRow({ kill, standings, pulse }: { kill: ZkbKill; standings: ReturnT
   const { t } = useTranslation();
   const isPod      = kill.victim.ship_type_id === 670;
   const v          = kill.victim;
+  const attackerCount = kill.attacker_count ?? kill.attackers.length;
   const fbAttacker = kill.attackers.find((a) => a.final_blow);
 
   const victimStanding = entityStanding(standings, v.corporation_id, v.alliance_id);
@@ -195,18 +196,18 @@ function KillRow({ kill, standings, pulse }: { kill: ZkbKill; standings: ReturnT
             loading="lazy"
           />
         </a>
-        {kill.zkb.solo || kill.attackers.length === 1 ? (
+        {kill.zkb.solo || attackerCount === 1 ? (
           <span className={`${styles.count} ${styles.countSolo}`} data-tip={t('killboard.soloKill')}>1</span>
-        ) : kill.attackers.length > 1 ? (
+        ) : attackerCount > 1 ? (
           <span
-            className={[styles.count, kill.attackers.length >= GANK_THRESHOLD && styles.countGank].filter(Boolean).join(' ')}
+            className={[styles.count, attackerCount >= GANK_THRESHOLD && styles.countGank].filter(Boolean).join(' ')}
             data-tip={
-              kill.attackers.length >= GANK_THRESHOLD
-                ? t('killboard.gank', { count: kill.attackers.length })
-                : t('killboard.attackers', { count: kill.attackers.length })
+              attackerCount >= GANK_THRESHOLD
+                ? t('killboard.gank', { count: attackerCount })
+                : t('killboard.attackers', { count: attackerCount })
             }
           >
-            {kill.attackers.length}
+            {attackerCount}
           </span>
         ) : null}
       </span>
@@ -237,7 +238,7 @@ function KillRow({ kill, standings, pulse }: { kill: ZkbKill; standings: ReturnT
               allianceName={fbAttacker.alliance_name}
               label={t('killboard.finalBlow')}
               align="right"
-              nameSuffix={kill.attackers.length > 1 ? `+${kill.attackers.length - 1}` : undefined}
+              nameSuffix={attackerCount > 1 ? `+${attackerCount - 1}` : undefined}
             />
             {fbAttacker.ship_type_id && (
               <span className={styles.shipWrap} data-tip={t('killboard.finalBlowShip')}>

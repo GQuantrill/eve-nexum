@@ -71,6 +71,9 @@ export interface KillEntry {
     ship_type_id?:     number;
     final_blow:        boolean;
   }>;
+  /** How many attackers there were, when `attackers` doesn't list them all
+   *  (live-feed kills carry only the final blow). */
+  attacker_count?: number;
   zkb: ZkbEntry['zkb'];
   /** gate / hic / dic / sb / solo / npc -- see services/killTags.ts. */
   tags?: KillTag[];
@@ -288,7 +291,6 @@ export async function fetchSystemKills(
  *  placeholders -- the pane only needs the count ("+N") and the final blow. */
 export function liveKillToEntry(k: BufferedKill, names: Map<number, { name: string }>): KillEntry {
   const name = (id: number | null | undefined) => (id ? names.get(id)?.name : undefined);
-  const others = Math.max(0, (k.attackerCount ?? 1) - 1);
   return {
     killmail_id:   k.killmailId,
     killmail_time: new Date(k.atMs).toISOString(),
@@ -312,8 +314,10 @@ export function liveKillToEntry(k: BufferedKill, names: Map<number, { name: stri
         ship_type_id:     k.finalBlowShipTypeId || undefined,
         final_blow:       true,
       },
-      ...Array.from({ length: others }, () => ({ final_blow: false })),
     ],
+    // The count rather than empty placeholder attackers: a 500-pilot kill
+    // used to send 500 objects per kill, per poll.
+    attacker_count: Math.max(1, k.attackerCount ?? 1),
     zkb: { hash: '', totalValue: k.totalValue, solo: !!k.solo, npc: k.npc },
     tags: k.tags ?? [],
   };

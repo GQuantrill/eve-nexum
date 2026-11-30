@@ -27,6 +27,8 @@ export interface ZkbKill {
     ship_type_id?:     number;
     final_blow:        boolean;
   }>;
+  /** Set when `attackers` holds only the final blow (live-feed kills). */
+  attacker_count?: number;
   zkb: {
     hash: string;
     totalValue: number;
