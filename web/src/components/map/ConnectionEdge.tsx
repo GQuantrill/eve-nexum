@@ -322,17 +322,12 @@ export const ConnectionEdge = memo(({
                   </span>
                 // Typeless wormhole normally shows no badge; surface a "WH" one
                 // while hovered so every traced link reveals its jump type. A
-                // size set on it stays shown on its own: hiding it on mouse-out
-                // made the size seem to vanish.
+                // size set on it keeps the badge up: the size lives in it, and
+                // hiding it on mouse-out made the size seem to vanish.
                 : highlighted || sizeText
                   ? <span className="connection-label__type">
-                      {highlighted && 'WH'}
-                      {sizeText && (
-                        <span
-                          className={`connection-label__size${sizeRestrictive ? ' connection-label__size--limit' : ''}`}
-                          style={highlighted ? undefined : { marginLeft: 0 }}
-                        >{sizeText}</span>
-                      )}
+                      WH
+                      {sizeText && <span className={`connection-label__size${sizeRestrictive ? ' connection-label__size--limit' : ''}`}>{sizeText}</span>}
                     </span>
                   : null;
           const massNode = !noLifetime && massLabel
