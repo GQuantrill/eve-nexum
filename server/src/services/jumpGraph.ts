@@ -80,6 +80,30 @@ async function ensureLoaded(): Promise<void> {
 }
 
 /** Systems in memory yet? (0 = coords not backfilled — same gate as jump-range). */
+/**
+ * Systems bucketed into cubes one jump range wide, so the systems within range
+ * of one are found in the 27 cubes around it instead of by checking all ~5,000
+ * (the search did that for every system it expanded). Built per route: O(n).
+ */
+export function rangeGrid<T extends { x: number; y: number; z: number }>(all: T[], rangeLy: number) {
+  const cell = rangeLy * METRES_PER_LY;
+  const key = (i: number, j: number, k: number) => `${i},${j},${k}`;
+  const cells = new Map<string, T[]>();
+  for (const s of all) {
+    const kk = key(Math.floor(s.x / cell), Math.floor(s.y / cell), Math.floor(s.z / cell));
+    const c = cells.get(kk);
+    if (c) c.push(s); else cells.set(kk, [s]);
+  }
+  /** Every system in the cubes around `s` (a superset of those in range). */
+  return function* near(s: T): Generator<T> {
+    const i = Math.floor(s.x / cell), j = Math.floor(s.y / cell), k = Math.floor(s.z / cell);
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) for (let c = k - 1; c <= k + 1; c++) {
+      const list = cells.get(key(a, b, c));
+      if (list) yield* list;
+    }
+  };
+}
+
 export async function jumpGraphSize(): Promise<number> {
   await ensureLoaded();
   return systems?.length ?? 0;
@@ -173,6 +197,7 @@ export async function planJumpRoute(
     ? (_s: JumpSystem) => 0
     : (s: JumpSystem) => (objective === 'fuel' ? lyBetween(s, dst) : lyBetween(s, dst) / rangeLy);
 
+  const near = rangeGrid(all, rangeLy);
   const heap = new MinHeap();
   g.set(fromId, 0);
   heap.push(heur(src), fromId);
@@ -184,7 +209,7 @@ export async function planJumpRoute(
     done.add(cur);
     const cs = byId!.get(cur)!;
     const gc = g.get(cur)!;
-    for (const n of all) {
+    for (const n of near(cs)) {
       if (n.id === cur || done.has(n.id)) continue;
       if (avoid.has(n.id) && n.id !== toId) continue;   // route around avoided systems
       const ly = lyBetween(cs, n);
