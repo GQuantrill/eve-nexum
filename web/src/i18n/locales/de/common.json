@@ -2955,6 +2955,7 @@
     "step1": "Öffne deinen Tripwire-Tab und melde dich wie gewohnt an.",
     "step2": "Öffne die Browser-Konsole (F12), füge das Skript unten ein und drücke Enter. Es sammelt deine Tripwire-Karte und kopiert sie in die Zwischenablage — bei einer langen Kette dauert das ein paar Sekunden. Einmal ausführen reicht, von jedem System aus.",
     "step3": "Hier einfügen und importieren. Tripwire wird nie nach deinem Passwort gefragt.",
+    "consoleWarning": "Füge nur ein Skript ein, das aus diesem Fenster stammt. Füge niemals Code, den dir jemand schickt, in eine Browserkonsole ein: Er läuft als du, auf dieser Seite.",
     "pasteLabel": "Kettendaten",
     "pastePlaceholder": "Kopiertes JSON hier einfügen",
     "extraLabel": "Weitere Systeme (optional)",

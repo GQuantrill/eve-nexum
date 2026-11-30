@@ -2955,6 +2955,7 @@
     "step1": "Abra o seu separador do Tripwire e inicie sessão como habitualmente.",
     "step2": "Abra a consola do navegador (F12), cole o script abaixo e prima Enter. Recolhe o seu mapa do Tripwire e copia-o para a área de transferência — numa cadeia longa demora alguns segundos. Execute-o uma vez, a partir de qualquer sistema.",
     "step3": "Cole aqui e importe. A palavra-passe do Tripwire nunca é pedida.",
+    "consoleWarning": "Cole apenas um script que venha desta janela. Nunca cole na consola do navegador código que alguém lhe envie: corre como se fosse você, nesse site.",
     "pasteLabel": "Dados da cadeia",
     "pastePlaceholder": "Cole aqui o JSON copiado",
     "extraLabel": "Outros sistemas (opcional)",

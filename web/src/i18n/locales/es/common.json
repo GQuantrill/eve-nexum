@@ -2955,6 +2955,7 @@
     "step1": "Abre tu pestaña de Tripwire e inicia sesión como siempre.",
     "step2": "Abre la consola del navegador (F12), pega el script de abajo y pulsa Enter. Recoge tu mapa de Tripwire y lo copia al portapapeles; en una cadena larga tarda unos segundos. Ejecútalo una vez, desde cualquier sistema.",
     "step3": "Pégala aquí e importa. Nunca se le pide la contraseña a Tripwire.",
+    "consoleWarning": "Pega solo un script que venga de esta ventana. Nunca pegues en la consola del navegador código que alguien te envíe: se ejecuta como tú, en ese sitio.",
     "pasteLabel": "Datos de la cadena",
     "pastePlaceholder": "Pega aquí el JSON copiado",
     "extraLabel": "Otros sistemas (opcional)",

@@ -2955,6 +2955,7 @@
     "step1": "Ouvrez votre onglet Tripwire et connectez-vous comme d’habitude.",
     "step2": "Ouvrez la console du navigateur (F12), collez le script ci-dessous et appuyez sur Entrée. Il récupère votre carte Tripwire et la copie dans le presse-papiers — quelques secondes sur une longue chaîne. Une seule exécution suffit, depuis n'importe quel système.",
     "step3": "Collez-la ici et importez. Le mot de passe Tripwire n’est jamais demandé.",
+    "consoleWarning": "Ne collez qu’un script venant de cette fenêtre. Ne collez jamais dans une console de navigateur du code que quelqu’un vous envoie : il s’exécute en votre nom, sur ce site.",
     "pasteLabel": "Données de la chaîne",
     "pastePlaceholder": "Collez ici le JSON copié",
     "extraLabel": "Autres systèmes (facultatif)",
