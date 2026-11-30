@@ -8,6 +8,7 @@ import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME
 import { applyMapMarkers, HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, applyHomeShape } from './utils/mapMarkers';
 import { MapCanvas } from './components/map/MapCanvas';
 import { SystemPanel } from './components/ui/SystemPanel';
+import { useLastSystemId, usePinnedPanels } from './components/ui/pinnedPanels';
 import { ConnectionPanel } from './components/ui/ConnectionPanel';
 import { Toolbar } from './components/ui/Toolbar';
 import { MapSidebar } from './components/ui/MapSidebar';
@@ -74,6 +75,8 @@ function MapApp() {
   const mapId               = useMapStore((s) => s.map.id);
   const selectedSystemId    = useMapStore((s) => s.selectedSystemId);
   const selectedConnectionId = useMapStore((s) => s.selectedConnectionId);
+  const hasPinned           = usePinnedPanels()[0].length > 0;
+  const lastSystemId        = useLastSystemId();
   const loadMaps            = useMapStore((s) => s.loadMaps);
   const applyPreferences    = useMapStore((s) => s.applyPreferences);
   const uiZoom              = useMapStore((s) => s.uiZoom);
@@ -216,7 +219,9 @@ function MapApp() {
               <MapSidebar />
               <OffMapNotice />
             </div>
-            {selectedSystemId && <SystemPanel />}
+            {/* Also kept mounted for pinned floating panes, which stay up
+                with nothing selected (pinnedPanels.ts). */}
+            {(selectedSystemId || (hasPinned && lastSystemId)) && <SystemPanel />}
             {selectedConnectionId && <ConnectionPanel />}
           </div>
         </div>

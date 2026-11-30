@@ -2414,6 +2414,8 @@
     "activity": "Aktivität",
     "undock": "In ein schwebendes Fenster ablösen",
     "redock": "Wieder andocken",
+    "pin": "Anheften: bleibt offen, wenn kein System ausgewählt ist",
+    "unpin": "Lösen",
     "pvp": "PvP-Aktivität"
   },
   "panes": {

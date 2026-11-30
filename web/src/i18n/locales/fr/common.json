@@ -2414,6 +2414,8 @@
     "activity": "Activité",
     "undock": "Détacher dans une fenêtre flottante",
     "redock": "Réancrer",
+    "pin": "Épingler : reste ouvert quand aucun système n'est sélectionné",
+    "unpin": "Désépingler",
     "pvp": "Activité PvP"
   },
   "panes": {
