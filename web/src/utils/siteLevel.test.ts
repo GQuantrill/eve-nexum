@@ -99,6 +99,14 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Military Outpost')).toBe(1);
   });
 
+  it('puts every digital chemical lab at level 4', () => {
+    expect(siteLevel('Digital Matrix', 'NS')).toBe(4);
+    expect(siteLevel('Digital Tessellation')).toBe(4);
+    expect(siteLevel('digital  plexus chemical lab')).toBe(4);
+    // A plain chemical lab keeps its own range.
+    expect(siteLevelLabel('Guristas Chemical Lab')).toBe('2-3');
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);

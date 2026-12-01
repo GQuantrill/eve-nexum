@@ -197,6 +197,9 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
   const key = siteKey(name);
   // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
   if (key.endsWith('covert research facility')) return 3;
+  // Digital chemical labs (Digital Matrix, Network, Complex, Plexus,
+  // Convolution, Circuitry, Compound, Tessellation) are all level 4.
+  if (/^digital (?:matrix|network|complex|plexus|convolution|circuitry|compound|tessellation)\b/.test(key)) return 4;
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;
