@@ -54,6 +54,8 @@ const LEVELS: Record<string, Level> = {
   // change each event, so only the ones seen so far.
   'crimson network node': [2, 3], 'crimson network hub': [2, 3],
   'wightstorm comms relay': [2, 3],
+  // Drifter relic site (unguarded).
+  'collapsed drifter cache': [2, 3],
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
   // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are level 1-2,
