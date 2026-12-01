@@ -83,6 +83,11 @@ function whClass(systemClass: string | null | undefined): number | null {
  * depend on where they are, and without it those have no level.
  */
 export function siteLevel(name: string | null | undefined, systemClass?: string | null): number | null {
+  // Quirk: a "Detected" Guristas crystal site is level 5, wherever it is.
+  // Only Guristas, only crystals, only the Detected ones -- checked on the
+  // raw name, as siteKey drops both "Detected" and the faction.
+  const raw = (name ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+  if (raw.startsWith('detected ') && /\bguristas?\b/.test(raw) && raw.includes('crystal')) return 5;
   const key = siteKey(name);
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.

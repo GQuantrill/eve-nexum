@@ -26,6 +26,16 @@ describe('siteLevel', () => {
     expect(siteLevel('Ruined Sansha Crystal Quarry', 'Pochven')).toBeNull();
   });
 
+  it('puts a Detected Guristas crystal site at level 5', () => {
+    expect(siteLevel('Detected Ruined Guristas Crystal Quarry', 'NS')).toBe(5);
+    expect(siteLevel('detected  ruined gurista crystal quarry', 'C3')).toBe(5);
+    expect(siteLevel('Detected Crumbling Guristas Crystal Quarry')).toBe(5);
+    // Not Detected, another faction, or not a crystal site: the normal level.
+    expect(siteLevel('Ruined Guristas Crystal Quarry', 'NS')).toBe(4);
+    expect(siteLevel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe(4);
+    expect(siteLevel('Detected Ruined Guristas Temple Site')).toBe(2);
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
