@@ -10,6 +10,12 @@ describe('siteLevel', () => {
     expect(siteLevel('Superior Sleeper Cache')).toBe(5);
   });
 
+  it('puts every AEGIS site at level 3', () => {
+    expect(siteLevel('AEGIS Secure Transfer Facility')).toBe(3);
+    expect(siteLevel('Aegis Capital Ship Security Facility', 'null')).toBe(3);
+    expect(siteLevel('AEGIS Secure Capital Construction Forges', 'wh')).toBe(3);
+  });
+
   it('uses the space for the two kinds that differ', () => {
     expect(siteLevel('Ruined Sansha Crystal Quarry', 'null')).toBe(4);
     expect(siteLevel('Ruined Guristas Crystal Quarry', 'wh')).toBe(3);

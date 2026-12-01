@@ -82,7 +82,11 @@ export function levelVariesBySpace(name: string | null | undefined): boolean {
  * anywhere else (Pochven, an unknown system) it has no level.
  */
 export function siteLevel(name: string | null | undefined, space: LevelSpace = 'other'): number | null {
-  const l = LEVELS[siteKey(name)];
+  const key = siteKey(name);
+  // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
+  // Facility, ...) are all level 3, wherever they spawn.
+  if (key.startsWith('aegis ')) return 3;
+  const l = LEVELS[key];
   if (l == null) return null;
   if (typeof l === 'number') return l;
   return space === 'wh' ? l.wh : space === 'null' ? l.null : null;
