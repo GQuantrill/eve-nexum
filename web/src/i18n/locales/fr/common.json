@@ -375,7 +375,10 @@
         "tierHint": "Cliquez sur un type de site pour voir ses sites par palier.",
         "tierHeading": "{{type}} par palier",
         "colSite": "Site",
-        "noName": "(pas encore de nom)"
+        "noName": "(pas encore de nom)",
+        "space_wh": "trou de ver",
+        "space_null": "null-sec",
+        "space_other": "ailleurs"
       },
       "ghost": {
         "loadFailed": "Échec du chargement du rapport des sites fantômes",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Signatures affichées sur le total du système",
     "whStateSize": "Taille",
     "whSizeFromType": "d'après son type",
-    "whSizeUnknown": "Non noté"
+    "whSizeUnknown": "Non noté",
+    "colLevel": "Niv",
+    "levelHint": "Difficulté de scan, d'après la liste des sites d'EVE University. S'affiche une fois le nom du site connu ; vide pour les sites absents de la liste.",
+    "levelTitle": "Difficulté de scan : niveau {{n}}"
   },
   "stats": {
     "title": "Statistiques utilisateur",

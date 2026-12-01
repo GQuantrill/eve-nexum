@@ -1,0 +1,89 @@
+// Scanning difficulty ("Level I-V") of a pirate relic or data site, from its
+// name. Not in CCP's data (SDE or ESI), so this is EVE University's list of
+// data and relic sites (wiki.eveuniversity.org/List_of_data_and_relic_sites),
+// as of 2026-12. Community-kept: expect to correct it rather than to find it
+// wrong never.
+//
+// The level belongs to the site kind, not the faction: "Ruined Sansha Crystal
+// Quarry" and "Ruined Guristas Crystal Quarry" are the same level. Two kinds
+// depend on where they spawn (one level lower in wormhole space than in null).
+// Anything not on the list -- Sleeper sites, ghost and event sites, a typo --
+// has no level, never a guess.
+
+/** Where a site is, as far as its level cares. */
+export type LevelSpace = 'wh' | 'null' | 'other';
+
+type Level = number | { wh: number; null: number };
+
+const LEVELS: Record<string, Level> = {
+  // Relic: high-sec
+  'crumbling antiquated outpost': 1, 'crumbling excavation': 1,
+  'crumbling crystal quarry': 2, 'crumbling solar harvesters': 2,
+  'crumbling explosive debris': 3, 'crumbling stone formation': 3,
+  'crumbling abandoned colony': 4, 'crumbling mining installation': 4,
+  // Relic: low-sec
+  'decayed excavation': 1, 'decayed particle accelerator': 1,
+  'decayed collision site': 2, 'decayed mass grave': 2,
+  'decayed lone vessel': 3, 'decayed rock formation': 3,
+  'decayed mining installation': 4, 'decayed quarry': 4,
+  // Relic: null-sec and wormholes
+  'ruined monument site': 1, 'ruined temple site': 2, 'ruined science outpost': 3,
+  'ruined crystal quarry': { wh: 3, null: 4 },
+  // Data: high-sec
+  'local mainframe': 1, 'local virus test site': 1,
+  'local data processing center': 2, 'local shattered life-support unit': 2,
+  'local data terminal': 3, 'local production installation': 3,
+  'local backup server': 4, 'local minor shipyard': 4,
+  // Data: low-sec. "Regional Data Mining Site" is listed at both III and IV
+  // with nothing in the name to tell them apart, so it's left out.
+  'regional data fortress': 1, 'regional mainframe': 1,
+  'regional command center': 2, 'regional data processing center': 2,
+  'regional data terminal': 3,
+  'regional backup server': 4, 'regional secure server': 4,
+  // Data: null-sec and wormholes
+  'central sparking transmitter': 1, 'central survey site': 1,
+  'central command center': 3,
+  'central data mining site': { wh: 3, null: 4 },
+  // Sleeper caches (k-space)
+  'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
+};
+
+// Longest first, so "Blood Raiders" goes before "Blood Raider".
+const FACTIONS = [
+  'blood raiders', 'blood raider', 'rogue drones', 'rogue drone',
+  "sansha's", 'sanshas', 'sansha', 'guristas', 'gurista',
+  'serpentis', 'angels', 'angel',
+];
+const FACTION_RE = new RegExp(`\\b(?:${FACTIONS.join('|')})(?=\\s|$)`, 'gi');
+
+/** A site name with case, spacing, "Detected" and the faction evened out. */
+export function siteKey(name: string | null | undefined): string {
+  const s = (name ?? '').replace(/\s+/g, ' ').trim().replace(/^detected\s+/i, '');
+  const stripped = s.replace(FACTION_RE, ' ').replace(/\s+/g, ' ').trim();
+  return (stripped || s).toLowerCase();
+}
+
+/** The level-relevant space for a map system class. */
+export function levelSpace(systemClass: string | null | undefined): LevelSpace {
+  const c = (systemClass ?? '').trim();
+  if (c === 'NS') return 'null';
+  if (/^C\d+$/i.test(c) || c === 'Thera' || c === 'Drifter') return 'wh';
+  return 'other';
+}
+
+/** Whether a site's level depends on the space it's in. */
+export function levelVariesBySpace(name: string | null | undefined): boolean {
+  return typeof LEVELS[siteKey(name)] === 'object';
+}
+
+/**
+ * The site's scanning difficulty level (1-5), or null when it isn't on the
+ * list. A kind whose level depends on space needs `space` to be wh or null;
+ * anywhere else (Pochven, an unknown system) it has no level.
+ */
+export function siteLevel(name: string | null | undefined, space: LevelSpace = 'other'): number | null {
+  const l = LEVELS[siteKey(name)];
+  if (l == null) return null;
+  if (typeof l === 'number') return l;
+  return space === 'wh' ? l.wh : space === 'null' ? l.null : null;
+}

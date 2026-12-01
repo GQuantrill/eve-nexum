@@ -33,21 +33,32 @@ export function siteTier(raw: string | null | undefined): { key: string; label: 
   return { key, label: titleCase(key) };
 }
 
+/** Where a site is, as far as its scanning level cares: a couple of sites
+ *  are a level lower in wormhole space than in null-sec. */
+export type TierSpace = 'wh' | 'null' | 'other';
+
+export interface SiteTierRow {
+  tier:    string;
+  count:   number;
+  bySpace: Record<TierSpace, number>;
+}
+
 /**
- * Group counted names into tiers, biggest first. `rows` are (name, count)
- * pairs; blank names are counted under `blankLabel` so the totals still add
- * up to the type's count.
+ * Group counted names into tiers, biggest first. `rows` are (name, count,
+ * space) triples; blank names are counted under `blankLabel` so the totals
+ * still add up to the type's count.
  */
 export function groupSiteTiers(
-  rows: Array<{ name: string | null; cnt: number }>,
+  rows: Array<{ name: string | null; cnt: number; space?: TierSpace }>,
   blankLabel = '',
-): Array<{ tier: string; count: number }> {
-  const out = new Map<string, { tier: string; count: number }>();
+): SiteTierRow[] {
+  const out = new Map<string, SiteTierRow>();
   for (const r of rows) {
     const t = siteTier(r.name) ?? { key: '', label: blankLabel };
-    const cur = out.get(t.key);
-    if (cur) cur.count += r.cnt;
-    else out.set(t.key, { tier: t.label, count: r.cnt });
+    let cur = out.get(t.key);
+    if (!cur) { cur = { tier: t.label, count: 0, bySpace: { wh: 0, null: 0, other: 0 } }; out.set(t.key, cur); }
+    cur.count += r.cnt;
+    cur.bySpace[r.space ?? 'other'] += r.cnt;
   }
   return [...out.values()].sort((a, b) => b.count - a.count || a.tier.localeCompare(b.tier));
 }

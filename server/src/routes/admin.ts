@@ -35,7 +35,7 @@ import {
   STANDINGS_LOGIN_ENABLED, STANDINGS_LOGIN_THRESHOLD,
 } from '../services/appSettings.js';
 import { revalidateActiveSessions } from '../services/accessRevalidate.js';
-import { groupSiteTiers } from '../utils/siteTier.js';
+import { groupSiteTiers, type SiteTierRow, type TierSpace } from '../utils/siteTier.js';
 
 const log = createLogger('admin');
 
@@ -1512,15 +1512,19 @@ reportsRouter.get('/systems', async (req, res) => {
       WHERE ${corpSql} ${windowClause}
     `, buildBase(windowParams)),
     // Every site name per type, folded into tiers below (factions merged).
-    db.query<{ sig_type: string; name: string | null; cnt: number }>(`
-      SELECT s.sig_type, s.name, COUNT(*)::int AS cnt
+    db.query<{ sig_type: string; name: string | null; space: TierSpace; cnt: number }>(`
+      SELECT s.sig_type, s.name,
+             CASE WHEN sys.system_class = 'NS' THEN 'null'
+                  WHEN sys.system_class ~ '^C[0-9]+$' OR sys.system_class IN ('Thera', 'Drifter') THEN 'wh'
+                  ELSE 'other' END AS space,
+             COUNT(*)::int AS cnt
       FROM reportable_signatures s
       JOIN map_systems sys ON sys.id = s.system_id
       JOIN maps         m  ON m.id   = sys.map_id
       WHERE ${corpSql}
         AND s.sig_type NOT IN ('wormhole', 'unknown')
         ${windowClause}
-      GROUP BY s.sig_type, s.name
+      GROUP BY 1, 2, 3
     `, buildBase(windowParams)),
   ]);
 
@@ -1594,13 +1598,13 @@ reportsRouter.get('/systems', async (req, res) => {
   for (const r of typeRows.rows) byType[r.sig_type] = r.cnt;
 
   // Per type, how many of each site tier ('' = sigs with no name yet).
-  const namesByType = new Map<string, Array<{ name: string | null; cnt: number }>>();
+  const namesByType = new Map<string, Array<{ name: string | null; cnt: number; space: TierSpace }>>();
   for (const r of nameRows.rows) {
     const list = namesByType.get(r.sig_type) ?? [];
-    list.push({ name: r.name, cnt: r.cnt });
+    list.push({ name: r.name, cnt: r.cnt, space: r.space });
     namesByType.set(r.sig_type, list);
   }
-  const byTier: Record<string, Array<{ tier: string; count: number }>> = {};
+  const byTier: Record<string, SiteTierRow[]> = {};
   for (const [type, rows] of namesByType) byTier[type] = groupSiteTiers(rows);
 
   const byWormholeType: Array<{ whType: string; count: number }> =

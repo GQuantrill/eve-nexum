@@ -375,7 +375,10 @@
         "tierHint": "Haz clic en un tipo de sitio para ver sus sitios por nivel.",
         "tierHeading": "{{type}} por nivel",
         "colSite": "Sitio",
-        "noName": "(aún sin nombre)"
+        "noName": "(aún sin nombre)",
+        "space_wh": "agujero de gusano",
+        "space_null": "null-sec",
+        "space_other": "otros"
       },
       "ghost": {
         "loadFailed": "No se pudo cargar el informe de sitios fantasma",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Firmas mostradas del total del sistema",
     "whStateSize": "Tamaño",
     "whSizeFromType": "según su tipo",
-    "whSizeUnknown": "Sin anotar"
+    "whSizeUnknown": "Sin anotar",
+    "colLevel": "Niv",
+    "levelHint": "Dificultad de escaneo, según la lista de sitios de EVE University. Aparece cuando se conoce el nombre del sitio; en blanco para sitios que no están en la lista.",
+    "levelTitle": "Dificultad de escaneo: nivel {{n}}"
   },
   "stats": {
     "title": "Estadísticas de usuario",

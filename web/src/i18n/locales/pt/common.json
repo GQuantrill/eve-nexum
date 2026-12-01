@@ -375,7 +375,10 @@
         "tierHint": "Clica num tipo de site para ver os seus sites por nível.",
         "tierHeading": "{{type}} por nível",
         "colSite": "Site",
-        "noName": "(ainda sem nome)"
+        "noName": "(ainda sem nome)",
+        "space_wh": "buraco de minhoca",
+        "space_null": "null-sec",
+        "space_other": "outros"
       },
       "ghost": {
         "loadFailed": "Falha ao carregar o relatório de sites fantasma",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Assinaturas mostradas do total do sistema",
     "whStateSize": "Tamanho",
     "whSizeFromType": "pelo tipo",
-    "whSizeUnknown": "Não anotado"
+    "whSizeUnknown": "Não anotado",
+    "colLevel": "Nív",
+    "levelHint": "Dificuldade de scan, segundo a lista de sites da EVE University. Aparece quando o nome do site é conhecido; em branco para sites fora da lista.",
+    "levelTitle": "Dificuldade de scan: nível {{n}}"
   },
   "stats": {
     "title": "Estatísticas de utilizador",

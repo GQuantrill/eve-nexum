@@ -375,7 +375,10 @@
         "tierHint": "点击一种站点类型，按等级查看其站点。",
         "tierHeading": "{{type}}（按等级）",
         "colSite": "站点",
-        "noName": "（尚无名称）"
+        "noName": "（尚无名称）",
+        "space_wh": "虫洞",
+        "space_null": "00 区",
+        "space_other": "其他"
       },
       "ghost": {
         "loadFailed": "加载幽灵站点报告失败",
@@ -2679,7 +2682,10 @@
     "countFilteredHint": "已显示的信号数 / 星系总数",
     "whStateSize": "大小",
     "whSizeFromType": "按类型推断",
-    "whSizeUnknown": "未记录"
+    "whSizeUnknown": "未记录",
+    "colLevel": "等级",
+    "levelHint": "扫描难度，来自 EVE University 的站点列表。知道站点名称后才显示；不在列表中的站点留空。",
+    "levelTitle": "扫描难度：等级 {{n}}"
   },
   "stats": {
     "title": "用户统计",

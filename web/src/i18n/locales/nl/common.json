@@ -387,7 +387,10 @@
         "tierHint": "Klik op een sitetype om de sites per niveau te zien.",
         "tierHeading": "{{type}} per niveau",
         "colSite": "Site",
-        "noName": "(nog geen naam)"
+        "noName": "(nog geen naam)",
+        "space_wh": "wormhole",
+        "space_null": "nullsec",
+        "space_other": "elders"
       },
       "ghost": {
         "loadFailed": "Laden van het ghost-sites-rapport mislukt",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Getoonde signaturen van het totaal in het systeem",
     "whStateSize": "Grootte",
     "whSizeFromType": "volgens type",
-    "whSizeUnknown": "Niet genoteerd"
+    "whSizeUnknown": "Niet genoteerd",
+    "colLevel": "Niv",
+    "levelHint": "Scanmoeilijkheid, uit de sitelijst van EVE University. Verschijnt zodra de sitenaam bekend is; leeg voor sites die niet op de lijst staan.",
+    "levelTitle": "Scanmoeilijkheid: niveau {{n}}"
   },
   "stats": {
     "title": "Gebruikersstatistieken",

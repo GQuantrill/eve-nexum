@@ -375,7 +375,10 @@
         "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
         "tierHeading": "{{type}} nach Stufe",
         "colSite": "Seite",
-        "noName": "(noch kein Name)"
+        "noName": "(noch kein Name)",
+        "space_wh": "Wurmloch",
+        "space_null": "Nullsec",
+        "space_other": "anderswo"
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Angezeigte Signaturen von der Gesamtzahl des Systems",
     "whStateSize": "Größe",
     "whSizeFromType": "laut Typ",
-    "whSizeUnknown": "Nicht notiert"
+    "whSizeUnknown": "Nicht notiert",
+    "colLevel": "Stufe",
+    "levelHint": "Scan-Schwierigkeit laut der Seitenliste der EVE University. Erscheint, sobald der Seitenname bekannt ist; leer bei Seiten, die nicht in der Liste stehen.",
+    "levelTitle": "Scan-Schwierigkeit: Stufe {{n}}"
   },
   "stats": {
     "title": "Benutzerstatistik",

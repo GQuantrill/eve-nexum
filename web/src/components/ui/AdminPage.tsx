@@ -22,6 +22,7 @@ import {
   PointElement, LineElement, Tooltip, Legend, Filler,
 } from 'chart.js';
 import { Doughnut, Line } from 'react-chartjs-2';
+import { siteLevel, levelVariesBySpace, type LevelSpace } from '../../utils/siteLevel';
 import { CaretUpIcon, CaretDownIcon, XIcon, ArrowSquareOutIcon } from '../../icons';
 import { createPortal } from 'react-dom';
 import styles from './AdminPage.module.css';
@@ -1908,12 +1909,14 @@ function SortHeader<K extends string>({
 
 // ── Systems report ──────────────────────────────────────────────────────────
 
+type TierRow = { tier: string; count: number; bySpace?: Record<LevelSpace, number> };
+
 interface SystemsReportData {
   total:           number;
   byType:          Record<string, number>;
   byWormholeType:  Array<{ whType: string; count: number }>;
   /** Per type, sites counted by tier (faction merged); '' = no name yet. */
-  byTier?:         Record<string, Array<{ tier: string; count: number }>>;
+  byTier?:         Record<string, TierRow[]>;
   dailyTotals:     Array<{ day: string; count: number }>;
 }
 
@@ -2151,9 +2154,21 @@ function StatCard({ label, value, accent = false, pct, onClick, active = false }
 // One signature type's sites by tier: the same site from different factions
 // counts once ("Ruined Crystal Quarry", Sansha and Guristas together).
 function TierBreakdown({ type, rows, total, onClose }: {
-  type: string; rows: Array<{ tier: string; count: number }>; total: number; onClose: () => void;
+  type: string; rows: TierRow[]; total: number; onClose: () => void;
 }) {
   const { t } = useTranslation();
+  // A site whose level depends on where it spawned (Crystal Quarry: III in a
+  // wormhole, IV in null) is split by space so each row has one level.
+  const shown = rows.flatMap((r) => {
+    const spaces = (['wh', 'null', 'other'] as const).filter((sp) => (r.bySpace?.[sp] ?? 0) > 0);
+    if (!levelVariesBySpace(r.tier) || spaces.length === 0) {
+      return [{ key: r.tier || '-', tier: r.tier, label: '', count: r.count, level: siteLevel(r.tier, spaces.length === 1 ? spaces[0] : 'other') }];
+    }
+    return spaces.map((sp) => ({
+      key: `${r.tier}|${sp}`, tier: r.tier, label: t(`admin.reports.systems.space_${sp}`),
+      count: r.bySpace![sp], level: siteLevel(r.tier, sp),
+    }));
+  });
   return (
     <div className="admin-page__tier-card">
       <div className="admin-page__tier-head">
@@ -2166,14 +2181,19 @@ function TierBreakdown({ type, rows, total, onClose }: {
         <thead>
           <tr>
             <th>{t('admin.reports.systems.colSite')}</th>
+            <th title={t('signatures.levelHint')}>{t('signatures.colLevel')}</th>
             <th>{t('admin.reports.systems.colCount')}</th>
             <th>%</th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <tr key={r.tier || '-'}>
-              <td>{r.tier || <em>{t('admin.reports.systems.noName')}</em>}</td>
+          {shown.map((r) => (
+            <tr key={r.key}>
+              <td>
+                {r.tier || <em>{t('admin.reports.systems.noName')}</em>}
+                {r.label && <span className="admin-page__tier-space"> ({r.label})</span>}
+              </td>
+              <td className={styles.mNum}>{r.level ?? ''}</td>
               <td className={styles.mNum}>{r.count.toLocaleString()}</td>
               <td className={styles.mNum}>{total > 0 ? ((r.count / total) * 100).toFixed(1) : '0.0'}%</td>
             </tr>

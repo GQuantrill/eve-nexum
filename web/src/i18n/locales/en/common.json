@@ -387,7 +387,10 @@
         "tierHint": "Click a site type to see its sites by tier.",
         "tierHeading": "{{type}} by tier",
         "colSite": "Site",
-        "noName": "(no name yet)"
+        "noName": "(no name yet)",
+        "space_wh": "wormhole",
+        "space_null": "null-sec",
+        "space_other": "elsewhere"
       },
       "ghost": {
         "loadFailed": "Failed to load ghost sites report",
@@ -2681,7 +2684,10 @@
     "countFilteredHint": "Signatures shown of the system total",
     "whStateSize": "Size",
     "whSizeFromType": "from its type",
-    "whSizeUnknown": "Not noted"
+    "whSizeUnknown": "Not noted",
+    "colLevel": "Lvl",
+    "levelHint": "Scanning difficulty, from EVE University's site list. Shows once the site name is known; blank for sites not on the list.",
+    "levelTitle": "Scanning difficulty: level {{n}}"
   },
   "stats": {
     "title": "User Stats",

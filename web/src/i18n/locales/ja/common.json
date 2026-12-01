@@ -375,7 +375,10 @@
         "tierHint": "サイトの種類をクリックすると、ティア別のサイトが表示されます。",
         "tierHeading": "ティア別の{{type}}",
         "colSite": "サイト",
-        "noName": "(名前未設定)"
+        "noName": "(名前未設定)",
+        "space_wh": "ワームホール",
+        "space_null": "ヌルセク",
+        "space_other": "その他"
       },
       "ghost": {
         "loadFailed": "ゴーストサイトレポートの読み込みに失敗しました",
@@ -2679,7 +2682,10 @@
     "countFilteredHint": "システム全体のうち表示されているシグネチャ",
     "whStateSize": "サイズ",
     "whSizeFromType": "タイプから",
-    "whSizeUnknown": "未記録"
+    "whSizeUnknown": "未記録",
+    "colLevel": "Lv",
+    "levelHint": "スキャン難易度（EVE University のサイト一覧より）。サイト名が判明すると表示されます。一覧にないサイトは空欄です。",
+    "levelTitle": "スキャン難易度: レベル {{n}}"
   },
   "stats": {
     "title": "ユーザー統計",

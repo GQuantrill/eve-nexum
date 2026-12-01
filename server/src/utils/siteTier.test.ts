@@ -31,14 +31,14 @@ describe('siteTier', () => {
 describe('groupSiteTiers', () => {
   it('adds up the factions of one tier, biggest first, blanks included', () => {
     expect(groupSiteTiers([
-      { name: 'Ruined Sansha Crystal Quarry', cnt: 2 },
-      { name: 'Ruined Guristas Crystal Quarry', cnt: 3 },
+      { name: 'Ruined Sansha Crystal Quarry', cnt: 2, space: 'wh' },
+      { name: 'Ruined Guristas Crystal Quarry', cnt: 3, space: 'null' },
       { name: 'Ruined Angel Monument Site', cnt: 1 },
       { name: '', cnt: 4 },
     ], '(no name)')).toEqual([
-      { tier: 'Ruined Crystal Quarry', count: 5 },
-      { tier: '(no name)', count: 4 },
-      { tier: 'Ruined Monument Site', count: 1 },
+      { tier: 'Ruined Crystal Quarry', count: 5, bySpace: { wh: 2, null: 3, other: 0 } },
+      { tier: '(no name)', count: 4, bySpace: { wh: 0, null: 0, other: 4 } },
+      { tier: 'Ruined Monument Site', count: 1, bySpace: { wh: 0, null: 0, other: 1 } },
     ]);
   });
 });
