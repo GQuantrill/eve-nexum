@@ -229,10 +229,12 @@ function rawName(name: string | null | undefined): string {
   return (name ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 
-/** A "Detected" site (a sov hub upgrade spawn): harder to scan than the plain
- *  one, by up to a level. */
+/** A "Detected" site (a sov hub upgrade spawn) that can be a level harder
+ *  to scan than the plain one. Not crystal sites: a Detected crystal is its
+ *  plain level, except the Guristas one (level 5, below). */
 function isDetected(name: string | null | undefined): boolean {
-  return rawName(name).startsWith('detected ');
+  const raw = rawName(name);
+  return raw.startsWith('detected ') && !raw.includes('crystal');
 }
 
 /** Quirk: a "Detected" Guristas crystal site is level 5, wherever it is. Only

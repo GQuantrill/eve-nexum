@@ -32,7 +32,7 @@ describe('siteLevel', () => {
     expect(siteLevel('Detected Crumbling Guristas Crystal Quarry')).toBe(5);
     // Not Detected, another faction, or not a crystal site: the usual level.
     expect(siteLevel('Ruined Guristas Crystal Quarry', 'NS')).toBe(4);
-    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4-5');
+    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4');
     expect(siteLevelLabel('Detected Ruined Guristas Temple Site', 'NS')).toBe('2-3');
   });
 
@@ -140,7 +140,9 @@ describe('siteLevel', () => {
 
   it('puts a Detected site at its level or one above', () => {
     expect(siteLevelLabel('Detected Central Sansha Data Mining Site', 'NS')).toBe('4-5');
-    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4-5');
+    // A Detected crystal site other than Guristas is its plain level.
+    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4');
+    expect(siteLevelLabel('Detected Ruined Angel Crystal Quarry', 'NS')).toBe('4');
     expect(siteLevelLabel('  detected  CENTRAL guristas   survey site ', 'NS')).toBe('1-2');
     expect(siteLevel('Detected Central Sansha Data Mining Site', 'NS')).toBeNull();
     // The Guristas crystal quirk stays a flat 5.
