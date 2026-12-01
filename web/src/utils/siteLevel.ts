@@ -36,11 +36,11 @@ const LEVELS: Record<string, Level> = {
   'local data processing center': 2, 'local shattered life-support unit': 2,
   'local data terminal': 3, 'local production installation': 3,
   'local backup server': 4, 'local minor shipyard': 4,
-  // Data: low-sec. "Regional Data Mining Site" is listed at both III and IV
-  // with nothing in the name to tell them apart, so it's left out.
+  // Data: low-sec. EVE University lists "Regional Data Mining Site" at both
+  // III and IV; in play it's level 2, sometimes 3 in deep low-sec.
   'regional data fortress': 1, 'regional mainframe': 1,
   'regional command center': 2, 'regional data processing center': 2,
-  'regional data terminal': 3,
+  'regional data terminal': 3, 'regional data mining site': [2, 3],
   'regional backup server': 4, 'regional secure server': 4,
   // Data: null-sec and wormholes
   'central sparking transmitter': 1, 'central survey site': 1,

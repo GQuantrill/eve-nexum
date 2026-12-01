@@ -129,6 +129,10 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('2-3');
   });
 
+  it('shows low-sec Regional Data Mining Site as 2-3', () => {
+    expect(siteLevelLabel('Regional Sansha Data Mining Site', 'LS')).toBe('2-3');
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
@@ -155,7 +159,6 @@ describe('siteLevel', () => {
   });
 
   it('has no level for sites not on the list', () => {
-    expect(siteLevel('Regional Sansha Data Mining Site')).toBeNull();
     expect(siteLevel('')).toBeNull();
     expect(siteLevel(null)).toBeNull();
   });
