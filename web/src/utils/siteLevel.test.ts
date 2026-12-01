@@ -94,6 +94,10 @@ describe('siteLevel', () => {
     expect(siteLevel('Haunted Yard')).toBe(1);
     expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
+    expect(siteLevel('Independence', 'NS')).toBe(1);
+    expect(siteLevel('Rogue Drone Radiance')).toBe(2);
+    expect(siteLevel('Hierarchy')).toBe(3);
+    expect(siteLevelLabel('Infested Carrier')).toBe('2-3');
     // Not to be confused with the DED ones.
     expect(siteLevel('Angel Military Operations Complex')).toBe(3);
     expect(siteLevel('Sansha Military Outpost')).toBe(1);

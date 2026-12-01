@@ -100,6 +100,8 @@ const LEVELS: Record<string, Level> = {
   // Their rogue drone equivalents.
   'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
   'rogue trial yard': 2, 'dirty site': 2,
+  // Null-sec rogue drone unrated complexes.
+  'independence': 1, 'radiance': 2, 'hierarchy': 3, 'infested carrier': [2, 3],
   // Rogue drone data sites (drone regions). Some are listed at either of two
   // levels with nothing in the name to tell which, so they show the range.
   'abandoned research complex da005': 1,
