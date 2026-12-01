@@ -137,7 +137,16 @@ describe('siteLevel', () => {
     // Outside C1-C6 there's nothing to go on.
     expect(siteLevel('Forgotten Perimeter Gateway')).toBeNull();
     expect(siteLevel('Forgotten Perimeter Gateway', 'NS')).toBeNull();
-    expect(siteLevel('Unsecured Core Emergence', 'C13')).toBeNull();
+    expect(siteLevel('Unsecured Core Emergence', 'Drifter')).toBeNull();
+  });
+
+  it('levels Sleeper sites in C13 and Thera', () => {
+    expect(siteLevel('Unsecured Perimeter Amplifier', 'C13')).toBe(3);
+    expect(siteLevel('Forgotten Perimeter Gateway', 'C13')).toBe(3);
+    expect(siteLevel('Forgotten Frontier Recursive Depot', 'Thera')).toBe(3);
+    expect(siteLevel('Unsecured Frontier Trinary Hub', 'Thera')).toBe(4);
+    expect(siteLevel('Forgotten Frontier Evacuation Center', 'C12')).toBe(4);
+    expect(siteLevel('Unsecured Core Emergence', 'Thera')).toBeNull();
   });
 
   it('copes with pasted names', () => {

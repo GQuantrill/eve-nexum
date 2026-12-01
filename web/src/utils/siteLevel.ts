@@ -192,6 +192,14 @@ export function levelSpace(systemClass: string | null | undefined): LevelSpace {
   return 'other';
 }
 
+// The C3 (level 3) and C4 (level 4) Sleeper sites, for Thera, which has both.
+const THERA_SLEEPER: Record<string, number> = {
+  'unsecured frontier database': 3, 'unsecured frontier receiver': 3,
+  'forgotten frontier quarantine outpost': 3, 'forgotten frontier recursive depot': 3,
+  'unsecured frontier digital nexus': 4, 'unsecured frontier trinary hub': 4,
+  'forgotten frontier conversion module': 4, 'forgotten frontier evacuation center': 4,
+};
+
 /** A wormhole class number (C1 -> 1), or null for anything else. */
 function whClass(systemClass: string | null | undefined): number | null {
   const m = /^C(\d+)$/i.exec((systemClass ?? '').trim());
@@ -221,8 +229,12 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
   // Wormhole Sleeper sites ("Unsecured ..." data, "Forgotten ..." relic)
   // go by the hole's class: level 3 in C1-C3, level 4 in C4-C6.
   // (Only Perimeter/Frontier/Core: "Forgotten Nebula" is a gas site.)
+  // C13 (shattered, small-ship) holes spawn the C1-C3 kinds: level 3. Thera
+  // spawns the C3 and C4 kinds, so there the name says which.
   if (/^(?:unsecured|forgotten) (?:perimeter|frontier|core) /.test(key)) {
     const c = whClass(systemClass);
+    if (c === 13) return 3;
+    if (c === 12 || (systemClass ?? '').trim() === 'Thera') return THERA_SLEEPER[key] ?? null;
     if (c == null || c < 1 || c > 6) return null;
     return c <= 3 ? 3 : 4;
   }
