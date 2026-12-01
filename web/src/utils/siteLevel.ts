@@ -46,6 +46,14 @@ const LEVELS: Record<string, Level> = {
   'central sparking transmitter': 1, 'central survey site': 1,
   'central command center': 3,
   'central data mining site': { wh: 3, null: 4 },
+  // Other data sites
+  'scc secure key storage': 2,
+  'amarr operation center': 3, 'caldari operation center': 3,
+  'gallente operation center': 3, 'minmatar operation center': 3,
+  // Seasonal event hacking sites: level 2 or 3 by tier and space. Names
+  // change each event, so only the ones seen so far.
+  'crimson network node': [2, 3], 'crimson network hub': [2, 3],
+  'wightstorm comms relay': [2, 3],
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
   // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are level 1-2,
@@ -90,6 +98,7 @@ const LEVELS: Record<string, Level> = {
   'hidden dark ochre and gneiss deposit': 2,
   // Combat signatures (scanned, not anomalies)
   'observatory infiltration': 2,
+  'overmind nursery grove': 3,
   // Unrated complexes ("Angel Hideout", "Guristas Military Complex", ...; the
   // faction drops out of the key). Watch and Vigil are sometimes level 2 in
   // lower-sec systems, hence the range.

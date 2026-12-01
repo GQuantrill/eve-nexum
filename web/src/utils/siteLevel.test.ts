@@ -120,6 +120,15 @@ describe('siteLevel', () => {
     expect(siteLevel('Hidden Arkonor Deposit')).toBeNull();
   });
 
+  it('levels the other data and combat sites', () => {
+    expect(siteLevel('SCC Secure Key Storage', 'LS')).toBe(2);
+    expect(siteLevel('Overmind Nursery Grove', 'Pochven')).toBe(3);
+    expect(siteLevel('Caldari Operation Center', 'LS')).toBe(3);
+    expect(siteLevel('Minmatar Operation Center')).toBe(3);
+    expect(siteLevelLabel('Crimson Network Hub')).toBe('2-3');
+    expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('2-3');
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
