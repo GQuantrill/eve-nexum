@@ -12,11 +12,13 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { hashApiKey } from '../utils/apiKeys.js';
 import { apiKeyAuth } from './apiKeyAuth.js';
+import { apiKeyLimiter } from './rateLimits.js';
 
 const dbReady = await ensureIntegrationDb();
 
 const app = express();
-app.get('/t', apiKeyAuth, (req, res) => res.json({ ok: !!req.apiAuth }));
+// Limited as in production (index.ts mounts apiKeyLimiter ahead of the API).
+app.get('/t', apiKeyLimiter, apiKeyAuth, (req, res) => res.json({ ok: !!req.apiAuth }));
 
 let nextChar = 9_100_000;
 async function seedKey(corpId = 98000001) {
