@@ -86,6 +86,16 @@ const LEVELS: Record<string, Level> = {
   'chemical lab': [2, 3],
   // Combat signatures (scanned, not anomalies)
   'observatory infiltration': 2,
+  // Unrated complexes ("Angel Hideout", "Guristas Military Complex", ...; the
+  // faction drops out of the key). Watch and Vigil are sometimes level 2 in
+  // lower-sec systems, hence the range.
+  'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': [1, 2],
+  'provisional outpost': 2, 'outpost': 2,
+  'minor annex': 2, 'annex': 2,
+  'base': 3, 'fortress': 3, 'military complex': 3,
+  // Their rogue drone equivalents.
+  'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
+  'rogue trial yard': 2, 'dirty site': 2,
   // Rogue drone data sites (drone regions). Some are listed at either of two
   // levels with nothing in the name to tell which, so they show the range.
   'abandoned research complex da005': 1,
@@ -112,6 +122,52 @@ export function siteKey(name: string | null | undefined): string {
   const stripped = s.replace(FACTION_RE, ' ').replace(/\s+/g, ' ').trim();
   return (stripped || s).toLowerCase();
 }
+
+// DED complexes (combat signatures), by rating: 1-4/10 are level 1, 5-6/10
+// level 2, 7/10 and up level 3. Written as the full in-game names and keyed
+// through siteKey, so faction variants fold together the same way.
+const DED: Array<[string, Level]> = [
+  // 1/10
+  ['Minmatar Contracted Bio-Farm', 1], ['Old Meanie - Cultivation Center', 1],
+  ['Pith Robux Asteroid Mining & Co.', 1], ['Sansha Military Outpost', 1],
+  ['Serpentis Drug Outlet', 1],
+  // 2/10
+  ['Angel Creo-Corp Mining', 1], ['Blood Raider Human Farm', 1],
+  ['Pith Merchant Depot', 1], ['Sansha Acclimatization Facility', 1],
+  ['Serpentis Live Cargo Distribution Facilities', 1],
+  ['Rogue Drone Infestation Sprout', 1],
+  // 3/10
+  ['Angel Repurposed Outpost', 1], ['Blood Raider Intelligence Collection Point', 1],
+  ['Guristas Guerilla Grounds', 1], ["Sansha's Command Relay Outpost", 1],
+  ['Serpentis Narcotic Warehouses', 1], ['Rogue Drone Asteroid Infestation', 1],
+  // 4/10
+  ['Angel Cartel Occupied Mining Colony', 1], ['Mul-Zatah Monastery', 1],
+  ['Guristas Scout Outpost', 1], ["Sansha's Nation Occupied Mining Colony", 1],
+  ['Serpentis Phi-Outpost', 1],
+  // 5/10
+  ["Angel's Red Light District", 2], ['Blood Raider Psychotropics Depot', 2],
+  ['Guristas Hallucinogen Supply Waypoint', 2],
+  ["Sansha's Nation Neural Paralytic Facility", 2],
+  ['Serpentis Corporation Hydroponics Site', 2],
+  // 6/10
+  ['Angel Mineral Acquisition Outpost', 2], ['Crimson Hand Supply Depot', 2],
+  ['Guristas Troop Reinvigoration Camp', 2], ['Sansha War Supply Complex', 2],
+  ['Serpentis Logistical Outpost', 2],
+  // 7/10
+  ['Angel Military Operations Complex', 3], ['Blood Raider Coordination Center', 3],
+  ['Gurista Military Operations Complex', 3], ['Sansha Military Operations Complex', 3],
+  ['Serpentis Paramilitary Complex', 3],
+  // 8/10
+  ['Cartel Prisoner Retention', 3], ['Blood Raider Prison Camp', 3],
+  ["Pith's Penal Complex", 3], ['Sansha Prison Camp', 3], ['Serpentis Prison Camp', 3],
+  // 10/10
+  ['Angel Cartel Naval Shipyard', 3], ['Blood Raider Naval Shipyard', 3],
+  ['The Maze', 3], ['Centus Assembly T.P. Co.', 3], ['Serpentis Fleet Shipyard', 3],
+  // Outgrowth Rogue Drone Hive comes as both a 5/10 and a 10/10 under the
+  // same name, so it's either level.
+  ['Outgrowth Rogue Drone Hive', [2, 3]],
+];
+for (const [n, l] of DED) LEVELS[siteKey(n)] = l;
 
 /** The level-relevant space for a map system class. */
 export function levelSpace(systemClass: string | null | undefined): LevelSpace {

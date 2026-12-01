@@ -72,6 +72,33 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Unknown Nebula')).toBeNull();
   });
 
+  it('levels DED complexes by rating', () => {
+    expect(siteLevel('Serpentis Drug Outlet', 'HS')).toBe(1);
+    expect(siteLevel('Guristas Scout Outpost', 'LS')).toBe(1);
+    expect(siteLevel("Angel's Red Light District")).toBe(2);
+    expect(siteLevel('Sansha War Supply Complex', 'NS')).toBe(2);
+    expect(siteLevel('Gurista Military Operations Complex', 'NS')).toBe(3);
+    expect(siteLevel('Angel Military Operations Complex')).toBe(3);
+    expect(siteLevel('The Maze')).toBe(3);
+    expect(siteLevel('Centus Assembly T.P. Co.')).toBe(3);
+    expect(siteLevelLabel('Outgrowth Rogue Drone Hive')).toBe('2-3');
+  });
+
+  it('levels unrated complexes and their drone equivalents', () => {
+    expect(siteLevel('Angel Hideout', 'HS')).toBe(1);
+    expect(siteLevelLabel('Guristas Watch')).toBe('1-2');
+    expect(siteLevel('Serpentis Outpost', 'LS')).toBe(2);
+    expect(siteLevel('Minor Sansha Annex', 'NS')).toBe(2);
+    expect(siteLevel("Sansha's Fortress", 'NS')).toBe(3);
+    expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(3);
+    expect(siteLevel('Haunted Yard')).toBe(1);
+    expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
+    expect(siteLevel('Rogue Trial Yard')).toBe(2);
+    // Not to be confused with the DED ones.
+    expect(siteLevel('Angel Military Operations Complex')).toBe(3);
+    expect(siteLevel('Sansha Military Outpost')).toBe(1);
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
