@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { siteLevel, levelSpace, siteKey } from './siteLevel';
+import { siteLevel, siteLevelLabel, levelSpace, siteKey } from './siteLevel';
 
 describe('siteLevel', () => {
   it('reads the level whatever the faction', () => {
@@ -41,6 +41,18 @@ describe('siteLevel', () => {
     expect(siteLevel('Guristas Covert Research Facility', 'LS')).toBe(3);
     expect(siteLevel('Improved Sansha Covert Research Facility', 'NS')).toBe(3);
     expect(siteLevel('Superior Blood Raider Covert Research Facility', 'C3')).toBe(3);
+  });
+
+  it('levels the rogue drone data sites, as a range where listed at two', () => {
+    expect(siteLevel('Abandoned Research Complex DA005')).toBe(1);
+    expect(siteLevel('abandoned research complex da025')).toBe(3);
+    expect(siteLevelLabel('Abandoned Research Complex DA015')).toBe('2');
+    expect(siteLevelLabel('Abandoned Research Complex DG003')).toBe('1-2');
+    expect(siteLevelLabel('Abandoned Research Complex DM083')).toBe('2-3');
+    // A range is never a single number.
+    expect(siteLevel('Abandoned Research Complex DC035')).toBeNull();
+    expect(siteLevelLabel('Ruined Sansha Crystal Quarry', 'NS')).toBe('4');
+    expect(siteLevelLabel('Something Else')).toBeNull();
   });
 
   it('levels Sleeper sites by the hole class', () => {

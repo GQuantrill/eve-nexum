@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { charPortrait } from '../../utils/eveImages';
 import { siteSafety } from '../../utils/siteSafety';
-import { siteLevel } from '../../utils/siteLevel';
+import { siteLevelLabel } from '../../utils/siteLevel';
 import { sigSortKey } from '../../utils/sigSort';
 import { api, ApiError } from '../../api/client';
 import i18n from '../../i18n';
@@ -410,8 +410,8 @@ function SafeCell({ sig }: { sig: Signature }) {
 function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }) {
   const { t } = useTranslation();
   // A ghost site is level 3 wherever it is, so its type alone is enough.
-  const lvl = sig.sigType === 'ghost' ? 3
-    : sig.sigType === 'relic' || sig.sigType === 'data' ? siteLevel(sig.name, systemClass) : null;
+  const lvl = sig.sigType === 'ghost' ? '3'
+    : sig.sigType === 'relic' || sig.sigType === 'data' ? siteLevelLabel(sig.name, systemClass) : null;
   return (
     <td className="sig-td--level" style={{ textAlign: 'center' }} title={lvl ? t('signatures.levelTitle', { n: lvl }) : undefined}>
       {lvl ?? ''}

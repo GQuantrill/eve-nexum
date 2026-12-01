@@ -13,7 +13,9 @@
 /** Where a site is, as far as its level cares. */
 export type LevelSpace = 'wh' | 'null' | 'other';
 
-type Level = number | { wh: number; null: number };
+// A number; a pair for a kind whose level depends on wormhole vs null space;
+// or a [low, high] range for a kind listed at either of two levels.
+type Level = number | { wh: number; null: number } | [number, number];
 
 const LEVELS: Record<string, Level> = {
   // Relic: high-sec
@@ -46,6 +48,16 @@ const LEVELS: Record<string, Level> = {
   'central data mining site': { wh: 3, null: 4 },
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
+  // Rogue drone data sites (drone regions). Some are listed at either of two
+  // levels with nothing in the name to tell which, so they show the range.
+  'abandoned research complex da005': 1,
+  'abandoned research complex da015': 2,
+  'abandoned research complex da025': 3,
+  'abandoned research complex dc007': 1,
+  'abandoned research complex dc035': [2, 3],
+  'abandoned research complex dg003': [1, 2],
+  'abandoned research complex dg018': [2, 3],
+  'abandoned research complex dm083': [2, 3],
 };
 
 // Longest first, so "Blood Raiders" goes before "Blood Raider".
@@ -102,8 +114,19 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
     return c <= 3 ? 3 : 4;
   }
   const l = LEVELS[key];
-  if (l == null) return null;
+  if (l == null || Array.isArray(l)) return null;
   if (typeof l === 'number') return l;
   const space = levelSpace(systemClass);
   return space === 'wh' ? l.wh : space === 'null' ? l.null : null;
+}
+
+/**
+ * The level as shown in the Lvl column: "3", or "2-3" for a kind listed at
+ * either of two levels, or null when there's nothing to show.
+ */
+export function siteLevelLabel(name: string | null | undefined, systemClass?: string | null): string | null {
+  const range = LEVELS[siteKey(name)];
+  if (Array.isArray(range)) return `${range[0]}-${range[1]}`;
+  const l = siteLevel(name, systemClass);
+  return l == null ? null : String(l);
 }
