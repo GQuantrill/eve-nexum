@@ -2684,7 +2684,13 @@
     "whSizeUnknown": "Não anotado",
     "colLevel": "Nív",
     "levelHint": "Dificuldade de escaneamento (nível). Aparece quando o nome do site é conhecido; em branco se o nível não for conhecido. Um intervalo como 2-3 significa que surge em qualquer um dos dois.",
-    "levelTitle": "Dificuldade de scan: nível {{n}}"
+    "levelTitle": "Dificuldade de scan: nível {{n}}",
+    "levelReq": "Nível {{n}}: força de scan {{min}}+ necessária, {{rec}}+ confortável. {{ship}}",
+    "levelShip_1": "Qualquer nave sem bônus com um Core Probe Launcher T1.",
+    "levelShip_2": "Uma nave sem bônus com habilidades básicas de scan (Astrometrics III+).",
+    "levelShip_3": "Um casco de exploração com bônus, ou um sem bônus com lançador ou sondas Sisters e boas habilidades.",
+    "levelShip_4": "Uma fragata de exploração com bônus (Covert Ops, Astero, T3C) com habilidades moderadas e rigs.",
+    "levelShip_5": "Um casco de exploração dedicado com Astrometric Rangefinding alto, rigs e/ou implantes."
   },
   "stats": {
     "title": "Estatísticas de utilizador",

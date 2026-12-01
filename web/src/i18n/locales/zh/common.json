@@ -2682,7 +2682,13 @@
     "whSizeUnknown": "未记录",
     "colLevel": "等级",
     "levelHint": "扫描难度（等级）。知道站点名称后显示；等级未知时留空。2-3 这样的范围表示可能是其中任一等级。",
-    "levelTitle": "扫描难度：等级 {{n}}"
+    "levelTitle": "扫描难度：等级 {{n}}",
+    "levelReq": "等级 {{n}}：需要扫描强度 {{min}}+，{{rec}}+ 较稳妥。{{ship}}",
+    "levelShip_1": "任何无加成舰船，装配 T1 核心探针发射器即可。",
+    "levelShip_2": "无加成舰船，具备基础扫描技能（Astrometrics III+）。",
+    "levelShip_3": "有加成的探索舰体，或无加成舰体配 Sisters 发射器/探针及不错的技能。",
+    "levelShip_4": "有加成的探索护卫舰（隐形特勤舰、Astero、T3C），中等技能并装配改装件。",
+    "levelShip_5": "专用探索舰体，高等级 Astrometric Rangefinding，配改装件和/或植入体。"
   },
   "stats": {
     "title": "用户统计",

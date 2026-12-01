@@ -405,6 +405,15 @@ function SafeCell({ sig }: { sig: Signature }) {
   );
 }
 
+// Probe scan strength a level needs (minimum) and is comfortable at.
+const LEVEL_STRENGTH: Record<number, { min: number; rec: string }> = {
+  1: { min: 40, rec: '42' },
+  2: { min: 42, rec: '50' },
+  3: { min: 42, rec: '60-75' },
+  4: { min: 72, rec: '90' },
+  5: { min: 104, rec: '105-115' },
+};
+
 // The "Lvl" cell: the site's scanning difficulty, read-only and only once the
 // name says which site it is (siteLevel). Blank for anything not on the list.
 function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }) {
@@ -412,8 +421,19 @@ function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }
   // A ghost site is level 3 wherever it is, so its type alone is enough.
   const lvl = sig.sigType === 'ghost' ? '3'
     : sig.sigType === 'relic' || sig.sigType === 'data' || sig.sigType === 'combat' || sig.sigType === 'gas' || sig.sigType === 'ore' ? siteLevelLabel(sig.name, systemClass) : null;
+  // Hover: the level, then what each level it could be takes to scan.
+  let title: string | undefined;
+  if (lvl) {
+    const [lo, hi = lo] = lvl.split('-').map(Number);
+    const lines = [t('signatures.levelTitle', { n: lvl })];
+    for (let n = lo; n <= hi; n++) {
+      const req = LEVEL_STRENGTH[n];
+      if (req) lines.push(t('signatures.levelReq', { n, min: req.min, rec: req.rec, ship: t(`signatures.levelShip_${n}` as 'signatures.levelShip_1') }));
+    }
+    title = lines.join('\n');
+  }
   return (
-    <td className="sig-td--level" style={{ textAlign: 'center' }} title={lvl ? t('signatures.levelTitle', { n: lvl }) : undefined}>
+    <td className="sig-td--level" style={{ textAlign: 'center' }} title={title}>
       {lvl ?? ''}
     </td>
   );
