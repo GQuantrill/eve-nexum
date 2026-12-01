@@ -84,6 +84,10 @@ const LEVELS: Record<string, Level> = {
   'bountiful frontier reservoir': [1, 2], 'vast frontier reservoir': [1, 2],
   'instrumental core reservoir': 3, 'vital core reservoir': 3,
   'chemical lab': [2, 3],
+  // Ore signatures. These three are level 2; any other "Hidden ... Deposit"
+  // is 1-2 (see siteLevelLabel).
+  'hidden omber deposit': 2, 'hidden gneiss deposit': 2,
+  'hidden dark ochre and gneiss deposit': 2,
   // Combat signatures (scanned, not anomalies)
   'observatory infiltration': 2,
   // Unrated complexes ("Angel Hideout", "Guristas Military Complex", ...; the
@@ -223,8 +227,11 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
  * either of two levels, or null when there's nothing to show.
  */
 export function siteLevelLabel(name: string | null | undefined, systemClass?: string | null): string | null {
-  const range = LEVELS[siteKey(name)];
+  const key = siteKey(name);
+  const range = LEVELS[key];
   if (Array.isArray(range)) return `${range[0]}-${range[1]}`;
+  // Hidden ore deposits not named above are level 1 or 2.
+  if (range == null && /^hidden .+ deposit$/.test(key)) return '1-2';
   const l = siteLevel(name, systemClass);
   return l == null ? null : String(l);
 }

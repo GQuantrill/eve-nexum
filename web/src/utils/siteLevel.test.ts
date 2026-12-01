@@ -107,6 +107,15 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Guristas Chemical Lab')).toBe('2-3');
   });
 
+  it('levels hidden ore deposits', () => {
+    expect(siteLevel('Hidden Omber Deposit', 'HS')).toBe(2);
+    expect(siteLevel('Hidden Gneiss Deposit')).toBe(2);
+    expect(siteLevel('Hidden Dark Ochre and Gneiss Deposit')).toBe(2);
+    expect(siteLevelLabel('Hidden Arkonor Deposit', 'NS')).toBe('1-2');
+    expect(siteLevelLabel('Hidden Mercoxit Deposit')).toBe('1-2');
+    expect(siteLevel('Hidden Arkonor Deposit')).toBeNull();
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
