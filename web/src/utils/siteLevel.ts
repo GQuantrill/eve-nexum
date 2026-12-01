@@ -7,7 +7,7 @@
 // The level belongs to the site kind, not the faction: "Ruined Sansha Crystal
 // Quarry" and "Ruined Guristas Crystal Quarry" are the same level. Two kinds
 // depend on where they spawn (one level lower in wormhole space than in null).
-// Anything not on the list -- ghost and event sites, a typo -- has no level,
+// Anything not on the list -- event sites, a typo -- has no level,
 // never a guess.
 
 /** Where a site is, as far as its level cares. */
@@ -89,6 +89,8 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
   const raw = (name ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
   if (raw.startsWith('detected ') && /\bguristas?\b/.test(raw) && raw.includes('crystal')) return 5;
   const key = siteKey(name);
+  // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
+  if (key.endsWith('covert research facility')) return 3;
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;

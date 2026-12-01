@@ -36,6 +36,13 @@ describe('siteLevel', () => {
     expect(siteLevel('Detected Ruined Guristas Temple Site')).toBe(2);
   });
 
+  it('puts every ghost site at level 3', () => {
+    expect(siteLevel('Lesser Serpentis Covert Research Facility', 'HS')).toBe(3);
+    expect(siteLevel('Guristas Covert Research Facility', 'LS')).toBe(3);
+    expect(siteLevel('Improved Sansha Covert Research Facility', 'NS')).toBe(3);
+    expect(siteLevel('Superior Blood Raider Covert Research Facility', 'C3')).toBe(3);
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
@@ -53,7 +60,6 @@ describe('siteLevel', () => {
   });
 
   it('has no level for sites not on the list', () => {
-    expect(siteLevel('Superior Covert Research Facility', 'C3')).toBeNull();
     expect(siteLevel('Regional Sansha Data Mining Site')).toBeNull();
     expect(siteLevel('')).toBeNull();
     expect(siteLevel(null)).toBeNull();
