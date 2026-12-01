@@ -44,6 +44,7 @@ import {
   DownloadSimpleIcon,
   UploadSimpleIcon,
   UsersThreeIcon,
+  CrosshairIcon,
   PushPinIcon,
   NavigationArrowIcon,
 } from '../../icons';
@@ -79,6 +80,8 @@ import { pickHandles } from './edgeUtils';
 import { setDestination, addWaypoint } from '../../api/waypoint';
 import { SendToCharactersModal } from '../ui/SendToCharactersModal';
 import { useSendToStore } from '../../store/sendToStore';
+import { useIntelStore } from '../../store/intelStore';
+import { IntelModal } from '../ui/IntelModal';
 import { usePresenceStore } from '../../store/presenceStore';
 import { toast } from '../../utils/toastStore';
 import { copySystems, pasteSystems, parseClip } from '../../utils/mapClipboard';
@@ -1306,6 +1309,12 @@ export function MapCanvas() {
     icon: <UsersThreeIcon size={16} weight="regular" color="#5a9af8" />,
     action: () => useSendToStore.getState().open(eveSystemId, name),
   }] : []);
+  // Intel on the system, from its killmails: open to anyone who can see it.
+  const systemIntelItem = (eveSystemId: number, name: string) => [{
+    label: t('intel.open'),
+    icon: <CrosshairIcon size={16} weight="regular" color="#e05a5a" />,
+    action: () => useIntelStore.getState().open(eveSystemId, name),
+  }];
 
   const ctxItems = (() => {
     if (!contextMenu) return [];
@@ -1345,6 +1354,7 @@ export function MapCanvas() {
           },
           ...copySystemsItem,
           ...sendToItem(sys.eveSystemId, sys.name),
+          ...systemIntelItem(sys.eveSystemId, sys.name),
           {
             label: t('ctxMenu.jumpRangeFrom'),
             icon: <MapPinSimpleIcon size={16} weight="regular" color="#b57bff" />,
@@ -1565,6 +1575,7 @@ export function MapCanvas() {
           action: () => { addWaypoint(sys.eveSystemId!, sys.name).catch(() => {}); },
         },
         ...sendToItem(sys.eveSystemId, sys.name),
+          ...systemIntelItem(sys.eveSystemId, sys.name),
       ] : [];
       const jumpRangeItems = !multiSelected && sys?.eveSystemId ? [
         {
@@ -2207,6 +2218,7 @@ export function MapCanvas() {
         <AddSystemModal position={pendingPosition} onClose={() => setPendingPosition(null)} />
       )}
       <SendToCharactersModal />
+      <IntelModal />
       {connectAdd && (
         <AddSystemModal
           position={connectAdd.position}
