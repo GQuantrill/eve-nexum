@@ -55,6 +55,10 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Something Else')).toBeNull();
   });
 
+  it('levels combat signatures it knows', () => {
+    expect(siteLevel('Observatory Infiltration', 'LS')).toBe(2);
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);

@@ -48,6 +48,8 @@ const LEVELS: Record<string, Level> = {
   'central data mining site': { wh: 3, null: 4 },
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
+  // Combat signatures (scanned, not anomalies)
+  'observatory infiltration': 2,
   // Rogue drone data sites (drone regions). Some are listed at either of two
   // levels with nothing in the name to tell which, so they show the range.
   'abandoned research complex da005': 1,
