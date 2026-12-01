@@ -78,9 +78,9 @@ function cspHashesPlugin(): PluginOption {
     writeBundle() {
       const html = readFileSync(resolve(outDir, 'index.html'), 'utf8')
       const hashes = new Set<string>()
-      for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
         const attrs = m[1]
-        if (/\bsrc\s*=/.test(attrs) || /type\s*=\s*["']?application\/ld\+json/.test(attrs)) continue
+        if (/\bsrc\s*=/i.test(attrs) || /type\s*=\s*["']?application\/ld\+json/i.test(attrs)) continue
         hashes.add(`'sha256-${createHash('sha256').update(m[2], 'utf8').digest('base64')}'`)
       }
       if (hashes.size === 0) hashes.add(`'sha256-${createHash('sha256').update('', 'utf8').digest('base64')}'`)

@@ -125,7 +125,10 @@ const USER_AGENT = `Eve-Nexum/1.0 (${config.killFeed.contact})`; // non-blank UA
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_BACKOFF_MS = 30_000;
 const IDLE_SLEEP_MS = 10_000; // wait after a 404 (caught up). R2Z2 mandates >=6s (shorter is 403'd); 10s is comfortably safe and kills already lag by minutes.
-const REQ_SPACING_MS = 120;   // ~8 req/s while catching up; comfortably under the 15 req/s cap
+// ~5 req/s while catching up. R2Z2 caps at 15 req/s per IP, and several nexum
+// instances can share one IP (three on the main host, all with the feed on):
+// three catching up at once after a restart stay at 15 between them.
+const REQ_SPACING_MS = 200;
 const SEEN_CAP = 2000;
 
 // R2Z2 ephemeral payload — untrusted external input. Every field is coerced with

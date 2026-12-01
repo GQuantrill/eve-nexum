@@ -371,7 +371,11 @@
         "whHeading": "Tipos de agujero de gusano",
         "whEmpty": "Aún no hay firmas de agujero de gusano con un tipo registrado.",
         "colType": "Tipo",
-        "colCount": "Cantidad"
+        "colCount": "Cantidad",
+        "tierHint": "Haz clic en un tipo de sitio para ver sus sitios por nivel.",
+        "tierHeading": "{{type}} por nivel",
+        "colSite": "Sitio",
+        "noName": "(aún sin nombre)"
       },
       "ghost": {
         "loadFailed": "No se pudo cargar el informe de sitios fantasma",
@@ -2677,7 +2681,16 @@
     "countFilteredHint": "Firmas mostradas del total del sistema",
     "whStateSize": "Tamaño",
     "whSizeFromType": "según su tipo",
-    "whSizeUnknown": "Sin anotar"
+    "whSizeUnknown": "Sin anotar",
+    "colLevel": "Niv",
+    "levelHint": "Dificultad de escaneo (nivel). Aparece cuando se conoce el nombre del sitio; vacío si no se conoce el nivel. Un rango como 2-3 significa que aparece en cualquiera de los dos.",
+    "levelTitle": "Dificultad de escaneo: nivel {{n}}",
+    "levelReq": "Nivel {{n}}: fuerza de escaneo {{min}}+ necesaria, {{rec}}+ cómoda. {{ship}}",
+    "levelShip_1": "Cualquier nave sin bonificaciones con un Core Probe Launcher T1.",
+    "levelShip_2": "Una nave sin bonificaciones con habilidades de escaneo básicas (Astrometrics III+).",
+    "levelShip_3": "Un casco de exploración con bonificaciones, o uno sin ellas con lanzador o sondas Sisters y buenas habilidades.",
+    "levelShip_4": "Una fragata de exploración con bonificaciones (Covert Ops, Astero, T3C) con habilidades moderadas y rigs.",
+    "levelShip_5": "Un casco de exploración dedicado con Astrometric Rangefinding alto, rigs y/o implantes."
   },
   "stats": {
     "title": "Estadísticas de usuario",

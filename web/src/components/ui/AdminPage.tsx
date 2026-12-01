@@ -1912,6 +1912,8 @@ interface SystemsReportData {
   total:           number;
   byType:          Record<string, number>;
   byWormholeType:  Array<{ whType: string; count: number }>;
+  /** Per type, sites counted by tier (faction merged); '' = no name yet. */
+  byTier?:         Record<string, Array<{ tier: string; count: number }>>;
   dailyTotals:     Array<{ day: string; count: number }>;
 }
 
@@ -1941,6 +1943,8 @@ function SystemsReport() {
   const [error, setError] = useState<string | null>(null);
   const [whSort, setWhSort] = useState<{ key: WhSortKey; dir: SortDir }>({ key: 'count', dir: 'desc' });
   const [window, setWindow] = useState<WindowKey>('month');
+  // The type card clicked open for its site-tier breakdown, if any.
+  const [openType, setOpenType] = useState<(typeof SIG_TYPE_ORDER)[number]['key'] | null>(null);
 
   // Reset to the loading state during render when the window changes, so the
   // fetch effect below performs no synchronous setState.
@@ -2015,10 +2019,22 @@ function SystemsReport() {
               label={t(`admin.reports.sig.${st.key}`)}
               value={count}
               pct={knownTotal > 0 ? (count / knownTotal) * 100 : 0}
+              // Wormholes have their own table below.
+              onClick={st.key === 'wormhole' || count === 0 ? undefined : () => setOpenType((cur) => (cur === st.key ? null : st.key))}
+              active={openType === st.key}
             />
           );
         })}
       </div>
+      {openType && openType !== 'wormhole' && (data.byType[openType] ?? 0) > 0 && (
+        <TierBreakdown
+          type={t(`admin.reports.sig.${openType}`)}
+          rows={data.byTier?.[openType] ?? []}
+          total={data.byType[openType] ?? 0}
+          onClose={() => setOpenType(null)}
+        />
+      )}
+      {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
 
       <div className="admin-page__chart-row">
         <div className="admin-page__chart-card">
@@ -2115,12 +2131,55 @@ function SystemsReport() {
   );
 }
 
-function StatCard({ label, value, accent = false, pct }: { label: string; value: number; accent?: boolean; pct?: number | null }) {
-  return (
-    <div className={`admin-page__stat-card${accent ? ' admin-page__stat-card--accent' : ''}`}>
+function StatCard({ label, value, accent = false, pct, onClick, active = false }: {
+  label: string; value: number; accent?: boolean; pct?: number | null; onClick?: () => void; active?: boolean;
+}) {
+  const cls = `admin-page__stat-card${accent ? ' admin-page__stat-card--accent' : ''}`
+    + `${onClick ? ' admin-page__stat-card--button' : ''}${active ? ' admin-page__stat-card--active' : ''}`;
+  const body = (
+    <>
       <span className="admin-page__stat-card-value">{value.toLocaleString()}</span>
       {pct != null && <span className="admin-page__stat-card-pct">{pct.toFixed(1)}%</span>}
       <span className="admin-page__stat-card-label">{label}</span>
+    </>
+  );
+  return onClick
+    ? <button type="button" className={cls} onClick={onClick} aria-pressed={active}>{body}</button>
+    : <div className={cls}>{body}</div>;
+}
+
+// One signature type's sites by tier: the same site from different factions
+// counts once ("Ruined Crystal Quarry", Sansha and Guristas together).
+function TierBreakdown({ type, rows, total, onClose }: {
+  type: string; rows: Array<{ tier: string; count: number }>; total: number; onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <div className="admin-page__tier-card">
+      <div className="admin-page__tier-head">
+        <h3 className="admin-page__report-heading">{t('admin.reports.systems.tierHeading', { type })}</h3>
+        <button type="button" className="icon-btn" onClick={onClose} aria-label={t('actions.close')}>
+          <XIcon size={14} weight="bold" />
+        </button>
+      </div>
+      <table className={`${styles.mTable} admin-page__wh-table`}>
+        <thead>
+          <tr>
+            <th>{t('admin.reports.systems.colSite')}</th>
+            <th>{t('admin.reports.systems.colCount')}</th>
+            <th>%</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.tier || '-'}>
+              <td>{r.tier || <em>{t('admin.reports.systems.noName')}</em>}</td>
+              <td className={styles.mNum}>{r.count.toLocaleString()}</td>
+              <td className={styles.mNum}>{total > 0 ? ((r.count / total) * 100).toFixed(1) : '0.0'}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </div>
   );
 }

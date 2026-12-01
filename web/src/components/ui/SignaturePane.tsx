@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { charPortrait } from '../../utils/eveImages';
 import { siteSafety } from '../../utils/siteSafety';
+import { siteLevelLabel } from '../../utils/siteLevel';
 import { sigSortKey } from '../../utils/sigSort';
 import { api, ApiError } from '../../api/client';
 import i18n from '../../i18n';
@@ -302,10 +303,10 @@ function WhStateCell({ sig, conn, whTypes, isShareMode, onChange }: {
 }
 
 type SortCol = 'sigId' | 'sigType' | 'whType' | 'whLeadsTo' | 'name' | 'createdAt' | 'updatedAt';
-type ColKey  = 'id' | 'type' | 'whtype' | 'leadsto' | 'whstate' | 'name' | 'safe' | 'notes' | 'created' | 'updated';
+type ColKey  = 'id' | 'type' | 'whtype' | 'leadsto' | 'whstate' | 'name' | 'safe' | 'level' | 'notes' | 'created' | 'updated';
 
 // Resizable columns, left to right as drawn.
-const RESIZE_ORDER: readonly ColKey[] = ['id', 'type', 'whtype', 'whstate', 'leadsto', 'name', 'safe', 'notes', 'created', 'updated'];
+const RESIZE_ORDER: readonly ColKey[] = ['id', 'type', 'whtype', 'whstate', 'leadsto', 'name', 'safe', 'level', 'notes', 'created', 'updated'];
 
 const DEFAULT_WIDTHS: Record<ColKey, number> = {
   id:      72,
@@ -315,6 +316,7 @@ const DEFAULT_WIDTHS: Record<ColKey, number> = {
   whstate: 206, // = WHSTATE_MIN_WIDTH (defined below)
   name:    140,
   safe:    52,
+  level:   44,
   notes:   220,
   created: 80,
   updated: 80,
@@ -347,6 +349,7 @@ const HIDEABLE_COLS = [
   { key: 'whstate', labelKey: 'signatures.colWhState' },
   { key: 'name',    labelKey: 'signatures.colName' },
   { key: 'safe',    labelKey: 'signatures.colSafe' },
+  { key: 'level',   labelKey: 'signatures.colLevel' },
   { key: 'notes',   labelKey: 'signatures.colNotes' },
   { key: 'created', labelKey: 'signatures.colAge' },
   { key: 'updated', labelKey: 'signatures.colUpdated' },
@@ -360,6 +363,7 @@ const COL_SIG_TYPES: Partial<Record<ColKey, readonly SigType[]>> = {
   whstate: ['wormhole'],
   leadsto: ['wormhole'],
   safe:    ['relic', 'data'],
+  level:   ['relic', 'data', 'ghost', 'combat', 'gas', 'ore'],
 };
 
 // Grace-period choices (seconds) offered before an overwrite-paste actually
@@ -397,6 +401,40 @@ function SafeCell({ sig }: { sig: Signature }) {
       title={s === 'safe' ? t('signatures.safeYes') : s === 'unsafe' ? t('signatures.safeNo') : undefined}>
       {s === 'safe'   && <CheckIcon size={14} weight="bold" color="#3ddc84" />}
       {s === 'unsafe' && <XCircleIcon size={14} weight="bold" color="#e5484d" />}
+    </td>
+  );
+}
+
+// Probe scan strength a level needs (minimum) and is comfortable at.
+const LEVEL_STRENGTH: Record<number, { min: number; rec: string }> = {
+  1: { min: 40, rec: '42' },
+  2: { min: 42, rec: '50' },
+  3: { min: 42, rec: '60-75' },
+  4: { min: 72, rec: '90' },
+  5: { min: 104, rec: '105-115' },
+};
+
+// The "Lvl" cell: the site's scanning difficulty, read-only and only once the
+// name says which site it is (siteLevel). Blank for anything not on the list.
+function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }) {
+  const { t } = useTranslation();
+  // A ghost site is level 3 wherever it is, so its type alone is enough.
+  const lvl = sig.sigType === 'ghost' ? '3'
+    : sig.sigType === 'relic' || sig.sigType === 'data' || sig.sigType === 'combat' || sig.sigType === 'gas' || sig.sigType === 'ore' ? siteLevelLabel(sig.name, systemClass) : null;
+  // Hover: the level, then what each level it could be takes to scan.
+  let title: string | undefined;
+  if (lvl) {
+    const [lo, hi = lo] = lvl.split('-').map(Number);
+    const lines = [t('signatures.levelTitle', { n: lvl })];
+    for (let n = lo; n <= hi; n++) {
+      const req = LEVEL_STRENGTH[n];
+      if (req) lines.push(t('signatures.levelReq', { n, min: req.min, rec: req.rec, ship: t(`signatures.levelShip_${n}` as 'signatures.levelShip_1') }));
+    }
+    title = lines.join('\n');
+  }
+  return (
+    <td className="sig-td--level" style={{ textAlign: 'center' }} title={title}>
+      {lvl ?? ''}
     </td>
   );
 }
@@ -1581,6 +1619,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
             {!isShareMode && <col className="sig-col--bookmark" />}
             {isColShown('name')    && <col style={{ width: colW('name') }} />}
             {isColShown('safe')    && <col style={{ width: colWidths.safe }} />}
+            {isColShown('level')   && <col style={{ width: colWidths.level }} />}
             {isColShown('notes')   && <col style={{ width: colW('notes') }} />}
             {isColShown('created') && <col style={{ width: colWidths.created }} />}
             {isColShown('updated') && <col style={{ width: colWidths.updated }} />}
@@ -1640,6 +1679,12 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                 <th className="sig-th" title={t('signatures.safeHint')}>
                   {t('signatures.colSafe')}
                   {resizer('safe')}
+                </th>
+              )}
+              {isColShown('level') && (
+                <th className="sig-th" title={t('signatures.levelHint')}>
+                  {t('signatures.colLevel')}
+                  {resizer('level')}
                 </th>
               )}
               {isColShown('notes') && (
@@ -1841,6 +1886,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   </td>
                 )}
                 {isColShown('safe') && <SafeCell sig={sig} />}
+                {isColShown('level') && <LevelCell sig={sig} systemClass={systemClass} />}
                 {isColShown('notes') && (
                   <td className="sig-notes-cell">
                     <NotesEditor

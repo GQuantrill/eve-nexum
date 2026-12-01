@@ -9,7 +9,7 @@ describe('siteSafety', () => {
       'Crimson Harvest Network Node', 'Crimson Harvest Network Hub',
       'Tetrimon Network Node', 'Tetrimon Network Hub',
       'Wightstorm Comms Relay', 'Wightstorm Strategic Node', 'Wightstorm Crypto Facility',
-      'Fabricated Rogue Cache', 'Fabricated Drone Cache', 'Collapsed Drifter Cache',
+      'Fabricated Rogue Cache', 'Fabricated Drone Cache', 'Rogue Fabricated Cache', 'Collapsed Drifter Cache',
     ]) {
       expect(siteSafety(sig(n))).toBe('safe');
     }

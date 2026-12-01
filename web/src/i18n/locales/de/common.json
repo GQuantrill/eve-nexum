@@ -371,7 +371,11 @@
         "whHeading": "Wurmlochtypen",
         "whEmpty": "Noch keine Wurmloch-Signaturen mit erfasstem Typ.",
         "colType": "Typ",
-        "colCount": "Anzahl"
+        "colCount": "Anzahl",
+        "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
+        "tierHeading": "{{type}} nach Stufe",
+        "colSite": "Seite",
+        "noName": "(noch kein Name)"
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",
@@ -2677,7 +2681,16 @@
     "countFilteredHint": "Angezeigte Signaturen von der Gesamtzahl des Systems",
     "whStateSize": "Größe",
     "whSizeFromType": "laut Typ",
-    "whSizeUnknown": "Nicht notiert"
+    "whSizeUnknown": "Nicht notiert",
+    "colLevel": "Stufe",
+    "levelHint": "Scan-Schwierigkeit (Stufe). Erscheint, sobald der Name der Site bekannt ist; leer, wenn die Stufe unbekannt ist. Ein Bereich wie 2-3 bedeutet, dass sie in beiden Stufen spawnt.",
+    "levelTitle": "Scan-Schwierigkeit: Stufe {{n}}",
+    "levelReq": "Stufe {{n}}: Scanstärke {{min}}+ nötig, {{rec}}+ komfortabel. {{ship}}",
+    "levelShip_1": "Jedes Schiff ohne Boni mit einem T1 Core Probe Launcher.",
+    "levelShip_2": "Ein Schiff ohne Boni mit grundlegenden Scan-Skills (Astrometrics III+).",
+    "levelShip_3": "Ein Explorationsschiff mit Boni, oder eines ohne Boni mit Sisters-Launcher oder -Sonden und ordentlichen Skills.",
+    "levelShip_4": "Eine Explorationsfregatte mit Boni (Covert Ops, Astero, T3C) mit mittleren Skills und Rigs.",
+    "levelShip_5": "Ein reines Explorationsschiff mit hohem Astrometric Rangefinding, Rigs und/oder Implantaten."
   },
   "stats": {
     "title": "Benutzerstatistik",

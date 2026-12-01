@@ -371,7 +371,11 @@
         "whHeading": "웜홀 유형",
         "whEmpty": "아직 유형이 기록된 웜홀 시그니처가 없습니다.",
         "colType": "유형",
-        "colCount": "개수"
+        "colCount": "개수",
+        "tierHint": "사이트 유형을 클릭하면 등급별 사이트를 볼 수 있습니다.",
+        "tierHeading": "등급별 {{type}}",
+        "colSite": "사이트",
+        "noName": "(아직 이름 없음)"
       },
       "ghost": {
         "loadFailed": "고스트 사이트 보고서를 불러오지 못했습니다",
@@ -2675,7 +2679,16 @@
     "countFilteredHint": "성계 전체 중 표시된 시그니처",
     "whStateSize": "크기",
     "whSizeFromType": "유형 기준",
-    "whSizeUnknown": "기록 안 됨"
+    "whSizeUnknown": "기록 안 됨",
+    "colLevel": "레벨",
+    "levelHint": "스캔 난이도(레벨). 사이트 이름을 알면 표시되며, 레벨을 모르면 비어 있습니다. 2-3 같은 범위는 둘 중 어느 레벨로든 생성된다는 뜻입니다.",
+    "levelTitle": "스캔 난이도: 레벨 {{n}}",
+    "levelReq": "레벨 {{n}}: 스캔 강도 {{min}}+ 필요, {{rec}}+ 여유. {{ship}}",
+    "levelShip_1": "T1 코어 프로브 런처를 단 보너스 없는 아무 함선.",
+    "levelShip_2": "기본 스캔 스킬(Astrometrics III+)을 갖춘 보너스 없는 함선.",
+    "levelShip_3": "보너스가 있는 탐사 함선, 또는 Sisters 런처/프로브와 괜찮은 스킬을 갖춘 보너스 없는 함선.",
+    "levelShip_4": "중간 수준 스킬과 리그를 갖춘 보너스 탐사 프리깃(코버트 옵스, Astero, T3C).",
+    "levelShip_5": "높은 Astrometric Rangefinding, 리그 및/또는 임플란트를 갖춘 전용 탐사 함선."
   },
   "stats": {
     "title": "사용자 통계",
