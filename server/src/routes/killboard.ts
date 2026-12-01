@@ -9,6 +9,8 @@ import { recentKillsForSystems, type BufferedKill } from '../services/killBuffer
 import { killsInSystems } from '../services/killStore.js';
 import { tagsFor, loadGroups, attackerTypeIds, type KillTag } from '../services/killTags.js';
 import { resolveSystemMeta } from '../services/killFeed.js';
+import { analyseKills, busiestZone, hoursFromKills, describeTypes, SHIP_CATEGORY, type IntelKill, type IntelZone, type IntelProfile } from '../services/systemIntel.js';
+import { getPvpForecast } from '../services/pvpHistory.js';
 
 const router = Router();
 router.use(optionalAuth);
@@ -447,6 +449,165 @@ router.get('/:systemId(\\d+)/last', async (req, res) => {
     if (stale) return res.json({ killmailTime: stale.value });
     return res.json({ killmailTime: null });
   }
+});
+
+// ---- System intel ----------------------------------------------------------
+// GET /:systemId/intel -- residents, their hulls, activity and top killers,
+// read from the system's newest killmails (every attacker, not just the final
+// blow). Built only when someone opens Intel, then kept for an hour: the
+// hydration is up to INTEL_KILLS ESI killmail fetches (cached for good once
+// fetched), and three instances share one ESI error budget.
+const INTEL_KILLS = 100;
+const INTEL_LIST = 50;
+const INTEL_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
+const INTEL_TTL_MS = 60 * 60 * 1000;
+
+interface Named { id: number; name: string | null }
+interface IntelPilot { characterId: number | null; characterName: string | null; corporationId: number | null; corporationName: string | null; allianceId: number | null; allianceName: string | null }
+export interface SystemIntel {
+  analysed: number;
+  npcPct: number;
+  soloPct: number;
+  profile: IntelProfile;
+  /** Kills per UTC hour, from zKill's 90 days (or what we have). */
+  hours: number[];
+  hoursKills: number;
+  hoursDays: number;
+  zone: { zone: IntelZone; counts: Record<IntelZone, number> } | null;
+  residents: Array<{ corporation: Named; alliance: Named | null; structuresLost: number; shipsLost: number; kills: number; days: number }>;
+  fleet: Array<{ typeId: number; name: string | null; group: string | null; pilots: number }>;
+  top: { characters: Array<Named & { kills: number }>; corporations: Array<Named & { kills: number }>; alliances: Array<Named & { kills: number }> };
+  kills: Array<{
+    killmailId: number; time: string; shipTypeId: number; shipName: string | null;
+    victim: IntelPilot; finalBlow: IntelPilot | null; attackers: number;
+    value: number; solo: boolean; npc: boolean;
+  }>;
+  builtAt: string;
+}
+
+const intelCache = new TtlCache<number, SystemIntel>(INTEL_TTL_MS, 30 * 60 * 1000);
+const intelInflight = new Map<number, Promise<SystemIntel | null>>();
+
+async function newestKillmails(systemId: number): Promise<IntelKill[] | null> {
+  // Built from the bounded number, never raw text.
+  const res = await fetch(`https://zkillboard.com/api/kills/solarSystemID/${systemId}/`, {
+    headers: { 'User-Agent': ZKB_AGENT, Accept: 'application/json' },
+    signal: withTimeout(FETCH_TIMEOUT_MS),
+  });
+  if (!res.ok) { log.warn(`zKillboard (intel) returned ${res.status} for system ${systemId}`); return null; }
+  const body = (await res.json()) as ZkbEntry[];
+  if (!Array.isArray(body)) return null;
+  const wanted = body
+    .filter((k) => Number.isInteger(k?.killmail_id) && typeof k?.zkb?.hash === 'string')
+    .sort((a, b) => b.killmail_id - a.killmail_id)
+    .slice(0, INTEL_KILLS);
+  const mails = await Promise.all(wanted.map((k) => fetchEsi(k.killmail_id, k.zkb.hash)));
+  const cutoff = Date.now() - INTEL_MAX_AGE_MS;
+  const out: IntelKill[] = [];
+  wanted.forEach((z, i) => {
+    const m = mails[i];
+    if (!m || !(Date.parse(m.killmail_time) >= cutoff)) return;
+    out.push({
+      killmail_id: m.killmail_id, killmail_time: m.killmail_time, victim: m.victim, attackers: m.attackers,
+      zkb: { totalValue: Number(z.zkb.totalValue) || 0, solo: !!z.zkb.solo, npc: !!z.zkb.npc },
+    });
+  });
+  return out;
+}
+
+async function buildIntel(systemId: number): Promise<SystemIntel | null> {
+  const kills = await newestKillmails(systemId);
+  if (!kills) return null;
+
+  const typeIds = kills.flatMap((k) => [k.victim.ship_type_id, ...k.attackers.map((a) => a.ship_type_id ?? 0)]);
+  const types = await describeTypes(typeIds);
+  // No SDE: treat every hull as a ship rather than show no fleet at all.
+  const isShip = (id: number) => (types.size === 0 ? true : types.get(id)?.category === SHIP_CATEGORY);
+  const a = analyseKills(kills, isShip);
+
+  let hours: number[];
+  let hoursKills: number;
+  let hoursDays: number;
+  try {
+    const f = await getPvpForecast(systemId);
+    hours = new Array<number>(24).fill(0);
+    for (const row of f.grid) row.forEach((n, h) => { hours[h] += n; });
+    hoursKills = f.total;
+    hoursDays = f.days;
+  } catch {
+    hours = []; hoursKills = 0; hoursDays = 0;
+  }
+  if (hoursKills === 0 && kills.length > 0) {
+    hours = hoursFromKills(kills);
+    hoursKills = kills.length;
+    hoursDays = 0;
+  }
+
+  const list = kills.slice(0, INTEL_LIST);
+  const fb = (k: IntelKill) => k.attackers.find((x) => x.final_blow) ?? null;
+  const names = await resolveEntityNames([
+    ...a.residents.flatMap((r) => [r.corporationId, r.allianceId]),
+    ...a.top.characters.map((x) => x.id), ...a.top.corporations.map((x) => x.id), ...a.top.alliances.map((x) => x.id),
+    ...list.flatMap((k) => {
+      const f = fb(k);
+      return [k.victim.character_id, k.victim.corporation_id, k.victim.alliance_id, f?.character_id, f?.corporation_id, f?.alliance_id];
+    }),
+  ]);
+  const nm = (id: number | null | undefined) => (id ? names.get(id)?.name ?? null : null);
+  const named = (id: number): Named => ({ id, name: nm(id) });
+  const pilot = (p: { character_id?: number; corporation_id?: number; alliance_id?: number }): IntelPilot => ({
+    characterId: p.character_id ?? null, characterName: nm(p.character_id),
+    corporationId: p.corporation_id ?? null, corporationName: nm(p.corporation_id),
+    allianceId: p.alliance_id ?? null, allianceName: nm(p.alliance_id),
+  });
+
+  return {
+    analysed: a.analysed, npcPct: a.npcPct, soloPct: a.soloPct, profile: a.profile,
+    hours, hoursKills, hoursDays,
+    zone: busiestZone(hours),
+    residents: a.residents.map((r) => ({
+      corporation: named(r.corporationId), alliance: r.allianceId ? named(r.allianceId) : null,
+      structuresLost: r.structuresLost, shipsLost: r.shipsLost, kills: r.kills, days: r.days,
+    })),
+    fleet: a.fleet.map((f) => ({ typeId: f.typeId, name: types.get(f.typeId)?.name ?? null, group: types.get(f.typeId)?.group ?? null, pilots: f.pilots })),
+    top: {
+      characters:   a.top.characters.map((x) => ({ ...named(x.id), kills: x.kills })),
+      corporations: a.top.corporations.map((x) => ({ ...named(x.id), kills: x.kills })),
+      alliances:    a.top.alliances.map((x) => ({ ...named(x.id), kills: x.kills })),
+    },
+    kills: list.map((k) => {
+      const f = fb(k);
+      return {
+        killmailId: k.killmail_id, time: k.killmail_time,
+        shipTypeId: k.victim.ship_type_id, shipName: types.get(k.victim.ship_type_id)?.name ?? null,
+        victim: pilot(k.victim), finalBlow: f ? pilot(f) : null, attackers: k.attackers.length,
+        value: k.zkb.totalValue, solo: k.zkb.solo, npc: k.zkb.npc,
+      };
+    }),
+    builtAt: new Date().toISOString(),
+  };
+}
+
+router.get('/:systemId(\\d+)/intel', async (req, res) => {
+  const idNum = Number(req.params.systemId);
+  if (!Number.isInteger(idNum) || idNum <= 0 || idNum > 100_000_000) {
+    return res.status(400).json({ error: 'Invalid system id' });
+  }
+  const fresh = intelCache.get(idNum);
+  if (fresh) return res.json(fresh.value);
+  const stale = intelCache.peek(idNum)?.value ?? null;
+  if (zkillPaused()) return stale ? res.json(stale) : res.status(503).json({ error: 'zKillboard unavailable' });
+
+  let p = intelInflight.get(idNum);
+  if (!p) {
+    p = buildIntel(idNum)
+      .then((v) => { if (v) intelCache.set(idNum, v); return v; })
+      .catch((err) => { noteZkillFailure(err); log.warn(`Intel failed for system ${idNum}:`, (err as Error).message); return null; })
+      .finally(() => intelInflight.delete(idNum));
+    intelInflight.set(idNum, p);
+  }
+  const v = (await p) ?? stale;
+  return v ? res.json(v) : res.status(503).json({ error: 'zKillboard unavailable' });
 });
 
 export default router;

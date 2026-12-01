@@ -9,6 +9,7 @@ import { hoursMins } from '../../i18n/format';
 import { useSystemInfo } from '../../hooks/useSystemInfo';
 import { setDestination, addWaypoint } from '../../api/waypoint';
 import { useSendToStore } from '../../store/sendToStore';
+import { useIntelStore } from '../../store/intelStore';
 import { useAccountLocations } from '../../hooks/useAccountLocations';
 import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import type { DragEndEvent } from '@dnd-kit/core';
@@ -27,7 +28,7 @@ import {
   equalWeights, normaliseWeights, resizeWeights,
   type ColumnMap,
 } from '../../utils/panelColumns';
-import { SquaresFourIcon, XIcon, CopyIcon, UsersThreeIcon } from '../../icons';
+import { SquaresFourIcon, XIcon, CopyIcon, UsersThreeIcon, CrosshairIcon } from '../../icons';
 import { PanelVisibilityModal } from './PanelVisibilityModal';
 import { SignaturePane } from './SignaturePane';
 import { AnomalyPane } from './AnomalyPane';
@@ -599,6 +600,17 @@ export function SystemPanel() {
               >
                 <CopyIcon size={14} weight="regular" />
               </button>
+              {sys.eveSystemId && (
+                <button
+                  type="button"
+                  className="icon-btn"
+                  onClick={() => useIntelStore.getState().open(sys.eveSystemId!, sys.name)}
+                  title={t('intel.open')}
+                  aria-label={t('intel.open')}
+                >
+                  <CrosshairIcon size={14} weight="regular" />
+                </button>
+              )}
               {sys.eveSystemId && !isShareMode && (
                 <>
                   <button
