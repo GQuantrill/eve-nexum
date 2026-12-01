@@ -2683,7 +2683,7 @@
     "whSizeFromType": "según su tipo",
     "whSizeUnknown": "Sin anotar",
     "colLevel": "Niv",
-    "levelHint": "Dificultad de escaneo, según la lista de sitios de EVE University. Aparece cuando se conoce el nombre del sitio; en blanco para sitios que no están en la lista.",
+    "levelHint": "Dificultad de escaneo (nivel). Aparece cuando se conoce el nombre del sitio; vacío si no se conoce el nivel. Un rango como 2-3 significa que aparece en cualquiera de los dos.",
     "levelTitle": "Dificultad de escaneo: nivel {{n}}"
   },
   "stats": {

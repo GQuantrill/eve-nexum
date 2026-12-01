@@ -363,7 +363,7 @@ const COL_SIG_TYPES: Partial<Record<ColKey, readonly SigType[]>> = {
   whstate: ['wormhole'],
   leadsto: ['wormhole'],
   safe:    ['relic', 'data'],
-  level:   ['relic', 'data', 'ghost', 'combat'],
+  level:   ['relic', 'data', 'ghost', 'combat', 'gas'],
 };
 
 // Grace-period choices (seconds) offered before an overwrite-paste actually
@@ -411,7 +411,7 @@ function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }
   const { t } = useTranslation();
   // A ghost site is level 3 wherever it is, so its type alone is enough.
   const lvl = sig.sigType === 'ghost' ? '3'
-    : sig.sigType === 'relic' || sig.sigType === 'data' || sig.sigType === 'combat' ? siteLevelLabel(sig.name, systemClass) : null;
+    : sig.sigType === 'relic' || sig.sigType === 'data' || sig.sigType === 'combat' || sig.sigType === 'gas' ? siteLevelLabel(sig.name, systemClass) : null;
   return (
     <td className="sig-td--level" style={{ textAlign: 'center' }} title={lvl ? t('signatures.levelTitle', { n: lvl }) : undefined}>
       {lvl ?? ''}

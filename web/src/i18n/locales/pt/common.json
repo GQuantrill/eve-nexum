@@ -2683,7 +2683,7 @@
     "whSizeFromType": "pelo tipo",
     "whSizeUnknown": "Não anotado",
     "colLevel": "Nív",
-    "levelHint": "Dificuldade de scan, segundo a lista de sites da EVE University. Aparece quando o nome do site é conhecido; em branco para sites fora da lista.",
+    "levelHint": "Dificuldade de escaneamento (nível). Aparece quando o nome do site é conhecido; em branco se o nível não for conhecido. Um intervalo como 2-3 significa que surge em qualquer um dos dois.",
     "levelTitle": "Dificuldade de scan: nível {{n}}"
   },
   "stats": {

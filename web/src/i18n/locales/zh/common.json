@@ -2681,7 +2681,7 @@
     "whSizeFromType": "按类型推断",
     "whSizeUnknown": "未记录",
     "colLevel": "等级",
-    "levelHint": "扫描难度，来自 EVE University 的站点列表。知道站点名称后才显示；不在列表中的站点留空。",
+    "levelHint": "扫描难度（等级）。知道站点名称后显示；等级未知时留空。2-3 这样的范围表示可能是其中任一等级。",
     "levelTitle": "扫描难度：等级 {{n}}"
   },
   "stats": {

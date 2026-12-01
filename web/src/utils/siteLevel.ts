@@ -48,6 +48,42 @@ const LEVELS: Record<string, Level> = {
   'central data mining site': { wh: 3, null: 4 },
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
+  // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are level 1-2,
+  // Cytoserocin 3-4. Wormhole fullerite reservoirs are 1-2, except the C5/C6
+  // Core ones at 3. Chemical labs scan as gas but are combat sites: 2-3.
+  'sister nebula': [1, 2], 'helix nebula': [1, 2], 'wild nebula': [1, 2],
+  'blackeye nebula': [1, 2], 'sunspark nebula': [1, 2],
+  'diablo nebula': [1, 2], 'smoking nebula': [1, 2], 'ring nebula': [1, 2],
+  'calabash nebula': [1, 2], 'glass nebula': [1, 2], 'bright nebula': [1, 2],
+  'sparking nebula': [1, 2], 'ghost nebula': [1, 2], 'eagle nebula': [1, 2],
+  'flame nebula': [1, 2], 'pipe nebula': [1, 2],
+  'emerald nebula': [3, 4], 'cheetah nebula': [3, 4], 'duo nebula': [3, 4],
+  'leopard nebula': [3, 4], 'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
+  'cobra nebula': [3, 4], 'crab spider nebula': [3, 4],
+  'hazy nebula': [3, 4], 'hidden nebula': [3, 4], 'whirling nebula': [3, 4],
+  'bandit nebula': [3, 4], 'fluttering nebula': [3, 4],
+  'rocky nebula': [3, 4], 'dewy nebula': [3, 4], 'foggy nebula': [3, 4],
+  'shimmering nebula': [3, 4], 'spacious nebula': [3, 4],
+  'profiteer nebula': [3, 4], 'moth nebula': [3, 4], 'swarm nebula': [3, 4],
+  'lion nebula': [3, 4], 'shiny nebula': [3, 4], 'gaseous nebula': [3, 4],
+  'phoenix nebula': [3, 4], 'flowing nebula': [3, 4], 'thick nebula': [3, 4],
+  'diamond nebula': [3, 4], 'massive nebula': [3, 4],
+  'peacock nebula': [3, 4], 'forgotten nebula': [3, 4],
+  'frosty nebula': [3, 4], 'goose nebula': [3, 4], 'icy nebula': [3, 4],
+  'pale nebula': [3, 4], 'polar bear nebula': [3, 4],
+  'rapture nebula': [3, 4], 'crystal nebula': [3, 4],
+  'snowy owl nebula': [3, 4], 'arctic fox nebula': [3, 4],
+  'glistening nebula': [3, 4], 'murky nebula': [3, 4],
+  'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
+  'cardinal nebula': [3, 4], 'red dragonfly nebula': [3, 4],
+  'wispy nebula': [3, 4],
+  'barren perimeter reservoir': [1, 2], 'token perimeter reservoir': [1, 2],
+  'minor perimeter reservoir': [1, 2], 'ordinary perimeter reservoir': [1, 2],
+  // Spelt both ways in the community lists.
+  'sizable perimeter reservoir': [1, 2], 'sizeable perimeter reservoir': [1, 2],
+  'bountiful frontier reservoir': [1, 2], 'vast frontier reservoir': [1, 2],
+  'instrumental core reservoir': 3, 'vital core reservoir': 3,
+  'chemical lab': [2, 3],
   // Combat signatures (scanned, not anomalies)
   'observatory infiltration': 2,
   // Rogue drone data sites (drone regions). Some are listed at either of two
@@ -110,7 +146,8 @@ export function siteLevel(name: string | null | undefined, systemClass?: string 
   if (key.startsWith('aegis ')) return 3;
   // Wormhole Sleeper sites ("Unsecured ..." data, "Forgotten ..." relic)
   // go by the hole's class: level 3 in C1-C3, level 4 in C4-C6.
-  if (key.startsWith('unsecured ') || key.startsWith('forgotten ')) {
+  // (Only Perimeter/Frontier/Core: "Forgotten Nebula" is a gas site.)
+  if (/^(?:unsecured|forgotten) (?:perimeter|frontier|core) /.test(key)) {
     const c = whClass(systemClass);
     if (c == null || c < 1 || c > 6) return null;
     return c <= 3 ? 3 : 4;

@@ -2683,7 +2683,7 @@
     "whSizeFromType": "laut Typ",
     "whSizeUnknown": "Nicht notiert",
     "colLevel": "Stufe",
-    "levelHint": "Scan-Schwierigkeit laut der Seitenliste der EVE University. Erscheint, sobald der Seitenname bekannt ist; leer bei Seiten, die nicht in der Liste stehen.",
+    "levelHint": "Scan-Schwierigkeit (Stufe). Erscheint, sobald der Name der Site bekannt ist; leer, wenn die Stufe unbekannt ist. Ein Bereich wie 2-3 bedeutet, dass sie in beiden Stufen spawnt.",
     "levelTitle": "Scan-Schwierigkeit: Stufe {{n}}"
   },
   "stats": {

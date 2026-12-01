@@ -59,6 +59,19 @@ describe('siteLevel', () => {
     expect(siteLevel('Observatory Infiltration', 'LS')).toBe(2);
   });
 
+  it('levels gas sites', () => {
+    expect(siteLevelLabel('Calabash Nebula')).toBe('1-2');
+    expect(siteLevelLabel('Cheetah Nebula')).toBe('3-4');
+    expect(siteLevelLabel('Polar Bear Nebula')).toBe('3-4');
+    // A gas site, not a Sleeper relic site, whatever the hole.
+    expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3-4');
+    expect(siteLevelLabel('Barren Perimeter Reservoir', 'C1')).toBe('1-2');
+    expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1-2');
+    expect(siteLevelLabel('Vital Core Reservoir', 'C6')).toBe('3');
+    expect(siteLevelLabel('Guristas Chemical Lab', 'NS')).toBe('2-3');
+    expect(siteLevelLabel('Unknown Nebula')).toBeNull();
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);

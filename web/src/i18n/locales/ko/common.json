@@ -2681,7 +2681,7 @@
     "whSizeFromType": "유형 기준",
     "whSizeUnknown": "기록 안 됨",
     "colLevel": "레벨",
-    "levelHint": "스캔 난이도 (EVE University 사이트 목록 기준). 사이트 이름을 알면 표시되며, 목록에 없는 사이트는 비어 있습니다.",
+    "levelHint": "스캔 난이도(레벨). 사이트 이름을 알면 표시되며, 레벨을 모르면 비어 있습니다. 2-3 같은 범위는 둘 중 어느 레벨로든 생성된다는 뜻입니다.",
     "levelTitle": "스캔 난이도: 레벨 {{n}}"
   },
   "stats": {

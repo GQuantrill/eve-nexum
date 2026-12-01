@@ -2683,7 +2683,7 @@
     "whSizeFromType": "from its type",
     "whSizeUnknown": "Not noted",
     "colLevel": "Lvl",
-    "levelHint": "Scanning difficulty, from EVE University's site list. Shows once the site name is known; blank for sites not on the list.",
+    "levelHint": "Scanning difficulty (level). Shows once the site name is known; blank where the level isn't known. A range such as 2-3 means it spawns at either.",
     "levelTitle": "Scanning difficulty: level {{n}}"
   },
   "stats": {

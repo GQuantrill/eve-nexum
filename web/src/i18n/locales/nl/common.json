@@ -2683,7 +2683,7 @@
     "whSizeFromType": "volgens type",
     "whSizeUnknown": "Niet genoteerd",
     "colLevel": "Niv",
-    "levelHint": "Scanmoeilijkheid, uit de sitelijst van EVE University. Verschijnt zodra de sitenaam bekend is; leeg voor sites die niet op de lijst staan.",
+    "levelHint": "Scanmoeilijkheid (niveau). Verschijnt zodra de sitenaam bekend is; leeg als het niveau onbekend is. Een bereik zoals 2-3 betekent dat de site op beide niveaus kan spawnen.",
     "levelTitle": "Scanmoeilijkheid: niveau {{n}}"
   },
   "stats": {
