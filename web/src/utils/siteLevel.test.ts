@@ -132,6 +132,7 @@ describe('siteLevel', () => {
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {
     expect(siteLevelLabel('Regional Sansha Data Mining Site', 'LS')).toBe('2-3');
+    expect(siteLevelLabel('Local Serpentis Data Mining Site', 'HS')).toBe('1-2');
   });
 
   it('levels Sleeper sites by the hole class', () => {
