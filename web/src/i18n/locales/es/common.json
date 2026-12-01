@@ -371,7 +371,11 @@
         "whHeading": "Tipos de agujero de gusano",
         "whEmpty": "Aún no hay firmas de agujero de gusano con un tipo registrado.",
         "colType": "Tipo",
-        "colCount": "Cantidad"
+        "colCount": "Cantidad",
+        "tierHint": "Haz clic en un tipo de sitio para ver sus sitios por nivel.",
+        "tierHeading": "{{type}} por nivel",
+        "colSite": "Sitio",
+        "noName": "(aún sin nombre)"
       },
       "ghost": {
         "loadFailed": "No se pudo cargar el informe de sitios fantasma",

@@ -371,7 +371,11 @@
         "whHeading": "Types de trous de ver",
         "whEmpty": "Aucune signature de trou de ver avec un type enregistré pour l'instant.",
         "colType": "Type",
-        "colCount": "Nombre"
+        "colCount": "Nombre",
+        "tierHint": "Cliquez sur un type de site pour voir ses sites par palier.",
+        "tierHeading": "{{type}} par palier",
+        "colSite": "Site",
+        "noName": "(pas encore de nom)"
       },
       "ghost": {
         "loadFailed": "Échec du chargement du rapport des sites fantômes",

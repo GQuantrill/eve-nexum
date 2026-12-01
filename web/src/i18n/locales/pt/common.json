@@ -371,7 +371,11 @@
         "whHeading": "Tipos de buraco de minhoca",
         "whEmpty": "Ainda não há assinaturas de buraco de minhoca com um tipo registado.",
         "colType": "Tipo",
-        "colCount": "Quantidade"
+        "colCount": "Quantidade",
+        "tierHint": "Clica num tipo de site para ver os seus sites por nível.",
+        "tierHeading": "{{type}} por nível",
+        "colSite": "Site",
+        "noName": "(ainda sem nome)"
       },
       "ghost": {
         "loadFailed": "Falha ao carregar o relatório de sites fantasma",

@@ -371,7 +371,11 @@
         "whHeading": "Wurmlochtypen",
         "whEmpty": "Noch keine Wurmloch-Signaturen mit erfasstem Typ.",
         "colType": "Typ",
-        "colCount": "Anzahl"
+        "colCount": "Anzahl",
+        "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
+        "tierHeading": "{{type}} nach Stufe",
+        "colSite": "Seite",
+        "noName": "(noch kein Name)"
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",

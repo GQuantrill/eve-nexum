@@ -371,7 +371,11 @@
         "whHeading": "虫洞类型",
         "whEmpty": "暂无已记录类型的虫洞信号。",
         "colType": "类型",
-        "colCount": "数量"
+        "colCount": "数量",
+        "tierHint": "点击一种站点类型，按等级查看其站点。",
+        "tierHeading": "{{type}}（按等级）",
+        "colSite": "站点",
+        "noName": "（尚无名称）"
       },
       "ghost": {
         "loadFailed": "加载幽灵站点报告失败",

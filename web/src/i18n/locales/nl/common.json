@@ -383,7 +383,11 @@
         "whHeading": "Wormgattypes",
         "whEmpty": "Nog geen wormgat-signaturen met een vastgelegd type.",
         "colType": "Type",
-        "colCount": "Aantal"
+        "colCount": "Aantal",
+        "tierHint": "Klik op een sitetype om de sites per niveau te zien.",
+        "tierHeading": "{{type}} per niveau",
+        "colSite": "Site",
+        "noName": "(nog geen naam)"
       },
       "ghost": {
         "loadFailed": "Laden van het ghost-sites-rapport mislukt",

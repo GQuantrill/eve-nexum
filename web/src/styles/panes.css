@@ -730,6 +730,37 @@
   letter-spacing: 0.06em;
 }
 
+/* Signature-type cards that open their site-tier breakdown. */
+.admin-page__stat-card--button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-accent); }
+}
+
+.admin-page__stat-card--active { border-color: var(--theme-accent); background: var(--surface-panel); }
+
+.admin-page__stat-hint {
+  color: var(--text-dim);
+  font-size: calc(11px * var(--font-scale, 1));
+  margin-bottom: 8px;
+}
+
+.admin-page__tier-card {
+  margin: 4px 0 16px;
+
+  & .admin-page__wh-table { max-width: 520px; }
+}
+
+.admin-page__tier-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  justify-content: space-between;
+}
+
 .admin-page__wh-table {
   max-width: 360px;
 }
