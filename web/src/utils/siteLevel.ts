@@ -55,6 +55,8 @@ const LEVELS: Record<string, Level> = {
   // change each event, so only the ones seen so far.
   'crimson network node': [2, 3], 'crimson network hub': [2, 3],
   'wightstorm comms relay': [2, 3],
+  // Rogue drone cache: new, and named inconsistently, so every spelling.
+  'fabricated rogue cache': 3, 'fabricated drone cache': 3, 'rogue fabricated cache': 3,
   // Drifter relic site (unguarded).
   'collapsed drifter cache': [2, 3],
   // Sleeper caches (k-space)
