@@ -30,10 +30,10 @@ describe('siteLevel', () => {
     expect(siteLevel('Detected Ruined Guristas Crystal Quarry', 'NS')).toBe(5);
     expect(siteLevel('detected  ruined gurista crystal quarry', 'C3')).toBe(5);
     expect(siteLevel('Detected Crumbling Guristas Crystal Quarry')).toBe(5);
-    // Not Detected, another faction, or not a crystal site: the normal level.
+    // Not Detected, another faction, or not a crystal site: the usual level.
     expect(siteLevel('Ruined Guristas Crystal Quarry', 'NS')).toBe(4);
-    expect(siteLevel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe(4);
-    expect(siteLevel('Detected Ruined Guristas Temple Site')).toBe(2);
+    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4-5');
+    expect(siteLevelLabel('Detected Ruined Guristas Temple Site', 'NS')).toBe('2-3');
   });
 
   it('puts every ghost site at level 3', () => {
@@ -138,6 +138,17 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Local Serpentis Data Mining Site', 'HS')).toBe('1-2');
   });
 
+  it('puts a Detected site at its level or one above', () => {
+    expect(siteLevelLabel('Detected Central Sansha Data Mining Site', 'NS')).toBe('4-5');
+    expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4-5');
+    expect(siteLevelLabel('  detected  CENTRAL guristas   survey site ', 'NS')).toBe('1-2');
+    expect(siteLevel('Detected Central Sansha Data Mining Site', 'NS')).toBeNull();
+    // The Guristas crystal quirk stays a flat 5.
+    expect(siteLevelLabel('Detected Ruined Guristas Crystal Quarry', 'NS')).toBe('5');
+    // Plain ones unchanged.
+    expect(siteLevelLabel('Central Sansha Data Mining Site', 'NS')).toBe('4');
+  });
+
   it('levels Sleeper sites by the hole class', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
@@ -159,7 +170,7 @@ describe('siteLevel', () => {
   });
 
   it('copes with pasted names', () => {
-    expect(siteLevel('  detected  CENTRAL guristas   survey site ')).toBe(1);
+    expect(siteLevel('  CENTRAL guristas   survey site ')).toBe(1);
     expect(siteKey('Ruined Blood Raiders Monument Site')).toBe('ruined monument site');
   });
 
