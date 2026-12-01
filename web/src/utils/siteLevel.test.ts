@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { siteLevel, levelSpace, siteKey, levelVariesBySpace } from './siteLevel';
+import { siteLevel, levelSpace, siteKey } from './siteLevel';
 
 describe('siteLevel', () => {
   it('reads the level whatever the faction', () => {
@@ -12,19 +12,29 @@ describe('siteLevel', () => {
 
   it('puts every AEGIS site at level 3', () => {
     expect(siteLevel('AEGIS Secure Transfer Facility')).toBe(3);
-    expect(siteLevel('Aegis Capital Ship Security Facility', 'null')).toBe(3);
-    expect(siteLevel('AEGIS Secure Capital Construction Forges', 'wh')).toBe(3);
+    expect(siteLevel('Aegis Capital Ship Security Facility', 'NS')).toBe(3);
+    expect(siteLevel('AEGIS Secure Capital Construction Forges', 'C4')).toBe(3);
   });
 
-  it('uses the space for the two kinds that differ', () => {
-    expect(siteLevel('Ruined Sansha Crystal Quarry', 'null')).toBe(4);
-    expect(siteLevel('Ruined Guristas Crystal Quarry', 'wh')).toBe(3);
-    expect(siteLevel('Central Angel Data Mining Site', 'null')).toBe(4);
-    expect(siteLevel('Central Angel Data Mining Site', 'wh')).toBe(3);
-    // Without knowing the space, no guess.
+  it('uses the system for the two pirate kinds that differ', () => {
+    expect(siteLevel('Ruined Sansha Crystal Quarry', 'NS')).toBe(4);
+    expect(siteLevel('Ruined Guristas Crystal Quarry', 'C2')).toBe(3);
+    expect(siteLevel('Central Angel Data Mining Site', 'NS')).toBe(4);
+    expect(siteLevel('Central Angel Data Mining Site', 'C5')).toBe(3);
+    // Without knowing the system, no guess.
     expect(siteLevel('Ruined Sansha Crystal Quarry')).toBeNull();
-    expect(levelVariesBySpace('Ruined Sansha Crystal Quarry')).toBe(true);
-    expect(levelVariesBySpace('Ruined Sansha Temple Site')).toBe(false);
+    expect(siteLevel('Ruined Sansha Crystal Quarry', 'Pochven')).toBeNull();
+  });
+
+  it('levels Sleeper sites by the hole class', () => {
+    expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
+    expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
+    expect(siteLevel('Unsecured Frontier Digital Nexus', 'C4')).toBe(4);
+    expect(siteLevel('Forgotten Core Assembly Hall', 'C6')).toBe(4);
+    // Outside C1-C6 there's nothing to go on.
+    expect(siteLevel('Forgotten Perimeter Gateway')).toBeNull();
+    expect(siteLevel('Forgotten Perimeter Gateway', 'NS')).toBeNull();
+    expect(siteLevel('Unsecured Core Emergence', 'C13')).toBeNull();
   });
 
   it('copes with pasted names', () => {
@@ -33,7 +43,7 @@ describe('siteLevel', () => {
   });
 
   it('has no level for sites not on the list', () => {
-    expect(siteLevel('Forgotten Perimeter Coronation Platform')).toBeNull();
+    expect(siteLevel('Superior Covert Research Facility', 'C3')).toBeNull();
     expect(siteLevel('Regional Sansha Data Mining Site')).toBeNull();
     expect(siteLevel('')).toBeNull();
     expect(siteLevel(null)).toBeNull();

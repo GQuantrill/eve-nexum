@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { charPortrait } from '../../utils/eveImages';
 import { siteSafety } from '../../utils/siteSafety';
-import { siteLevel, levelSpace } from '../../utils/siteLevel';
+import { siteLevel } from '../../utils/siteLevel';
 import { sigSortKey } from '../../utils/sigSort';
 import { api, ApiError } from '../../api/client';
 import i18n from '../../i18n';
@@ -409,7 +409,7 @@ function SafeCell({ sig }: { sig: Signature }) {
 // name says which site it is (siteLevel). Blank for anything not on the list.
 function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }) {
   const { t } = useTranslation();
-  const lvl = sig.sigType === 'relic' || sig.sigType === 'data' ? siteLevel(sig.name, levelSpace(systemClass)) : null;
+  const lvl = sig.sigType === 'relic' || sig.sigType === 'data' ? siteLevel(sig.name, systemClass) : null;
   return (
     <td className="sig-td--level" style={{ textAlign: 'center' }} title={lvl ? t('signatures.levelTitle', { n: lvl }) : undefined}>
       {lvl ?? ''}

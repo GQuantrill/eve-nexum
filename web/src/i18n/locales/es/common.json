@@ -375,10 +375,7 @@
         "tierHint": "Haz clic en un tipo de sitio para ver sus sitios por nivel.",
         "tierHeading": "{{type}} por nivel",
         "colSite": "Sitio",
-        "noName": "(aún sin nombre)",
-        "space_wh": "agujero de gusano",
-        "space_null": "null-sec",
-        "space_other": "otros"
+        "noName": "(aún sin nombre)"
       },
       "ghost": {
         "loadFailed": "No se pudo cargar el informe de sitios fantasma",

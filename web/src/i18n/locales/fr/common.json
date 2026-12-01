@@ -375,10 +375,7 @@
         "tierHint": "Cliquez sur un type de site pour voir ses sites par palier.",
         "tierHeading": "{{type}} par palier",
         "colSite": "Site",
-        "noName": "(pas encore de nom)",
-        "space_wh": "trou de ver",
-        "space_null": "null-sec",
-        "space_other": "ailleurs"
+        "noName": "(pas encore de nom)"
       },
       "ghost": {
         "loadFailed": "Échec du chargement du rapport des sites fantômes",

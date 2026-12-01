@@ -375,10 +375,7 @@
         "tierHint": "Clica num tipo de site para ver os seus sites por nível.",
         "tierHeading": "{{type}} por nível",
         "colSite": "Site",
-        "noName": "(ainda sem nome)",
-        "space_wh": "buraco de minhoca",
-        "space_null": "null-sec",
-        "space_other": "outros"
+        "noName": "(ainda sem nome)"
       },
       "ghost": {
         "loadFailed": "Falha ao carregar o relatório de sites fantasma",

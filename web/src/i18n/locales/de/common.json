@@ -375,10 +375,7 @@
         "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
         "tierHeading": "{{type}} nach Stufe",
         "colSite": "Seite",
-        "noName": "(noch kein Name)",
-        "space_wh": "Wurmloch",
-        "space_null": "Nullsec",
-        "space_other": "anderswo"
+        "noName": "(noch kein Name)"
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",

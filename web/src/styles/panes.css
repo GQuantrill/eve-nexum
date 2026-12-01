@@ -846,5 +846,3 @@
   color: var(--text-muted);
   margin: 0 var(--sp-1);
 }
-
-.admin-page__tier-space { color: var(--text-dim); }

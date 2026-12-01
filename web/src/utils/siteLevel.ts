@@ -7,8 +7,8 @@
 // The level belongs to the site kind, not the faction: "Ruined Sansha Crystal
 // Quarry" and "Ruined Guristas Crystal Quarry" are the same level. Two kinds
 // depend on where they spawn (one level lower in wormhole space than in null).
-// Anything not on the list -- Sleeper sites, ghost and event sites, a typo --
-// has no level, never a guess.
+// Anything not on the list -- ghost and event sites, a typo -- has no level,
+// never a guess.
 
 /** Where a site is, as far as its level cares. */
 export type LevelSpace = 'wh' | 'null' | 'other';
@@ -71,23 +71,32 @@ export function levelSpace(systemClass: string | null | undefined): LevelSpace {
   return 'other';
 }
 
-/** Whether a site's level depends on the space it's in. */
-export function levelVariesBySpace(name: string | null | undefined): boolean {
-  return typeof LEVELS[siteKey(name)] === 'object';
+/** A wormhole class number (C1 -> 1), or null for anything else. */
+function whClass(systemClass: string | null | undefined): number | null {
+  const m = /^C(\d+)$/i.exec((systemClass ?? '').trim());
+  return m ? Number(m[1]) : null;
 }
 
 /**
- * The site's scanning difficulty level (1-5), or null when it isn't on the
- * list. A kind whose level depends on space needs `space` to be wh or null;
- * anywhere else (Pochven, an unknown system) it has no level.
+ * The site's scanning difficulty level (1-5), or null when it isn't known.
+ * `systemClass` is the map system's class (C3, NS, HS, ...): a few kinds
+ * depend on where they are, and without it those have no level.
  */
-export function siteLevel(name: string | null | undefined, space: LevelSpace = 'other'): number | null {
+export function siteLevel(name: string | null | undefined, systemClass?: string | null): number | null {
   const key = siteKey(name);
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;
+  // Wormhole Sleeper sites ("Unsecured ..." data, "Forgotten ..." relic)
+  // go by the hole's class: level 3 in C1-C3, level 4 in C4-C6.
+  if (key.startsWith('unsecured ') || key.startsWith('forgotten ')) {
+    const c = whClass(systemClass);
+    if (c == null || c < 1 || c > 6) return null;
+    return c <= 3 ? 3 : 4;
+  }
   const l = LEVELS[key];
   if (l == null) return null;
   if (typeof l === 'number') return l;
+  const space = levelSpace(systemClass);
   return space === 'wh' ? l.wh : space === 'null' ? l.null : null;
 }

@@ -375,10 +375,7 @@
         "tierHint": "点击一种站点类型，按等级查看其站点。",
         "tierHeading": "{{type}}（按等级）",
         "colSite": "站点",
-        "noName": "（尚无名称）",
-        "space_wh": "虫洞",
-        "space_null": "00 区",
-        "space_other": "其他"
+        "noName": "（尚无名称）"
       },
       "ghost": {
         "loadFailed": "加载幽灵站点报告失败",

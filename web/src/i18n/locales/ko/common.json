@@ -375,10 +375,7 @@
         "tierHint": "사이트 유형을 클릭하면 등급별 사이트를 볼 수 있습니다.",
         "tierHeading": "등급별 {{type}}",
         "colSite": "사이트",
-        "noName": "(아직 이름 없음)",
-        "space_wh": "웜홀",
-        "space_null": "널섹",
-        "space_other": "기타"
+        "noName": "(아직 이름 없음)"
       },
       "ghost": {
         "loadFailed": "고스트 사이트 보고서를 불러오지 못했습니다",

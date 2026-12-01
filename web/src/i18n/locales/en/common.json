@@ -387,10 +387,7 @@
         "tierHint": "Click a site type to see its sites by tier.",
         "tierHeading": "{{type}} by tier",
         "colSite": "Site",
-        "noName": "(no name yet)",
-        "space_wh": "wormhole",
-        "space_null": "null-sec",
-        "space_other": "elsewhere"
+        "noName": "(no name yet)"
       },
       "ghost": {
         "loadFailed": "Failed to load ghost sites report",

@@ -387,10 +387,7 @@
         "tierHint": "Klik op een sitetype om de sites per niveau te zien.",
         "tierHeading": "{{type}} per niveau",
         "colSite": "Site",
-        "noName": "(nog geen naam)",
-        "space_wh": "wormhole",
-        "space_null": "nullsec",
-        "space_other": "elders"
+        "noName": "(nog geen naam)"
       },
       "ghost": {
         "loadFailed": "Laden van het ghost-sites-rapport mislukt",
