@@ -342,6 +342,7 @@
         "gas": "Gas",
         "ore": "Ore",
         "combat": "Combat",
+        "ghost": "Ghost",
         "unknown": "Unknown"
       },
       "users": {
@@ -2690,7 +2691,11 @@
     "levelShip_2": "An unbonused ship with basic scanning skills (Astrometrics III+).",
     "levelShip_3": "A bonused exploration hull, or an unbonused one with a Sisters launcher or probes and decent skills.",
     "levelShip_4": "A bonused exploration frigate (Covert Ops, Astero, T3C) with moderate skills and rigs.",
-    "levelShip_5": "A dedicated exploration hull with high Astrometric Rangefinding, rigs and/or implants."
+    "levelShip_5": "A dedicated exploration hull with high Astrometric Rangefinding, rigs and/or implants.",
+    "levelAuto": "Auto (from the site name)",
+    "levelOption": "Level {{n}}",
+    "levelManual": "Set by hand. From the site name: {{auto}}",
+    "levelManualNoAuto": "Set by hand."
   },
   "stats": {
     "title": "User Stats",

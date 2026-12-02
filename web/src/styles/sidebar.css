@@ -2737,6 +2737,8 @@ select.sig-toolbar-btn option {
 .sig-whstate__size { flex: 0 0 auto; }
 .sig-whstate__size .sig-size-opt__long { display: none; }
 .sig-whstate__size--unset .sig-size-opt b { color: var(--text-faint); font-weight: 400; }
+/* A scanning level set by hand rather than worked out from the site name. */
+.sig-level--manual, .sig-level--manual .sig-size-opt b { color: var(--accent); }
 .sig-size-opt { display: inline-flex; gap: 8px; align-items: baseline; }
 /* In the open list the short values share one width, so the full names
    line up; the cell itself keeps just the value at its own width. */

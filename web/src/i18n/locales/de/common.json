@@ -330,6 +330,7 @@
         "gas": "Gas",
         "ore": "Erz",
         "combat": "Kampf",
+        "ghost": "Geistersignatur",
         "unknown": "Unbekannt"
       },
       "users": {
@@ -2690,7 +2691,11 @@
     "levelShip_2": "Ein Schiff ohne Boni mit grundlegenden Scan-Skills (Astrometrics III+).",
     "levelShip_3": "Ein Explorationsschiff mit Boni, oder eines ohne Boni mit Sisters-Launcher oder -Sonden und ordentlichen Skills.",
     "levelShip_4": "Eine Explorationsfregatte mit Boni (Covert Ops, Astero, T3C) mit mittleren Skills und Rigs.",
-    "levelShip_5": "Ein reines Explorationsschiff mit hohem Astrometric Rangefinding, Rigs und/oder Implantaten."
+    "levelShip_5": "Ein reines Explorationsschiff mit hohem Astrometric Rangefinding, Rigs und/oder Implantaten.",
+    "levelAuto": "Automatisch (aus dem Site-Namen)",
+    "levelOption": "Stufe {{n}}",
+    "levelManual": "Von Hand gesetzt. Laut Site-Name: {{auto}}",
+    "levelManualNoAuto": "Von Hand gesetzt."
   },
   "stats": {
     "title": "Benutzerstatistik",

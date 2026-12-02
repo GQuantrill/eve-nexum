@@ -330,6 +330,7 @@
         "gas": "Gás",
         "ore": "Minério",
         "combat": "Combate",
+        "ghost": "Fantasma",
         "unknown": "Desconhecido"
       },
       "users": {
@@ -2690,7 +2691,11 @@
     "levelShip_2": "Uma nave sem bônus com habilidades básicas de scan (Astrometrics III+).",
     "levelShip_3": "Um casco de exploração com bônus, ou um sem bônus com lançador ou sondas Sisters e boas habilidades.",
     "levelShip_4": "Uma fragata de exploração com bônus (Covert Ops, Astero, T3C) com habilidades moderadas e rigs.",
-    "levelShip_5": "Um casco de exploração dedicado com Astrometric Rangefinding alto, rigs e/ou implantes."
+    "levelShip_5": "Um casco de exploração dedicado com Astrometric Rangefinding alto, rigs e/ou implantes.",
+    "levelAuto": "Auto (pelo nome do site)",
+    "levelOption": "Nível {{n}}",
+    "levelManual": "Definido à mão. Pelo nome do site: {{auto}}",
+    "levelManualNoAuto": "Definido à mão."
   },
   "stats": {
     "title": "Estatísticas de utilizador",

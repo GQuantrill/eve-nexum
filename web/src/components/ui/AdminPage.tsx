@@ -1617,6 +1617,14 @@ const SIG_TYPE_ORDER: { key: SigTypeKey; label: string }[] = [
   { key: 'unknown',  label: 'Unknown'  },
 ];
 
+// The Systems report's cards: the same, plus ghost sites, which are a sig type
+// of their own (not data) and would otherwise only show in the total.
+const SYSTEMS_SIG_TYPES: { key: SigTypeKey | 'ghost'; label: string }[] = [
+  ...SIG_TYPE_ORDER.filter((st) => st.key !== 'unknown'),
+  { key: 'ghost',    label: 'Ghost'    },
+  ...SIG_TYPE_ORDER.filter((st) => st.key === 'unknown'),
+];
+
 type UserReportFixedKey =
   | 'name' | 'corp' | 'alliance' | 'lastLogin' | 'lastKnown' | 'lastActive' | 'lastCorpSig'
   | 'sigTotal' | 'systemsAdded' | 'systemsDeleted';
@@ -1944,7 +1952,7 @@ function SystemsReport() {
   const [whSort, setWhSort] = useState<{ key: WhSortKey; dir: SortDir }>({ key: 'count', dir: 'desc' });
   const [window, setWindow] = useState<WindowKey>('month');
   // The type card clicked open for its site-tier breakdown, if any.
-  const [openType, setOpenType] = useState<(typeof SIG_TYPE_ORDER)[number]['key'] | null>(null);
+  const [openType, setOpenType] = useState<(typeof SYSTEMS_SIG_TYPES)[number]['key'] | null>(null);
 
   // Reset to the loading state during render when the window changes, so the
   // fetch effect below performs no synchronous setState.
@@ -1998,7 +2006,7 @@ function SystemsReport() {
   // Exclude unidentified ("unknown") signatures from the sig-type breakdown —
   // they're not a real type, so they're left out of the stat cards, the donut,
   // and the percentage denominator (percentages are of identified sigs only).
-  const knownTypes = SIG_TYPE_ORDER.filter((st) => st.key !== 'unknown');
+  const knownTypes = SYSTEMS_SIG_TYPES.filter((st) => st.key !== 'unknown');
   const knownTotal = knownTypes.reduce((sum, st) => sum + (data.byType[st.key] ?? 0), 0);
 
   const donutEntries = knownTypes
@@ -2019,8 +2027,8 @@ function SystemsReport() {
               label={t(`admin.reports.sig.${st.key}`)}
               value={count}
               pct={knownTotal > 0 ? (count / knownTotal) * 100 : 0}
-              // Wormholes have their own table below.
-              onClick={st.key === 'wormhole' || count === 0 ? undefined : () => setOpenType((cur) => (cur === st.key ? null : st.key))}
+              // Wormholes open their type table; the rest their sites by tier.
+              onClick={count === 0 ? undefined : () => setOpenType((cur) => (cur === st.key ? null : st.key))}
               active={openType === st.key}
             />
           );
@@ -2033,6 +2041,31 @@ function SystemsReport() {
           total={data.byType[openType] ?? 0}
           onClose={() => setOpenType(null)}
         />
+      )}
+      {openType === 'wormhole' && (
+        <>
+          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
+          {sortedWh.length === 0 ? (
+            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
+          ) : (
+            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
+              <thead>
+                <tr>
+                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
+                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
+                </tr>
+              </thead>
+              <tbody>
+                {sortedWh.map((row) => (
+                  <tr key={row.whType}>
+                    <td className={styles.mMono}>{row.whType}</td>
+                    <td className={styles.mNum}>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
       )}
       {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
 
@@ -2106,27 +2139,6 @@ function SystemsReport() {
         </div>
       </div>
 
-      <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
-      {sortedWh.length === 0 ? (
-        <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
-      ) : (
-        <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
-          <thead>
-            <tr>
-              <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
-              <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
-            </tr>
-          </thead>
-          <tbody>
-            {sortedWh.map((row) => (
-              <tr key={row.whType}>
-                <td className={styles.mMono}>{row.whType}</td>
-                <td className={styles.mNum}>{row.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
     </>
   );
 }

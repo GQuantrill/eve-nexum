@@ -330,6 +330,7 @@
         "gas": "ガス",
         "ore": "鉱石",
         "combat": "コンバット",
+        "ghost": "ゴースト",
         "unknown": "不明"
       },
       "users": {
@@ -2688,7 +2689,11 @@
     "levelShip_2": "基本的なスキャンスキル（Astrometrics III+）を持つボーナスなしの艦。",
     "levelShip_3": "ボーナス付きの探索艦、またはSistersランチャー/プローブと十分なスキルを持つボーナスなしの艦。",
     "levelShip_4": "中程度のスキルとリグを備えたボーナス付き探索フリゲート（コバートオプス、Astero、T3C）。",
-    "levelShip_5": "高いAstrometric Rangefinding、リグや/またはインプラントを備えた探索専用艦。"
+    "levelShip_5": "高いAstrometric Rangefinding、リグや/またはインプラントを備えた探索専用艦。",
+    "levelAuto": "自動（サイト名から）",
+    "levelOption": "レベル {{n}}",
+    "levelManual": "手動で設定。サイト名からは: {{auto}}",
+    "levelManualNoAuto": "手動で設定。"
   },
   "stats": {
     "title": "ユーザー統計",
