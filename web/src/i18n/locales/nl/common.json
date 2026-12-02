@@ -2686,7 +2686,7 @@
     "colLevel": "Niv",
     "levelHint": "Scanmoeilijkheid (niveau). Verschijnt zodra de sitenaam bekend is; leeg als het niveau onbekend is. Een bereik zoals 2-3 betekent dat de site op beide niveaus kan spawnen.",
     "levelTitle": "Scanmoeilijkheid: niveau {{n}}",
-    "levelReq": "Niveau {{n}}: scansterkte {{min}}+ nodig, {{rec}}+ comfortabel. {{ship}}",
+    "levelStrength": "Scansterkte: {{min}}+ nodig, {{rec}}+ comfortabel.",
     "levelShip_1": "Elk schip zonder bonussen met een T1 Core Probe Launcher.",
     "levelShip_2": "Een schip zonder bonussen met basis-scanskills (Astrometrics III+).",
     "levelShip_3": "Een exploratieschip met bonussen, of een zonder bonussen met een Sisters-launcher of -probes en redelijke skills.",

@@ -418,13 +418,18 @@ const LEVEL_STRENGTH: Record<number, { min: number; rec: string }> = {
 // Sig types that have a scanning level.
 const LEVEL_SIG_TYPES = new Set(['relic', 'data', 'ghost', 'combat', 'gas', 'ore']);
 
-// The scan strength lines for a level label ("3" or "2-3").
+// What a level label ("3" or "2-3") takes to scan: the strength, then the
+// kind of ship. A range gets a block per level, each under its own heading.
 function levelReqLines(t: TFunction, lvl: string): string[] {
   const [lo, hi = lo] = lvl.split('-').map(Number);
   const lines: string[] = [];
   for (let n = lo; n <= hi; n++) {
     const req = LEVEL_STRENGTH[n];
-    if (req) lines.push(t('signatures.levelReq', { n, min: req.min, rec: req.rec, ship: t(`signatures.levelShip_${n}` as 'signatures.levelShip_1') }));
+    if (!req) continue;
+    lines.push('');
+    if (hi > lo) lines.push(t('signatures.levelOption', { n }));
+    lines.push(t('signatures.levelStrength', { min: req.min, rec: req.rec }));
+    lines.push(t(`signatures.levelShip_${n}` as 'signatures.levelShip_1'));
   }
   return lines;
 }
@@ -459,7 +464,7 @@ function LevelCell({ sig, systemClass, readOnly, onChange }: {
   return (
     <td className="sig-td--level" style={{ textAlign: 'center' }}>
       <Select
-        className={`sig-whstate__size sig-whstate__size--size${manual ? ' sig-level--manual' : ''}`}
+        className={`sig-whstate__size sig-whstate__size--size sig-level-select${manual ? ' sig-level--manual' : ''}`}
         value={manual}
         ariaLabel={t('signatures.colLevel')}
         title={title}

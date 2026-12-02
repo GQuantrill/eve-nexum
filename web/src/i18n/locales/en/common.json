@@ -2686,7 +2686,7 @@
     "colLevel": "Lvl",
     "levelHint": "Scanning difficulty (level). Shows once the site name is known; blank where the level isn't known. A range such as 2-3 means it spawns at either.",
     "levelTitle": "Scanning difficulty: level {{n}}",
-    "levelReq": "Level {{n}}: scan strength {{min}}+ needed, {{rec}}+ comfortable. {{ship}}",
+    "levelStrength": "Scan strength: {{min}}+ needed, {{rec}}+ comfortable.",
     "levelShip_1": "Any unbonused ship with a T1 Core Probe Launcher.",
     "levelShip_2": "An unbonused ship with basic scanning skills (Astrometrics III+).",
     "levelShip_3": "A bonused exploration hull, or an unbonused one with a Sisters launcher or probes and decent skills.",

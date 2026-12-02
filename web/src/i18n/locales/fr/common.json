@@ -2686,7 +2686,7 @@
     "colLevel": "Niv",
     "levelHint": "Difficulté de scan (niveau). S'affiche dès que le nom du site est connu ; vide si le niveau est inconnu. Une plage comme 2-3 signifie qu'il apparaît à l'un ou l'autre niveau.",
     "levelTitle": "Difficulté de scan : niveau {{n}}",
-    "levelReq": "Niveau {{n}} : force de scan {{min}}+ requise, {{rec}}+ confortable. {{ship}}",
+    "levelStrength": "Force de scan : {{min}}+ requise, {{rec}}+ confortable.",
     "levelShip_1": "N'importe quel vaisseau sans bonus avec un Core Probe Launcher T1.",
     "levelShip_2": "Un vaisseau sans bonus avec des compétences de scan de base (Astrometrics III+).",
     "levelShip_3": "Une coque d'exploration avec bonus, ou une sans bonus avec lanceur ou sondes Sisters et de bonnes compétences.",

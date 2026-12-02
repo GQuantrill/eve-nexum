@@ -2686,7 +2686,7 @@
     "colLevel": "Stufe",
     "levelHint": "Scan-Schwierigkeit (Stufe). Erscheint, sobald der Name der Site bekannt ist; leer, wenn die Stufe unbekannt ist. Ein Bereich wie 2-3 bedeutet, dass sie in beiden Stufen spawnt.",
     "levelTitle": "Scan-Schwierigkeit: Stufe {{n}}",
-    "levelReq": "Stufe {{n}}: Scanstärke {{min}}+ nötig, {{rec}}+ komfortabel. {{ship}}",
+    "levelStrength": "Scanstärke: {{min}}+ nötig, {{rec}}+ komfortabel.",
     "levelShip_1": "Jedes Schiff ohne Boni mit einem T1 Core Probe Launcher.",
     "levelShip_2": "Ein Schiff ohne Boni mit grundlegenden Scan-Skills (Astrometrics III+).",
     "levelShip_3": "Ein Explorationsschiff mit Boni, oder eines ohne Boni mit Sisters-Launcher oder -Sonden und ordentlichen Skills.",
