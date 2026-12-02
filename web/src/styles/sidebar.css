@@ -2739,6 +2739,12 @@ select.sig-toolbar-btn option {
 .sig-whstate__size--unset .sig-size-opt b { color: var(--text-faint); font-weight: 400; }
 /* A scanning level set by hand rather than worked out from the site name. */
 .sig-level--manual, .sig-level--manual .sig-size-opt b { color: var(--accent); }
+/* The Lvl picker sits in a narrow column: no arrow, tight padding, so the
+   level itself always has room. */
+.sig-level-select > button { padding: 1px 3px; gap: 0; justify-content: center; }
+.sig-level-select > button > span:last-child { display: none; }
+.sig-level-select .sig-size-opt b { min-width: 0; }
+.sig-level-select > button > span:first-child { flex: 0 1 auto; }
 .sig-size-opt { display: inline-flex; gap: 8px; align-items: baseline; }
 /* In the open list the short values share one width, so the full names
    line up; the cell itself keeps just the value at its own width. */

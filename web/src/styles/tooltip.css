@@ -69,6 +69,12 @@
   text-align: center;
   line-height: 1.35;
 }
+/* Text with line breaks (e.g. a sig's scanning level): keep the breaks and
+   read it left to right rather than as a centred block. */
+.floating-tooltip--lines {
+  white-space: pre-line;
+  text-align: left;
+}
 
 /* Right-side variant. Elements at the bottom of the System Panel (links,
    sov refresh) would otherwise drop their tooltip *below* themselves and
