@@ -40,7 +40,7 @@ import { sdeSystemFacts } from '../services/sdeFacts.js';
 import { contributorIsAtSystem, contributorMayLinkSystems } from '../services/contributorMovement.js';
 import { listConnectionJumps, recordConnectionJump, setConnectionJumpHot, clearConnectionJumps } from '../services/connectionJumps.js';
 import {
-  createSignature, updateSignature, deleteSignature, DuplicateSignatureError,
+  createSignature, updateSignature, deleteSignature, DuplicateSignatureError, removeUnscannedOnSyncedMaps,
   createAnomaly, updateAnomaly, deleteAnomaly,
   createStructure, updateStructure, deleteStructure,
 } from '../services/mapWrite.js';
@@ -4587,6 +4587,24 @@ mapsRouter.patch('/:mapId/systems/:systemId/signatures/:sigId', async (req, res)
   }
   if (shouldFlush) flushK162(sigId);
   res.json({ ok: true });
+});
+
+// An overwrite paste's full scan of a system: removes the sigs that aren't in
+// it from the same system on the maps that sync with this one (this map's own
+// are removed by the client, after its grace period). Body: { sigIds }.
+mapsRouter.post('/:mapId/systems/:systemId/signatures/scan', async (req, res) => {
+  const { mapId, systemId } = req.params;
+  const access = await requireMapContentWrite(res, mapId, req);
+  if (!access) return;
+  if (!(await verifySystemInMap(res, systemId, mapId))) return;
+  const raw = (req.body as { sigIds?: unknown }).sigIds;
+  // A system has a few dozen sigs at most; anything far past that isn't a scan.
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 500 || !raw.every((s) => typeof s === 'string')) {
+    res.status(400).json({ error: 'sigIds must be a non-empty list of scan ids' });
+    return;
+  }
+  const removed = await removeUnscannedOnSyncedMaps(mapId, systemId, raw as string[], authUser(req).userId);
+  res.json({ removed });
 });
 
 mapsRouter.delete('/:mapId/systems/:systemId/signatures/:sigId', async (req, res) => {
