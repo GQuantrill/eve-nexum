@@ -330,6 +330,7 @@
         "gas": "Gas",
         "ore": "Mineral",
         "combat": "Combate",
+        "ghost": "Fantasma",
         "unknown": "Desconocido"
       },
       "users": {

@@ -330,6 +330,7 @@
         "gas": "가스",
         "ore": "광석",
         "combat": "전투",
+        "ghost": "고스트",
         "unknown": "알 수 없음"
       },
       "users": {

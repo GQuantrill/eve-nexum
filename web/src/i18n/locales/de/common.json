@@ -330,6 +330,7 @@
         "gas": "Gas",
         "ore": "Erz",
         "combat": "Kampf",
+        "ghost": "Geistersignatur",
         "unknown": "Unbekannt"
       },
       "users": {

@@ -1617,6 +1617,14 @@ const SIG_TYPE_ORDER: { key: SigTypeKey; label: string }[] = [
   { key: 'unknown',  label: 'Unknown'  },
 ];
 
+// The Systems report's cards: the same, plus ghost sites, which are a sig type
+// of their own (not data) and would otherwise only show in the total.
+const SYSTEMS_SIG_TYPES: { key: SigTypeKey | 'ghost'; label: string }[] = [
+  ...SIG_TYPE_ORDER.filter((st) => st.key !== 'unknown'),
+  { key: 'ghost',    label: 'Ghost'    },
+  ...SIG_TYPE_ORDER.filter((st) => st.key === 'unknown'),
+];
+
 type UserReportFixedKey =
   | 'name' | 'corp' | 'alliance' | 'lastLogin' | 'lastKnown' | 'lastActive' | 'lastCorpSig'
   | 'sigTotal' | 'systemsAdded' | 'systemsDeleted';
@@ -1944,7 +1952,7 @@ function SystemsReport() {
   const [whSort, setWhSort] = useState<{ key: WhSortKey; dir: SortDir }>({ key: 'count', dir: 'desc' });
   const [window, setWindow] = useState<WindowKey>('month');
   // The type card clicked open for its site-tier breakdown, if any.
-  const [openType, setOpenType] = useState<(typeof SIG_TYPE_ORDER)[number]['key'] | null>(null);
+  const [openType, setOpenType] = useState<(typeof SYSTEMS_SIG_TYPES)[number]['key'] | null>(null);
 
   // Reset to the loading state during render when the window changes, so the
   // fetch effect below performs no synchronous setState.
@@ -1998,7 +2006,7 @@ function SystemsReport() {
   // Exclude unidentified ("unknown") signatures from the sig-type breakdown —
   // they're not a real type, so they're left out of the stat cards, the donut,
   // and the percentage denominator (percentages are of identified sigs only).
-  const knownTypes = SIG_TYPE_ORDER.filter((st) => st.key !== 'unknown');
+  const knownTypes = SYSTEMS_SIG_TYPES.filter((st) => st.key !== 'unknown');
   const knownTotal = knownTypes.reduce((sum, st) => sum + (data.byType[st.key] ?? 0), 0);
 
   const donutEntries = knownTypes

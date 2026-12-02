@@ -342,6 +342,7 @@
         "gas": "Gas",
         "ore": "Ore",
         "combat": "Combat",
+        "ghost": "Ghost",
         "unknown": "Onbekend"
       },
       "users": {
