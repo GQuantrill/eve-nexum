@@ -2027,8 +2027,8 @@ function SystemsReport() {
               label={t(`admin.reports.sig.${st.key}`)}
               value={count}
               pct={knownTotal > 0 ? (count / knownTotal) * 100 : 0}
-              // Wormholes have their own table below.
-              onClick={st.key === 'wormhole' || count === 0 ? undefined : () => setOpenType((cur) => (cur === st.key ? null : st.key))}
+              // Wormholes open their type table; the rest their sites by tier.
+              onClick={count === 0 ? undefined : () => setOpenType((cur) => (cur === st.key ? null : st.key))}
               active={openType === st.key}
             />
           );
@@ -2041,6 +2041,31 @@ function SystemsReport() {
           total={data.byType[openType] ?? 0}
           onClose={() => setOpenType(null)}
         />
+      )}
+      {openType === 'wormhole' && (
+        <>
+          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
+          {sortedWh.length === 0 ? (
+            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
+          ) : (
+            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
+              <thead>
+                <tr>
+                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
+                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
+                </tr>
+              </thead>
+              <tbody>
+                {sortedWh.map((row) => (
+                  <tr key={row.whType}>
+                    <td className={styles.mMono}>{row.whType}</td>
+                    <td className={styles.mNum}>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
       )}
       {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
 
@@ -2114,27 +2139,6 @@ function SystemsReport() {
         </div>
       </div>
 
-      <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
-      {sortedWh.length === 0 ? (
-        <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
-      ) : (
-        <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
-          <thead>
-            <tr>
-              <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
-              <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
-            </tr>
-          </thead>
-          <tbody>
-            {sortedWh.map((row) => (
-              <tr key={row.whType}>
-                <td className={styles.mMono}>{row.whType}</td>
-                <td className={styles.mNum}>{row.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
     </>
   );
 }
