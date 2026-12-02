@@ -1,6 +1,6 @@
 import { db } from '../db.js';
 import { publishToMap } from './mapEvents.js';
-import { syncSignature, syncAnomaly } from './crossMapSync.js';
+import { syncSignature, syncAnomaly, syncTargets } from './crossMapSync.js';
 import { recordGhostSiteIfMatch } from './ghostSites.js';
 import { createLogger } from '../utils/logger.js';
 import { claimReservedNumber } from './chainNumber.js';
@@ -375,6 +375,42 @@ export async function deleteSignature(mapId: string, systemId: string, sigId: st
     publishToMap(mapId, { type: 'connection.update', actor: null, id, updates: { broken: true } });
   }
   if (deleted) audit(actor, mapId, systemId, scanLabel(deleted.sigId, deleted.name), { action: 'signature.remove', targetId: sigId });
+}
+
+/** An EVE scan id: three letters, a dash, three digits. */
+const SCAN_ID_RE = /^[A-Z]{3}-\d{3}$/;
+
+/**
+ * An overwrite paste is a full scan of the system, so on the maps that sync
+ * with this one (crossMapSync's scope rules), the same system's sigs whose
+ * ids aren't in it have despawned too. Sync otherwise only ever adds, which
+ * left scans long gone on the other maps (despawned sites, dead holes).
+ *
+ * Removes them through deleteSignature, so a hole that backed a connection
+ * quarantines it there just as on this map. Sigs with no scan id (in-progress
+ * manual rows) are left alone, and an empty or unreadable scan removes
+ * nothing. Not audited: nobody made it by hand on those maps. Returns how
+ * many were removed.
+ */
+export async function removeUnscannedOnSyncedMaps(
+  mapId: string, systemId: string, scannedIds: string[], userId: number,
+): Promise<number> {
+  const ids = [...new Set(scannedIds.map((s) => s.trim().toUpperCase()).filter((s) => SCAN_ID_RE.test(s)))];
+  if (ids.length === 0) return 0;
+  const sibs = await syncTargets(mapId, systemId, userId);
+  let removed = 0;
+  for (const sib of sibs) {
+    const { rows } = await db.query<{ id: string }>(
+      `SELECT id FROM map_signatures
+        WHERE system_id = $1 AND sig_id <> '' AND UPPER(sig_id) <> ALL($2::text[])`,
+      [sib.systemId, ids],
+    );
+    for (const r of rows) {
+      await deleteSignature(sib.mapId, sib.systemId, r.id, { userId, clientId: null });
+      removed++;
+    }
+  }
+  return removed;
 }
 
 // ── Anomalies ─────────────────────────────────────────────────────────────────

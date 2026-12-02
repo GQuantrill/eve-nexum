@@ -1293,6 +1293,14 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         if (pastedIds.has(s.sigId)) clearRemoval(s.id);
         else scheduleRemoval(s.id, delaySec);
       }
+      // The scan also clears this system on the maps that sync with this one,
+      // which otherwise keep sigs that despawned long ago. Server-side, and
+      // only when sync is on; best-effort -- the next paste tries again.
+      if (pastedIds.size > 0) {
+        api(`/api/maps/${activeMapId}/systems/${systemId}/signatures/scan`, {
+          method: 'POST', body: JSON.stringify({ sigIds: [...pastedIds] }),
+        }).catch(() => { /* best-effort */ });
+      }
     }
 
     for (const { id, updates } of toUpdate) updateSig(id, updates);
