@@ -1289,6 +1289,9 @@ export async function migrate() {
     -- small, '' unknown). Staging like mass/life: the connection's size takes
     -- over once a connection backs the sig.
     ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS wh_size TEXT NOT NULL DEFAULT '';
+    -- A scout's correction to the site's scanning level ('1'-'5'); '' means
+    -- use the level worked out from the site name.
+    ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS scan_level TEXT NOT NULL DEFAULT '';
 
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS broken_at TIMESTAMPTZ;
     UPDATE map_connections SET broken_at = NOW() WHERE broken = TRUE AND broken_at IS NULL;

@@ -217,24 +217,14 @@ function whClass(systemClass: string | null | undefined): number | null {
  * depend on where they are, and without it those have no level.
  */
 export function siteLevel(name: string | null | undefined, systemClass?: string | null): number | null {
+  // A Detected site is the same level as the plain one, bar this quirk.
   if (guristasDetectedCrystal(name)) return 5;
-  const l = baseLevel(name, systemClass);
-  // A Detected site is its base level or one above: a range, not a number.
-  if (l != null && isDetected(name) && l < 5) return null;
-  return l;
+  return baseLevel(name, systemClass);
 }
 
 /** The raw name with case and spacing evened out ("Detected" and faction kept). */
 function rawName(name: string | null | undefined): string {
   return (name ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
-}
-
-/** A "Detected" site (a sov hub upgrade spawn) that can be a level harder
- *  to scan than the plain one. Not crystal sites: a Detected crystal is its
- *  plain level, except the Guristas one (level 5, below). */
-function isDetected(name: string | null | undefined): boolean {
-  const raw = rawName(name);
-  return raw.startsWith('detected ') && !raw.includes('crystal');
 }
 
 /** Quirk: a "Detected" Guristas crystal site is level 5, wherever it is. Only
@@ -245,7 +235,7 @@ function guristasDetectedCrystal(name: string | null | undefined): boolean {
   return raw.startsWith('detected ') && /\bguristas?\b/.test(raw) && raw.includes('crystal');
 }
 
-/** The level of the plain site, ignoring "Detected". */
+/** The site's level from its name (siteKey drops "Detected"). */
 function baseLevel(name: string | null | undefined, systemClass?: string | null): number | null {
   const key = siteKey(name);
   // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
@@ -285,10 +275,6 @@ export function siteLevelLabel(name: string | null | undefined, systemClass?: st
   if (Array.isArray(range)) return `${range[0]}-${range[1]}`;
   // Hidden ore deposits not named above are level 1 or 2.
   if (range == null && /^hidden .+ deposit$/.test(key)) return '1-2';
-  if (guristasDetectedCrystal(name)) return '5';
-  const l = baseLevel(name, systemClass);
-  if (l == null) return null;
-  // Detected: the base level, or one above it.
-  if (isDetected(name) && l < 5) return `${l}-${l + 1}`;
-  return String(l);
+  const l = siteLevel(name, systemClass);
+  return l == null ? null : String(l);
 }

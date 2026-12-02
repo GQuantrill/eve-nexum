@@ -32,6 +32,7 @@ const CONN_TYPES     = new Set(['standard', 'gate', 'jumpgate', 'cyno']);
 const MASS_STATUS    = new Set(['stable', 'destabilized', 'critical']);
 const TIME_STATUS    = new Set(['fresh', 'eol', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired']);
 const SIZES          = new Set(['xl', 'large', 'medium', 'small']);
+const SCAN_LEVELS    = new Set(['1', '2', '3', '4', '5']);
 const SIG_TYPES      = new Set(['unknown', 'wormhole', 'data', 'relic', 'combat', 'gas', 'ore', 'ghost']);
 const ANOM_TYPES     = new Set(['unknown', 'combat', 'ore', 'homefront']);
 const LABELS         = new Set(['a', 'b', 'c', '1', '2', '3']);
@@ -57,6 +58,7 @@ export interface BackupConnection {
 export interface BackupSignature {
   id: string; systemId: string; sigId: string; sigType: string; name: string; notes: string;
   whType: string; whLeadsTo: string; ghostType: string; massStatus: string; timeStatus: string; whSize?: string;
+  scanLevel?: string;
   scoutConnectionId: string | null; createdAt: string | null; updatedAt: string | null;
 }
 
@@ -126,6 +128,7 @@ export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
       `SELECT g.id, g.system_id AS "systemId", g.sig_id AS "sigId", g.sig_type AS "sigType", g.name, g.notes,
               g.wh_type AS "whType", g.wh_leads_to AS "whLeadsTo", g.ghost_type AS "ghostType",
               g.mass_status AS "massStatus", g.time_status AS "timeStatus", g.wh_size AS "whSize",
+              g.scan_level AS "scanLevel",
               g.scout_connection_id AS "scoutConnectionId", g.created_at AS "createdAt", g.updated_at AS "updatedAt"
          FROM map_signatures g JOIN map_systems s ON s.id = g.system_id
         WHERE s.map_id = $1 ORDER BY g.created_at, g.id`, [mapId]),
@@ -322,6 +325,7 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
       timeStatus: oneOf(o.timeStatus, TIME_STATUS, ''),
       // Older backups have none.
       whSize: oneOf(o.whSize, SIZES, ''),
+      scanLevel: oneOf(o.scanLevel, SCAN_LEVELS, ''),
       scoutConnectionId: typeof o.scoutConnectionId === 'string' && SCOUT_RE.test(o.scoutConnectionId) ? o.scoutConnectionId : null,
       createdAt: time(o.createdAt, now),
       updatedAt: time(o.updatedAt, now),
@@ -478,7 +482,7 @@ export async function restoreMapBackup(
     if (key) seenScan.set(key, id);
     sigRows.push([
       id, sys, g.sigId, g.sigType, g.name, g.notes, g.whType, g.whLeadsTo, g.ghostType, g.massStatus, g.timeStatus,
-      g.whSize ?? '',
+      g.whSize ?? '', g.scanLevel ?? '',
       // Keeps its age: a wormhole signature's lifetime runs from when it was scanned.
       g.createdAt ?? new Date().toISOString(), g.updatedAt ?? g.createdAt ?? new Date().toISOString(),
       userId, true, g.scoutConnectionId,
@@ -486,7 +490,7 @@ export async function restoreMapBackup(
   }
   const signatures = await insertBatch(client, 'map_signatures',
     ['id', 'system_id', 'sig_id', 'sig_type', 'name', 'notes', 'wh_type', 'wh_leads_to', 'ghost_type', 'mass_status',
-     'time_status', 'wh_size', 'created_at', 'updated_at', 'created_by_user_id', 'from_merge', 'scout_connection_id'],
+     'time_status', 'wh_size', 'scan_level', 'created_at', 'updated_at', 'created_by_user_id', 'from_merge', 'scout_connection_id'],
     sigRows);
 
   // One connection per pair of systems, no loops.

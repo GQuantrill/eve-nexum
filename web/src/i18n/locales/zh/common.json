@@ -2688,7 +2688,11 @@
     "levelShip_2": "无加成舰船，具备基础扫描技能（Astrometrics III+）。",
     "levelShip_3": "有加成的探索舰体，或无加成舰体配 Sisters 发射器/探针及不错的技能。",
     "levelShip_4": "有加成的探索护卫舰（隐形特勤舰、Astero、T3C），中等技能并装配改装件。",
-    "levelShip_5": "专用探索舰体，高等级 Astrometric Rangefinding，配改装件和/或植入体。"
+    "levelShip_5": "专用探索舰体，高等级 Astrometric Rangefinding，配改装件和/或植入体。",
+    "levelAuto": "自动（根据站点名称）",
+    "levelOption": "等级 {{n}}",
+    "levelManual": "手动设置。按站点名称为：{{auto}}",
+    "levelManualNoAuto": "手动设置。"
   },
   "stats": {
     "title": "用户统计",

@@ -2690,7 +2690,11 @@
     "levelShip_2": "Een schip zonder bonussen met basis-scanskills (Astrometrics III+).",
     "levelShip_3": "Een exploratieschip met bonussen, of een zonder bonussen met een Sisters-launcher of -probes en redelijke skills.",
     "levelShip_4": "Een exploratiefregat met bonussen (Covert Ops, Astero, T3C) met gemiddelde skills en rigs.",
-    "levelShip_5": "Een echt exploratieschip met hoge Astrometric Rangefinding, rigs en/of implantaten."
+    "levelShip_5": "Een echt exploratieschip met hoge Astrometric Rangefinding, rigs en/of implantaten.",
+    "levelAuto": "Automatisch (uit de sitenaam)",
+    "levelOption": "Niveau {{n}}",
+    "levelManual": "Handmatig ingesteld. Volgens de sitenaam: {{auto}}",
+    "levelManualNoAuto": "Handmatig ingesteld."
   },
   "stats": {
     "title": "Gebruikersstatistieken",

@@ -2690,7 +2690,11 @@
     "levelShip_2": "Un vaisseau sans bonus avec des compétences de scan de base (Astrometrics III+).",
     "levelShip_3": "Une coque d'exploration avec bonus, ou une sans bonus avec lanceur ou sondes Sisters et de bonnes compétences.",
     "levelShip_4": "Une frégate d'exploration avec bonus (Covert Ops, Astero, T3C) avec des compétences moyennes et des rigs.",
-    "levelShip_5": "Une coque d'exploration dédiée avec Astrometric Rangefinding élevé, rigs et/ou implants."
+    "levelShip_5": "Une coque d'exploration dédiée avec Astrometric Rangefinding élevé, rigs et/ou implants.",
+    "levelAuto": "Auto (d'après le nom du site)",
+    "levelOption": "Niveau {{n}}",
+    "levelManual": "Défini à la main. D'après le nom du site : {{auto}}",
+    "levelManualNoAuto": "Défini à la main."
   },
   "stats": {
     "title": "Statistiques utilisateur",

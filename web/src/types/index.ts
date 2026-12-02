@@ -147,6 +147,9 @@ export interface Signature {
   /** The hole's size as read off show-info before jumping it, '' when not
    *  noted. Staging, like mass/life: the connection's size takes over. */
   whSize?: ConnectionSize | '';
+  /** A scout's correction to the scanning level, '1'-'5'; '' (or absent)
+   *  means the level worked out from the site name. */
+  scanLevel?: string;
   /** A chain number reserved on this hole before anyone jumped it (L+1): the
    *  system it leads to takes it when jumped. Null when none, or expired. */
   chainLabel?: string | null;

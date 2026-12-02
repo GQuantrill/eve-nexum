@@ -2688,7 +2688,11 @@
     "levelShip_2": "기본 스캔 스킬(Astrometrics III+)을 갖춘 보너스 없는 함선.",
     "levelShip_3": "보너스가 있는 탐사 함선, 또는 Sisters 런처/프로브와 괜찮은 스킬을 갖춘 보너스 없는 함선.",
     "levelShip_4": "중간 수준 스킬과 리그를 갖춘 보너스 탐사 프리깃(코버트 옵스, Astero, T3C).",
-    "levelShip_5": "높은 Astrometric Rangefinding, 리그 및/또는 임플란트를 갖춘 전용 탐사 함선."
+    "levelShip_5": "높은 Astrometric Rangefinding, 리그 및/또는 임플란트를 갖춘 전용 탐사 함선.",
+    "levelAuto": "자동(사이트 이름 기준)",
+    "levelOption": "레벨 {{n}}",
+    "levelManual": "직접 설정함. 사이트 이름 기준: {{auto}}",
+    "levelManualNoAuto": "직접 설정함."
   },
   "stats": {
     "title": "사용자 통계",

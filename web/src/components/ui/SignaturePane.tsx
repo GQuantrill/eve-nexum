@@ -4,6 +4,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { charPortrait } from '../../utils/eveImages';
 import { siteSafety } from '../../utils/siteSafety';
 import { siteLevelLabel } from '../../utils/siteLevel';
@@ -414,27 +415,71 @@ const LEVEL_STRENGTH: Record<number, { min: number; rec: string }> = {
   5: { min: 104, rec: '105-115' },
 };
 
-// The "Lvl" cell: the site's scanning difficulty, read-only and only once the
-// name says which site it is (siteLevel). Blank for anything not on the list.
-function LevelCell({ sig, systemClass }: { sig: Signature; systemClass: string }) {
+// Sig types that have a scanning level.
+const LEVEL_SIG_TYPES = new Set(['relic', 'data', 'ghost', 'combat', 'gas', 'ore']);
+
+// The scan strength lines for a level label ("3" or "2-3").
+function levelReqLines(t: TFunction, lvl: string): string[] {
+  const [lo, hi = lo] = lvl.split('-').map(Number);
+  const lines: string[] = [];
+  for (let n = lo; n <= hi; n++) {
+    const req = LEVEL_STRENGTH[n];
+    if (req) lines.push(t('signatures.levelReq', { n, min: req.min, rec: req.rec, ship: t(`signatures.levelShip_${n}` as 'signatures.levelShip_1') }));
+  }
+  return lines;
+}
+
+// The "Lvl" cell: the site's scanning difficulty. Worked out from the name
+// (siteLevel), blank for anything not on the list -- but levels drift, so a
+// scout can set it by hand (1-5), or put it back to the worked-out one.
+function LevelCell({ sig, systemClass, readOnly, onChange }: {
+  sig: Signature; systemClass: string; readOnly: boolean; onChange: (scanLevel: string) => void;
+}) {
   const { t } = useTranslation();
+  if (!LEVEL_SIG_TYPES.has(sig.sigType)) return <td className="sig-td--level" />;
   // A ghost site is level 3 wherever it is, so its type alone is enough.
-  const lvl = sig.sigType === 'ghost' ? '3'
-    : sig.sigType === 'relic' || sig.sigType === 'data' || sig.sigType === 'combat' || sig.sigType === 'gas' || sig.sigType === 'ore' ? siteLevelLabel(sig.name, systemClass) : null;
-  // Hover: the level, then what each level it could be takes to scan.
-  let title: string | undefined;
-  if (lvl) {
-    const [lo, hi = lo] = lvl.split('-').map(Number);
-    const lines = [t('signatures.levelTitle', { n: lvl })];
-    for (let n = lo; n <= hi; n++) {
-      const req = LEVEL_STRENGTH[n];
-      if (req) lines.push(t('signatures.levelReq', { n, min: req.min, rec: req.rec, ship: t(`signatures.levelShip_${n}` as 'signatures.levelShip_1') }));
-    }
-    title = lines.join('\n');
+  const auto = sig.sigType === 'ghost' ? '3' : siteLevelLabel(sig.name, systemClass);
+  const manual = /^[1-5]$/.test(sig.scanLevel ?? '') ? sig.scanLevel! : '';
+  const lvl = manual || auto;
+  // Hover: the level (and, when set by hand, what the name says), then what
+  // each level it could be takes to scan.
+  const lines: string[] = [];
+  if (lvl) lines.push(t('signatures.levelTitle', { n: lvl }));
+  if (manual) lines.push(auto ? t('signatures.levelManual', { auto }) : t('signatures.levelManualNoAuto'));
+  if (lvl) lines.push(...levelReqLines(t, lvl));
+  const title = lines.length ? lines.join('\n') : undefined;
+
+  if (readOnly) {
+    return (
+      <td className="sig-td--level" style={{ textAlign: 'center' }} title={title}>
+        <span className={manual ? 'sig-level--manual' : undefined}>{lvl ?? ''}</span>
+      </td>
+    );
   }
   return (
-    <td className="sig-td--level" style={{ textAlign: 'center' }} title={title}>
-      {lvl ?? ''}
+    <td className="sig-td--level" style={{ textAlign: 'center' }}>
+      <Select
+        className={`sig-whstate__size sig-whstate__size--size${manual ? ' sig-level--manual' : ''}`}
+        value={manual}
+        ariaLabel={t('signatures.colLevel')}
+        title={title}
+        onChange={(v) => onChange(v)}
+        options={[
+          // The cell shows the short form; the open list adds the full name.
+          { value: '', text: t('signatures.levelAuto'), label: (
+            <span className="sig-size-opt">
+              <b>{auto ?? '\u2013'}</b>
+              <span className="sig-size-opt__long">{t('signatures.levelAuto')}</span>
+            </span>
+          ) },
+          ...['1', '2', '3', '4', '5'].map((n) => ({ value: n, text: t('signatures.levelOption', { n }), label: (
+            <span className="sig-size-opt">
+              <b>{n}</b>
+              <span className="sig-size-opt__long">{t('signatures.levelOption', { n })}</span>
+            </span>
+          ) })),
+        ]}
+      />
     </td>
   );
 }
@@ -1886,7 +1931,14 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   </td>
                 )}
                 {isColShown('safe') && <SafeCell sig={sig} />}
-                {isColShown('level') && <LevelCell sig={sig} systemClass={systemClass} />}
+                {isColShown('level') && (
+                  <LevelCell
+                    sig={sig}
+                    systemClass={systemClass}
+                    readOnly={!canEdit || isShareMode}
+                    onChange={(scanLevel) => updateSig(sig.id, { scanLevel })}
+                  />
+                )}
                 {isColShown('notes') && (
                   <td className="sig-notes-cell">
                     <NotesEditor
