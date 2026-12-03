@@ -3447,5 +3447,14 @@
     "markOnMapHint": "Marquer chaque système où un pilote suivi a été vu",
     "seenHere": "Pilotes suivis vus ici : {{list}}",
     "suggestions": "Pilotes vus sur vos cartes"
+  },
+  "linkLocks": {
+    "some": "Lien verrouillé sur ce côté. Maj + double-clic à nouveau pour tous les verrouiller.",
+    "all": "Tous les liens verrouillés sur ce côté. Maj + double-clic à nouveau pour déverrouiller.",
+    "none": "Liens de ce côté déverrouillés.",
+    "nothingToMove": "Aucun lien déverrouillé à déplacer de ce côté.",
+    "lockLink": "Verrouiller les extrémités du lien",
+    "unlockLink": "Déverrouiller les extrémités du lien",
+    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace une extrémité ; Maj + double-clic sur un côté verrouille ses liens."
   }
 }

@@ -4,12 +4,19 @@ import { useCharacterLocation, useCharacterLocationCheckedAt, useCharacterLocati
 import { useCanTrackJumps } from './useCanEdit';
 import { useAuth } from '../context/AuthContext';
 import { readUserSetting } from './useUserSetting';
-import { pickHandles } from '../components/map/edgeUtils';
+import { routeHandles } from '../components/map/edgeUtils';
 import { maybeConfirmWhJump } from './whJumpConfirm';
 import { prefetchStargateNeighbors, isDefiniteWormholeHop } from '../utils/stargateAdjacency';
 import { recordConnectionJump } from '../utils/recordConnectionJump';
 import { requestChainNumber } from '../utils/chainNumber';
 import { scheduleAutoRedraw } from '../utils/redrawMap';
+import {
+  effectivePlacement, flowerDirection, type PlacementDirection, type PlacementPattern,
+} from '../utils/placement';
+export {
+  normalizePlacement, normalizePlacementPattern, readPlacementPattern, effectivePlacement,
+  PLACEMENT_PATTERN_KEY, type PlacementDirection, type PlacementPattern,
+} from '../utils/placement';
 import type { SystemClass, WormholeEffect } from '../types';
 
 interface Box { position: { x: number; y: number } }
@@ -101,17 +108,7 @@ const roundToGrid = (n: number) => Math.round(n / GRID) * GRID;
 // diagonals, scaled by `ring` for distance. The user's default-placement pref
 // picks the starting cardinal direction; rotation continues clockwise from
 // there. Legacy 'horizontal'/'vertical' settings map to east/south.
-export type PlacementDirection = 'east' | 'south' | 'west' | 'north';
-
-export function normalizePlacement(v: string | null | undefined): PlacementDirection {
-  switch (v) {
-    case 'south':
-    case 'vertical': return 'south';
-    case 'west':     return 'west';
-    case 'north':    return 'north';
-    default:         return 'east'; // 'east' / 'horizontal' / unset
-  }
-}
+// (PlacementDirection, normalizePlacement & co. live in utils/placement.ts.)
 
 // Slot rings keyed by the preferred start: that cardinal first, then clockwise
 // through the rest, diagonals last.
@@ -126,26 +123,7 @@ const OFFSETS_BY_DIR: Record<PlacementDirection, [number, number][]> = {
 // direction: level with the source first, then one row to one side (above,
 // for east), one to the other, two each way and so on, so a system's
 // branches line up in a column like a tree.
-export type PlacementPattern = 'clockwise' | 'flower';
-export const PLACEMENT_PATTERN_KEY = 'nexum.map.placementPattern';
-export const normalizePlacementPattern = (v: string | null | undefined): PlacementPattern =>
-  v === 'flower' ? 'flower' : 'clockwise';
-export const readPlacementPattern = (): PlacementPattern =>
-  normalizePlacementPattern(readUserSetting<string>(PLACEMENT_PATTERN_KEY, 'clockwise'));
-
-/** How new systems are placed on `map`: its own layout when it sets one
- *  (shared maps: one layout for everyone), else this pilot's settings. */
-export function effectivePlacement(map: {
-  placementPattern?: '' | PlacementPattern; placementDirection?: PlacementDirection;
-}): { pattern: PlacementPattern; direction: PlacementDirection } {
-  if (map.placementPattern) {
-    return { pattern: map.placementPattern, direction: normalizePlacement(map.placementDirection) };
-  }
-  return {
-    pattern: readPlacementPattern(),
-    direction: normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east')),
-  };
-}
+// The pattern setting and effectivePlacement: utils/placement.ts.
 
 const FLOWER_COLUMNS = 3;  // columns out from the source before giving up
 const FLOWER_SPREAD  = 8;  // rows each side of level within a column
@@ -361,7 +339,7 @@ export function applyJump(
       const srcPos = placed.find((s) => s.id === prevMapSystemId)?.position;
       const tgtPos = placed.find((s) => s.id === mapSystemId)?.position;
       const { sourceHandle, targetHandle } = srcPos && tgtPos
-        ? pickHandles(srcPos, tgtPos)
+        ? routeHandles({}, srcPos, tgtPos, flowerDirection(useMapStore.getState().map))
         : { sourceHandle: 'right' as const, targetHandle: 'left' as const };
       jumpConnId = addConnection(prevMapSystemId, mapSystemId, sourceHandle, targetHandle);
       chainChanged = true;

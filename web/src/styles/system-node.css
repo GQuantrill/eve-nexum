@@ -1389,7 +1389,25 @@ div.system-node__easy-handle {
     opacity: 0 !important;
     pointer-events: none !important;
   }
+
+  /* Links locked to this side: orange = some of them, red (ringed) = all,
+     shown even when Easy Connect hides the plain dots. */
+  &.system-handle--lock-some,
+  &.system-handle--lock-all { opacity: 1 !important; }
+  &.system-handle--lock-some { background: var(--warning) !important; border-color: var(--warning) !important; }
+  &.system-handle--lock-all {
+    background: var(--danger) !important;
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 45%, transparent);
+  }
 }
+
+/* Shift held: every side dot is live for moving and locking link ends. */
+.map-shift .system-handle.system-handle--ghost {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.map-shift .system-handle { cursor: grab; }
 
 
 /* ── System label pills (above the node) ─────────────────────────── */
@@ -1652,5 +1670,21 @@ div.system-node__easy-handle {
   .system-node--intel {
     animation: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--cv-stand-hostile) var(--intel-alpha, 80%), transparent);
+  }
+}
+
+/* Shift + drag of a link end: a dashed line from the side dot to the cursor. */
+.link-end-drag {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1000;
+
+  & line {
+    stroke: var(--accent-alt);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
   }
 }

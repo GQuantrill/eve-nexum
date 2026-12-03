@@ -4,6 +4,7 @@
 import { useMapStore, getPlacementCell, type UndoCommand } from '../store/mapStore';
 import { PLACEMENT_GAP, type PlacementDirection } from '../hooks/useLocationTracking';
 import { flowerLayout } from './flowerLayout';
+import { routeHandles } from '../components/map/edgeUtils';
 
 const GRID = 20;
 const ceilToGrid = (n: number) => Math.ceil(n / GRID) * GRID;
@@ -18,7 +19,7 @@ export interface Redrawn {
 /** Redraw the active map as a tree. Null when nothing moved. With `undoable`
  *  the move goes on the undo stack as one step. */
 export function redrawMap(direction: PlacementDirection, undoable = true): Redrawn | null {
-  const { map, activeMapId: mapId, moveSystem, pushUndo, optimizeConnections, snapToGrid } = useMapStore.getState();
+  const { map, activeMapId: mapId, moveSystem, pushUndo, updateConnection, snapToGrid } = useMapStore.getState();
   if (!mapId) return null;
   const cell = getPlacementCell();
   const w = cell.w || 220;
@@ -29,19 +30,37 @@ export function redrawMap(direction: PlacementDirection, undoable = true): Redra
     stepX: ceilToGrid(w) + PLACEMENT_GAP,
     stepY: ceilToGrid(h) + GRID,
   });
-  if (next.size === 0) return null;
   const prev = new Map<string, { x: number; y: number }>();
   const commands: UndoCommand[] = [];
+  const final = new Map(map.systems.map((s) => [s.id, s.position]));
   for (const [id, p] of next) {
     const sys = map.systems.find((s) => s.id === id);
     if (!sys) continue;
+    const to = snapToGrid ? { x: roundToGrid(p.x), y: roundToGrid(p.y) } : p;
     prev.set(id, sys.position);
+    final.set(id, to);
     commands.push({ type: 'move_system', systemId: id, prevPosition: sys.position });
-    moveSystem(id, snapToGrid ? { x: roundToGrid(p.x), y: roundToGrid(p.y) } : p, { skipUndo: true });
+    moveSystem(id, to, { skipUndo: true });
   }
+  // Every branch leaves its system from the side facing the growth direction
+  // (unless an end is locked elsewhere), so a system's links share one side.
+  // Those changes go in the same single undo step as the moves.
+  // (updateConnection pushes one undo entry per call; take those back off.)
+  let rehandled = 0;
+  for (const c of map.connections) {
+    const s = final.get(c.sourceId), t = final.get(c.targetId);
+    if (!s || !t) continue;
+    const h = routeHandles(c, s, t, direction);
+    if (h.sourceHandle !== c.sourceHandle || h.targetHandle !== c.targetHandle) { updateConnection(c.id, h); rehandled++; }
+  }
+  if (rehandled) {
+    const stack = useMapStore.getState().undoStack;
+    commands.push(...stack.slice(-rehandled));
+    useMapStore.setState({ undoStack: stack.slice(0, -rehandled) });
+  }
+  if (commands.length === 0) return null;
   const cmd: UndoCommand = { type: 'batch', commands };
   if (undoable) pushUndo(cmd);
-  optimizeConnections();
   return { mapId, cmd, prev };
 }
 

@@ -220,6 +220,10 @@ export interface MapConnection {
   targetId: string;
   sourceHandle: string | null;
   targetHandle: string | null;
+  /** The end is locked to its side (Shift + double-click on the side): layout
+   *  tools and moving systems leave it there. */
+  sourceHandleLocked?: boolean;
+  targetHandleLocked?: boolean;
   type: string | null;
   connectionType: ConnectionType;
   massStatus: MassStatus | null;

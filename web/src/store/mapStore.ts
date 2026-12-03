@@ -9,7 +9,9 @@ import { enqueue, isPermanentRejection } from './pendingQueue';
 import { toast } from '../utils/toastStore';
 import type { WormholeMap, MapSystem, MapConnection, SavedRoute, SystemClass, WormholeEffect } from '../types';
 import type { WhSig, UndivedHole } from '../utils/undivedWormholes';
-import { pickHandles } from '../components/map/edgeUtils';
+import { routeHandles } from '../components/map/edgeUtils';
+import { flowerDirection } from '../utils/placement';
+import { noteLinkEdited } from '../utils/lastEditedLink';
 import { isProtectedGate } from '../utils/gateProtection';
 import { collapseScoutFor, restoreScoutFor, type GoneLink } from '../utils/scoutCollapse';
 import { scoutConnectionsNow, setScoutExpired } from '../hooks/useScoutConnections';
@@ -1355,6 +1357,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
 
       const conn = get().map.connections.find((c) => c.id === id);
       if (conn) {
+        noteLinkEdited(id);
         get().pushUndo({ type: 'add_connection', connectionId: id });
         if (activeMapId) {
           const url  = `/api/maps/${activeMapId}/connections`;
@@ -1482,11 +1485,12 @@ export const useMapStore = create<MapStore>()((set, get) => {
     optimizeConnections: () => {
       const { map } = get();
       const posById = new Map(map.systems.map((s) => [s.id, s.position] as const));
+      const flowerDir = flowerDirection(map);
       for (const conn of map.connections) {
         const src = posById.get(conn.sourceId);
         const tgt = posById.get(conn.targetId);
         if (!src || !tgt) continue;
-        const { sourceHandle, targetHandle } = pickHandles(src, tgt);
+        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
         if (conn.sourceHandle !== sourceHandle || conn.targetHandle !== targetHandle) {
           get().updateConnection(conn.id, { sourceHandle, targetHandle });
         }

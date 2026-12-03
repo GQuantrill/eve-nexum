@@ -52,8 +52,8 @@ export function FlowerRedraw({ canEdit, position }: { canEdit: boolean; position
     } else {
       // Something else was done since: put just these systems back.
       for (const [id, p] of s.prev) store.moveSystem(id, p, { skipUndo: true });
+      useMapStore.getState().optimizeConnections();
     }
-    useMapStore.getState().optimizeConnections();
   };
 
   const toggleAuto = () => {

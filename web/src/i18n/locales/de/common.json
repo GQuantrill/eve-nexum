@@ -3447,5 +3447,14 @@
     "markOnMapHint": "Jedes System markieren, in dem ein beobachteter Pilot gesehen wurde",
     "seenHere": "Hier gesehene beobachtete Piloten: {{list}}",
     "suggestions": "Auf deinen Karten gesehene Piloten"
+  },
+  "linkLocks": {
+    "some": "Verbindung an dieser Seite gesperrt. Erneut Umschalt + Doppelklick sperrt alle.",
+    "all": "Alle Verbindungen an dieser Seite gesperrt. Erneut Umschalt + Doppelklick entsperrt.",
+    "none": "Verbindungen an dieser Seite entsperrt.",
+    "nothingToMove": "Keine entsperrte Verbindung an dieser Seite zum Verschieben.",
+    "lockLink": "Verbindungsenden sperren",
+    "unlockLink": "Verbindungsenden entsperren",
+    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt ein Ende; Umschalt + Doppelklick auf eine Seite sperrt ihre Verbindungen."
   }
 }

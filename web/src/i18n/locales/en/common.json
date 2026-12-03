@@ -3447,5 +3447,14 @@
     "markOnMapHint": "Put a marker on every system a watched pilot was seen in",
     "seenHere": "Watched pilots seen here: {{list}}",
     "suggestions": "Pilots seen on your maps"
+  },
+  "linkLocks": {
+    "some": "Link locked to this side. Shift + double-click again to lock all of them.",
+    "all": "All links locked to this side. Shift + double-click again to unlock.",
+    "none": "Links on this side unlocked.",
+    "nothingToMove": "No unlocked link on that side to move.",
+    "lockLink": "Lock link ends",
+    "unlockLink": "Unlock link ends",
+    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move a link end; Shift + double-click a side to lock its links."
   }
 }

@@ -3447,5 +3447,14 @@
     "markOnMapHint": "Marcar cada sistema onde um piloto vigiado foi visto",
     "seenHere": "Pilotos vigiados vistos aqui: {{list}}",
     "suggestions": "Pilotos vistos nos seus mapas"
+  },
+  "linkLocks": {
+    "some": "Ligação bloqueada neste lado. Shift + duplo clique de novo para bloquear todas.",
+    "all": "Todas as ligações bloqueadas neste lado. Shift + duplo clique de novo para desbloquear.",
+    "none": "Ligações deste lado desbloqueadas.",
+    "nothingToMove": "Não há ligação desbloqueada nesse lado para mover.",
+    "lockLink": "Bloquear pontas da ligação",
+    "unlockLink": "Desbloquear pontas da ligação",
+    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move uma ponta; Shift + duplo clique num lado bloqueia as suas ligações."
   }
 }

@@ -76,7 +76,10 @@ import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
 import { useGateJumps } from '../../hooks/useGateJumps';
-import { pickHandles } from './edgeUtils';
+import { pickHandles, routeHandles } from './edgeUtils';
+import { flowerDirection } from '../../utils/placement';
+import { setLinkLocked } from '../../utils/linkLocks';
+import { useLinkEndGestures } from './useLinkEndGestures';
 import { setDestination, addWaypoint } from '../../api/waypoint';
 import { SendToCharactersModal } from '../ui/SendToCharactersModal';
 import { useSendToStore } from '../../store/sendToStore';
@@ -403,6 +406,8 @@ export function MapCanvas() {
   const [connectAdd, setConnectAdd] = useState<{ nodeId: string; position: { x: number; y: number } } | null>(null);
   const [customIntel] = useCustomIntel();
   const wrapperRef = useRef<HTMLDivElement>(null);
+  // Shift + drag / double-click on a side dot: move or lock link ends.
+  const linkEndDrag = useLinkEndGestures(wrapperRef, canEdit && !shareView);
 
   // The canvas how-to hint is onboarding: show it only on a visitor's first
   // ever visit, then remember (per-device) that they've seen it and hide it.
@@ -1062,6 +1067,7 @@ export function MapCanvas() {
       // every other endpoint is read straight from dragBasePos.
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
+      const flowerDir = flowerDirection(useMapStore.getState().map);
 
       setDragHandles((prev) => {
         let next = prev;
@@ -1069,7 +1075,7 @@ export function MapCanvas() {
           const src = posOf(conn.sourceId);
           const tgt = posOf(conn.targetId);
           if (!src || !tgt) continue;
-          const { sourceHandle, targetHandle } = pickHandles(src, tgt);
+          const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
           const cur = next.get(conn.id);
           if (!cur || cur.sourceHandle !== sourceHandle || cur.targetHandle !== targetHandle) {
             if (next === prev) next = new Map(prev);
@@ -1093,12 +1099,13 @@ export function MapCanvas() {
       // overriding only the just-dragged positions.
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
+      const flowerDir = flowerDirection(useMapStore.getState().map);
 
       for (const conn of dragConns.current) {
         const src = posOf(conn.sourceId);
         const tgt = posOf(conn.targetId);
         if (!src || !tgt) continue;
-        const { sourceHandle, targetHandle } = pickHandles(src, tgt);
+        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
         if (conn.sourceHandle !== sourceHandle || conn.targetHandle !== targetHandle) {
           updateConnection(conn.id, { sourceHandle, targetHandle });
         }
@@ -1541,6 +1548,10 @@ export function MapCanvas() {
           ],
         },
         ]),
+        // Constraints: keep this link's ends on the sides they're on now.
+        conn && (conn.sourceHandleLocked || conn.targetHandleLocked)
+          ? { label: t('linkLocks.unlockLink'), icon: <LockOpenIcon size={16} weight="regular" />, action: () => setLinkLocked(eid, false) }
+          : { label: t('linkLocks.lockLink'), icon: <LockIcon size={16} weight="regular" />, tooltip: t('linkLocks.hint'), action: () => setLinkLocked(eid, true) },
       ];
     }
 
@@ -2083,6 +2094,11 @@ export function MapCanvas() {
     <HeatmapContext.Provider value={heatmapState}>
     <PilotSightContext.Provider value={pilotSights}>
     <div className="map-canvas" ref={wrapperRef} style={{ background: bgColor }}>
+      {linkEndDrag && (
+        <svg className="link-end-drag" aria-hidden="true">
+          <line x1={linkEndDrag.x1} y1={linkEndDrag.y1} x2={linkEndDrag.x2} y2={linkEndDrag.y2} />
+        </svg>
+      )}
       {bgImageLayer && <div className="map-canvas__image" style={bgImageLayer} aria-hidden="true" />}
       {/* connectOnClick={false}: React Flow joins a source handle to a target
           handle on CLICK by default. Easy Connect lays a full-node source

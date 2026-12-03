@@ -1,3 +1,5 @@
+import { parseSideLocks, sideLocksKey } from '../../utils/linkLocks';
+import type { Side } from './edgeUtils';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, useConnection } from '@xyflow/react';
@@ -78,6 +80,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   const uniformSize     = useMapStore((s) => s.uniformSize);
   // Chain number (utils/chainNumber.ts): only while the map numbers its chain.
   const chainNumbering  = useMapStore((s) => !!s.map.chainNumbering);
+  const sideLocks       = parseSideLocks(useMapStore((s) => sideLocksKey(s.map.connections, sys.id)));
   const showStatics     = useMapStore((s) => s.showStatics);
   const uniformWidth    = useMapStore((s) => s.uniformWidth);
   const uniformHeight   = useMapStore((s) => s.uniformHeight);
@@ -326,6 +329,11 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
     : jrDim   ? { opacity: 0.25 }
     : {};
 
+  const handleClass = (side: Side) => {
+    const lock = sideLocks[side];
+    return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${lock ? ` system-handle--lock-${lock}` : ''}`;
+  };
+
   return (
     <div
       ref={nodeRef}
@@ -419,10 +427,12 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
       )}
 
       {/* Always present so existing edge handle references stay valid across mode toggles */}
-      <Handle type="source" position={Position.Top}    id="top"    className={easyConnect ? 'system-handle system-handle--ghost' : 'system-handle'} />
-      <Handle type="source" position={Position.Right}  id="right"  className={easyConnect ? 'system-handle system-handle--ghost' : 'system-handle'} />
-      <Handle type="source" position={Position.Bottom} id="bottom" className={easyConnect ? 'system-handle system-handle--ghost' : 'system-handle'} />
-      <Handle type="source" position={Position.Left}   id="left"   className={easyConnect ? 'system-handle system-handle--ghost' : 'system-handle'} />
+      {/* Coloured when links are locked to that side: orange = some, red = all
+          (utils/linkLocks.ts). */}
+      <Handle type="source" position={Position.Top}    id="top"    className={handleClass('top')} />
+      <Handle type="source" position={Position.Right}  id="right"  className={handleClass('right')} />
+      <Handle type="source" position={Position.Bottom} id="bottom" className={handleClass('bottom')} />
+      <Handle type="source" position={Position.Left}   id="left"   className={handleClass('left')} />
 
       {/* Top-right intel marker. Real element (not a ::after) so it can carry
           a tooltip showing the intel label on hover. */}

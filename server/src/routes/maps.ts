@@ -3782,16 +3782,20 @@ mapsRouter.post('/:mapId/reclassify-gates', async (req, res) => {
 async function optimizeConnectionHandles(
   mapId: string,
   pos: Map<string, { x: number; y: number }>,
-  conns: { id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null }[],
+  conns: { id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null;
+    sourceHandleLocked?: boolean; targetHandleLocked?: boolean }[],
 ): Promise<void> {
   const changed: { id: string; sh: string; th: string }[] = [];
   for (const c of conns) {
     const s = pos.get(c.sourceId), t = pos.get(c.targetId);
     if (!s || !t) continue;
     const dx = t.x - s.x, dy = t.y - s.y;
-    const [sh, th] = Math.abs(dx) >= Math.abs(dy)
+    const [pickedS, pickedT] = Math.abs(dx) >= Math.abs(dy)
       ? (dx >= 0 ? ['right', 'left'] : ['left', 'right'])
       : (dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom']);
+    // An end locked to its side stays there.
+    const sh = c.sourceHandleLocked && c.sourceHandle ? c.sourceHandle : pickedS;
+    const th = c.targetHandleLocked && c.targetHandle ? c.targetHandle : pickedT;
     if (c.sourceHandle !== sh || c.targetHandle !== th) changed.push({ id: c.id, sh, th });
   }
   if (!changed.length) return;
@@ -3841,7 +3845,8 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       ),
       db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null }>(
         `SELECT id, source_id AS "sourceId", target_id AS "targetId",
-                source_handle AS "sourceHandle", target_handle AS "targetHandle"
+                source_handle AS "sourceHandle", target_handle AS "targetHandle",
+                source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked"
            FROM map_connections WHERE map_id = $1`,
         [mapId],
       ),
@@ -4037,7 +4042,8 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
       ),
       db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null }>(
         `SELECT id, source_id AS "sourceId", target_id AS "targetId",
-                source_handle AS "sourceHandle", target_handle AS "targetHandle"
+                source_handle AS "sourceHandle", target_handle AS "targetHandle",
+                source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked"
            FROM map_connections WHERE map_id = $1`,
         [mapId],
       ),
@@ -4095,6 +4101,7 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
     connectionType: 'connection_type', massStatus: 'mass_status',
     timeStatus: 'time_status', size: 'size',
     sourceHandle: 'source_handle', targetHandle: 'target_handle',
+    sourceHandleLocked: 'source_handle_locked', targetHandleLocked: 'target_handle_locked',
     type: 'wh_type', massUsed: 'mass_used',
     eolAt: 'eol_at', lifetimeExpiresAt: 'lifetime_expires_at', broken: 'broken', brokenAt: 'broken_at',
     flagIcon: 'flag_icon', flagNote: 'flag_note', flagBlink: 'flag_blink', flagColor: 'flag_color',
@@ -4164,6 +4171,17 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
   }
   if ('flagBlink' in updates && typeof updates.flagBlink !== 'boolean') {
     res.status(400).json({ error: 'invalid flagBlink' }); return;
+  }
+  for (const k of ['sourceHandleLocked', 'targetHandleLocked'] as const) {
+    if (k in updates && typeof updates[k] !== 'boolean') {
+      res.status(400).json({ error: `invalid ${k}` }); return;
+    }
+  }
+  // A link end goes on one of a system's four sides.
+  for (const k of ['sourceHandle', 'targetHandle'] as const) {
+    if (k in updates && updates[k] !== null && !['top', 'right', 'bottom', 'left'].includes(updates[k] as string)) {
+      res.status(400).json({ error: `invalid ${k}` }); return;
+    }
   }
   // Flag colour goes into an inline CSS custom property on the edge, so require
   // a plain #rrggbb hex (rejecting anything that could smuggle other CSS).

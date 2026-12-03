@@ -404,6 +404,9 @@ export async function migrate() {
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_note TEXT;
     -- Opt-in: make the flag icon blink on the edge to grab attention.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_blink BOOLEAN NOT NULL DEFAULT FALSE;
+    -- A link end locked to its side of the system: layout tools leave it be.
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS source_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS target_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
     -- Optional flag colour (hex, e.g. #f0a030). NULL = the default amber.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_color TEXT;
     ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMPTZ NOT NULL DEFAULT NOW();

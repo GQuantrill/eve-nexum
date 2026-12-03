@@ -198,3 +198,28 @@ describe.skipIf(!dbReady)('map layout options (integration)', () => {
     await request(appFor(u)).patch(`/api/maps/${mapId}`).send({ placementPattern: 'spiral' }).expect(400);
   });
 });
+
+describe.skipIf(!dbReady)('link ends locked to a side (integration)', () => {
+  beforeEach(async () => { await truncateAll(); });
+
+  it('saves the lock flags; refuses a bad side or a non-boolean lock', async () => {
+    const u = await mkUser(9002);
+    const mapId = await seedMap(u.id);
+    const [a, b] = [randomUUID(), randomUUID()];
+    for (const [id, n] of [[a, 1], [b, 2]] as const) {
+      await db.query(`INSERT INTO map_systems (id, map_id, eve_system_id, name, system_class) VALUES ($1, $2, $3, $4, 'C3')`,
+        [id, mapId, 31000300 + n, `J30${n}`]);
+    }
+    const id = randomUUID();
+    await db.query(`INSERT INTO map_connections (id, map_id, source_id, target_id) VALUES ($1, $2, $3, $4)`, [id, mapId, a, b]);
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`)
+      .send({ sourceHandle: 'right', sourceHandleLocked: true }).expect(200);
+    const { rows } = await db.query<{ source_handle: string; source_handle_locked: boolean; target_handle_locked: boolean }>(
+      `SELECT source_handle, source_handle_locked, target_handle_locked FROM map_connections WHERE id = $1`, [id]);
+    expect(rows[0]).toEqual({ source_handle: 'right', source_handle_locked: true, target_handle_locked: false });
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ sourceHandle: 'middle' }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ targetHandleLocked: 'yes' }).expect(400);
+  });
+});

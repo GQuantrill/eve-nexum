@@ -3447,5 +3447,14 @@
     "markOnMapHint": "Elk systeem markeren waarin een gevolgde piloot is gezien",
     "seenHere": "Gevolgde piloten hier gezien: {{list}}",
     "suggestions": "Piloten gezien op je kaarten"
+  },
+  "linkLocks": {
+    "some": "Verbinding vastgezet op deze kant. Nogmaals Shift + dubbelklik zet ze allemaal vast.",
+    "all": "Alle verbindingen vastgezet op deze kant. Nogmaals Shift + dubbelklik maakt ze los.",
+    "none": "Verbindingen op deze kant losgemaakt.",
+    "nothingToMove": "Geen losse verbinding op die kant om te verplaatsen.",
+    "lockLink": "Verbindingsuiteinden vastzetten",
+    "unlockLink": "Verbindingsuiteinden losmaken",
+    "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst een uiteinde; Shift + dubbelklik op een kant zet de verbindingen vast."
   }
 }

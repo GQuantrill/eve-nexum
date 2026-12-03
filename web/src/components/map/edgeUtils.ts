@@ -67,3 +67,38 @@ export function pickHandles(
     ? { sourceHandle: 'bottom', targetHandle: 'top' }
     : { sourceHandle: 'top',    targetHandle: 'bottom' };
 }
+
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+const SIDES = new Set<string>(['top', 'right', 'bottom', 'left']);
+
+/** The sides a link should attach to, for systems at `src` and `tgt`:
+ *  - an end locked to its side (Shift + double-click) stays there;
+ *  - on a flower map (`flowerDir`) a link to a system further along the
+ *    growth direction always leaves from the outward side and arrives on the
+ *    inward one, so all of a system's branches come off one side;
+ *  - otherwise whichever side faces the other system (pickHandles). */
+export function routeHandles(
+  conn: { sourceHandle?: string | null; targetHandle?: string | null; sourceHandleLocked?: boolean; targetHandleLocked?: boolean },
+  src: { x: number; y: number },
+  tgt: { x: number; y: number },
+  flowerDir: 'east' | 'south' | 'west' | 'north' | null = null,
+): { sourceHandle: Side; targetHandle: Side } {
+  let picked = pickHandles(src, tgt);
+  if (flowerDir) {
+    const horizontal = flowerDir === 'east' || flowerDir === 'west';
+    const d = horizontal ? tgt.x - src.x : tgt.y - src.y;
+    // A system in the same column (a cross-link, or one placed by hand) keeps
+    // the facing side.
+    if (Math.abs(d) >= FLOWER_MIN_STEP) {
+      picked = horizontal
+        ? (d > 0 ? { sourceHandle: 'right', targetHandle: 'left' } : { sourceHandle: 'left', targetHandle: 'right' })
+        : (d > 0 ? { sourceHandle: 'bottom', targetHandle: 'top' } : { sourceHandle: 'top', targetHandle: 'bottom' });
+    }
+  }
+  return {
+    sourceHandle: conn.sourceHandleLocked && conn.sourceHandle && SIDES.has(conn.sourceHandle) ? conn.sourceHandle as Side : picked.sourceHandle,
+    targetHandle: conn.targetHandleLocked && conn.targetHandle && SIDES.has(conn.targetHandle) ? conn.targetHandle as Side : picked.targetHandle,
+  };
+}
+/** Closer than this along the growth axis counts as the same column. */
+const FLOWER_MIN_STEP = 60;
