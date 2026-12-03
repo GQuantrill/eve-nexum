@@ -211,6 +211,7 @@ const THERA_SLEEPER: Record<string, number> = {
 // then the level by hole class.
 const SLEEPER_EXCEPTIONS: Record<string, Partial<Record<number, number>>> = {
   'unsecured core emergence': { 5: 3 },
+  'forgotten core circuitry': { 5: 3 },
 };
 
 /** A wormhole class number (C1 -> 1), or null for anything else. */

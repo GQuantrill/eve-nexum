@@ -165,6 +165,7 @@ describe('siteLevel', () => {
   it('levels the Sleeper exceptions found in play', () => {
     expect(siteLevel('Unsecured Core Emergence', 'C5')).toBe(3);
     expect(siteLevel('Detected Unsecured Core Emergence', 'C5')).toBe(3);
+    expect(siteLevel('Forgotten Core Circuitry', 'C5')).toBe(3);
     // Others in C5 keep the class rule.
     expect(siteLevel('Unsecured Core Backup Array', 'C5')).toBe(4);
   });
