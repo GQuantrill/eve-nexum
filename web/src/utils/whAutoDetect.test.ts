@@ -237,3 +237,49 @@ describe('a size noted on the sig before the jump', () => {
     expect(consumed).toEqual(['S-1']);
   });
 });
+
+describe('a scanned hole hands its state to the link when jumped', () => {
+  // Scout reads size, mass and life off the hole, then jumps it: the link
+  // (and so the exit sig on the far side) should show the same hole state.
+  function seedFresh(conn: Record<string, unknown> = {}) {
+    useMapStore.setState((s) => ({
+      activeMapId: 'm1',
+      map: {
+        ...s.map, id: 'm1',
+        systems: [sys('home', 'J111111', 'C1'), sys('far', 'J222222', 'C5')],
+        connections: [{
+          id: 'c1', sourceId: 'home', targetId: 'far', sourceHandle: null, targetHandle: null,
+          type: null, connectionType: 'standard', massStatus: 'stable', timeStatus: 'fresh',
+          size: 'large', massUsed: 0, eolAt: null, lifetimeExpiresAt: null, sourceSignatureId: null,
+          targetSignatureId: null, broken: false, flagIcon: null, flagNote: null,
+          flagBlink: false, flagColor: null, createdAt: new Date().toISOString(),
+          ...conn,
+        }] as never,
+      },
+    }));
+  }
+  const link = () => useMapStore.getState().map.connections[0];
+  const scanned = (over: Record<string, unknown>) =>
+    ({ ...(sig('ABC-123', 'C008', 'J222222') as object), createdAt: new Date(Date.now() - 60_000).toISOString(), ...over } as never);
+
+  it('carries mass over a new link\'s default "stable", and the size', () => {
+    seedFresh();
+    reevaluateConnectionsForSystem('home', [scanned({ massStatus: 'destabilized', whSize: 'medium' })], undefined, false);
+    expect(link().sourceSignatureId).toBe('ABC-123');
+    expect(link().massStatus).toBe('destabilized');
+    expect(link().size).toBe('medium');
+  });
+
+  it('carries a sooner life over the type\'s estimated expiry', () => {
+    const typeLife = new Date(Date.now() + 16 * 3_600_000).toISOString();
+    seedFresh({ lifetimeExpiresAt: typeLife });
+    reevaluateConnectionsForSystem('home', [scanned({ timeStatus: 'lessThan4h' })], undefined, false);
+    expect(Date.parse(link().lifetimeExpiresAt as string)).toBeLessThan(Date.now() + 4 * 3_600_000);
+  });
+
+  it('does not overwrite a reading already on the link', () => {
+    seedFresh({ massStatus: 'critical' });
+    reevaluateConnectionsForSystem('home', [scanned({ massStatus: 'moreThan50' })], undefined, false);
+    expect(link().massStatus).toBe('critical');
+  });
+});
