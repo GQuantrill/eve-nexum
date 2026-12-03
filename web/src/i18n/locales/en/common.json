@@ -3102,7 +3102,8 @@
   },
   "update": {
     "available": "A new version of Nexum is available.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "saving": "Saving your changes first. Nexum reloads as soon as they're in."
   },
   "scopes": {
     "titleLogin": "Choose what Nexum can access",

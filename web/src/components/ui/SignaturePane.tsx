@@ -1309,14 +1309,18 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     // that includes the new rows and re-sorts. The previous version sorted
     // before the per-sig setSigs callbacks had flushed, so newly-created
     // entries weren't being sorted at all.
-    const created = (await Promise.all(
+    const results = await Promise.all(
       toCreate.map((p) =>
         api<Signature>(
           `/api/maps/${activeMapId}/systems/${systemId}/signatures`,
           { method: 'POST', body: JSON.stringify({ sigId: p.sigId, sigType: p.sigType, name: p.name, whLeadsTo: p.whLeadsTo }) },
         ).catch(() => null),
       ),
-    )).filter((s): s is Signature => s !== null);
+    );
+    const created = results.filter((s): s is Signature => s !== null);
+    // A create that didn't reach the server (a deploy restarting it, say) must
+    // say so: the pilot would otherwise take the missing rows as despawned.
+    if (created.length < results.length) toast.error(t('signatures.saveFailed'));
 
     // A create for an id someone else added meanwhile comes back as THAT row
     // (the server merges on scan id), which the live refresh may already have

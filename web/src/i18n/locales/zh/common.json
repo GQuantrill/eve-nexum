@@ -3097,7 +3097,8 @@
   },
   "update": {
     "available": "Nexum 有新版本可用。",
-    "reload": "重新加载"
+    "reload": "重新加载",
+    "saving": "正在先保存你的更改。保存完成后 Nexum 会立即重新加载。"
   },
   "scopes": {
     "titleLogin": "选择 Nexum 可以访问的内容",

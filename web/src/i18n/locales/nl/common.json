@@ -3102,7 +3102,8 @@
   },
   "update": {
     "available": "Er is een nieuwe versie van Nexum beschikbaar.",
-    "reload": "Herladen"
+    "reload": "Herladen",
+    "saving": "Je wijzigingen worden eerst opgeslagen. Nexum herlaadt zodra ze binnen zijn."
   },
   "scopes": {
     "titleLogin": "Kies waar Nexum bij mag",

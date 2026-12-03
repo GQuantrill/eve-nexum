@@ -3097,7 +3097,8 @@
   },
   "update": {
     "available": "Nexum の新しいバージョンがあります。",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "saving": "先に変更を保存しています。保存が完了するとすぐに Nexum が再読み込みされます。"
   },
   "scopes": {
     "titleLogin": "Nexum がアクセスできる項目を選択",

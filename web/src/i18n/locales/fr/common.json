@@ -3102,7 +3102,8 @@
   },
   "update": {
     "available": "Une nouvelle version de Nexum est disponible.",
-    "reload": "Recharger"
+    "reload": "Recharger",
+    "saving": "Enregistrement de vos modifications d'abord. Nexum se recharge dès qu'elles sont enregistrées."
   },
   "scopes": {
     "titleLogin": "Choisissez ce à quoi Nexum peut accéder",

@@ -1,5 +1,6 @@
 import i18n from '../i18n';
 import { toast } from './toastStore';
+import { pendingCount, whenQueueEmpty } from '../store/pendingQueue';
 
 // "A new version is available": tabs and installed-app windows stay open for
 // days, running whatever build they loaded. Each build publishes its id as
@@ -25,8 +26,19 @@ async function check(): Promise<void> {
   offered = true;
   toast.show(i18n.t('update.available'), {
     kind: 'info', sticky: true, dedupeKey: 'app-update',
-    actions: [{ label: i18n.t('update.reload'), onClick: () => window.location.reload() }],
+    actions: [{ label: i18n.t('update.reload'), onClick: () => { void reloadWhenSaved(); } }],
   });
+}
+
+// Reload only once every map edit still waiting for the server has saved --
+// edits made while a deploy restarted it are often still queued when the
+// "new version" offer appears, and reloading then would throw them away.
+async function reloadWhenSaved(): Promise<void> {
+  if (pendingCount() > 0) {
+    toast.show(i18n.t('update.saving'), { kind: 'info', sticky: true, dedupeKey: 'app-update-saving' });
+    await whenQueueEmpty();
+  }
+  window.location.reload();
 }
 
 export function startUpdateCheck(): void {
