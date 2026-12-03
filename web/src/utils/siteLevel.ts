@@ -199,27 +199,6 @@ export function levelSpace(systemClass: string | null | undefined): LevelSpace {
   return 'other';
 }
 
-// The C3 (level 3) and C4 (level 4) Sleeper sites, for Thera, which has both.
-const THERA_SLEEPER: Record<string, number> = {
-  'unsecured frontier database': 3, 'unsecured frontier receiver': 3,
-  'forgotten frontier quarantine outpost': 3, 'forgotten frontier recursive depot': 3,
-  'unsecured frontier digital nexus': 4, 'unsecured frontier trinary hub': 4,
-  'forgotten frontier conversion module': 4, 'forgotten frontier evacuation center': 4,
-};
-
-// Sleeper sites that don't follow the class rule, found in play: the name,
-// then the level by hole class.
-const SLEEPER_EXCEPTIONS: Record<string, Partial<Record<number, number>>> = {
-  'unsecured core emergence': { 5: 3 },
-  'forgotten core circuitry': { 5: 3 },
-};
-
-/** A wormhole class number (C1 -> 1), or null for anything else. */
-function whClass(systemClass: string | null | undefined): number | null {
-  const m = /^C(\d+)$/i.exec((systemClass ?? '').trim());
-  return m ? Number(m[1]) : null;
-}
-
 /**
  * The site's scanning difficulty level (1-5), or null when it isn't known.
  * `systemClass` is the map system's class (C3, NS, HS, ...): a few kinds
@@ -256,16 +235,11 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;
   // Wormhole Sleeper sites ("Unsecured ..." data, "Forgotten ..." relic)
-  // go by the hole's class: level 3 in C1-C3, level 4 in C4-C6.
-  // (Only Perimeter/Frontier/Core: "Forgotten Nebula" is a gas site.)
-  // C13 (shattered, small-ship) holes spawn the C1-C3 kinds: level 3. Thera
-  // spawns the C3 and C4 kinds, so there the name says which.
+  // are level 3 in every hole -- C1-C6, C13, Thera. (Only Perimeter/
+  // Frontier/Core: "Forgotten Nebula" is a gas site.) Outside wormhole
+  // space they don't spawn, so no guess.
   if (/^(?:unsecured|forgotten) (?:perimeter|frontier|core) /.test(key)) {
-    const c = whClass(systemClass);
-    if (c === 13) return 3;
-    if (c === 12 || (systemClass ?? '').trim() === 'Thera') return THERA_SLEEPER[key] ?? null;
-    if (c == null || c < 1 || c > 6) return null;
-    return SLEEPER_EXCEPTIONS[key]?.[c] ?? (c <= 3 ? 3 : 4);
+    return levelSpace(systemClass) === 'wh' ? 3 : null;
   }
   const l = LEVELS[key];
   if (l == null || Array.isArray(l)) return null;
