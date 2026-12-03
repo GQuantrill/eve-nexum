@@ -151,6 +151,13 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Central Sansha Data Mining Site', 'NS')).toBe('4');
   });
 
+  it('keeps the pirate sites\' own levels inside wormholes', () => {
+    expect(siteLevel('Ruined Sansha Temple Site', 'C5')).toBe(2);
+    expect(siteLevel('Local Serpentis Backup Server', 'C3')).toBe(4);
+    expect(siteLevel('Central Angel Data Mining Site', 'C5')).toBe(3);
+    expect(siteLevel('The Silent Battleground', 'C13')).toBe(5);
+  });
+
   it('puts every wormhole Sleeper site at level 3, whatever the hole', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);

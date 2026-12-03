@@ -59,6 +59,8 @@ const LEVELS: Record<string, Level> = {
   'fabricated rogue cache': 3, 'fabricated drone cache': 3, 'rogue fabricated cache': 3,
   // Sites first met in play, levelled as they're found (combat unless noted).
   'rampant drone fabricator': 2,
+  // Data site in shattered holes only.
+  'the silent battleground': 5,
   // Drifter relic site (unguarded).
   'collapsed drifter cache': [2, 3],
   // Sleeper caches (k-space)
