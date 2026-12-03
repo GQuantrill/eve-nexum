@@ -151,29 +151,25 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Central Sansha Data Mining Site', 'NS')).toBe('4');
   });
 
-  it('levels Sleeper sites by the hole class', () => {
+  it('keeps the pirate sites\' own levels inside wormholes', () => {
+    expect(siteLevel('Ruined Sansha Temple Site', 'C5')).toBe(2);
+    expect(siteLevel('Local Serpentis Backup Server', 'C3')).toBe(4);
+    expect(siteLevel('Central Angel Data Mining Site', 'C5')).toBe(3);
+    expect(siteLevel('The Silent Battleground', 'C13')).toBe(5);
+  });
+
+  it('puts every wormhole Sleeper site at level 3, whatever the hole', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C1')).toBe(3);
     expect(siteLevel('Forgotten Frontier Quarantine Outpost', 'C3')).toBe(3);
-    expect(siteLevel('Unsecured Frontier Digital Nexus', 'C4')).toBe(4);
-    expect(siteLevel('Forgotten Core Assembly Hall', 'C6')).toBe(4);
-    // Outside C1-C6 there's nothing to go on.
+    expect(siteLevel('Unsecured Frontier Digital Nexus', 'C4')).toBe(3);
+    expect(siteLevel('Unsecured Core Emergence', 'C5')).toBe(3);
+    expect(siteLevel('Forgotten Core Circuitry', 'C5')).toBe(3);
+    expect(siteLevel('Detected Unsecured Core Emergence', 'C6')).toBe(3);
+    expect(siteLevel('Forgotten Perimeter Gateway', 'C13')).toBe(3);
+    expect(siteLevel('Unsecured Frontier Trinary Hub', 'Thera')).toBe(3);
+    // Outside wormhole space there's nothing to go on.
     expect(siteLevel('Forgotten Perimeter Gateway')).toBeNull();
     expect(siteLevel('Forgotten Perimeter Gateway', 'NS')).toBeNull();
-    expect(siteLevel('Unsecured Core Emergence', 'Drifter')).toBeNull();
-  });
-
-  it('levels Sleeper sites in C13 and Thera', () => {
-    expect(siteLevel('Unsecured Perimeter Amplifier', 'C13')).toBe(3);
-    expect(siteLevel('Forgotten Perimeter Gateway', 'C13')).toBe(3);
-    expect(siteLevel('Forgotten Frontier Recursive Depot', 'Thera')).toBe(3);
-    expect(siteLevel('Unsecured Frontier Trinary Hub', 'Thera')).toBe(4);
-    expect(siteLevel('Forgotten Frontier Evacuation Center', 'C12')).toBe(4);
-    expect(siteLevel('Unsecured Core Emergence', 'Thera')).toBeNull();
-  });
-
-  it('levels sites added as they were met in play', () => {
-    expect(siteLevel('Rampant Drone Fabricator', 'NS')).toBe(2);
-    expect(siteLevel('Detected Rampant Drone Fabricator')).toBe(2);
   });
 
   it('copes with pasted names', () => {

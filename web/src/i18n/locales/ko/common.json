@@ -1867,7 +1867,10 @@
     "zoomOut": "축소",
     "fitView": "화면에 맞추기",
     "interactive": "상호작용 전환",
-    "centerOnMe": "내 위치를 중앙에"
+    "centerOnMe": "내 위치를 중앙에",
+    "redraw": "지도 다시 그리기",
+    "redrawUndo": "실행 취소",
+    "redrawTooltip": "체인 전체를 트리로 배치합니다. 홈이 먼저, 분기는 열로 정렬됩니다."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

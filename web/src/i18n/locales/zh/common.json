@@ -1867,7 +1867,10 @@
     "zoomOut": "缩小",
     "fitView": "适应视图",
     "interactive": "切换可交互性",
-    "centerOnMe": "居中到我的位置"
+    "centerOnMe": "居中到我的位置",
+    "redraw": "重绘地图",
+    "redrawUndo": "撤销",
+    "redrawTooltip": "将整条链按树形排列：先是母星，分支按列排列。"
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

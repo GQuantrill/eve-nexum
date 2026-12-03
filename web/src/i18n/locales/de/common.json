@@ -1867,7 +1867,10 @@
     "zoomOut": "Verkleinern",
     "fitView": "Ansicht einpassen",
     "interactive": "Interaktivität umschalten",
-    "centerOnMe": "Auf meinen Standort zentrieren"
+    "centerOnMe": "Auf meinen Standort zentrieren",
+    "redraw": "Karte neu zeichnen",
+    "redrawUndo": "Rückgängig",
+    "redrawTooltip": "Die ganze Kette als Baum anordnen: zuerst Home, Abzweigungen in Spalten."
   },
   "mapEdge": {
     "lessThan24h": "< 24 Std",
