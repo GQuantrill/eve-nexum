@@ -2693,7 +2693,8 @@
     "levelAuto": "자동(사이트 이름 기준)",
     "levelOption": "레벨 {{n}}",
     "levelManual": "직접 설정함. 사이트 이름 기준: {{auto}}",
-    "levelManualNoAuto": "직접 설정함."
+    "levelManualNoAuto": "직접 설정함.",
+    "lifeMoreThan1d": "하루 이상 남음"
   },
   "stats": {
     "title": "사용자 통계",

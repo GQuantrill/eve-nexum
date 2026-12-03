@@ -2695,7 +2695,8 @@
     "levelAuto": "Automatisch (aus dem Site-Namen)",
     "levelOption": "Stufe {{n}}",
     "levelManual": "Von Hand gesetzt. Laut Site-Name: {{auto}}",
-    "levelManualNoAuto": "Von Hand gesetzt."
+    "levelManualNoAuto": "Von Hand gesetzt.",
+    "lifeMoreThan1d": "Mehr als ein Tag übrig"
   },
   "stats": {
     "title": "Benutzerstatistik",

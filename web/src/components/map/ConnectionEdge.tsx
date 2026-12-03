@@ -49,6 +49,7 @@ const SIZE_LABELS: Record<string, string> = {
 
 const MASS_LABELS: Record<string, { text: string; cls: string }> = {
   stable:       { text: '> 50%', cls: 'connection-label__mass' },
+  moreThan50:   { text: '> 50%', cls: 'connection-label__mass' },
   destabilized: { text: '< 50%', cls: 'connection-label__mass connection-label__mass--warn' },
   critical:     { text: '< 10%', cls: 'connection-label__mass connection-label__mass--crit' },
 };

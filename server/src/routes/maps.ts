@@ -4099,7 +4099,7 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
   // edge state read by every client).
   if ('timeStatus' in updates) {
     const v = updates.timeStatus;
-    const VALID = ['fresh', 'eol', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired'];
+    const VALID = ['fresh', 'moreThan24h', 'eol', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired'];
     if (v !== null && (typeof v !== 'string' || !VALID.includes(v))) {
       res.status(400).json({ error: 'invalid timeStatus' }); return;
     }

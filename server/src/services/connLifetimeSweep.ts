@@ -56,7 +56,10 @@ export function connLifetimeAction(
   }
   if (now - expiry > graceMs) return { kind: row.lazyRemove ? 'collapse' : 'sever' };
   const bucket = lifeBucket(expiry - now);
-  return bucket === row.timeStatus ? { kind: 'none' } : { kind: 'rebucket', bucket };
+  // 'moreThan24h' is 'fresh' that someone checked at the hole: keep their
+  // reading until the clock takes it below a day.
+  const same = bucket === row.timeStatus || (bucket === 'fresh' && row.timeStatus === 'moreThan24h');
+  return same ? { kind: 'none' } : { kind: 'rebucket', bucket };
 }
 
 /**

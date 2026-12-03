@@ -173,19 +173,19 @@ function GhostTypeCell({ sig, isShareMode, onChange }: {
  * Before that it stages on the signature and is handed over when the connection
  * appears. Two chips rather than two columns — the table is crowded enough.
  */
-const MASS_CYCLE: Array<MassStatus | ''> = ['', 'destabilized', 'critical'];
+const MASS_CYCLE: Array<MassStatus | ''> = ['', 'moreThan50', 'destabilized', 'critical'];
 // Mass and life pick from a list like size does: the cell shows the short
 // form (EVE's own wording, coloured like the map's edge), the open list adds
 // the full one.
-const MASS_SHORT: Record<string, string> = { '': '\u2013', destabilized: '<50%', critical: '<10%' };
+const MASS_SHORT: Record<string, string> = { '': '\u2013', moreThan50: '>50%', destabilized: '<50%', critical: '<10%' };
 const MASS_LONG = {
-  '': 'ctxMenu.massStable', destabilized: 'ctxMenu.massDestab', critical: 'ctxMenu.massCrit',
+  '': 'signatures.whSizeUnknown', moreThan50: 'ctxMenu.massStable', destabilized: 'ctxMenu.massDestab', critical: 'ctxMenu.massCrit',
 } as const;
 const LIFE_SHORT: Record<string, string> = {
-  '': '\u2013', lessThan24h: '<24h', lessThan4h: '<4h', lessThan1h: '<1h', expired: '!',
+  '': '\u2013', moreThan24h: '>24h', lessThan24h: '<24h', lessThan4h: '<4h', lessThan1h: '<1h', expired: '!',
 };
 const LIFE_LONG = {
-  '': 'signatures.whSizeUnknown', lessThan24h: 'ctxMenu.life1d', lessThan4h: 'ctxMenu.life4h',
+  '': 'signatures.whSizeUnknown', moreThan24h: 'signatures.lifeMoreThan1d', lessThan24h: 'ctxMenu.life1d', lessThan4h: 'ctxMenu.life4h',
   lessThan1h: 'ctxMenu.life1h', expired: 'ctxMenu.lifeExpired',
 } as const;
 const opt = (value: string, tone: string, short: string, long: string) => ({
@@ -231,8 +231,10 @@ function WhStateCell({ sig, conn, whTypes, isShareMode, onChange }: {
   // and it matches what show-info tells you at the hole.
   const massLabel = state.massStatus === 'critical' ? '<10%'
                   : state.massStatus === 'destabilized' ? '<50%'
+                  : state.massStatus === 'moreThan50' ? '>50%'
                   : '\u2013';
-  const timeLabel = state.timeStatus === 'lessThan1h'  ? '<1h'
+  const timeLabel = state.timeStatus === 'moreThan24h' ? '>24h'
+                  : state.timeStatus === 'lessThan1h'  ? '<1h'
                   : state.timeStatus === 'lessThan4h'  ? '<4h'
                   : state.timeStatus === 'lessThan24h' ? '<24h'
                   : state.timeStatus === 'expired'     ? '!'

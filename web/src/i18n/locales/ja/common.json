@@ -2693,7 +2693,8 @@
     "levelAuto": "自動（サイト名から）",
     "levelOption": "レベル {{n}}",
     "levelManual": "手動で設定。サイト名からは: {{auto}}",
-    "levelManualNoAuto": "手動で設定。"
+    "levelManualNoAuto": "手動で設定。",
+    "lifeMoreThan1d": "残り1日以上"
   },
   "stats": {
     "title": "ユーザー統計",

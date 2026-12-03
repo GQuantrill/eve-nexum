@@ -2693,7 +2693,8 @@
     "levelAuto": "自动（根据站点名称）",
     "levelOption": "等级 {{n}}",
     "levelManual": "手动设置。按站点名称为：{{auto}}",
-    "levelManualNoAuto": "手动设置。"
+    "levelManualNoAuto": "手动设置。",
+    "lifeMoreThan1d": "剩余超过一天"
   },
   "stats": {
     "title": "用户统计",

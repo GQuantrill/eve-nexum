@@ -2695,7 +2695,8 @@
     "levelAuto": "Auto (d'après le nom du site)",
     "levelOption": "Niveau {{n}}",
     "levelManual": "Défini à la main. D'après le nom du site : {{auto}}",
-    "levelManualNoAuto": "Défini à la main."
+    "levelManualNoAuto": "Défini à la main.",
+    "lifeMoreThan1d": "Plus d'un jour restant"
   },
   "stats": {
     "title": "Statistiques utilisateur",

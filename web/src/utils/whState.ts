@@ -64,7 +64,8 @@ export function effectiveWhState(
       massStatus: mass === 'stable' ? '' : (mass as MassStatus | ''),
       // 'fresh' means nothing worth showing; every warning bucket is shown as
       // itself so the chip reads the same as the edge label.
-      timeStatus: bucket === 'fresh' ? '' : bucket,
+      // A checked "more than a day" shows as such while the clock agrees.
+      timeStatus: bucket === 'fresh' ? (conn.timeStatus === 'moreThan24h' ? 'moreThan24h' : '') : bucket,
     };
   }
   return { massStatus: sig.massStatus ?? '', timeStatus: sig.timeStatus ?? '' };
@@ -112,7 +113,7 @@ const BUCKET_HOURS: Partial<Record<TimeStatus, number>> = {
  * chip has always been able to show it — this is what lets someone SET it, for
  * the hole they watched collapse.
  */
-export const LIFE_CYCLE: Array<TimeStatus | ''> = ['', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired'];
+export const LIFE_CYCLE: Array<TimeStatus | ''> = ['', 'moreThan24h', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired'];
 
 /**
  * The connection patch for a chosen life bucket, or for clearing back to
@@ -138,5 +139,9 @@ export function lifePatch(
   }
   const code = (conn.type ?? '').trim().toUpperCase();
   const maxLife = code ? (code === 'K162' ? 24 : whTypes[code]?.lifetimeHours ?? null) : null;
-  return { timeStatus: 'fresh', eolAt: null, lifetimeExpiresAt: maxLife ? inMs(maxLife) : null };
+  // "More than a day" is that same full life, recorded as checked.
+  return {
+    timeStatus: bucket === 'moreThan24h' ? 'moreThan24h' : 'fresh',
+    eolAt: null, lifetimeExpiresAt: maxLife ? inMs(maxLife) : null,
+  };
 }

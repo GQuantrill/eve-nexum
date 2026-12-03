@@ -1524,7 +1524,7 @@ export function MapCanvas() {
           submenu: [
             {
               label: t('ctxMenu.massStable'),
-              checked: massStatus === 'stable',
+              checked: massStatus === 'stable' || massStatus === 'moreThan50',
               action: () => updateConnection(eid, { massStatus: 'stable' }),
             },
             {

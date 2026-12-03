@@ -2695,7 +2695,8 @@
     "levelAuto": "Automatisch (uit de sitenaam)",
     "levelOption": "Niveau {{n}}",
     "levelManual": "Handmatig ingesteld. Volgens de sitenaam: {{auto}}",
-    "levelManualNoAuto": "Handmatig ingesteld."
+    "levelManualNoAuto": "Handmatig ingesteld.",
+    "lifeMoreThan1d": "Meer dan een dag over"
   },
   "stats": {
     "title": "Gebruikersstatistieken",

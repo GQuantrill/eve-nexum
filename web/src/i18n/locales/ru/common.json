@@ -2727,7 +2727,8 @@
     "levelAuto": "Авто (по названию сайта)",
     "levelOption": "Уровень {{n}}",
     "levelManual": "Задано вручную. По названию сайта: {{auto}}",
-    "levelManualNoAuto": "Задано вручную."
+    "levelManualNoAuto": "Задано вручную.",
+    "lifeMoreThan1d": "Осталось больше суток"
   },
   "stats": {
     "title": "Статистика пользователя",

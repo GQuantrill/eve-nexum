@@ -8,8 +8,10 @@ export type WormholeEffect =
   | 'none' | 'pulsar' | 'black_hole' | 'cataclysmic_variable'
   | 'magnetar' | 'red_giant' | 'wolf_rayet';
 
-export type MassStatus = 'stable' | 'destabilized' | 'critical';
-export type TimeStatus = 'fresh' | 'eol' | 'lessThan24h' | 'lessThan4h' | 'lessThan1h' | 'expired';
+// 'stable' / 'fresh' are the defaults (nothing noted); 'moreThan50' / 'moreThan24h'
+// are the same readings checked at the hole, so a '-' can mean "no data".
+export type MassStatus = 'stable' | 'moreThan50' | 'destabilized' | 'critical';
+export type TimeStatus = 'fresh' | 'moreThan24h' | 'eol' | 'lessThan24h' | 'lessThan4h' | 'lessThan1h' | 'expired';
 export type ConnectionSize = 'xl' | 'large' | 'medium' | 'small';
 export type SystemStatus = 'unknown' | 'visited' | 'cleared';
 
