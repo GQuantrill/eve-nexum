@@ -171,6 +171,11 @@ describe('siteLevel', () => {
     expect(siteLevel('Unsecured Core Emergence', 'Thera')).toBeNull();
   });
 
+  it('levels sites added as they were met in play', () => {
+    expect(siteLevel('Rampant Drone Fabricator', 'NS')).toBe(2);
+    expect(siteLevel('Detected Rampant Drone Fabricator')).toBe(2);
+  });
+
   it('copes with pasted names', () => {
     expect(siteLevel('  CENTRAL guristas   survey site ')).toBe(1);
     expect(siteKey('Ruined Blood Raiders Monument Site')).toBe('ruined monument site');

@@ -185,7 +185,10 @@ async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<bo
   toast.show(t('whJump.confirmMany', { system: toName }), {
     kind: 'info', sticky: true, dedupeKey,
     actions: [
-      ...(candidates.length ? candidates : unscanned).map((s) => ({ label: label(s), onClick: () => {
+      // Alphabetical, so the list matches the scan window; "unmapped" last.
+      ...[...(candidates.length ? candidates : unscanned)]
+        .sort((a, b) => label(a).localeCompare(label(b)))
+        .map((s) => ({ label: label(s), onClick: () => {
         writeLeadsTo(s, toName, s);
         void copyJumpedBookmark({ ...s, whLeadsTo: toName }, fromMapSystemId);
       } })),

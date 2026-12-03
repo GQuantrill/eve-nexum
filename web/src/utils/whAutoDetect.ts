@@ -198,15 +198,29 @@ export function reevaluateConnectionsForSystem(
           // one place holding the state from here on.
           const staged = pendingWhState(linkSig);
           if (staged) {
-            if (staged.massStatus && !conn.massStatus) patch.massStatus = staged.massStatus;
+            // 'stable' is a new connection's default, not a reading.
+            if (staged.massStatus && (!conn.massStatus || conn.massStatus === 'stable')) {
+              patch.massStatus = staged.massStatus;
+            }
             // A connection always has a size (large until known), so a size
             // seen at the hole wins: it was read off the hole itself.
             if (staged.whSize) patch.size = staged.whSize;
             // Life is an expiry with the bucket derived from it, so hand the
             // staged EOL over as an expiry — copying the bucket alone would be
             // recomputed away seconds later.
-            if (staged.timeStatus && !conn.lifetimeExpiresAt) {
-              Object.assign(patch, lifePatch(staged.timeStatus, conn));
+            // A typed connection already carries an expiry from its type's
+            // full life; that's an estimate, not a reading, so the hole's own
+            // reading still wins when it's sooner. A checked ">24h" only marks
+            // a connection nobody has noted a life for.
+            if (staged.timeStatus) {
+              const life = lifePatch(staged.timeStatus, conn);
+              const cur = conn.lifetimeExpiresAt ? Date.parse(conn.lifetimeExpiresAt) : NaN;
+              const next = life.lifetimeExpiresAt ? Date.parse(life.lifetimeExpiresAt) : NaN;
+              if (staged.timeStatus === 'moreThan24h') {
+                if (!conn.timeStatus || conn.timeStatus === 'fresh') patch.timeStatus = 'moreThan24h';
+              } else if (!conn.lifetimeExpiresAt || (next < cur)) {
+                Object.assign(patch, life);
+              }
             }
             onStagedConsumed?.(linkSig.id);
           }
