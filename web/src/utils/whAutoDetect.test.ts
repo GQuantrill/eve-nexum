@@ -298,3 +298,48 @@ describe('a scanned hole hands its state to the link when jumped', () => {
     expect(link().massStatus).toBe('critical');
   });
 });
+
+describe('both ends share the hole state, and follow leads-to', () => {
+  function seedTwoLinks() {
+    const base = { sourceHandle: null, targetHandle: null, type: null, connectionType: 'standard',
+      timeStatus: 'fresh', size: 'large', massUsed: 0, eolAt: null, lifetimeExpiresAt: null,
+      targetSignatureId: null, broken: false, flagIcon: null, flagNote: null, flagBlink: false,
+      flagColor: null, createdAt: new Date().toISOString() };
+    useMapStore.setState((s) => ({
+      activeMapId: 'm1',
+      map: {
+        ...s.map, id: 'm1',
+        systems: [sys('home', 'J111111', 'C1'), sys('a', 'J222222', 'C5'), sys('b', 'J333333', 'C5')],
+        connections: [
+          { ...base, id: 'ca', sourceId: 'home', targetId: 'a', massStatus: 'critical', sourceSignatureId: null },
+          { ...base, id: 'cb', sourceId: 'home', targetId: 'b', massStatus: 'destabilized', sourceSignatureId: null },
+        ] as never,
+      },
+    }));
+  }
+  const conn = (id: string) => useMapStore.getState().map.connections.find((c) => c.id === id)!;
+
+  it('ties a hole named by leads-to even before its type is known', () => {
+    seedTwoLinks();
+    const s = { ...(sig('XYZ-1', '', 'J222222') as object) } as never;
+    reevaluateConnectionsForSystem('home', [s], undefined, false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
+  });
+
+  it('moves the tie when leads-to is changed to another system', () => {
+    seedTwoLinks();
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J222222')], undefined, false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
+
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J333333')], sig('XYZ-1', 'H296', 'J222222'), false);
+    expect(conn('ca').sourceSignatureId).toBeNull();
+    expect(conn('cb').sourceSignatureId).toBe('XYZ-1');
+  });
+
+  it('keeps the tie when leads-to is only cleared or set to a class', () => {
+    seedTwoLinks();
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J222222')], undefined, false);
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'C5')], sig('XYZ-1', 'H296', 'J222222'), false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
+  });
+});
