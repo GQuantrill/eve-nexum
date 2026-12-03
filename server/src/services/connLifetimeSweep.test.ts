@@ -45,6 +45,14 @@ describe('connLifetimeAction', () => {
     expect(connLifetimeAction(q003(1, { timeStatus: 'lessThan4h' }), now, GRACE)).toEqual({ kind: 'none' });
   });
 
+  it('keeps a checked "more than a day" while the hole still has over a day', () => {
+    const row = { timeStatus: 'moreThan24h', whType: 'K162', eolAt: null,
+      lifetimeExpiresAt: new Date(now + 40 * H), createdAt: new Date(now - H), lazyRemove: false };
+    expect(connLifetimeAction(row, now, GRACE)).toEqual({ kind: 'none' });
+    expect(connLifetimeAction({ ...row, lifetimeExpiresAt: new Date(now + 20 * H) }, now, GRACE))
+      .toEqual({ kind: 'rebucket', bucket: 'lessThan24h' });
+  });
+
   it('re-buckets when the stored status has drifted', () => {
     // fresh Q003 stored as fresh, but 4.5h hole opens at lessThan24h.
     expect(connLifetimeAction(q003(0, { timeStatus: 'fresh' }), now, GRACE))

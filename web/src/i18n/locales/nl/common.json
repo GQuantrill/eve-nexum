@@ -2695,7 +2695,8 @@
     "levelAuto": "Automatisch (uit de sitenaam)",
     "levelOption": "Niveau {{n}}",
     "levelManual": "Handmatig ingesteld. Volgens de sitenaam: {{auto}}",
-    "levelManualNoAuto": "Handmatig ingesteld."
+    "levelManualNoAuto": "Handmatig ingesteld.",
+    "lifeMoreThan1d": "Meer dan een dag over"
   },
   "stats": {
     "title": "Gebruikersstatistieken",
@@ -3102,7 +3103,8 @@
   },
   "update": {
     "available": "Er is een nieuwe versie van Nexum beschikbaar.",
-    "reload": "Herladen"
+    "reload": "Herladen",
+    "saving": "Je wijzigingen worden eerst opgeslagen. Nexum herlaadt zodra ze binnen zijn."
   },
   "scopes": {
     "titleLogin": "Kies waar Nexum bij mag",

@@ -2693,7 +2693,8 @@
     "levelAuto": "自動（サイト名から）",
     "levelOption": "レベル {{n}}",
     "levelManual": "手動で設定。サイト名からは: {{auto}}",
-    "levelManualNoAuto": "手動で設定。"
+    "levelManualNoAuto": "手動で設定。",
+    "lifeMoreThan1d": "残り1日以上"
   },
   "stats": {
     "title": "ユーザー統計",
@@ -3097,7 +3098,8 @@
   },
   "update": {
     "available": "Nexum の新しいバージョンがあります。",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "saving": "先に変更を保存しています。保存が完了するとすぐに Nexum が再読み込みされます。"
   },
   "scopes": {
     "titleLogin": "Nexum がアクセスできる項目を選択",

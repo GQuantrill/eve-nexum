@@ -2695,7 +2695,8 @@
     "levelAuto": "Auto (pelo nome do site)",
     "levelOption": "Nível {{n}}",
     "levelManual": "Definido à mão. Pelo nome do site: {{auto}}",
-    "levelManualNoAuto": "Definido à mão."
+    "levelManualNoAuto": "Definido à mão.",
+    "lifeMoreThan1d": "Mais de um dia restante"
   },
   "stats": {
     "title": "Estatísticas de utilizador",
@@ -3102,7 +3103,8 @@
   },
   "update": {
     "available": "Está disponível uma nova versão do Nexum.",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "saving": "Primeiro a guardar as tuas alterações. O Nexum recarrega assim que estiverem guardadas."
   },
   "scopes": {
     "titleLogin": "Escolhe a que o Nexum pode aceder",

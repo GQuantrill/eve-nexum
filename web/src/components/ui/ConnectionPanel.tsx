@@ -69,6 +69,7 @@ function deriveStatus(remainingFraction: number): MassStatus {
 // optimistic edge — of its band: destabilized = 50% left, critical = 10% left.
 const STATUS_REMAINING_FRACTION: Record<MassStatus, number> = {
   stable:       1.0,
+  moreThan50:   1.0,
   destabilized: 0.50,
   critical:     0.10,
 };
@@ -591,7 +592,7 @@ export function ConnectionPanel() {
       <label className="field">
         <span>{t('connPanel.massStatus')}</span>
         <Select
-          value={conn.massStatus ?? ''}
+          value={conn.massStatus === 'moreThan50' ? 'stable' : (conn.massStatus ?? '')}
           onChange={(v) => changeMassStatus(v as MassStatus)}
           options={[
             { value: 'stable', label: t('connPanel.stable') },

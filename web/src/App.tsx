@@ -20,6 +20,7 @@ import { Toaster } from './components/ui/Toaster';
 import { toast } from './utils/toastStore';
 import { useRefreshLastKnown } from './hooks/useRefreshLastKnown';
 import { SCAN_ROUTE_RE } from './utils/dscanView';
+import { retryStale } from './utils/staleChunk';
 
 // Route-level code splitting. Each of these is reached by exactly one branch
 // of the switch in AppShell, and most people hit none of them:
@@ -27,13 +28,13 @@ import { SCAN_ROUTE_RE } from './utils/dscanView';
 //   LandingPage    the public page + its interactive DemoMap, for the logged out
 //   SharedMapView  only ever reached through a /share/<token> link
 // Statically imported, all three shipped to every mapper on every load.
-const LandingPage   = lazy(() => import('./components/ui/LandingPage').then((m) => ({ default: m.LandingPage })));
-const AdminPage     = lazy(() => import('./components/ui/AdminPage').then((m) => ({ default: m.AdminPage })));
-const SharedMapView = lazy(() => import('./components/ui/SharedMapView').then((m) => ({ default: m.SharedMapView })));
+const LandingPage   = lazy(retryStale(() => import('./components/ui/LandingPage').then((m) => ({ default: m.LandingPage }))));
+const AdminPage     = lazy(retryStale(() => import('./components/ui/AdminPage').then((m) => ({ default: m.AdminPage }))));
+const SharedMapView = lazy(retryStale(() => import('./components/ui/SharedMapView').then((m) => ({ default: m.SharedMapView }))));
 // The public d-scan analyser page (#/dscan, #/dscan/<id>).
-const DscanPage     = lazy(() => import('./components/dscan/DscanPage').then((m) => ({ default: m.DscanPage })));
+const DscanPage     = lazy(retryStale(() => import('./components/dscan/DscanPage').then((m) => ({ default: m.DscanPage }))));
 // The public usage figures (#/usage/<token>), the link made in Reports.
-const UsagePage     = lazy(() => import('./components/usage/UsagePage').then((m) => ({ default: m.UsagePage })));
+const UsagePage     = lazy(retryStale(() => import('./components/usage/UsagePage').then((m) => ({ default: m.UsagePage }))));
 
 // The same screen the auth check already shows while it waits, reused so a
 // route chunk arriving looks like loading rather than like a flicker.

@@ -2695,7 +2695,8 @@
     "levelAuto": "Automatisch (aus dem Site-Namen)",
     "levelOption": "Stufe {{n}}",
     "levelManual": "Von Hand gesetzt. Laut Site-Name: {{auto}}",
-    "levelManualNoAuto": "Von Hand gesetzt."
+    "levelManualNoAuto": "Von Hand gesetzt.",
+    "lifeMoreThan1d": "Mehr als ein Tag übrig"
   },
   "stats": {
     "title": "Benutzerstatistik",
@@ -3102,7 +3103,8 @@
   },
   "update": {
     "available": "Eine neue Version von Nexum ist verfügbar.",
-    "reload": "Neu laden"
+    "reload": "Neu laden",
+    "saving": "Deine Änderungen werden zuerst gespeichert. Nexum lädt neu, sobald sie gesichert sind."
   },
   "scopes": {
     "titleLogin": "Wähle, worauf Nexum zugreifen darf",

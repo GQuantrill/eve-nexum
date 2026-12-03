@@ -25,6 +25,7 @@ import './styles/landing.css' // public landing page + interactive demo
 import App from './App.tsx'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { startUpdateCheck } from './utils/updateCheck'
+import { reloadForStaleBuild } from './utils/staleChunk'
 import { clearXTab } from './hooks/crossTabPoll'
 import { isDesktop } from './desktop/bridge'
 
@@ -35,6 +36,12 @@ import { isDesktop } from './desktop/bridge'
   const p = new URLSearchParams(window.location.search)
   if (p.has('access_updated') || p.has('added') || p.get('login') === 'success') clearXTab()
 }
+
+// Any other lazily loaded piece gone after a deploy (a language, say): Vite
+// reports it here; reload once rather than fail (utils/staleChunk.ts).
+window.addEventListener('vite:preloadError', (e) => {
+  if (reloadForStaleBuild()) e.preventDefault()
+})
 
 // The desktop app on Linux: its webview needs its own scrollbar rule
 // (index.css).
