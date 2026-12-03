@@ -710,3 +710,6 @@
   flex-shrink: 0;
   margin-bottom: -2px;
 }
+
+/* Flower placement's "Redraw map" + undo, top corner of the map. */
+.flower-redraw { display: flex; gap: 6px; }

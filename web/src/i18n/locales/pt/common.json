@@ -1867,7 +1867,10 @@
     "zoomOut": "Afastar",
     "fitView": "Ajustar a vista",
     "interactive": "Alternar interatividade",
-    "centerOnMe": "Centrar na minha localização"
+    "centerOnMe": "Centrar na minha localização",
+    "redraw": "Redesenhar mapa",
+    "redrawUndo": "Desfazer",
+    "redrawTooltip": "Dispor toda a cadeia em árvore: primeiro o home, os ramos em colunas."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

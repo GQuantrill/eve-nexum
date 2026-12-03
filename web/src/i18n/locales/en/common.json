@@ -1867,7 +1867,10 @@
     "zoomOut": "Zoom out",
     "fitView": "Fit view",
     "interactive": "Toggle interactivity",
-    "centerOnMe": "Centre on my location"
+    "centerOnMe": "Centre on my location",
+    "redraw": "Redraw map",
+    "redrawUndo": "Undo",
+    "redrawTooltip": "Lay the whole chain out as a tree, home first, branches in columns."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

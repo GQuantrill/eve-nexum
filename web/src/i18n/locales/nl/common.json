@@ -1867,7 +1867,10 @@
     "zoomOut": "Uitzoomen",
     "fitView": "Alles in beeld",
     "interactive": "Interactiviteit aan/uit",
-    "centerOnMe": "Centreren op mijn locatie"
+    "centerOnMe": "Centreren op mijn locatie",
+    "redraw": "Kaart opnieuw tekenen",
+    "redrawUndo": "Ongedaan maken",
+    "redrawTooltip": "De hele keten als boom uitzetten: home eerst, vertakkingen in kolommen."
   },
   "mapEdge": {
     "lessThan24h": "< 24u",

@@ -1867,7 +1867,10 @@
     "zoomOut": "Zoom arrière",
     "fitView": "Ajuster la vue",
     "interactive": "Basculer l'interactivité",
-    "centerOnMe": "Centrer sur ma position"
+    "centerOnMe": "Centrer sur ma position",
+    "redraw": "Redessiner la carte",
+    "redrawUndo": "Annuler",
+    "redrawTooltip": "Disposer toute la chaîne en arbre : le home d'abord, les branches en colonnes."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

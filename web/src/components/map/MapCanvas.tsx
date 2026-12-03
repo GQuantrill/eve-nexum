@@ -91,6 +91,7 @@ import { CHAIN_LABEL_RE } from '../../utils/chainNumber';
 import i18n from '../../i18n';
 import { useCustomIntel } from '../../hooks/useCustomIntel';
 import { useUserSetting } from '../../hooks/useUserSetting';
+import { FlowerRedraw } from './FlowerRedraw';
 import {
   MAP_BG_COLOR_KEY, MAP_BG_COLOR_DEFAULT, MAP_BG_THEME, GRID_COLOR_KEY, GRID_COLOR_AUTO, SHOW_GRID_KEY,
   useMapBgImage, bgImageStyle, useOrgBackgrounds, shownBackground, BG_CHOICE_KEY, BG_CHOICE_DEFAULT,
@@ -2168,6 +2169,10 @@ export function MapCanvas() {
             <QuestionIcon size={14} weight="bold" />
           </ControlButton>
         </Controls>
+        <FlowerRedraw
+          canEdit={canEdit && !shareView}
+          position={showMinimap && minimapPosition === 'top-right' ? 'top-left' : 'top-right'}
+        />
         {showMinimap && (
           <MiniMap
             key={colorVision}

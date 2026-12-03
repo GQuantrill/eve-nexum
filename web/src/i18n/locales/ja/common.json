@@ -1867,7 +1867,10 @@
     "zoomOut": "縮小",
     "fitView": "画面に合わせる",
     "interactive": "操作のオン/オフ",
-    "centerOnMe": "自分の位置を中央に"
+    "centerOnMe": "自分の位置を中央に",
+    "redraw": "マップを再描画",
+    "redrawUndo": "元に戻す",
+    "redrawTooltip": "チェーン全体をツリー状に並べ直します。ホームを先頭に、分岐は列に並びます。"
   },
   "mapEdge": {
     "lessThan24h": "< 24h",

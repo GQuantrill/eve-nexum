@@ -1,0 +1,134 @@
+// "Redraw map" for flower placement: lays the whole chain out as a tree.
+//
+// Flower placement only decides where ONE new system goes, next to the one it
+// was jumped from, so a chain built up over a session still ends up tangled.
+// This redraws all of it the same way: home (or the chain's first system)
+// stays where it is, each hop out is one column further in the placement
+// direction, and a system sits level with the middle of its branches -- the
+// shape flower placement aims for, applied to the whole chain at once.
+
+import type { PlacementDirection } from '../hooks/useLocationTracking';
+
+export interface LayoutSystem {
+  id: string;
+  position: { x: number; y: number };
+  isHome?: boolean;
+  locked?: boolean;
+}
+export interface LayoutConnection { sourceId: string; targetId: string }
+
+export interface FlowerLayoutOpts {
+  direction: PlacementDirection;
+  /** One column / row step, node size plus gap. */
+  stepX: number;
+  stepY: number;
+}
+
+/** New positions for every system that moves. Locked systems never move, and
+ *  nothing is placed on top of one. */
+export function flowerLayout(
+  systems: LayoutSystem[],
+  connections: LayoutConnection[],
+  { direction, stepX, stepY }: FlowerLayoutOpts,
+): Map<string, { x: number; y: number }> {
+  const byId = new Map(systems.map((s) => [s.id, s]));
+  const adj = new Map<string, string[]>(systems.map((s) => [s.id, []]));
+  for (const c of connections) {
+    if (!byId.has(c.sourceId) || !byId.has(c.targetId) || c.sourceId === c.targetId) continue;
+    adj.get(c.sourceId)!.push(c.targetId);
+    adj.get(c.targetId)!.push(c.sourceId);
+  }
+
+  // Main axis = the direction columns grow in; cross axis = along a column.
+  const horizontal = direction === 'east' || direction === 'west';
+  const sign = direction === 'west' || direction === 'north' ? -1 : 1;
+  const main = (p: { x: number; y: number }) => (horizontal ? p.x : p.y) * sign;
+  const cross = (p: { x: number; y: number }) => (horizontal ? p.y : p.x);
+  const mainStep = horizontal ? stepX : stepY;
+  const crossStep = horizontal ? stepY : stepX;
+  const toXY = (m: number, c: number) =>
+    horizontal ? { x: m * sign, y: c } : { x: c, y: m * sign };
+
+  // Connected components, each rooted at home if it holds it, else at the
+  // system furthest "back" (where a chain was started from).
+  const seen = new Set<string>();
+  const components: string[][] = [];
+  const ordered = [...systems].sort((a, b) => main(a.position) - main(b.position) || cross(a.position) - cross(b.position));
+  for (const s of ordered) {
+    if (seen.has(s.id)) continue;
+    const comp: string[] = [];
+    const stack = [s.id];
+    seen.add(s.id);
+    while (stack.length) {
+      const id = stack.pop()!;
+      comp.push(id);
+      for (const n of adj.get(id)!) if (!seen.has(n)) { seen.add(n); stack.push(n); }
+    }
+    components.push(comp);
+  }
+
+  const out = new Map<string, { x: number; y: number }>();
+  const occupied: { m: number; c: number }[] = systems
+    .filter((s) => s.locked)
+    .map((s) => ({ m: main(s.position), c: cross(s.position) }));
+  const clashes = (m: number, c: number) =>
+    occupied.some((o) => Math.abs(o.m - m) < mainStep * 0.9 && Math.abs(o.c - c) < crossStep * 0.9);
+
+  // Components after the first go below everything laid out so far.
+  let nextFreeCross: number | null = null;
+
+  for (const comp of components) {
+    if (comp.length === 1 && components.length > 1 && byId.get(comp[0])!.locked) continue;
+    const root = comp.find((id) => byId.get(id)!.isHome)
+      ?? comp.reduce((a, b) => (main(byId.get(b)!.position) < main(byId.get(a)!.position) ? b : a));
+
+    // BFS tree: each system hangs off the first system it was reached from.
+    // Children keep their current order along the column, so the redraw
+    // stays close to what the pilot already knows.
+    const children = new Map<string, string[]>();
+    const depth = new Map<string, number>([[root, 0]]);
+    const queue = [root];
+    while (queue.length) {
+      const id = queue.shift()!;
+      const kids = adj.get(id)!.filter((n) => !depth.has(n));
+      for (const k of kids) depth.set(k, depth.get(id)! + 1);
+      kids.sort((a, b) => cross(byId.get(a)!.position) - cross(byId.get(b)!.position));
+      children.set(id, kids);
+      queue.push(...kids);
+    }
+
+    // Rows: each leaf takes the next row; a parent sits level with the
+    // middle of its first and last child.
+    const row = new Map<string, number>();
+    let nextRow = 0;
+    const place = (id: string): void => {
+      const kids = children.get(id)!;
+      if (kids.length === 0) { row.set(id, nextRow++); return; }
+      for (const k of kids) place(k);
+      row.set(id, (row.get(kids[0])! + row.get(kids[kids.length - 1])!) / 2);
+    };
+    place(root);
+
+    const rootPos = byId.get(root)!.position;
+    const rootMain = main(rootPos);
+    // The first component keeps its root where it is; later ones start below.
+    const rootCross = nextFreeCross == null ? cross(rootPos) : nextFreeCross + row.get(root)! * crossStep;
+    const crossOrigin = rootCross - row.get(root)! * crossStep;
+
+    let maxCross = -Infinity;
+    for (const id of comp) {
+      const sys = byId.get(id)!;
+      if (sys.locked) { maxCross = Math.max(maxCross, cross(sys.position)); continue; }
+      const m = rootMain + depth.get(id)! * mainStep;
+      let c = crossOrigin + row.get(id)! * crossStep;
+      // Step past a locked system rather than land on it.
+      while (clashes(m, c)) c += crossStep;
+      occupied.push({ m, c });
+      maxCross = Math.max(maxCross, c);
+      const p = toXY(m, c);
+      if (p.x !== sys.position.x || p.y !== sys.position.y) out.set(id, p);
+    }
+    nextFreeCross = Math.max(nextFreeCross ?? -Infinity, maxCross) + crossStep * 2;
+  }
+  return out;
+}
