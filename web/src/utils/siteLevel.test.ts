@@ -162,6 +162,13 @@ describe('siteLevel', () => {
     expect(siteLevel('Unsecured Core Emergence', 'Drifter')).toBeNull();
   });
 
+  it('levels the Sleeper exceptions found in play', () => {
+    expect(siteLevel('Unsecured Core Emergence', 'C5')).toBe(3);
+    expect(siteLevel('Detected Unsecured Core Emergence', 'C5')).toBe(3);
+    // Others in C5 keep the class rule.
+    expect(siteLevel('Unsecured Core Backup Array', 'C5')).toBe(4);
+  });
+
   it('levels Sleeper sites in C13 and Thera', () => {
     expect(siteLevel('Unsecured Perimeter Amplifier', 'C13')).toBe(3);
     expect(siteLevel('Forgotten Perimeter Gateway', 'C13')).toBe(3);

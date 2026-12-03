@@ -207,6 +207,12 @@ const THERA_SLEEPER: Record<string, number> = {
   'forgotten frontier conversion module': 4, 'forgotten frontier evacuation center': 4,
 };
 
+// Sleeper sites that don't follow the class rule, found in play: the name,
+// then the level by hole class.
+const SLEEPER_EXCEPTIONS: Record<string, Partial<Record<number, number>>> = {
+  'unsecured core emergence': { 5: 3 },
+};
+
 /** A wormhole class number (C1 -> 1), or null for anything else. */
 function whClass(systemClass: string | null | undefined): number | null {
   const m = /^C(\d+)$/i.exec((systemClass ?? '').trim());
@@ -258,7 +264,7 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
     if (c === 13) return 3;
     if (c === 12 || (systemClass ?? '').trim() === 'Thera') return THERA_SLEEPER[key] ?? null;
     if (c == null || c < 1 || c > 6) return null;
-    return c <= 3 ? 3 : 4;
+    return SLEEPER_EXCEPTIONS[key]?.[c] ?? (c <= 3 ? 3 : 4);
   }
   const l = LEVELS[key];
   if (l == null || Array.isArray(l)) return null;
