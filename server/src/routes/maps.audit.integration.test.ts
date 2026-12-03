@@ -181,3 +181,20 @@ describe.skipIf(!dbReady)('map audit log (integration — real SQL)', () => {
     expect(rows).toHaveLength(1);
   });
 });
+
+describe.skipIf(!dbReady)('map layout options (integration)', () => {
+  beforeEach(async () => { await truncateAll(); });
+
+  it('any editor can set the map layout and auto-redraw; bad values are refused', async () => {
+    const u = await mkUser(9001);
+    const mapId = await seedMap(u.id);
+    await request(appFor(u)).patch(`/api/maps/${mapId}`)
+      .send({ placementPattern: 'flower', placementDirection: 'south', autoRedraw: true }).expect(200);
+    const { rows } = await db.query<{ placement_pattern: string; placement_direction: string; auto_redraw: boolean }>(
+      `SELECT placement_pattern, placement_direction, auto_redraw FROM maps WHERE id = $1`, [mapId]);
+    expect(rows[0]).toEqual({ placement_pattern: 'flower', placement_direction: 'south', auto_redraw: true });
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}`).send({ placementDirection: 'sideways' }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}`).send({ placementPattern: 'spiral' }).expect(400);
+  });
+});

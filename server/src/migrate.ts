@@ -214,6 +214,13 @@ export async function migrate() {
     -- max lifetime and quarantines (marks broken) any connection they backed.
     -- DEFAULT FALSE — purely opt-in, nothing auto-deletes until enabled.
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS lazy_remove_wormholes BOOLEAN NOT NULL DEFAULT FALSE;
+    -- The map's own layout for new systems, overriding each pilot's setting:
+    -- '' = each pilot's choice (the default), 'clockwise' or 'flower', in
+    -- placement_direction. auto_redraw (flower maps only) lays the chain out
+    -- as a tree after each jump.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_pattern TEXT NOT NULL DEFAULT '';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_direction TEXT NOT NULL DEFAULT 'east';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS auto_redraw BOOLEAN NOT NULL DEFAULT FALSE;
     -- Map-level "Don't track K-space" policy for corp/alliance maps. When TRUE, no
     -- one on this map records K-space jumps, fully overriding each member's personal
     -- nexum.tracking.skipKspace while they are on the map. Only ever set on corp or

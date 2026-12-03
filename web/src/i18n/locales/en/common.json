@@ -1870,7 +1870,15 @@
     "centerOnMe": "Centre on my location",
     "redraw": "Redraw map",
     "redrawUndo": "Undo",
-    "redrawTooltip": "Lay the whole chain out as a tree, home first, branches in columns."
+    "redrawTooltip": "Lay the whole chain out as a tree, home first, branches in columns.",
+    "autoRedrawOn": "Auto-redraw: on",
+    "autoRedrawOff": "Auto-redraw: off",
+    "autoRedrawTooltip": "Redraw the chain after every jump, for everyone on this map. It grows {{direction}}.",
+    "dir_east": "to the right",
+    "dir_south": "downwards",
+    "dir_west": "to the left",
+    "dir_north": "upwards",
+    "layoutSaveFailed": "Couldn't save the map layout."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarm",
       "low": "Low tones"
     },
-    "notifSounds": "Sounds"
+    "notifSounds": "Sounds",
+    "mapLayout": "Map layout",
+    "mapLayoutPilot": "Each pilot's own setting",
+    "mapLayoutHint": "How new systems are placed on this map, for everyone on it. Each pilot's own setting unless set here.",
+    "autoRedraw": "Auto-redraw after each jump",
+    "placementOverridden": "This map sets its own layout, which overrides yours there."
   },
   "mass": {
     "billionKg": "{{value}} B kg",

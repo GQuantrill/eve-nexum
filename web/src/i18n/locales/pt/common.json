@@ -1870,7 +1870,15 @@
     "centerOnMe": "Centrar na minha localização",
     "redraw": "Redesenhar mapa",
     "redrawUndo": "Desfazer",
-    "redrawTooltip": "Dispor toda a cadeia em árvore: primeiro o home, os ramos em colunas."
+    "redrawTooltip": "Dispor toda a cadeia em árvore: primeiro o home, os ramos em colunas.",
+    "autoRedrawOn": "Redesenho auto: ligado",
+    "autoRedrawOff": "Redesenho auto: desligado",
+    "autoRedrawTooltip": "Redesenhar a cadeia após cada salto, para todos neste mapa. Cresce {{direction}}.",
+    "dir_east": "para a direita",
+    "dir_south": "para baixo",
+    "dir_west": "para a esquerda",
+    "dir_north": "para cima",
+    "layoutSaveFailed": "Não foi possível guardar a disposição do mapa."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarme",
       "low": "Tons graves"
     },
-    "notifSounds": "Sons"
+    "notifSounds": "Sons",
+    "mapLayout": "Disposição",
+    "mapLayoutPilot": "Definição de cada piloto",
+    "mapLayoutHint": "Como os novos sistemas são colocados neste mapa, para todos. Caso contrário, aplica-se a definição de cada piloto.",
+    "autoRedraw": "Redesenhar após cada salto",
+    "placementOverridden": "Este mapa tem a sua própria disposição, que aí substitui a tua."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",

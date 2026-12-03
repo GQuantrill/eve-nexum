@@ -477,7 +477,7 @@ export type RemoteEvent =
   | { type: 'route.update';      id: string; updates: Partial<SavedRoute> }
   | { type: 'route.remove';      id: string }
   | { type: 'route.reorder';     orderedIds: string[] }
-  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean }
+  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
   | { type: 'map.resync' }
   | { type: 'sig.changed';       systemId: string }
   | { type: 'structure.changed'; systemId: string }
@@ -1677,6 +1677,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
             ...(event.bookmarkFormat !== undefined ? { bookmarkFormat: event.bookmarkFormat } : {}),
             ...(event.siteBookmarkFormat !== undefined ? { siteBookmarkFormat: event.siteBookmarkFormat } : {}),
             ...(event.chainNumbering !== undefined ? { chainNumbering: event.chainNumbering } : {}),
+            ...(event.autoRedraw !== undefined ? { autoRedraw: event.autoRedraw } : {}),
+            ...(event.placementPattern !== undefined ? { placementPattern: event.placementPattern } : {}),
+            ...(event.placementDirection !== undefined ? { placementDirection: event.placementDirection } : {}),
           };
           set((s) => ({
             map: { ...s.map, ...patch },

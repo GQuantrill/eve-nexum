@@ -9,6 +9,7 @@ import { maybeConfirmWhJump } from './whJumpConfirm';
 import { prefetchStargateNeighbors, isDefiniteWormholeHop } from '../utils/stargateAdjacency';
 import { recordConnectionJump } from '../utils/recordConnectionJump';
 import { requestChainNumber } from '../utils/chainNumber';
+import { scheduleAutoRedraw } from '../utils/redrawMap';
 import type { SystemClass, WormholeEffect } from '../types';
 
 interface Box { position: { x: number; y: number } }
@@ -131,6 +132,20 @@ export const normalizePlacementPattern = (v: string | null | undefined): Placeme
   v === 'flower' ? 'flower' : 'clockwise';
 export const readPlacementPattern = (): PlacementPattern =>
   normalizePlacementPattern(readUserSetting<string>(PLACEMENT_PATTERN_KEY, 'clockwise'));
+
+/** How new systems are placed on `map`: its own layout when it sets one
+ *  (shared maps: one layout for everyone), else this pilot's settings. */
+export function effectivePlacement(map: {
+  placementPattern?: '' | PlacementPattern; placementDirection?: PlacementDirection;
+}): { pattern: PlacementPattern; direction: PlacementDirection } {
+  if (map.placementPattern) {
+    return { pattern: map.placementPattern, direction: normalizePlacement(map.placementDirection) };
+  }
+  return {
+    pattern: readPlacementPattern(),
+    direction: normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east')),
+  };
+}
 
 const FLOWER_COLUMNS = 3;  // columns out from the source before giving up
 const FLOWER_SPREAD  = 8;  // rows each side of level within a column
@@ -261,6 +276,7 @@ export function applyJump(
   const { map, addSystem, addConnection, updateConnection, updateSystem, snapToGrid } = useMapStore.getState();
 
   let mapSystemId: string;
+  let chainChanged = false;
   // Match by eve id; also match an UNRESOLVED (null eve id) node by name — e.g. a
   // demo-map or manually-typed node that never resolved its system id — so the
   // jump upgrades it in place instead of dropping a duplicate. "Unknown"
@@ -301,8 +317,9 @@ export function applyJump(
         y: map.systems.length ? map.systems.reduce((sum, s) => sum + s.position.y, 0) / map.systems.length : 0,
       };
     }
-    const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
-    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid, readPlacementPattern());
+    const { pattern, direction } = effectivePlacement(map);
+    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid, pattern);
+    chainChanged = true;
     mapSystemId = addSystem(system.name, system.systemClass as SystemClass, position, {
       eveSystemId: system.eveSystemId,
       effect:      system.effect as WormholeEffect,
@@ -347,8 +364,11 @@ export function applyJump(
         ? pickHandles(srcPos, tgtPos)
         : { sourceHandle: 'right' as const, targetHandle: 'left' as const };
       jumpConnId = addConnection(prevMapSystemId, mapSystemId, sourceHandle, targetHandle);
+      chainChanged = true;
     }
   }
+  // A new system or link: redraw the chain if the map asks for it.
+  if (chainChanged) scheduleAutoRedraw();
 
   // A jump resolved — real tracking and the jump simulator both funnel through
   // here. If it crossed a wormhole (not a stargate — whJumpConfirm checks the

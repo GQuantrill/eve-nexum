@@ -1870,7 +1870,15 @@
     "centerOnMe": "Centreren op mijn locatie",
     "redraw": "Kaart opnieuw tekenen",
     "redrawUndo": "Ongedaan maken",
-    "redrawTooltip": "De hele keten als boom uitzetten: home eerst, vertakkingen in kolommen."
+    "redrawTooltip": "De hele keten als boom uitzetten: home eerst, vertakkingen in kolommen.",
+    "autoRedrawOn": "Auto-hertekenen: aan",
+    "autoRedrawOff": "Auto-hertekenen: uit",
+    "autoRedrawTooltip": "De keten na elke sprong opnieuw tekenen, voor iedereen op deze kaart. Hij groeit {{direction}}.",
+    "dir_east": "naar rechts",
+    "dir_south": "naar beneden",
+    "dir_west": "naar links",
+    "dir_north": "naar boven",
+    "layoutSaveFailed": "De kaartindeling kon niet worden opgeslagen."
   },
   "mapEdge": {
     "lessThan24h": "< 24u",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarm",
       "low": "Lage tonen"
     },
-    "notifSounds": "Geluiden"
+    "notifSounds": "Geluiden",
+    "mapLayout": "Kaartindeling",
+    "mapLayoutPilot": "Instelling van elke piloot",
+    "mapLayoutHint": "Hoe nieuwe systemen op deze kaart worden geplaatst, voor iedereen erop. Anders geldt de instelling van elke piloot.",
+    "autoRedraw": "Na elke sprong automatisch hertekenen",
+    "placementOverridden": "Deze kaart heeft een eigen indeling, die daar de jouwe vervangt."
   },
   "mass": {
     "billionKg": "{{value}} mld kg",

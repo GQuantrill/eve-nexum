@@ -713,3 +713,4 @@
 
 /* Flower placement's "Redraw map" + undo, top corner of the map. */
 .flower-redraw { display: flex; gap: 6px; }
+.flower-redraw__on { background: var(--border); border-color: var(--accent-alt); color: var(--text-bright); }

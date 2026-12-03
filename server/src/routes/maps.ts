@@ -2892,14 +2892,17 @@ mapsRouter.post('/:mapId/presence', async (req, res) => {
   res.status(204).end();
 });
 
+const PLACEMENT_PATTERNS = new Set(['', 'clockwise', 'flower']);
+const PLACEMENT_DIRECTIONS = new Set(['east', 'south', 'west', 'north']);
+
 // PATCH /api/maps/:mapId  — rename (corp/owner only), lock (admin only), or
 // toggle merge-source eligibility (corp maps, full/admin only)
 mapsRouter.patch('/:mapId', async (req, res) => {
   const { mapId } = req.params;
-  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering } = req.body as {
+  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection } = req.body as {
     name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean;
     lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; skipKspace?: boolean;
-    crossMapSync?: boolean; chainNumbering?: boolean;
+    crossMapSync?: boolean; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: string; placementDirection?: string;
   };
 
   const access = await requireMapWrite(res, mapId, req);
@@ -2991,6 +2994,24 @@ mapsRouter.patch('/:mapId', async (req, res) => {
   if (lazyRemoveWormholes !== undefined) {
     sets.push(`lazy_remove_wormholes = $${vals.length + 1}`); vals.push(lazyRemoveWormholes === true);
   }
+  // The map's own layout (overriding each pilot's), its direction, and
+  // auto-redraw: plain layout settings any editor can change, like moving
+  // systems by hand.
+  if (placementPattern !== undefined) {
+    if (!PLACEMENT_PATTERNS.has(placementPattern)) {
+      res.status(400).json({ error: "placementPattern must be '', clockwise or flower" }); return;
+    }
+    sets.push(`placement_pattern = $${vals.length + 1}`); vals.push(placementPattern);
+  }
+  if (placementDirection !== undefined) {
+    if (!PLACEMENT_DIRECTIONS.has(placementDirection)) {
+      res.status(400).json({ error: 'placementDirection must be east, south, west or north' }); return;
+    }
+    sets.push(`placement_direction = $${vals.length + 1}`); vals.push(placementDirection);
+  }
+  if (autoRedraw !== undefined) {
+    sets.push(`auto_redraw = $${vals.length + 1}`); vals.push(autoRedraw === true);
+  }
   // Per-map collapse grace (hours) — how long an expired hole waits before the
   // sweep severs it and drops its sigs. Another plain per-map behaviour setting;
   // clamp to a sane 0–24h so a bad value can't wedge the sweep.
@@ -3065,12 +3086,17 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       ...(normalizedBookmarkFmt !== undefined ? { bookmarkFormat: normalizedBookmarkFmt } : {}),
       ...(normalizedSiteBookmarkFmt !== undefined ? { siteBookmarkFormat: normalizedSiteBookmarkFmt } : {}),
       ...(chainNumbering !== undefined ? { chainNumbering: chainNumbering === true } : {}),
+      ...(autoRedraw !== undefined ? { autoRedraw: autoRedraw === true } : {}),
+      ...(placementPattern !== undefined ? { placementPattern } : {}),
+      ...(placementDirection !== undefined ? { placementDirection } : {}),
     });
     const settings = {
       name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes,
       collapseGraceHours: normalizedGrace, bookmarkFormat: normalizedBookmarkFmt,
       siteBookmarkFormat: normalizedSiteBookmarkFmt, skipKspace, crossMapSync,
       chainNumbering: chainNumbering === undefined ? undefined : chainNumbering === true,
+      autoRedraw: autoRedraw === undefined ? undefined : autoRedraw === true,
+      placementPattern, placementDirection,
     };
     const values = Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined));
     recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: Object.keys(values), values } });
