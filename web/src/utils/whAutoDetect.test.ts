@@ -204,10 +204,15 @@ describe('linking the backing sig', () => {
     ({ ...(sig(id, 'H296', leadsTo) as object), createdAt: new Date(Date.now() - ageH * HOUR).toISOString() }) as never;
   const backing = () => useMapStore.getState().map.connections[0].sourceSignatureId;
 
-  it('links a class-only sig scanned before the link was made', () => {
+  it('does not link a sig that only leads to the class, however it was scanned', () => {
+    // Picking a type fills in the class by itself; that isn't saying where the
+    // hole goes, so it must not take this link's state.
     seed(1);
     reevaluateConnectionsForSystem('home', [datedSig('s1', 'C5', 2)], undefined, false);
-    expect(backing()).toBe('s1');
+    expect(backing()).toBeNull();
+    seed(0);
+    reevaluateConnectionsForSystem('home', [datedSig('s1', 'C5', 0)], undefined, false);
+    expect(backing()).toBeNull();
   });
 
   it("does not tie yesterday's link to today's new hole of the same class", () => {
@@ -277,9 +282,64 @@ describe('a scanned hole hands its state to the link when jumped', () => {
     expect(Date.parse(link().lifetimeExpiresAt as string)).toBeLessThan(Date.now() + 4 * 3_600_000);
   });
 
+  it('waits for leads-to to name the system before taking or giving state', () => {
+    seedFresh({ massStatus: 'critical' });
+    // Type picked, leads-to only the class it filled in: not linked, no state.
+    reevaluateConnectionsForSystem('home', [scanned({ whLeadsTo: 'C5', massStatus: 'destabilized' })], undefined, false);
+    expect(link().sourceSignatureId).toBeNull();
+    // Leads-to set to the system: now it's that hole.
+    reevaluateConnectionsForSystem('home', [scanned({ massStatus: 'destabilized' })], undefined, false);
+    expect(link().sourceSignatureId).toBe('ABC-123');
+  });
+
   it('does not overwrite a reading already on the link', () => {
     seedFresh({ massStatus: 'critical' });
     reevaluateConnectionsForSystem('home', [scanned({ massStatus: 'moreThan50' })], undefined, false);
     expect(link().massStatus).toBe('critical');
+  });
+});
+
+describe('both ends share the hole state, and follow leads-to', () => {
+  function seedTwoLinks() {
+    const base = { sourceHandle: null, targetHandle: null, type: null, connectionType: 'standard',
+      timeStatus: 'fresh', size: 'large', massUsed: 0, eolAt: null, lifetimeExpiresAt: null,
+      targetSignatureId: null, broken: false, flagIcon: null, flagNote: null, flagBlink: false,
+      flagColor: null, createdAt: new Date().toISOString() };
+    useMapStore.setState((s) => ({
+      activeMapId: 'm1',
+      map: {
+        ...s.map, id: 'm1',
+        systems: [sys('home', 'J111111', 'C1'), sys('a', 'J222222', 'C5'), sys('b', 'J333333', 'C5')],
+        connections: [
+          { ...base, id: 'ca', sourceId: 'home', targetId: 'a', massStatus: 'critical', sourceSignatureId: null },
+          { ...base, id: 'cb', sourceId: 'home', targetId: 'b', massStatus: 'destabilized', sourceSignatureId: null },
+        ] as never,
+      },
+    }));
+  }
+  const conn = (id: string) => useMapStore.getState().map.connections.find((c) => c.id === id)!;
+
+  it('ties a hole named by leads-to even before its type is known', () => {
+    seedTwoLinks();
+    const s = { ...(sig('XYZ-1', '', 'J222222') as object) } as never;
+    reevaluateConnectionsForSystem('home', [s], undefined, false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
+  });
+
+  it('moves the tie when leads-to is changed to another system', () => {
+    seedTwoLinks();
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J222222')], undefined, false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
+
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J333333')], sig('XYZ-1', 'H296', 'J222222'), false);
+    expect(conn('ca').sourceSignatureId).toBeNull();
+    expect(conn('cb').sourceSignatureId).toBe('XYZ-1');
+  });
+
+  it('keeps the tie when leads-to is only cleared or set to a class', () => {
+    seedTwoLinks();
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'J222222')], undefined, false);
+    reevaluateConnectionsForSystem('home', [sig('XYZ-1', 'H296', 'C5')], sig('XYZ-1', 'H296', 'J222222'), false);
+    expect(conn('ca').sourceSignatureId).toBe('XYZ-1');
   });
 });
