@@ -57,6 +57,8 @@ const LEVELS: Record<string, Level> = {
   'wightstorm comms relay': [2, 3],
   // Rogue drone cache: new, and named inconsistently, so every spelling.
   'fabricated rogue cache': 3, 'fabricated drone cache': 3, 'rogue fabricated cache': 3,
+  // Sites first met in play, levelled as they're found (combat unless noted).
+  'rampant drone fabricator': 2,
   // Drifter relic site (unguarded).
   'collapsed drifter cache': [2, 3],
   // Sleeper caches (k-space)
