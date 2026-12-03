@@ -204,10 +204,15 @@ describe('linking the backing sig', () => {
     ({ ...(sig(id, 'H296', leadsTo) as object), createdAt: new Date(Date.now() - ageH * HOUR).toISOString() }) as never;
   const backing = () => useMapStore.getState().map.connections[0].sourceSignatureId;
 
-  it('links a class-only sig scanned before the link was made', () => {
+  it('does not link a sig that only leads to the class, however it was scanned', () => {
+    // Picking a type fills in the class by itself; that isn't saying where the
+    // hole goes, so it must not take this link's state.
     seed(1);
     reevaluateConnectionsForSystem('home', [datedSig('s1', 'C5', 2)], undefined, false);
-    expect(backing()).toBe('s1');
+    expect(backing()).toBeNull();
+    seed(0);
+    reevaluateConnectionsForSystem('home', [datedSig('s1', 'C5', 0)], undefined, false);
+    expect(backing()).toBeNull();
   });
 
   it("does not tie yesterday's link to today's new hole of the same class", () => {
@@ -275,6 +280,16 @@ describe('a scanned hole hands its state to the link when jumped', () => {
     seedFresh({ lifetimeExpiresAt: typeLife });
     reevaluateConnectionsForSystem('home', [scanned({ timeStatus: 'lessThan4h' })], undefined, false);
     expect(Date.parse(link().lifetimeExpiresAt as string)).toBeLessThan(Date.now() + 4 * 3_600_000);
+  });
+
+  it('waits for leads-to to name the system before taking or giving state', () => {
+    seedFresh({ massStatus: 'critical' });
+    // Type picked, leads-to only the class it filled in: not linked, no state.
+    reevaluateConnectionsForSystem('home', [scanned({ whLeadsTo: 'C5', massStatus: 'destabilized' })], undefined, false);
+    expect(link().sourceSignatureId).toBeNull();
+    // Leads-to set to the system: now it's that hole.
+    reevaluateConnectionsForSystem('home', [scanned({ massStatus: 'destabilized' })], undefined, false);
+    expect(link().sourceSignatureId).toBe('ABC-123');
   });
 
   it('does not overwrite a reading already on the link', () => {
