@@ -1403,6 +1403,8 @@ export function MapSidebar() {
         </a>
 
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
+          {/* The map's own layout (for everyone on it): editors only. */}
+          {!hideTopologyTools && <MapLayoutSettings />}
           <SettingToggle
             settingKey="nexum.map.centerOnJump"
             label={t("mapSidebar.centerOnJump")}
@@ -1672,7 +1674,6 @@ export function MapSidebar() {
                 {untangling ? t("mapSidebar.untangleLayoutBusy") : t("mapSidebar.untangleLayout")}
               </button>
               <LazyWhSweepToggle />
-              <MapLayoutSettings />
             </>
           )}
 
