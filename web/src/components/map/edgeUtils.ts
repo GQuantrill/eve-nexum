@@ -78,10 +78,15 @@ const SIDES = new Set<string>(['top', 'right', 'bottom', 'left']);
  *    inward one, so all of a system's branches come off one side;
  *  - otherwise whichever side faces the other system (pickHandles). */
 export function routeHandles(
-  conn: { sourceHandle?: string | null; targetHandle?: string | null; sourceHandleLocked?: boolean; targetHandleLocked?: boolean },
+  conn: {
+    sourceId?: string; targetId?: string;
+    sourceHandle?: string | null; targetHandle?: string | null;
+    sourceHandleLocked?: boolean; targetHandleLocked?: boolean;
+  },
   src: { x: number; y: number },
   tgt: { x: number; y: number },
   flowerDir: 'east' | 'south' | 'west' | 'north' | null = null,
+  sideLocks?: SideLocks,
 ): { sourceHandle: Side; targetHandle: Side } {
   let picked = pickHandles(src, tgt);
   if (flowerDir) {
@@ -95,10 +100,22 @@ export function routeHandles(
         : (d > 0 ? { sourceHandle: 'bottom', targetHandle: 'top' } : { sourceHandle: 'top', targetHandle: 'bottom' });
     }
   }
+  // An end stays where it is if the link is locked, or if it's on a locked
+  // side of its system.
+  const keep = (handle: string | null | undefined, linkLocked: boolean | undefined, sysId: string | undefined) =>
+    !!handle && SIDES.has(handle) && (!!linkLocked || (!!sysId && !!sideLocks?.get(sysId)?.includes(handle)));
   return {
-    sourceHandle: conn.sourceHandleLocked && conn.sourceHandle && SIDES.has(conn.sourceHandle) ? conn.sourceHandle as Side : picked.sourceHandle,
-    targetHandle: conn.targetHandleLocked && conn.targetHandle && SIDES.has(conn.targetHandle) ? conn.targetHandle as Side : picked.targetHandle,
+    sourceHandle: keep(conn.sourceHandle, conn.sourceHandleLocked, conn.sourceId) ? conn.sourceHandle as Side : picked.sourceHandle,
+    targetHandle: keep(conn.targetHandle, conn.targetHandleLocked, conn.targetId) ? conn.targetHandle as Side : picked.targetHandle,
   };
+}
+
+/** Each system's locked sides, for routeHandles. Only systems with some. */
+export type SideLocks = Map<string, readonly string[]>;
+export function sideLocksOf(systems: { id: string; lockedSides?: string[] }[]): SideLocks {
+  const m: SideLocks = new Map();
+  for (const s of systems) if (s.lockedSides?.length) m.set(s.id, s.lockedSides);
+  return m;
 }
 /** Closer than this along the growth axis counts as the same column. */
 const FLOWER_MIN_STEP = 60;

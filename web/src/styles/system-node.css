@@ -1390,12 +1390,10 @@ div.system-node__easy-handle {
     pointer-events: none !important;
   }
 
-  /* Links locked to this side: orange = some of them, red (ringed) = all,
-     shown even when Easy Connect hides the plain dots. */
-  &.system-handle--lock-some,
-  &.system-handle--lock-all { opacity: 1 !important; }
-  &.system-handle--lock-some { background: var(--warning) !important; border-color: var(--warning) !important; }
-  &.system-handle--lock-all {
+  /* A locked side (red, ringed): its links stay on it. Shown even when Easy
+     Connect hides the plain dots. */
+  &.system-handle--locked {
+    opacity: 1 !important;
     background: var(--danger) !important;
     border-color: var(--danger) !important;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 45%, transparent);

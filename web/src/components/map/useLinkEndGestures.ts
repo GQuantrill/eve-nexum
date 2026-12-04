@@ -1,8 +1,7 @@
 // Shift gestures on a system's side dots (utils/linkLocks.ts):
-//   Shift + drag from a side to another side of the same system moves one
-//   link end there;
-//   Shift + double-click on a side locks its links (last edited, then all,
-//   then unlocks).
+//   Shift + drag from a side to another side of the same system moves its
+//   links there;
+//   Shift + double-click on a side locks or unlocks that side.
 // Caught in the capture phase on the WINDOW, so React Flow never starts a new
 // link, a node drag or -- Shift being its selection key -- a selection box
 // from the same press. Not on the map wrapper: React handles events at the
@@ -10,7 +9,7 @@
 // (onPointerDownCapture) and stop it before a wrapper listener ran.
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { cycleSideLock, moveLinkEnd } from '../../utils/linkLocks';
+import { toggleSideLock, moveLinkEnd } from '../../utils/linkLocks';
 import { toast } from '../../utils/toastStore';
 import type { Side } from './edgeUtils';
 
@@ -97,8 +96,10 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
         const nodeEl = el.querySelector(`.react-flow__node[data-id="${CSS.escape(start.nodeId)}"]`);
         const hit = handleOf(document.elementFromPoint(ev.clientX, ev.clientY), ev.clientX, ev.clientY, el);
         const to = hit && hit.nodeId === start.nodeId ? hit.side : nodeEl ? sideNear(nodeEl, ev.clientX, ev.clientY) : null;
-        if (to && to !== start.side && !moveLinkEnd(start.nodeId, start.side, to)) {
-          toast.info(t('linkLocks.nothingToMove'));
+        if (to && to !== start.side) {
+          const moved = moveLinkEnd(start.nodeId, start.side, to);
+          if (moved === 'locked') toast.info(t('linkLocks.sideIsLocked'));
+          else if (!moved) toast.info(t('linkLocks.nothingToMove'));
         }
       };
       window.addEventListener('pointermove', move);
@@ -123,8 +124,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
       const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
-      const state = cycleSideLock(h.nodeId, h.side);
-      if (state) toast.info(t(`linkLocks.${state}`));
+      toast.info(t(toggleSideLock(h.nodeId, h.side) ? 'linkLocks.sideLocked' : 'linkLocks.sideUnlocked'));
     };
 
     window.addEventListener('keydown', onKey);

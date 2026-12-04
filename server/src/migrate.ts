@@ -407,6 +407,9 @@ export async function migrate() {
     -- A link end locked to its side of the system: layout tools leave it be.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS source_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS target_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
+    -- Sides (top/right/bottom/left) of a system locked by the user (Shift +
+    -- double-click a side dot): every link on a locked side stays on it.
+    ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS locked_sides TEXT[] NOT NULL DEFAULT '{}';
     -- Optional flag colour (hex, e.g. #f0a030). NULL = the default amber.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_color TEXT;
     ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMPTZ NOT NULL DEFAULT NOW();

@@ -3,9 +3,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { cycleSideLock, moveLinkEnd, sideLocksKey } from './linkLocks';
-import { routeHandles } from '../components/map/edgeUtils';
-import { noteLinkEdited } from './lastEditedLink';
+import { toggleSideLock, moveLinkEnd, setLinkLocked } from './linkLocks';
+import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
 import type { MapConnection } from '../types';
 
 const sys = (id: string, x: number, y: number) =>
@@ -39,9 +38,19 @@ describe('flower link sides', () => {
     expect(routeHandles({}, { x: 0, y: 0 }, { x: 10, y: 400 }, 'east')).toEqual({ sourceHandle: 'bottom', targetHandle: 'top' });
   });
 
-  it('leaves a locked end where it is', () => {
+  it('leaves a locked link end where it is', () => {
     expect(routeHandles({ sourceHandle: 'top', sourceHandleLocked: true }, { x: 0, y: 0 }, { x: 300, y: 0 }, 'east'))
       .toEqual({ sourceHandle: 'top', targetHandle: 'left' });
+  });
+
+  it('leaves an end on a locked side of its system where it is', () => {
+    const locks = sideLocksOf([{ id: 'home', lockedSides: ['top'] }]);
+    const c = { sourceId: 'home', targetId: 'x', sourceHandle: 'top', targetHandle: 'bottom' };
+    expect(routeHandles(c, { x: 0, y: 0 }, { x: 300, y: 0 }, 'east', locks))
+      .toEqual({ sourceHandle: 'top', targetHandle: 'left' });
+    // Not on the locked side: picked as usual.
+    expect(routeHandles({ ...c, sourceHandle: 'bottom' }, { x: 0, y: 0 }, { x: 300, y: 0 }, 'east', locks))
+      .toEqual({ sourceHandle: 'right', targetHandle: 'left' });
   });
 });
 
@@ -68,31 +77,21 @@ describe('moving and locking link ends', () => {
     expect(conns().find((c) => c.id === 'ca')!.sourceHandle).toBe('right');
   });
 
-  it('locks the last edited link, then all of them, then unlocks', () => {
-    moveLinkEnd('home', 'top', 'right');      // ca now on right, last edited
-    expect(cycleSideLock('home', 'right')).toBe('some');
-    expect(conns().find((c) => c.id === 'ca')!.sourceHandleLocked).toBe(true);
-    expect(conns().find((c) => c.id === 'cb')!.sourceHandleLocked).toBeFalsy();
-    expect(sideLocksKey(conns(), 'home')).toBe('right:some');
-
-    expect(cycleSideLock('home', 'right')).toBe('all');
-    expect(sideLocksKey(conns(), 'home')).toBe('right:all');
-
-    expect(cycleSideLock('home', 'right')).toBe('none');
-    expect(sideLocksKey(conns(), 'home')).toBe('');
+  it('Shift + double-click locks the side, again unlocks it', () => {
+    expect(toggleSideLock('home', 'right')).toBe(true);
+    expect(useMapStore.getState().map.systems.find((x) => x.id === 'home')!.lockedSides).toEqual(['right']);
+    expect(toggleSideLock('home', 'right')).toBe(false);
+    expect(useMapStore.getState().map.systems.find((x) => x.id === 'home')!.lockedSides).toEqual([]);
   });
 
-  it('falls back to the newest link on that side when the last edited is elsewhere', () => {
-    noteLinkEdited('cc');
-    moveLinkEnd('home', 'top', 'right');
-    noteLinkEdited('cc');
-    cycleSideLock('home', 'right');
-    // ca (moved here) and cb share the side; cb is newer.
-    expect(conns().find((c) => c.id === 'cb')!.sourceHandleLocked).toBe(true);
+  it('nothing moves off a locked side', () => {
+    toggleSideLock('home', 'top');
+    expect(moveLinkEnd('home', 'top', 'right')).toBe('locked');
+    expect(conns().find((c) => c.id === 'ca')!.sourceHandle).toBe('top');
   });
 
-  it('a locked end is not moved', () => {
-    cycleSideLock('home', 'top'); // the only link there: all locked
+  it('a locked link is not moved', () => {
+    setLinkLocked('ca', true);
     expect(moveLinkEnd('home', 'top', 'right')).toBe(0);
   });
 });

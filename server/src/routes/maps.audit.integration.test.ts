@@ -222,4 +222,17 @@ describe.skipIf(!dbReady)('link ends locked to a side (integration)', () => {
     await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ sourceHandle: 'middle' }).expect(400);
     await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ targetHandleLocked: 'yes' }).expect(400);
   });
+
+  it("saves a system's locked sides (deduped); refuses anything but the four sides", async () => {
+    const u = await mkUser(9003);
+    const mapId = await seedMap(u.id);
+    const a = randomUUID();
+    await db.query(`INSERT INTO map_systems (id, map_id, eve_system_id, name, system_class) VALUES ($1, $2, 31000301, 'J301', 'C3')`,
+      [a, mapId]);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: ['right', 'top', 'right'] }).expect(200);
+    const { rows } = await db.query<{ locked_sides: string[] }>(`SELECT locked_sides FROM map_systems WHERE id = $1`, [a]);
+    expect(rows[0].locked_sides).toEqual(['right', 'top']);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: ['middle'] }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: 'right' }).expect(400);
+  });
 });

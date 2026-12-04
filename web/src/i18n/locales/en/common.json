@@ -3449,12 +3449,12 @@
     "suggestions": "Pilots seen on your maps"
   },
   "linkLocks": {
-    "some": "Link locked to this side. Shift + double-click again to lock all of them.",
-    "all": "All links locked to this side. Shift + double-click again to unlock.",
-    "none": "Links on this side unlocked.",
+    "sideLocked": "Side locked: its links stay on this side. Shift + double-click again to unlock.",
+    "sideUnlocked": "Side unlocked.",
+    "sideIsLocked": "That side is locked. Shift + double-click it to unlock it first.",
     "nothingToMove": "No unlocked link on that side to move.",
     "lockLink": "Lock link ends",
     "unlockLink": "Unlock link ends",
-    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side to lock its links."
+    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side dot to lock that side."
   }
 }

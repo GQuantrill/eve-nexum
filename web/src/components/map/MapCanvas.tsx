@@ -76,7 +76,7 @@ import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
 import { useGateJumps } from '../../hooks/useGateJumps';
-import { pickHandles, routeHandles } from './edgeUtils';
+import { pickHandles, routeHandles, sideLocksOf } from './edgeUtils';
 import { flowerDirection } from '../../utils/placement';
 import { setLinkLocked } from '../../utils/linkLocks';
 import { useLinkEndGestures } from './useLinkEndGestures';
@@ -1102,6 +1102,7 @@ export function MapCanvas() {
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
       const flowerDir = flowerDirection(useMapStore.getState().map);
+      const sideLocks = sideLocksOf(useMapStore.getState().map.systems);
 
       setDragHandles((prev) => {
         let next = prev;
@@ -1109,7 +1110,7 @@ export function MapCanvas() {
           const src = posOf(conn.sourceId);
           const tgt = posOf(conn.targetId);
           if (!src || !tgt) continue;
-          const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
+          const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir, sideLocks);
           const cur = next.get(conn.id);
           if (!cur || cur.sourceHandle !== sourceHandle || cur.targetHandle !== targetHandle) {
             if (next === prev) next = new Map(prev);
@@ -1134,12 +1135,13 @@ export function MapCanvas() {
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
       const flowerDir = flowerDirection(useMapStore.getState().map);
+      const sideLocks = sideLocksOf(useMapStore.getState().map.systems);
 
       for (const conn of dragConns.current) {
         const src = posOf(conn.sourceId);
         const tgt = posOf(conn.targetId);
         if (!src || !tgt) continue;
-        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
+        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir, sideLocks);
         if (conn.sourceHandle !== sourceHandle || conn.targetHandle !== targetHandle) {
           updateConnection(conn.id, { sourceHandle, targetHandle });
         }

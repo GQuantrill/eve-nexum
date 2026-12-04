@@ -1,4 +1,3 @@
-import { parseSideLocks, sideLocksKey } from '../../utils/linkLocks';
 import type { Side } from './edgeUtils';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -80,7 +79,6 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   const uniformSize     = useMapStore((s) => s.uniformSize);
   // Chain number (utils/chainNumber.ts): only while the map numbers its chain.
   const chainNumbering  = useMapStore((s) => !!s.map.chainNumbering);
-  const sideLocks       = parseSideLocks(useMapStore((s) => sideLocksKey(s.map.connections, sys.id)));
   const showStatics     = useMapStore((s) => s.showStatics);
   const uniformWidth    = useMapStore((s) => s.uniformWidth);
   const uniformHeight   = useMapStore((s) => s.uniformHeight);
@@ -330,8 +328,8 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
     : {};
 
   const handleClass = (side: Side) => {
-    const lock = sideLocks[side];
-    return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${lock ? ` system-handle--lock-${lock}` : ''}`;
+    const locked = sys.lockedSides?.includes(side);
+    return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${locked ? ' system-handle--locked' : ''}`;
   };
 
   return (

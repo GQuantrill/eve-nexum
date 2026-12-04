@@ -3449,12 +3449,12 @@
     "suggestions": "Auf deinen Karten gesehene Piloten"
   },
   "linkLocks": {
-    "some": "Verbindung an dieser Seite gesperrt. Erneut Umschalt + Doppelklick sperrt alle.",
-    "all": "Alle Verbindungen an dieser Seite gesperrt. Erneut Umschalt + Doppelklick entsperrt.",
-    "none": "Verbindungen an dieser Seite entsperrt.",
+    "sideLocked": "Seite gesperrt: ihre Verbindungen bleiben auf dieser Seite. Erneut Umschalt + Doppelklick zum Entsperren.",
+    "sideUnlocked": "Seite entsperrt.",
+    "sideIsLocked": "Diese Seite ist gesperrt. Zuerst mit Umschalt + Doppelklick entsperren.",
     "nothingToMove": "Keine entsperrte Verbindung an dieser Seite zum Verschieben.",
     "lockLink": "Verbindungsenden sperren",
     "unlockLink": "Verbindungsenden entsperren",
-    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt ihre Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf eine Seite sperrt ihre Verbindungen."
+    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt dessen Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf einen Seitenpunkt sperrt diese Seite."
   }
 }
