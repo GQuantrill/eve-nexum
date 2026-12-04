@@ -935,27 +935,42 @@ export function MapCanvas() {
   // Hovered system: while set, every connection touching it is highlighted so
   // its links can be traced through overlapping edges. Cleared on mouse-out.
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-  const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => setHoveredNodeId(node.id), []);
-  // A lit link is raised above the systems, so its end can cover the side dot
-  // under the pointer. Moving onto one of the hovered system's own links keeps
-  // the hover -- otherwise it flickers: unlit, the link drops back under the
-  // dot, the pointer is on the system again, it lights, and so on.
-  const linkTouches = (el: EventTarget | null, nodeId: string) => {
-    const id = (el as Element | null)?.closest?.('.react-flow__edge')?.getAttribute('data-id');
-    const c = id ? useMapStore.getState().map.connections.find((x) => x.id === id) : undefined;
-    return !!c && (c.sourceId === nodeId || c.targetId === nodeId);
-  };
+  // A lit link -- its line and its labels -- is raised above the systems, so
+  // it can come between the pointer and the hovered system. The browser then
+  // says the pointer left the system; unlit, the link drops back under, the
+  // pointer is on the system again, it lights, and so on: a flicker. So the
+  // hover ends only once the pointer is really off the system (its box, a
+  // little padded for the side dots) and off its own links.
+  const hoverWatch = useRef<(() => void) | null>(null);
+  const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => {
+    hoverWatch.current?.();
+    setHoveredNodeId(node.id);
+  }, []);
   const onNodeMouseLeave = useCallback((e: React.MouseEvent, node: Node) => {
-    if (!linkTouches(e.relatedTarget, node.id)) setHoveredNodeId(null);
+    const stillOn = (x: number, y: number, under: Element | null) => {
+      const r = document.querySelector(`.react-flow__node[data-id="${CSS.escape(node.id)}"]`)?.getBoundingClientRect();
+      const PAD = 8;
+      if (r && x >= r.left - PAD && x <= r.right + PAD && y >= r.top - PAD && y <= r.bottom + PAD) return true;
+      const id = under?.closest?.('.react-flow__edge')?.getAttribute('data-id');
+      const c = id ? useMapStore.getState().map.connections.find((k) => k.id === id) : undefined;
+      return !!c && (c.sourceId === node.id || c.targetId === node.id);
+    };
+    hoverWatch.current?.();
+    if (!stillOn(e.clientX, e.clientY, e.relatedTarget as Element | null)) { setHoveredNodeId(null); return; }
+    const stop = () => {
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', off);
+      hoverWatch.current = null;
+    };
+    const off = () => { stop(); setHoveredNodeId((h) => (h === node.id ? null : h)); };
+    const onMove = (ev: PointerEvent) => {
+      if (!stillOn(ev.clientX, ev.clientY, document.elementFromPoint(ev.clientX, ev.clientY))) off();
+    };
+    window.addEventListener('pointermove', onMove);
+    document.documentElement.addEventListener('pointerleave', off);
+    hoverWatch.current = stop;
   }, []);
-  const onEdgeMouseLeave = useCallback((e: React.MouseEvent) => {
-    const to = e.relatedTarget as Element | null;
-    setHoveredNodeId((h) => {
-      if (!h) return h;
-      const onNode = to?.closest?.('.react-flow__node')?.getAttribute('data-id') === h;
-      return onNode || linkTouches(to, h) ? h : null;
-    });
-  }, []);
+  useEffect(() => () => hoverWatch.current?.(), []);
 
   // Precomputed at drag-start so each drag frame doesn't re-scan every
   // connection and rebuild a position Map of every system: connections touching
@@ -2139,7 +2154,6 @@ export function MapCanvas() {
         onNodeDragStop={onNodeDragStop}
         onNodeMouseEnter={onNodeMouseEnter}
         onNodeMouseLeave={onNodeMouseLeave}
-        onEdgeMouseLeave={onEdgeMouseLeave}
         onPaneContextMenu={onPaneContextMenu}
         onNodeContextMenu={onNodeContextMenu}
         onEdgeContextMenu={onEdgeContextMenu}
