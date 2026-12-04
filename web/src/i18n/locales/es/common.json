@@ -2272,6 +2272,9 @@
       "undo": "Deshacer",
       "multiSelect": "Selección múltiple de sistemas",
       "rubberBand": "Selección por recuadro",
+      "moveLinks": "En un punto lateral de un sistema: mover sus enlaces a otro lado del sistema (selecciona antes un enlace para mover solo ese)",
+      "lockSide": "En un punto lateral de un sistema: bloquear o desbloquear ese lado. Un punto rojo está bloqueado: sus enlaces se quedan al mover, optimizar, ordenar, desenredar y redibujar",
+      "lockLink": "En un enlace: bloquear o desbloquear solo ese enlace donde está",
       "overwriteSigs": "Pegar firmas en modo sobrescritura (eliminar las desaparecidas)",
       "vivaldiNote": "Vivaldi (y algunos otros navegadores) asignan Ctrl+Mayús+V a su propio comando, por lo que nunca llega a Nexum. Activa 'Sobrescribir al pegar' y usa simplemente Ctrl+V, o reasigna el atajo en los ajustes de teclado de tu navegador."
     },
@@ -3449,12 +3452,12 @@
     "suggestions": "Pilotos vistos en tus mapas"
   },
   "linkLocks": {
-    "some": "Enlace bloqueado en este lado. Mayús + doble clic de nuevo para bloquearlos todos.",
-    "all": "Todos los enlaces bloqueados en este lado. Mayús + doble clic de nuevo para desbloquear.",
-    "none": "Enlaces de este lado desbloqueados.",
+    "sideLocked": "Lado bloqueado: sus enlaces se quedan en este lado. Mayús + doble clic de nuevo para desbloquear.",
+    "sideUnlocked": "Lado desbloqueado.",
+    "sideIsLocked": "Ese lado está bloqueado. Desbloquéalo antes con Mayús + doble clic.",
     "nothingToMove": "No hay ningún enlace desbloqueado en ese lado para mover.",
     "lockLink": "Bloquear extremos del enlace",
     "unlockLink": "Desbloquear extremos del enlace",
-    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve un extremo; Mayús + doble clic en un lado bloquea sus enlaces."
+    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve sus enlaces (selecciona antes un enlace para mover solo ese); Mayús + doble clic en un punto lateral bloquea ese lado."
   }
 }

@@ -2272,6 +2272,9 @@
       "undo": "Ongedaan maken",
       "multiSelect": "Meerdere systemen selecteren",
       "rubberBand": "Systemen met een sleepkader selecteren",
+      "moveLinks": "Op een zijpunt van een systeem: de verbindingen naar een andere kant van het systeem verplaatsen (selecteer eerst een verbinding om alleen die te verplaatsen)",
+      "lockSide": "Op een zijpunt van een systeem: die kant vergrendelen of ontgrendelen. Een rode punt is vergrendeld: de verbindingen blijven staan bij verplaatsen, Optimaliseren, Opruimen, Ontwarren en Opnieuw tekenen",
+      "lockLink": "Op een verbinding: alleen die verbinding op haar plek vergrendelen of ontgrendelen",
       "overwriteSigs": "Signaturen plakken in overschrijfmodus (verdwenen sigs verwijderen)",
       "vivaldiNote": "Vivaldi (en sommige andere browsers) koppelt Ctrl+Shift+V aan een eigen opdracht, dus die bereikt Nexum nooit. Zet 'Overschrijven bij plakken' aan en gebruik gewoon Ctrl+V, of wijs de sneltoets in de toetsenbordinstellingen van je browser opnieuw toe."
     },
@@ -3449,12 +3452,12 @@
     "suggestions": "Piloten gezien op je kaarten"
   },
   "linkLocks": {
-    "some": "Verbinding vastgezet op deze kant. Nogmaals Shift + dubbelklik zet ze allemaal vast.",
-    "all": "Alle verbindingen vastgezet op deze kant. Nogmaals Shift + dubbelklik maakt ze los.",
-    "none": "Verbindingen op deze kant losgemaakt.",
+    "sideLocked": "Kant vergrendeld: de verbindingen blijven op deze kant. Nogmaals Shift + dubbelklik om te ontgrendelen.",
+    "sideUnlocked": "Kant ontgrendeld.",
+    "sideIsLocked": "Die kant is vergrendeld. Ontgrendel hem eerst met Shift + dubbelklik.",
     "nothingToMove": "Geen losse verbinding op die kant om te verplaatsen.",
     "lockLink": "Verbindingsuiteinden vastzetten",
     "unlockLink": "Verbindingsuiteinden losmaken",
-    "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst een uiteinde; Shift + dubbelklik op een kant zet de verbindingen vast."
+    "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst de verbindingen ervan (selecteer eerst één verbinding om alleen die te verplaatsen); Shift + dubbelklik op een zijpunt vergrendelt die kant."
   }
 }

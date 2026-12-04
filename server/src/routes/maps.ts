@@ -3314,7 +3314,10 @@ const CUSTOM_LABEL_PATTERNS = [
 const SYSTEM_STATUSES = new Set(['unknown', 'visited', 'cleared']);
 const MAX_SYSTEM_NOTES = 20_000; // as a backup import allows
 // Accepted keys outside the plain column map, sent on to viewers when present.
-const SYSTEM_UPDATE_EXTRA_KEYS = ['keep', 'intel', 'tag', 'alias', 'labels', 'customLabels', 'chainLabel', 'position'];
+/** The four side dots of a system a link can attach to. */
+const HANDLE_SIDES = new Set(['top', 'right', 'bottom', 'left']);
+
+const SYSTEM_UPDATE_EXTRA_KEYS = ['keep', 'intel', 'tag', 'alias', 'labels', 'customLabels', 'lockedSides', 'chainLabel', 'position'];
 
 /** The first plain system field that is the wrong type or too big, if any. */
 export function invalidSystemField(u: Record<string, unknown>): string | null {
@@ -3432,6 +3435,19 @@ mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
     sets.push(`labels = $${vals.length + 1}`);
     vals.push([...new Set(v as string[])]);
     updates.labels = [...new Set(v as string[])];
+  }
+
+  // Locked sides: a subset of the four side dots; every link on one stays
+  // there through moves and layout tools. Deduped before storing.
+  if ('lockedSides' in updates) {
+    const v = updates.lockedSides;
+    if (!Array.isArray(v) || v.some((x) => typeof x !== 'string' || !HANDLE_SIDES.has(x))) {
+      res.status(400).json({ error: 'invalid lockedSides' }); return;
+    }
+    const clean = [...new Set(v as string[])];
+    sets.push(`locked_sides = $${vals.length + 1}`);
+    vals.push(clean);
+    updates.lockedSides = clean;
   }
 
   // Custom labels — up to 3 entries, each '<kind>:<color>:<value>' where kind
@@ -3786,6 +3802,14 @@ async function optimizeConnectionHandles(
     sourceHandleLocked?: boolean; targetHandleLocked?: boolean }[],
 ): Promise<void> {
   const changed: { id: string; sh: string; th: string }[] = [];
+  // Links on a locked side of their system stay on it.
+  const { rows: sideRows } = await db.query<{ id: string; sides: string[] }>(
+    `SELECT id::text AS id, locked_sides AS sides FROM map_systems WHERE map_id = $1 AND cardinality(locked_sides) > 0`,
+    [mapId],
+  );
+  const lockedSides = new Map(sideRows.map((r) => [r.id, new Set(r.sides)]));
+  const keep = (locked: boolean | undefined, sysId: string, handle: string | null) =>
+    !!handle && (!!locked || !!lockedSides.get(sysId)?.has(handle));
   for (const c of conns) {
     const s = pos.get(c.sourceId), t = pos.get(c.targetId);
     if (!s || !t) continue;
@@ -3794,8 +3818,8 @@ async function optimizeConnectionHandles(
       ? (dx >= 0 ? ['right', 'left'] : ['left', 'right'])
       : (dy >= 0 ? ['bottom', 'top'] : ['top', 'bottom']);
     // An end locked to its side stays there.
-    const sh = c.sourceHandleLocked && c.sourceHandle ? c.sourceHandle : pickedS;
-    const th = c.targetHandleLocked && c.targetHandle ? c.targetHandle : pickedT;
+    const sh = keep(c.sourceHandleLocked, c.sourceId, c.sourceHandle) ? c.sourceHandle! : pickedS;
+    const th = keep(c.targetHandleLocked, c.targetId, c.targetHandle) ? c.targetHandle! : pickedT;
     if (c.sourceHandle !== sh || c.targetHandle !== th) changed.push({ id: c.id, sh, th });
   }
   if (!changed.length) return;
@@ -4179,7 +4203,7 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
   }
   // A link end goes on one of a system's four sides.
   for (const k of ['sourceHandle', 'targetHandle'] as const) {
-    if (k in updates && updates[k] !== null && !['top', 'right', 'bottom', 'left'].includes(updates[k] as string)) {
+    if (k in updates && updates[k] !== null && !HANDLE_SIDES.has(updates[k] as string)) {
       res.status(400).json({ error: `invalid ${k}` }); return;
     }
   }

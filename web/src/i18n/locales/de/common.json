@@ -2272,6 +2272,9 @@
       "undo": "Rückgängig",
       "multiSelect": "Mehrfachauswahl von Systemen",
       "rubberBand": "Systeme per Auswahlrahmen markieren",
+      "moveLinks": "Auf einem Seitenpunkt eines Systems: dessen Verbindungen auf eine andere Seite des Systems verschieben (vorher eine Verbindung auswählen, um nur diese zu verschieben)",
+      "lockSide": "Auf einem Seitenpunkt eines Systems: diese Seite sperren oder entsperren. Ein roter Punkt ist gesperrt: seine Verbindungen bleiben beim Verschieben, Optimieren, Aufräumen, Entwirren und Neuzeichnen, wo sie sind",
+      "lockLink": "Auf einer Verbindung: genau diese Verbindung an ihrem Platz sperren oder entsperren",
       "overwriteSigs": "Signaturen im Überschreibmodus einfügen (verschwundene entfernen)",
       "vivaldiNote": "Vivaldi (und einige andere Browser) belegen Strg+Umschalt+V mit einem eigenen Befehl, sodass es Nexum nie erreicht. Aktiviere 'Beim Einfügen überschreiben' und nutze einfach Strg+V, oder ändere das Kürzel in den Tastatureinstellungen deines Browsers."
     },
@@ -3449,12 +3452,12 @@
     "suggestions": "Auf deinen Karten gesehene Piloten"
   },
   "linkLocks": {
-    "some": "Verbindung an dieser Seite gesperrt. Erneut Umschalt + Doppelklick sperrt alle.",
-    "all": "Alle Verbindungen an dieser Seite gesperrt. Erneut Umschalt + Doppelklick entsperrt.",
-    "none": "Verbindungen an dieser Seite entsperrt.",
+    "sideLocked": "Seite gesperrt: ihre Verbindungen bleiben auf dieser Seite. Erneut Umschalt + Doppelklick zum Entsperren.",
+    "sideUnlocked": "Seite entsperrt.",
+    "sideIsLocked": "Diese Seite ist gesperrt. Zuerst mit Umschalt + Doppelklick entsperren.",
     "nothingToMove": "Keine entsperrte Verbindung an dieser Seite zum Verschieben.",
     "lockLink": "Verbindungsenden sperren",
     "unlockLink": "Verbindungsenden entsperren",
-    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt ein Ende; Umschalt + Doppelklick auf eine Seite sperrt ihre Verbindungen."
+    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt dessen Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf einen Seitenpunkt sperrt diese Seite."
   }
 }

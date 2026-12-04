@@ -76,7 +76,7 @@ import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
 import { useGateJumps } from '../../hooks/useGateJumps';
-import { pickHandles, routeHandles } from './edgeUtils';
+import { pickHandles, routeHandles, sideLocksOf } from './edgeUtils';
 import { flowerDirection } from '../../utils/placement';
 import { setLinkLocked } from '../../utils/linkLocks';
 import { useLinkEndGestures } from './useLinkEndGestures';
@@ -935,8 +935,42 @@ export function MapCanvas() {
   // Hovered system: while set, every connection touching it is highlighted so
   // its links can be traced through overlapping edges. Cleared on mouse-out.
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
-  const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => setHoveredNodeId(node.id), []);
-  const onNodeMouseLeave = useCallback(() => setHoveredNodeId(null), []);
+  // A lit link -- its line and its labels -- is raised above the systems, so
+  // it can come between the pointer and the hovered system. The browser then
+  // says the pointer left the system; unlit, the link drops back under, the
+  // pointer is on the system again, it lights, and so on: a flicker. So the
+  // hover ends only once the pointer is really off the system (its box, a
+  // little padded for the side dots) and off its own links.
+  const hoverWatch = useRef<(() => void) | null>(null);
+  const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => {
+    hoverWatch.current?.();
+    setHoveredNodeId(node.id);
+  }, []);
+  const onNodeMouseLeave = useCallback((e: React.MouseEvent, node: Node) => {
+    const stillOn = (x: number, y: number, under: Element | null) => {
+      const r = document.querySelector(`.react-flow__node[data-id="${CSS.escape(node.id)}"]`)?.getBoundingClientRect();
+      const PAD = 8;
+      if (r && x >= r.left - PAD && x <= r.right + PAD && y >= r.top - PAD && y <= r.bottom + PAD) return true;
+      const id = under?.closest?.('.react-flow__edge')?.getAttribute('data-id');
+      const c = id ? useMapStore.getState().map.connections.find((k) => k.id === id) : undefined;
+      return !!c && (c.sourceId === node.id || c.targetId === node.id);
+    };
+    hoverWatch.current?.();
+    if (!stillOn(e.clientX, e.clientY, e.relatedTarget as Element | null)) { setHoveredNodeId(null); return; }
+    const stop = () => {
+      window.removeEventListener('pointermove', onMove);
+      document.documentElement.removeEventListener('pointerleave', off);
+      hoverWatch.current = null;
+    };
+    const off = () => { stop(); setHoveredNodeId((h) => (h === node.id ? null : h)); };
+    const onMove = (ev: PointerEvent) => {
+      if (!stillOn(ev.clientX, ev.clientY, document.elementFromPoint(ev.clientX, ev.clientY))) off();
+    };
+    window.addEventListener('pointermove', onMove);
+    document.documentElement.addEventListener('pointerleave', off);
+    hoverWatch.current = stop;
+  }, []);
+  useEffect(() => () => hoverWatch.current?.(), []);
 
   // Precomputed at drag-start so each drag frame doesn't re-scan every
   // connection and rebuild a position Map of every system: connections touching
@@ -1068,6 +1102,7 @@ export function MapCanvas() {
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
       const flowerDir = flowerDirection(useMapStore.getState().map);
+      const sideLocks = sideLocksOf(useMapStore.getState().map.systems);
 
       setDragHandles((prev) => {
         let next = prev;
@@ -1075,7 +1110,7 @@ export function MapCanvas() {
           const src = posOf(conn.sourceId);
           const tgt = posOf(conn.targetId);
           if (!src || !tgt) continue;
-          const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
+          const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir, sideLocks);
           const cur = next.get(conn.id);
           if (!cur || cur.sourceHandle !== sourceHandle || cur.targetHandle !== targetHandle) {
             if (next === prev) next = new Map(prev);
@@ -1100,12 +1135,13 @@ export function MapCanvas() {
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
       const flowerDir = flowerDirection(useMapStore.getState().map);
+      const sideLocks = sideLocksOf(useMapStore.getState().map.systems);
 
       for (const conn of dragConns.current) {
         const src = posOf(conn.sourceId);
         const tgt = posOf(conn.targetId);
         if (!src || !tgt) continue;
-        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
+        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir, sideLocks);
         if (conn.sourceHandle !== sourceHandle || conn.targetHandle !== targetHandle) {
           updateConnection(conn.id, { sourceHandle, targetHandle });
         }

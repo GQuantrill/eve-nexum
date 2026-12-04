@@ -2272,6 +2272,9 @@
       "undo": "Annuler",
       "multiSelect": "Sélection multiple de systèmes",
       "rubberBand": "Sélection par rectangle",
+      "moveLinks": "Sur un point de côté d'un système : déplacer ses liens vers un autre côté du système (sélectionnez d'abord un lien pour ne déplacer que lui)",
+      "lockSide": "Sur un point de côté d'un système : verrouiller ou déverrouiller ce côté. Un point rouge est verrouillé : ses liens restent en place lors des déplacements, de l'optimisation, du rangement, du démêlage et du redessin",
+      "lockLink": "Sur un lien : verrouiller ou déverrouiller ce seul lien là où il est",
       "overwriteSigs": "Coller les signatures en mode écrasement (supprimer les disparues)",
       "vivaldiNote": "Vivaldi (et certains autres navigateurs) attribuent Ctrl+Maj+V à leur propre commande, il n'atteint donc jamais Nexum. Activez « Écraser au collage » et utilisez simplement Ctrl+V, ou réattribuez le raccourci dans les paramètres clavier de votre navigateur."
     },
@@ -3449,12 +3452,12 @@
     "suggestions": "Pilotes vus sur vos cartes"
   },
   "linkLocks": {
-    "some": "Lien verrouillé sur ce côté. Maj + double-clic à nouveau pour tous les verrouiller.",
-    "all": "Tous les liens verrouillés sur ce côté. Maj + double-clic à nouveau pour déverrouiller.",
-    "none": "Liens de ce côté déverrouillés.",
+    "sideLocked": "Côté verrouillé : ses liens restent de ce côté. Maj + double-clic à nouveau pour déverrouiller.",
+    "sideUnlocked": "Côté déverrouillé.",
+    "sideIsLocked": "Ce côté est verrouillé. Déverrouillez-le d'abord avec Maj + double-clic.",
     "nothingToMove": "Aucun lien déverrouillé à déplacer de ce côté.",
     "lockLink": "Verrouiller les extrémités du lien",
     "unlockLink": "Déverrouiller les extrémités du lien",
-    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace une extrémité ; Maj + double-clic sur un côté verrouille ses liens."
+    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace ses liens (sélectionnez d'abord un lien pour ne déplacer que lui) ; Maj + double-clic sur un point de côté verrouille ce côté."
   }
 }

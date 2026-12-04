@@ -108,6 +108,9 @@ export interface MapSystem {
   intel?: SystemIntel | null;
   isHome: boolean;
   locked: boolean;
+  /** Side dots locked by the user (Shift + double-click): every link on a
+   *  locked side stays on it through moves and layout tools. */
+  lockedSides?: string[];
   /** Keep: the cleanup actions (Remove orphans / stranded) leave it alone.
    *  Any editor can set it; lighter than locked (it can still be moved). */
   keep?: boolean;

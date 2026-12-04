@@ -4,7 +4,7 @@
 import { useMapStore, getPlacementCell, type UndoCommand } from '../store/mapStore';
 import { PLACEMENT_GAP, type PlacementDirection } from '../hooks/useLocationTracking';
 import { flowerLayout } from './flowerLayout';
-import { routeHandles } from '../components/map/edgeUtils';
+import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
 
 const GRID = 20;
 const ceilToGrid = (n: number) => Math.ceil(n / GRID) * GRID;
@@ -47,10 +47,11 @@ export function redrawMap(direction: PlacementDirection, undoable = true): Redra
   // Those changes go in the same single undo step as the moves.
   // (updateConnection pushes one undo entry per call; take those back off.)
   let rehandled = 0;
+  const sideLocks = sideLocksOf(map.systems);
   for (const c of map.connections) {
     const s = final.get(c.sourceId), t = final.get(c.targetId);
     if (!s || !t) continue;
-    const h = routeHandles(c, s, t, direction);
+    const h = routeHandles(c, s, t, direction, sideLocks);
     if (h.sourceHandle !== c.sourceHandle || h.targetHandle !== c.targetHandle) { updateConnection(c.id, h); rehandled++; }
   }
   if (rehandled) {
