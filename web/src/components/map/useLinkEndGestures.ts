@@ -19,13 +19,15 @@ export interface LinkEndDrag { x1: number; y1: number; x2: number; y2: number }
  *  the dots are small, and a near miss would otherwise drag the system. */
 const NEAR_DOT = 16;
 
-function handleOf(t: EventTarget | null, x?: number, y?: number): { el: HTMLElement; nodeId: string; side: Side } | null {
+/** The side dot pressed: the one under the pointer, else the nearest within
+ *  NEAR_DOT. The search covers every dot on the map, not just the element
+ *  hit -- a hovered system's links are raised above it, so a press on a dot
+ *  where links attach lands on a link, not the dot. */
+function handleOf(t: EventTarget | null, x?: number, y?: number, root?: Element): { el: HTMLElement; nodeId: string; side: Side } | null {
   let el = (t as Element | null)?.closest?.('.react-flow__handle.system-handle') as HTMLElement | null;
-  if (!el && x !== undefined && y !== undefined) {
-    // Near miss: the closest side dot of the system under the pointer.
-    const node = (t as Element | null)?.closest?.('.react-flow__node');
+  if (!el && root && x !== undefined && y !== undefined) {
     let best = NEAR_DOT;
-    node?.querySelectorAll<HTMLElement>('.react-flow__handle.system-handle').forEach((h) => {
+    root.querySelectorAll<HTMLElement>('.react-flow__handle.system-handle').forEach((h) => {
       const r = h.getBoundingClientRect();
       const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
       if (d <= best) { best = d; el = h; }
@@ -75,7 +77,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
 
     const onDown = (e: PointerEvent | MouseEvent) => {
       if (!e.shiftKey || e.button !== 0) return;
-      const h = handleOf(e.target, e.clientX, e.clientY);
+      const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
       if (e.type !== 'pointerdown' || active) return;
@@ -89,7 +91,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
         cleanupDrag?.();
         if (Math.hypot(ev.clientX - start.x1, ev.clientY - start.y1) < 6) return;
         const nodeEl = el.querySelector(`.react-flow__node[data-id="${CSS.escape(start.nodeId)}"]`);
-        const hit = handleOf(document.elementFromPoint(ev.clientX, ev.clientY));
+        const hit = handleOf(document.elementFromPoint(ev.clientX, ev.clientY), ev.clientX, ev.clientY, el);
         const to = hit && hit.nodeId === start.nodeId ? hit.side : nodeEl ? sideNear(nodeEl, ev.clientX, ev.clientY) : null;
         if (to && to !== start.side && !moveLinkEnd(start.nodeId, start.side, to)) {
           toast.info(t('linkLocks.nothingToMove'));
@@ -109,12 +111,12 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     };
 
     const onClick = (e: MouseEvent) => {
-      if (e.shiftKey && handleOf(e.target, e.clientX, e.clientY)) swallow(e);
+      if (e.shiftKey && handleOf(e.target, e.clientX, e.clientY, el)) swallow(e);
     };
 
     const onDblClick = (e: MouseEvent) => {
       if (!e.shiftKey) return;
-      const h = handleOf(e.target, e.clientX, e.clientY);
+      const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
       const state = cycleSideLock(h.nodeId, h.side);
