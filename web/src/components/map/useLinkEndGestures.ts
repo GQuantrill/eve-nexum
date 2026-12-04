@@ -15,8 +15,22 @@ const SIDE_SET = new Set<string>(['top', 'right', 'bottom', 'left']);
 
 export interface LinkEndDrag { x1: number; y1: number; x2: number; y2: number }
 
-function handleOf(t: EventTarget | null): { el: HTMLElement; nodeId: string; side: Side } | null {
-  const el = (t as Element | null)?.closest?.('.react-flow__handle.system-handle') as HTMLElement | null;
+/** How far (screen px) from a side dot a Shift press still counts as on it --
+ *  the dots are small, and a near miss would otherwise drag the system. */
+const NEAR_DOT = 16;
+
+function handleOf(t: EventTarget | null, x?: number, y?: number): { el: HTMLElement; nodeId: string; side: Side } | null {
+  let el = (t as Element | null)?.closest?.('.react-flow__handle.system-handle') as HTMLElement | null;
+  if (!el && x !== undefined && y !== undefined) {
+    // Near miss: the closest side dot of the system under the pointer.
+    const node = (t as Element | null)?.closest?.('.react-flow__node');
+    let best = NEAR_DOT;
+    node?.querySelectorAll<HTMLElement>('.react-flow__handle.system-handle').forEach((h) => {
+      const r = h.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d <= best) { best = d; el = h; }
+    });
+  }
   const nodeId = el?.dataset.nodeid;
   const side = el?.dataset.handleid;
   if (!el || !nodeId || !side || !SIDE_SET.has(side)) return null;
@@ -61,7 +75,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
 
     const onDown = (e: PointerEvent | MouseEvent) => {
       if (!e.shiftKey || e.button !== 0) return;
-      const h = handleOf(e.target);
+      const h = handleOf(e.target, e.clientX, e.clientY);
       if (!h) return;
       swallow(e);
       if (e.type !== 'pointerdown' || active) return;
@@ -95,12 +109,12 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     };
 
     const onClick = (e: MouseEvent) => {
-      if (e.shiftKey && handleOf(e.target)) swallow(e);
+      if (e.shiftKey && handleOf(e.target, e.clientX, e.clientY)) swallow(e);
     };
 
     const onDblClick = (e: MouseEvent) => {
       if (!e.shiftKey) return;
-      const h = handleOf(e.target);
+      const h = handleOf(e.target, e.clientX, e.clientY);
       if (!h) return;
       swallow(e);
       const state = cycleSideLock(h.nodeId, h.side);
