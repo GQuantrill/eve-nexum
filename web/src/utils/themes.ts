@@ -132,3 +132,19 @@ export function luminance(hex: string): number {
 
 /** nexum's text is light, so a theme's background has to stay dark. */
 export const MAX_BG_LUMINANCE = 0.03;
+
+/** A theme as EVE copies one: its four colours, comma-separated, in the same
+ *  order as the seeds -- e.g. "#FFE500,#FFFC00,#00000A,#804719". */
+export function formatEveTheme(seeds: ThemeSeeds): string {
+  return SEED_KEYS.map((k) => seeds[k].toUpperCase()).join(',');
+}
+
+/** Read colours pasted from EVE (or shared from nexum): four hex colours,
+ *  '#' optional, split by commas and/or spaces. Null if it isn't that. */
+export function parseEveTheme(text: string): ThemeSeeds | null {
+  const parts = text.trim().split(/[\s,;]+/).filter(Boolean);
+  if (parts.length !== SEED_KEYS.length) return null;
+  const hex = parts.map((p) => (p.startsWith('#') ? p : `#${p}`).toLowerCase());
+  if (!hex.every((h) => HEX.test(h))) return null;
+  return Object.fromEntries(SEED_KEYS.map((k, i) => [k, hex[i]])) as unknown as ThemeSeeds;
+}

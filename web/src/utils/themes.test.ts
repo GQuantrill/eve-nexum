@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES } from './themes';
+import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES, parseEveTheme, formatEveTheme } from './themes';
 
 const seeds = { primary: '#112233', highlight: '#445566', bg: '#000000', accent: '#ff8800' };
 
@@ -31,5 +31,28 @@ describe('custom themes', () => {
   it('only lets a dark background through', () => {
     expect(luminance('#0a0e1a')).toBeLessThan(MAX_BG_LUMINANCE);
     expect(luminance('#808080')).toBeGreaterThan(MAX_BG_LUMINANCE);
+  });
+});
+
+describe('EVE theme colours', () => {
+  it('reads a theme copied in EVE, in seed order', () => {
+    expect(parseEveTheme('#FFE500,#FFFC00,#00000A,#804719')).toEqual(
+      { primary: '#ffe500', highlight: '#fffc00', bg: '#00000a', accent: '#804719' });
+    // Spaces, no '#', a stray newline.
+    expect(parseEveTheme(' ffe500, FFFC00 #00000A\n804719 ')).toEqual(
+      { primary: '#ffe500', highlight: '#fffc00', bg: '#00000a', accent: '#804719' });
+  });
+
+  it('turns down anything else', () => {
+    expect(parseEveTheme('')).toBeNull();
+    expect(parseEveTheme('#FFE500,#FFFC00,#00000A')).toBeNull();
+    expect(parseEveTheme('#FFE500,#FFFC00,#00000A,#804719,#000000')).toBeNull();
+    expect(parseEveTheme('#FFE500,#FFFC00,#00000A,#80471')).toBeNull();
+    expect(parseEveTheme('red,green,blue,black')).toBeNull();
+  });
+
+  it('copies out the same way it reads in', () => {
+    expect(formatEveTheme(seeds)).toBe('#112233,#445566,#000000,#FF8800');
+    expect(parseEveTheme(formatEveTheme(seeds))).toEqual(seeds);
   });
 });

@@ -2989,7 +2989,7 @@ select.sig-toolbar-btn option {
   text-align: left;
   cursor: pointer;
 }
-.theme-picker__create { margin-top: 8px; align-self: flex-start; }
+.theme-picker__create { margin-top: 8px; align-self: flex-start; display: flex; flex-wrap: wrap; gap: 6px; }
 .theme-editor {
   margin-top: 8px;
   padding: 8px 10px;
@@ -2997,4 +2997,7 @@ select.sig-toolbar-btn option {
   border-radius: 6px;
   background: var(--surface-well);
 }
+.theme-editor__eve { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.theme-editor__eve input { flex: 1; min-width: 0; font-family: monospace; }
+.theme-editor__eve input[aria-invalid="true"] { border-color: var(--danger); }
 .theme-editor__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
