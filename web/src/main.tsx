@@ -28,6 +28,7 @@ import { startUpdateCheck } from './utils/updateCheck'
 import { reloadForStaleBuild } from './utils/staleChunk'
 import { clearXTab } from './hooks/crossTabPoll'
 import { isDesktop } from './desktop/bridge'
+import { startOutsideLinks } from './desktop/links'
 
 // Back from an EVE login (sign-in, added character, changed access): what the
 // character allows may have changed, so drop every shared poll value before
@@ -46,6 +47,7 @@ window.addEventListener('vite:preloadError', (e) => {
 // The desktop app on Linux: its webview needs its own scrollbar rule
 // (index.css).
 if (isDesktop() && /Linux/.test(navigator.userAgent)) document.documentElement.dataset.desktopOs = 'linux'
+startOutsideLinks()
 
 // Wait for the detected language's strings before the first paint. Only
 // English ships with the app, so rendering immediately would show a frame of
