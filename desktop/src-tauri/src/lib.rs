@@ -190,7 +190,25 @@ pub(crate) fn open_outside(app: &AppHandle, url: &url::Url) {
 /// Windows asks the shell directly. The opener plugin starts a hidden
 /// PowerShell to do it there, which antivirus or policy can quietly stop:
 /// every link in the app then did nothing.
+///
+/// Linux runs xdg-open itself, without the AppImage's own library and GTK
+/// paths: inherited, they make the browser it starts load the app's bundled
+/// libraries and fail, and again every link did nothing.
 pub(crate) fn os_open(app: &AppHandle, target: &str) {
+    #[cfg(target_os = "linux")]
+    {
+        let target = target.to_owned();
+        let app = app.clone();
+        // xdg-open can wait for the browser: not on the window's thread.
+        std::thread::spawn(move || {
+            if !linux_open(&target) {
+                eprintln!("[nexum] xdg-open and gio could not open {target}; trying the opener");
+                if let Err(e) = app.opener().open_url(&target, None::<&str>) {
+                    eprintln!("[nexum] could not open {target}: {e}");
+                }
+            }
+        });
+    }
     #[cfg(windows)]
     {
         let target = target.to_owned();
@@ -206,9 +224,50 @@ pub(crate) fn os_open(app: &AppHandle, target: &str) {
             }
         });
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     if let Err(e) = app.opener().open_url(target, None::<&str>) {
         eprintln!("[nexum] could not open {target}: {e}");
+    }
+}
+
+/// xdg-open, then gio, with the host's environment. True once one succeeds.
+#[cfg(target_os = "linux")]
+fn linux_open(target: &str) -> bool {
+    use std::process::{Command, Stdio};
+    for (prog, args) in [("xdg-open", &[][..]), ("gio", &["open"][..])] {
+        let mut cmd = Command::new(prog);
+        cmd.args(args).arg(target).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        host_env(&mut cmd);
+        if matches!(cmd.status(), Ok(s) if s.success()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// Inside an AppImage ($APPDIR set), drop every path entry that points into
+/// the image (PATH, LD_LIBRARY_PATH, XDG_DATA_DIRS, GTK/GIO/GStreamer module
+/// paths...), and the variable altogether when nothing else is left, so what
+/// we start runs as if launched from the desktop. Outside one, no change.
+#[cfg(target_os = "linux")]
+fn host_env(cmd: &mut std::process::Command) {
+    let Some(appdir) = std::env::var_os("APPDIR").filter(|d| d.len() > 1) else { return };
+    let appdir = appdir.to_string_lossy().trim_end_matches('/').to_owned();
+    let inside = |p: &str| p == appdir || p.starts_with(&format!("{appdir}/"));
+    for (key, value) in std::env::vars_os() {
+        let Some(v) = value.to_str() else { continue };
+        if !v.contains(&appdir) {
+            continue;
+        }
+        let kept: Vec<&str> = v.split(':').filter(|p| !p.is_empty() && !inside(p)).collect();
+        if kept.is_empty() {
+            cmd.env_remove(&key);
+        } else {
+            cmd.env(&key, kept.join(":"));
+        }
+    }
+    for key in ["APPDIR", "APPIMAGE", "ARGV0", "OWD"] {
+        cmd.env_remove(key);
     }
 }
 
