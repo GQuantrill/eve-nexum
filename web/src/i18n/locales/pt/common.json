@@ -3455,6 +3455,6 @@
     "nothingToMove": "Não há ligação desbloqueada nesse lado para mover.",
     "lockLink": "Bloquear pontas da ligação",
     "unlockLink": "Desbloquear pontas da ligação",
-    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move uma ponta; Shift + duplo clique num lado bloqueia as suas ligações."
+    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move as suas ligações (selecione antes uma ligação para mover só essa); Shift + duplo clique num lado bloqueia as suas ligações."
   }
 }

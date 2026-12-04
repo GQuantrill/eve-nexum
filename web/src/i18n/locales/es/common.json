@@ -3455,6 +3455,6 @@
     "nothingToMove": "No hay ningún enlace desbloqueado en ese lado para mover.",
     "lockLink": "Bloquear extremos del enlace",
     "unlockLink": "Desbloquear extremos del enlace",
-    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve un extremo; Mayús + doble clic en un lado bloquea sus enlaces."
+    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve sus enlaces (selecciona antes un enlace para mover solo ese); Mayús + doble clic en un lado bloquea sus enlaces."
   }
 }

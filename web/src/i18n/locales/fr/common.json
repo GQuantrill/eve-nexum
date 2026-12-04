@@ -3455,6 +3455,6 @@
     "nothingToMove": "Aucun lien déverrouillé à déplacer de ce côté.",
     "lockLink": "Verrouiller les extrémités du lien",
     "unlockLink": "Déverrouiller les extrémités du lien",
-    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace une extrémité ; Maj + double-clic sur un côté verrouille ses liens."
+    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace ses liens (sélectionnez d'abord un lien pour ne déplacer que lui) ; Maj + double-clic sur un côté verrouille ses liens."
   }
 }

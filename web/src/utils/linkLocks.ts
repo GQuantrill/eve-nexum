@@ -7,7 +7,7 @@
 //   1st: the link last created or moved (orange dot: some locked),
 //   again: every link on that side (red dot: all locked),
 //   again: unlocks them all (normal dot).
-import { useMapStore } from '../store/mapStore';
+import { useMapStore, type UndoCommand } from '../store/mapStore';
 import type { MapConnection } from '../types';
 import type { Side } from '../components/map/edgeUtils';
 import { lastEditedLink, noteLinkEdited } from './lastEditedLink';
@@ -73,25 +73,28 @@ export function cycleSideLock(systemId: string, side: Side): SideLock | null {
   return lockAll ? 'all' : 'none';
 }
 
-/** Shift + drag: move one link end from `from` to `to` on the same system.
- *  Which link, when several share the side: a selected one, else the one
- *  whose other system lies furthest towards the new side. Locked ends stay. */
-export function moveLinkEnd(systemId: string, from: Side, to: Side): boolean {
-  if (from === to) return false;
+/** Shift + drag: move the link ends on `from` to `to` on the same system --
+ *  all the unlocked ones, or just the selected link if it's one of them.
+ *  Locked ends stay. One undo step puts them all back. Returns how many
+ *  moved. */
+export function moveLinkEnd(systemId: string, from: Side, to: Side): number {
+  if (from === to) return 0;
   const { map, updateConnection, selectedConnectionId } = useMapStore.getState();
   const ends = endsAt(map.connections, systemId, from).filter((e) => !isLocked(e));
-  if (!ends.length) return false;
-  const pos = new Map(map.systems.map((s) => [s.id, s.position]));
-  const toward = (e: End) => {
-    const other = pos.get(e.end === 'source' ? e.conn.targetId : e.conn.sourceId);
-    if (!other) return -Infinity;
-    return to === 'right' ? other.x : to === 'left' ? -other.x : to === 'bottom' ? other.y : -other.y;
-  };
-  const pick = ends.find((e) => e.conn.id === selectedConnectionId)
-    ?? ends.reduce((a, b) => (toward(b) > toward(a) ? b : a));
-  updateConnection(pick.conn.id, pick.end === 'source' ? { sourceHandle: to } : { targetHandle: to });
-  noteLinkEdited(pick.conn.id);
-  return true;
+  if (!ends.length) return 0;
+  const selected = ends.filter((e) => e.conn.id === selectedConnectionId);
+  const moving = selected.length ? selected : ends;
+  for (const e of moving) {
+    updateConnection(e.conn.id, e.end === 'source' ? { sourceHandle: to } : { targetHandle: to });
+  }
+  // updateConnection pushes one undo entry each: fold them into one.
+  if (moving.length > 1) {
+    const stack = useMapStore.getState().undoStack;
+    const cmd: UndoCommand = { type: 'batch', commands: stack.slice(-moving.length) };
+    useMapStore.setState({ undoStack: [...stack.slice(0, -moving.length), cmd] });
+  }
+  noteLinkEdited(moving[moving.length - 1].conn.id);
+  return moving.length;
 }
 
 /** Right-click on a link: lock or unlock both its ends. */

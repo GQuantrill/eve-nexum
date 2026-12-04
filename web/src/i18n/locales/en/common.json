@@ -3455,6 +3455,6 @@
     "nothingToMove": "No unlocked link on that side to move.",
     "lockLink": "Lock link ends",
     "unlockLink": "Unlock link ends",
-    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move a link end; Shift + double-click a side to lock its links."
+    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side to lock its links."
   }
 }

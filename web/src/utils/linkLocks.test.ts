@@ -47,9 +47,25 @@ describe('flower link sides', () => {
 
 describe('moving and locking link ends', () => {
   it('Shift + drag moves one link end to another side of the system', () => {
-    expect(moveLinkEnd('home', 'top', 'right')).toBe(true);
+    expect(moveLinkEnd('home', 'top', 'right')).toBe(1);
     expect(conns().find((c) => c.id === 'ca')!.sourceHandle).toBe('right');
-    expect(moveLinkEnd('home', 'top', 'right')).toBe(false); // nothing left on top
+    expect(moveLinkEnd('home', 'top', 'right')).toBe(0); // nothing left on top
+  });
+
+  it('moves every unlocked link on the side, in one undo step', async () => {
+    const before = useMapStore.getState().undoStack.length;
+    expect(moveLinkEnd('home', 'top', 'right')).toBe(1);
+    expect(moveLinkEnd('home', 'right', 'bottom')).toBe(2); // ca and cb
+    expect(conns().filter((c) => c.sourceHandle === 'bottom').map((c) => c.id).sort()).toEqual(['ca', 'cb', 'cc']);
+    expect(useMapStore.getState().undoStack.length).toBe(before + 2);
+  });
+
+  it('moves only the selected link when one on the side is selected', () => {
+    moveLinkEnd('home', 'top', 'right');
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    expect(moveLinkEnd('home', 'right', 'bottom')).toBe(1);
+    expect(conns().find((c) => c.id === 'cb')!.sourceHandle).toBe('bottom');
+    expect(conns().find((c) => c.id === 'ca')!.sourceHandle).toBe('right');
   });
 
   it('locks the last edited link, then all of them, then unlocks', () => {
@@ -77,6 +93,6 @@ describe('moving and locking link ends', () => {
 
   it('a locked end is not moved', () => {
     cycleSideLock('home', 'top'); // the only link there: all locked
-    expect(moveLinkEnd('home', 'top', 'right')).toBe(false);
+    expect(moveLinkEnd('home', 'top', 'right')).toBe(0);
   });
 });
