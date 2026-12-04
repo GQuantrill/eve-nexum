@@ -2272,6 +2272,9 @@
       "undo": "Rückgängig",
       "multiSelect": "Mehrfachauswahl von Systemen",
       "rubberBand": "Systeme per Auswahlrahmen markieren",
+      "moveLinks": "Auf einem Seitenpunkt eines Systems: dessen Verbindungen auf eine andere Seite des Systems verschieben (vorher eine Verbindung auswählen, um nur diese zu verschieben)",
+      "lockSide": "Auf einem Seitenpunkt eines Systems: diese Seite sperren oder entsperren. Ein roter Punkt ist gesperrt: seine Verbindungen bleiben beim Verschieben, Optimieren, Aufräumen, Entwirren und Neuzeichnen, wo sie sind",
+      "lockLink": "Auf einer Verbindung: genau diese Verbindung an ihrem Platz sperren oder entsperren",
       "overwriteSigs": "Signaturen im Überschreibmodus einfügen (verschwundene entfernen)",
       "vivaldiNote": "Vivaldi (und einige andere Browser) belegen Strg+Umschalt+V mit einem eigenen Befehl, sodass es Nexum nie erreicht. Aktiviere 'Beim Einfügen überschreiben' und nutze einfach Strg+V, oder ändere das Kürzel in den Tastatureinstellungen deines Browsers."
     },

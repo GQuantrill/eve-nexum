@@ -2272,6 +2272,9 @@
       "undo": "Ongedaan maken",
       "multiSelect": "Meerdere systemen selecteren",
       "rubberBand": "Systemen met een sleepkader selecteren",
+      "moveLinks": "Op een zijpunt van een systeem: de verbindingen naar een andere kant van het systeem verplaatsen (selecteer eerst een verbinding om alleen die te verplaatsen)",
+      "lockSide": "Op een zijpunt van een systeem: die kant vergrendelen of ontgrendelen. Een rode punt is vergrendeld: de verbindingen blijven staan bij verplaatsen, Optimaliseren, Opruimen, Ontwarren en Opnieuw tekenen",
+      "lockLink": "Op een verbinding: alleen die verbinding op haar plek vergrendelen of ontgrendelen",
       "overwriteSigs": "Signaturen plakken in overschrijfmodus (verdwenen sigs verwijderen)",
       "vivaldiNote": "Vivaldi (en sommige andere browsers) koppelt Ctrl+Shift+V aan een eigen opdracht, dus die bereikt Nexum nooit. Zet 'Overschrijven bij plakken' aan en gebruik gewoon Ctrl+V, of wijs de sneltoets in de toetsenbordinstellingen van je browser opnieuw toe."
     },

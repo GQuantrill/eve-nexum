@@ -2272,6 +2272,9 @@
       "undo": "Undo",
       "multiSelect": "Multi-select systems",
       "rubberBand": "Rubber-band select systems",
+      "moveLinks": "On a system's side dot: move its links to another side of the system (select a link first to move only that one)",
+      "lockSide": "On a system's side dot: lock or unlock that side. A red dot is locked: its links stay put through moves, Optimize, Tidy, Untangle and Redraw",
+      "lockLink": "On a link: lock or unlock that one link where it is",
       "overwriteSigs": "Paste signatures in overwrite mode (remove despawned)",
       "vivaldiNote": "Vivaldi (and some other browsers) bind Ctrl+Shift+V to their own command, so it never reaches Nexum. Turn on 'Overwrite on paste' and use plain Ctrl+V instead, or rebind the shortcut in your browser's keyboard settings."
     },
