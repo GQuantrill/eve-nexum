@@ -111,6 +111,9 @@ export function useMapBgImage(): BgImageState {
   return useSyncExternalStore(subscribe, () => state, () => state);
 }
 
+/** The picture's fit and dim now, outside React (appearance codes). */
+export function readBgFitDim(): { fit: BgFit; dim: number } { return { fit: state.fit, dim: state.dim }; }
+
 export function setBgFit(fit: BgFit): void { writeLocal(FIT_KEY, fit); set({ fit }); }
 export function setBgDim(dim: number): void {
   const d = Math.max(0, Math.min(90, Math.round(dim)));

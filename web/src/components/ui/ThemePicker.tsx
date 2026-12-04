@@ -1,19 +1,15 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUserSetting, readUserSetting } from '../../hooks/useUserSetting';
-import { toast } from '../../utils/toastStore';
 import {
   THEMES, THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT,
   THEME_INTENSITY_MIN, THEME_INTENSITY_MAX, normaliseIntensity, MAX_CUSTOM_THEMES, MAX_THEME_NAME, MAX_BG_LUMINANCE,
   SEED_KEYS, type ThemeSeeds, type CustomTheme,
   parseCustomThemes, normaliseTheme, customThemeValue, newCustomThemeId, seedsOf, applySeeds, applyTheme, luminance,
-  formatEveTheme, parseEveTheme,
 } from '../../utils/themes';
 
 // Settings > Appearance: the presets, the pilot's own themes, and the editor
-// that makes them (four colours, previewed live on the whole app). The four
-// colours are EVE's own, in its order, so a theme copied in EVE pastes
-// straight in, and one made here copies back out the same way.
+// that makes them (four colours, previewed live on the whole app).
 
 function Swatches({ seeds }: { seeds: ThemeSeeds }) {
   return (
@@ -23,7 +19,7 @@ function Swatches({ seeds }: { seeds: ThemeSeeds }) {
   );
 }
 
-interface Draft { id: string | null; name: string; seeds: ThemeSeeds; importing?: boolean }
+interface Draft { id: string | null; name: string; seeds: ThemeSeeds }
 
 export function ThemePicker() {
   const { t } = useTranslation();
@@ -34,8 +30,6 @@ export function ThemePicker() {
   const customs = parseCustomThemes(stored);
   const chosen = normaliseTheme(theme, customs);
   const [draft, setDraft] = useState<Draft | null>(null);
-  // The EVE colours field while it's being typed in; null shows the draft's.
-  const [eveText, setEveText] = useState<string | null>(null);
 
   // Preview the draft on the whole app while it's open; put the saved theme
   // back when it closes (saved or not).
@@ -51,7 +45,6 @@ export function ThemePicker() {
   ), []);
   const close = () => {
     setDraft(null);
-    setEveText(null);
     applyTheme(theme, customs, intensity);
   };
 
@@ -66,7 +59,6 @@ export function ThemePicker() {
     setStored(next);
     setTheme(customThemeValue(id));
     setDraft(null);
-    setEveText(null);
     applyTheme(customThemeValue(id), next, intensity);
   };
   const remove = (c: CustomTheme) => {
@@ -74,21 +66,6 @@ export function ThemePicker() {
     setStored(next);
     if (chosen === customThemeValue(c.id)) setTheme(THEME_DEFAULT);
   };
-  const onEveText = (text: string) => {
-    if (!draft) return;
-    setEveText(text);
-    const seeds = parseEveTheme(text);
-    if (seeds) setDraft({ ...draft, seeds });
-  };
-  const copyEve = () => {
-    if (!draft) return;
-    const text = formatEveTheme(draft.seeds);
-    void navigator.clipboard?.writeText(text).then(
-      () => toast.info(t('mapSidebar.themeEditor.copied')),
-      () => toast.error(t('mapSidebar.themeEditor.copyFailed')),
-    );
-  };
-  const eveBad = eveText !== null && eveText.trim() !== '' && !parseEveTheme(eveText);
   const nameOf = (c: CustomTheme) => c.name || t('mapSidebar.themeEditor.untitled');
 
   return (
@@ -147,23 +124,10 @@ export function ThemePicker() {
               <label className="map-sidebar__label" htmlFor={`theme-seed-${k}`}>{t(`mapSidebar.themeEditor.seeds.${k}`)}</label>
               <label className="map-sidebar__swatch" style={{ background: draft.seeds[k] }}>
                 <input id={`theme-seed-${k}`} type="color" value={draft.seeds[k]}
-                  onChange={(e) => { setEveText(null); setDraft({ ...draft, seeds: { ...draft.seeds, [k]: e.target.value } }); }} />
+                  onChange={(e) => setDraft({ ...draft, seeds: { ...draft.seeds, [k]: e.target.value } })} />
               </label>
             </div>
           ))}
-          <div className="map-sidebar__row">
-            <label className="map-sidebar__label" htmlFor="theme-eve">{t('mapSidebar.themeEditor.eve')}</label>
-            <div className="theme-editor__eve">
-              <input id="theme-eve" className="map-sidebar__select" type="text" spellCheck={false}
-                autoFocus={draft.importing} aria-invalid={eveBad}
-                value={eveText ?? (draft.importing ? '' : formatEveTheme(draft.seeds))}
-                placeholder="#FFE500,#FFFC00,#00000A,#804719"
-                onChange={(e) => onEveText(e.target.value)}
-                onFocus={(e) => e.target.select()} />
-              <button type="button" className="map-sidebar__zoom-value" onClick={copyEve}>{t('mapSidebar.themeEditor.copy')}</button>
-            </div>
-          </div>
-          <p className="map-sidebar__help">{t(eveBad ? 'mapSidebar.themeEditor.eveBad' : 'mapSidebar.themeEditor.eveHint')}</p>
           <p className="map-sidebar__help">{t(tooLight ? 'mapSidebar.themeEditor.tooLight' : 'mapSidebar.themeEditor.hint')}</p>
           <div className="theme-editor__actions">
             <button type="button" className="btn btn--ghost" onClick={close}>{t('mapSidebar.themeEditor.cancel')}</button>
@@ -171,16 +135,10 @@ export function ThemePicker() {
           </div>
         </div>
       ) : customs.length < MAX_CUSTOM_THEMES ? (
-        <div className="theme-picker__create">
-          <button type="button" className="btn btn--ghost"
-            onClick={() => setDraft({ id: null, name: '', seeds: seedsOf(theme, customs) })}>
-            {t('mapSidebar.themeEditor.create')}
-          </button>
-          <button type="button" className="btn btn--ghost"
-            onClick={() => setDraft({ id: null, name: '', seeds: seedsOf(theme, customs), importing: true })}>
-            {t('mapSidebar.themeEditor.import')}
-          </button>
-        </div>
+        <button type="button" className="btn btn--ghost theme-picker__create"
+          onClick={() => setDraft({ id: null, name: '', seeds: seedsOf(theme, customs) })}>
+          {t('mapSidebar.themeEditor.create')}
+        </button>
       ) : (
         <p className="map-sidebar__help">{t('mapSidebar.themeEditor.limit', { max: MAX_CUSTOM_THEMES })}</p>
       )}
