@@ -2275,6 +2275,7 @@
       "moveLinks": "En un punto lateral de un sistema: mover sus enlaces a otro lado del sistema (selecciona antes un enlace para mover solo ese)",
       "moveOneLink": "En un punto lateral de un sistema, con un enlace seleccionado (trazos en movimiento): mover allí solo el extremo de ese enlace",
       "lockSide": "En un punto lateral de un sistema: bloquear o desbloquear ese lado. Un punto rojo está bloqueado: sus enlaces se quedan al mover, optimizar, ordenar, desenredar y redibujar",
+      "lockEnd": "En el punto lateral que usa una conexión seleccionada (guiones en movimiento): bloquear o desbloquear solo el extremo de esa conexión. Un punto naranja retiene algunas de sus conexiones, uno rojo todas",
       "lockLink": "En un enlace: bloquear o desbloquear solo ese enlace donde está",
       "overwriteSigs": "Pegar firmas en modo sobrescritura (eliminar las desaparecidas)",
       "vivaldiNote": "Vivaldi (y algunos otros navegadores) asignan Ctrl+Mayús+V a su propio comando, por lo que nunca llega a Nexum. Activa 'Sobrescribir al pegar' y usa simplemente Ctrl+V, o reasigna el atajo en los ajustes de teclado de tu navegador."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "Ese extremo del enlace está bloqueado (el enlace, o el lado en el que está).",
     "lockLink": "Bloquear extremos del enlace",
     "unlockLink": "Desbloquear extremos del enlace",
-    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve sus enlaces (selecciona antes un enlace para mover solo ese); Mayús + doble clic en un punto lateral bloquea ese lado."
+    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve sus enlaces (selecciona antes un enlace para mover solo ese); Mayús + doble clic en un punto lateral bloquea ese lado.",
+    "endLocked": "Extremo de conexión bloqueado aquí (punto naranja): esta conexión se queda en este lado. Shift + doble clic de nuevo para desbloquear.",
+    "endUnlocked": "Extremo de conexión desbloqueado."
   }
 }

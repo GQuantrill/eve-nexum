@@ -2275,6 +2275,7 @@
       "moveLinks": "Auf einem Seitenpunkt eines Systems: dessen Verbindungen auf eine andere Seite des Systems verschieben (vorher eine Verbindung auswählen, um nur diese zu verschieben)",
       "moveOneLink": "Auf dem Seitenpunkt eines Systems, mit ausgewählter Verbindung (laufende Striche): nur das Ende dieser Verbindung dorthin verschieben",
       "lockSide": "Auf einem Seitenpunkt eines Systems: diese Seite sperren oder entsperren. Ein roter Punkt ist gesperrt: seine Verbindungen bleiben beim Verschieben, Optimieren, Aufräumen, Entwirren und Neuzeichnen, wo sie sind",
+      "lockEnd": "Auf dem Seitenpunkt einer ausgewählten Verbindung (laufende Striche): nur das Ende dieser Verbindung sperren oder entsperren. Ein oranger Punkt hält einige seiner Verbindungen, ein roter alle",
       "lockLink": "Auf einer Verbindung: genau diese Verbindung an ihrem Platz sperren oder entsperren",
       "overwriteSigs": "Signaturen im Überschreibmodus einfügen (verschwundene entfernen)",
       "vivaldiNote": "Vivaldi (und einige andere Browser) belegen Strg+Umschalt+V mit einem eigenen Befehl, sodass es Nexum nie erreicht. Aktiviere 'Beim Einfügen überschreiben' und nutze einfach Strg+V, oder ändere das Kürzel in den Tastatureinstellungen deines Browsers."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "Dieses Verbindungsende ist gesperrt (die Verbindung oder ihre Seite).",
     "lockLink": "Verbindungsenden sperren",
     "unlockLink": "Verbindungsenden entsperren",
-    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt dessen Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf einen Seitenpunkt sperrt diese Seite."
+    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt dessen Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf einen Seitenpunkt sperrt diese Seite.",
+    "endLocked": "Verbindungsende hier gesperrt (oranger Punkt): Diese Verbindung bleibt auf dieser Seite. Erneut Shift + Doppelklick entsperrt es.",
+    "endUnlocked": "Verbindungsende entsperrt."
   }
 }

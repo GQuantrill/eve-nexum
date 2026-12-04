@@ -2275,6 +2275,7 @@
       "moveLinks": "Sur un point de côté d'un système : déplacer ses liens vers un autre côté du système (sélectionnez d'abord un lien pour ne déplacer que lui)",
       "moveOneLink": "Sur un point de côté d'un système, avec un lien sélectionné (pointillés animés) : y déplacer l'extrémité de ce seul lien",
       "lockSide": "Sur un point de côté d'un système : verrouiller ou déverrouiller ce côté. Un point rouge est verrouillé : ses liens restent en place lors des déplacements, de l'optimisation, du rangement, du démêlage et du redessin",
+      "lockEnd": "Sur le point de côté utilisé par une liaison sélectionnée (tirets en mouvement) : verrouiller ou déverrouiller uniquement l'extrémité de cette liaison. Un point orange retient certaines de ses liaisons, un rouge toutes",
       "lockLink": "Sur un lien : verrouiller ou déverrouiller ce seul lien là où il est",
       "overwriteSigs": "Coller les signatures en mode écrasement (supprimer les disparues)",
       "vivaldiNote": "Vivaldi (et certains autres navigateurs) attribuent Ctrl+Maj+V à leur propre commande, il n'atteint donc jamais Nexum. Activez « Écraser au collage » et utilisez simplement Ctrl+V, ou réattribuez le raccourci dans les paramètres clavier de votre navigateur."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "Cette extrémité du lien est verrouillée (le lien, ou le côté où il se trouve).",
     "lockLink": "Verrouiller les extrémités du lien",
     "unlockLink": "Déverrouiller les extrémités du lien",
-    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace ses liens (sélectionnez d'abord un lien pour ne déplacer que lui) ; Maj + double-clic sur un point de côté verrouille ce côté."
+    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace ses liens (sélectionnez d'abord un lien pour ne déplacer que lui) ; Maj + double-clic sur un point de côté verrouille ce côté.",
+    "endLocked": "Extrémité de liaison verrouillée ici (point orange) : cette liaison reste de ce côté. Shift + double-clic à nouveau pour déverrouiller.",
+    "endUnlocked": "Extrémité de liaison déverrouillée."
   }
 }

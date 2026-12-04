@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { toggleSideLock, moveLinkEnd, moveSelectedLinkTo, setLinkLocked } from './linkLocks';
+import { toggleSideLock, toggleSelectedEndLock, lockedEndSides, moveLinkEnd, moveSelectedLinkTo, setLinkLocked } from './linkLocks';
 import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
 import type { MapConnection } from '../types';
 
@@ -122,5 +122,32 @@ describe('Shift + click a dot with a link selected', () => {
     setLinkLocked('cb', true);
     expect(moveSelectedLinkTo('home', 'left')).toBe('locked');
     expect(conns().find((c) => c.id === 'cb')!.sourceHandle).toBe('right');
+  });
+
+  it('locks just the selected link end on the side clicked', () => {
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    // Not where the selected link ends: the gesture locks the side instead.
+    expect(toggleSelectedEndLock('home', 'top')).toBeNull();
+    expect(toggleSelectedEndLock('a', 'left')).toBeNull();
+    expect(toggleSelectedEndLock('home', 'right')).toBe(true);
+    const cb = conns().find((c) => c.id === 'cb')!;
+    expect(cb.sourceHandleLocked).toBe(true);
+    expect(cb.targetHandleLocked).toBeFalsy();
+    expect(lockedEndSides(conns(), 'home')).toBe('right');
+    expect(lockedEndSides(conns(), 'b')).toBe('');
+    // Held: Shift + click can't move it, nor Shift + drag; the others still move.
+    expect(moveSelectedLinkTo('home', 'left')).toBe('locked');
+    useMapStore.setState({ selectedConnectionId: null });
+    expect(moveLinkEnd('home', 'right', 'left')).toBe(0);
+    expect(moveLinkEnd('home', 'top', 'left')).toBe(1);
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    expect(toggleSelectedEndLock('home', 'right')).toBe(false);
+    expect(lockedEndSides(conns(), 'home')).toBe('');
+  });
+
+  it('shows both ends of a link locked from its menu', () => {
+    setLinkLocked('cc', true);
+    expect(lockedEndSides(conns(), 'home')).toBe('bottom');
+    expect(lockedEndSides(conns(), 'c')).toBe('left');
   });
 });

@@ -13,6 +13,7 @@ import type { NodeProps } from '@xyflow/react';
 import type { MapSystem } from '../../types';
 import { CLASS_COLORS, CLASS_LABELS, EFFECT_ICONS, EFFECT_LABELS, EFFECT_MODIFIERS } from '../../data/wormholes';
 import { useMapStore } from '../../store/mapStore';
+import { lockedEndSides } from '../../utils/linkLocks';
 import { useIntelPulse } from '../../desktop/intel';
 import { usePresenceStore } from '../../store/presenceStore';
 import { useSystemKill, RECENT_KILL_MS } from '../../store/killStore';
@@ -86,6 +87,9 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   const forgetNodeSize  = useMapStore((s) => s.forgetNodeSize);
   const easyConnect     = useMapStore((s) => s.easyConnect);
   const currentSystemId = useMapStore((s) => s.currentSystemId);
+  // Sides holding a locked link end (orange dot), as a string so a node
+  // re-renders only when they change.
+  const endLockedSides  = useMapStore((s) => lockedEndSides(s.map.connections, sys.id));
   const isCurrent       = sys.id === currentSystemId;
   const sov             = useSovData(sys.eveSystemId);
   const standings       = useStandings();
@@ -329,7 +333,8 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
 
   const handleClass = (side: Side) => {
     const locked = sys.lockedSides?.includes(side);
-    return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${locked ? ' system-handle--locked' : ''}`;
+    const endLocked = !locked && endLockedSides.split(',').includes(side);
+    return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${locked ? ' system-handle--locked' : ''}${endLocked ? ' system-handle--end-locked' : ''}`;
   };
 
   return (

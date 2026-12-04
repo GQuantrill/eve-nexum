@@ -8,6 +8,8 @@
 //   Shift + double-click on a dot locks that side (red dot): every link on it
 //   -- including ones added later -- stays there when systems move and through
 //   Optimize, Tidy, Untangle and Redraw. Again unlocks it.
+//   With a link selected, Shift + double-click on the dot its end is on locks
+//   just that end (orange dot: some of the side's links are held).
 //   Right-click a link > Lock link ends pins that one link at both its ends.
 import { useMapStore, type UndoCommand } from '../store/mapStore';
 import type { MapConnection } from '../types';
@@ -84,6 +86,33 @@ export function moveSelectedLinkTo(systemId: string, to: Side): number | 'none' 
   if (isLinkLocked({ conn: c, end }) || (from && lockedSidesOf(systemId).includes(from))) return 'locked';
   updateConnection(c.id, end === 'source' ? { sourceHandle: to } : { targetHandle: to });
   return 1;
+}
+
+/** Shift + double-click on a dot with a link selected: lock or unlock just
+ *  that link's end, if it's on this side of this system. Returns whether it's
+ *  now locked, or null when the selected link has no end here (the gesture
+ *  then locks the side instead). */
+export function toggleSelectedEndLock(systemId: string, side: Side): boolean | null {
+  const { map, updateConnection, selectedConnectionId } = useMapStore.getState();
+  const c = map.connections.find((x) => x.id === selectedConnectionId);
+  if (!c || c.sourceId === c.targetId) return null;
+  const end = c.sourceId === systemId && c.sourceHandle === side ? 'source'
+    : c.targetId === systemId && c.targetHandle === side ? 'target' : null;
+  if (!end) return null;
+  const locked = !isLinkLocked({ conn: c, end });
+  updateConnection(c.id, end === 'source' ? { sourceHandleLocked: locked } : { targetHandleLocked: locked });
+  return locked;
+}
+
+/** The sides of `systemId` holding at least one locked link end, as a
+ *  sorted, comma-joined string (stable for a store selector). */
+export function lockedEndSides(connections: MapConnection[], systemId: string): string {
+  const sides = new Set<string>();
+  for (const c of connections) {
+    if (c.sourceId === systemId && c.sourceHandleLocked && c.sourceHandle) sides.add(c.sourceHandle);
+    if (c.targetId === systemId && c.targetHandleLocked && c.targetHandle) sides.add(c.targetHandle);
+  }
+  return [...sides].sort().join(',');
 }
 
 /** Right-click on a link: lock or unlock both its ends. */

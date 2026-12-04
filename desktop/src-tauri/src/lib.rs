@@ -190,7 +190,24 @@ pub(crate) fn open_outside(app: &AppHandle, url: &url::Url) {
 /// Windows asks the shell directly. The opener plugin starts a hidden
 /// PowerShell to do it there, which antivirus or policy can quietly stop:
 /// every link in the app then did nothing.
+///
+/// Linux runs xdg-open itself with the desktop's own environment (host_env):
+/// what this app changed for itself stopped the browser opening the link.
 pub(crate) fn os_open(app: &AppHandle, target: &str) {
+    #[cfg(target_os = "linux")]
+    {
+        let target = target.to_owned();
+        let app = app.clone();
+        // xdg-open can wait for the browser: not on the window's thread.
+        std::thread::spawn(move || {
+            if !linux_open(&target) {
+                eprintln!("[nexum] xdg-open and gio could not open {target}; trying the opener");
+                if let Err(e) = app.opener().open_url(&target, None::<&str>) {
+                    eprintln!("[nexum] could not open {target}: {e}");
+                }
+            }
+        });
+    }
     #[cfg(windows)]
     {
         let target = target.to_owned();
@@ -206,9 +223,55 @@ pub(crate) fn os_open(app: &AppHandle, target: &str) {
             }
         });
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "linux")))]
     if let Err(e) = app.opener().open_url(target, None::<&str>) {
         eprintln!("[nexum] could not open {target}: {e}");
+    }
+}
+
+/// xdg-open, then gio, with the host's environment. True once one succeeds.
+#[cfg(target_os = "linux")]
+fn linux_open(target: &str) -> bool {
+    use std::process::{Command, Stdio};
+    for (prog, args) in [("xdg-open", &[][..]), ("gio", &["open"][..])] {
+        let mut cmd = Command::new(prog);
+        cmd.args(args).arg(target).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+        host_env(&mut cmd);
+        if matches!(cmd.status(), Ok(s) if s.success()) {
+            return true;
+        }
+    }
+    false
+}
+
+/// The environment the desktop gave us, for what we start (the browser):
+/// without what linux_env set for this app (GDK_BACKEND=x11 on Wayland made a
+/// browser already open under Wayland unreachable, so the link went nowhere),
+/// and inside an AppImage ($APPDIR set) without any path entry that points
+/// into the image (PATH, LD_LIBRARY_PATH, XDG_DATA_DIRS, GTK/GIO/GStreamer
+/// module paths...), dropping the variable when nothing else is left.
+#[cfg(target_os = "linux")]
+fn host_env(cmd: &mut std::process::Command) {
+    for key in OUR_ENV.get().map(|v| v.as_slice()).unwrap_or_default() {
+        cmd.env_remove(key);
+    }
+    let Some(appdir) = std::env::var_os("APPDIR").filter(|d| d.len() > 1) else { return };
+    let appdir = appdir.to_string_lossy().trim_end_matches('/').to_owned();
+    let inside = |p: &str| p == appdir || p.starts_with(&format!("{appdir}/"));
+    for (key, value) in std::env::vars_os() {
+        let Some(v) = value.to_str() else { continue };
+        if !v.contains(&appdir) {
+            continue;
+        }
+        let kept: Vec<&str> = v.split(':').filter(|p| !p.is_empty() && !inside(p)).collect();
+        if kept.is_empty() {
+            cmd.env_remove(&key);
+        } else {
+            cmd.env(&key, kept.join(":"));
+        }
+    }
+    for key in ["APPDIR", "APPIMAGE", "ARGV0", "OWD"] {
+        cmd.env_remove(key);
     }
 }
 
@@ -303,6 +366,19 @@ async fn open_popout(app: AppHandle, pane: String, title: String, url: String) -
             });
         })
         .map_err(|e| e.to_string())
+}
+
+/// From the Nexum page: open a web link in the system browser. The page
+/// sends its outside links here rather than relying on each webview's own
+/// new-window handling. http(s) only, like any other link the app hands out.
+#[tauri::command]
+fn open_external(app: AppHandle, url: String) -> Result<(), String> {
+    let u = url::Url::parse(&url).map_err(|e| e.to_string())?;
+    if !matches!(u.scheme(), "http" | "https") {
+        return Err("not a web link".into());
+    }
+    open_outside(&app, &u);
+    Ok(())
 }
 
 /// Close a pane's pop-out window (it was brought back to the sidebar).
@@ -516,16 +592,25 @@ pub(crate) fn tr(key: &str) -> String {
 #[cfg(target_os = "linux")]
 fn linux_env() {
     let set = |k: &str| std::env::var_os(k).is_some_and(|v| !v.is_empty());
+    let mut ours = Vec::new();
     if set("WAYLAND_DISPLAY") && set("DISPLAY") && !set("GDK_BACKEND") && !set("NEXUM_WAYLAND") {
         std::env::set_var("GDK_BACKEND", "x11");
+        ours.push("GDK_BACKEND");
     }
     if !set("GTK_OVERLAY_SCROLLING") {
         std::env::set_var("GTK_OVERLAY_SCROLLING", "0");
+        ours.push("GTK_OVERLAY_SCROLLING");
     }
     if !set("WEBKIT_DISABLE_DMABUF_RENDERER") {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
+        ours.push("WEBKIT_DISABLE_DMABUF_RENDERER");
     }
+    let _ = OUR_ENV.set(ours);
 }
+
+/// What linux_env set for this app alone, to leave out of what it starts.
+#[cfg(target_os = "linux")]
+static OUR_ENV: std::sync::OnceLock<Vec<&'static str>> = std::sync::OnceLock::new();
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -570,7 +655,8 @@ pub fn run() {
             intel_feed,
             save_file,
             open_settings_window,
-            attention
+            attention,
+            open_external
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -607,7 +693,8 @@ pub fn run() {
                     .permission("allow-overlay-update")
                     .permission("allow-open-popout")
                     .permission("allow-close-popout")
-                    .permission("allow-save-file"),
+                    .permission("allow-save-file")
+                    .permission("allow-open-external"),
             )?;
 
             let nav_server = server.clone();

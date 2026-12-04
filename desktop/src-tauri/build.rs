@@ -19,6 +19,7 @@ fn main() {
             "open_settings_window",
             "attention",
             "save_file",
+            "open_external",
         ]),
     ))
     .expect("failed to run tauri-build");

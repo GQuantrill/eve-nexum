@@ -1,6 +1,6 @@
 [package]
 name = "nexum-desktop"
-version = "0.1.11"
+version = "0.1.12"
 description = "Nexum desktop app"
 edition = "2021"
 

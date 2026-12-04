@@ -2275,6 +2275,7 @@
       "moveLinks": "Op een zijpunt van een systeem: de verbindingen naar een andere kant van het systeem verplaatsen (selecteer eerst een verbinding om alleen die te verplaatsen)",
       "moveOneLink": "Op een zijpunt van een systeem, met een verbinding geselecteerd (lopende streepjes): alleen het uiteinde van die verbinding daarheen verplaatsen",
       "lockSide": "Op een zijpunt van een systeem: die kant vergrendelen of ontgrendelen. Een rode punt is vergrendeld: de verbindingen blijven staan bij verplaatsen, Optimaliseren, Opruimen, Ontwarren en Opnieuw tekenen",
+      "lockEnd": "Op het zijpunt van een geselecteerde verbinding (bewegende streepjes): alleen het einde van die verbinding vergrendelen of ontgrendelen. Een oranje punt houdt enkele verbindingen vast, een rode allemaal",
       "lockLink": "Op een verbinding: alleen die verbinding op haar plek vergrendelen of ontgrendelen",
       "overwriteSigs": "Signaturen plakken in overschrijfmodus (verdwenen sigs verwijderen)",
       "vivaldiNote": "Vivaldi (en sommige andere browsers) koppelt Ctrl+Shift+V aan een eigen opdracht, dus die bereikt Nexum nooit. Zet 'Overschrijven bij plakken' aan en gebruik gewoon Ctrl+V, of wijs de sneltoets in de toetsenbordinstellingen van je browser opnieuw toe."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "Dat uiteinde van de verbinding zit vast (de verbinding, of de kant waar hij aan zit).",
     "lockLink": "Verbindingsuiteinden vastzetten",
     "unlockLink": "Verbindingsuiteinden losmaken",
-    "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst de verbindingen ervan (selecteer eerst één verbinding om alleen die te verplaatsen); Shift + dubbelklik op een zijpunt vergrendelt die kant."
+    "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst de verbindingen ervan (selecteer eerst één verbinding om alleen die te verplaatsen); Shift + dubbelklik op een zijpunt vergrendelt die kant.",
+    "endLocked": "Verbindingseinde hier vergrendeld (oranje punt): deze verbinding blijft aan deze kant. Shift + dubbelklik nogmaals om te ontgrendelen.",
+    "endUnlocked": "Verbindingseinde ontgrendeld."
   }
 }

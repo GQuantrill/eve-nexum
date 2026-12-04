@@ -2275,6 +2275,7 @@
       "moveLinks": "On a system's side dot: move its links to another side of the system (select a link first to move only that one)",
       "moveOneLink": "On a system's side dot, with a link selected (moving dashes): move just that link's end there",
       "lockSide": "On a system's side dot: lock or unlock that side. A red dot is locked: its links stay put through moves, Optimize, Tidy, Untangle and Redraw",
+      "lockEnd": "On the side dot a selected link (moving dashes) uses: lock or unlock just that link's end. An orange dot holds some of its links, a red one all of them",
       "lockLink": "On a link: lock or unlock that one link where it is",
       "overwriteSigs": "Paste signatures in overwrite mode (remove despawned)",
       "vivaldiNote": "Vivaldi (and some other browsers) bind Ctrl+Shift+V to their own command, so it never reaches Nexum. Turn on 'Overwrite on paste' and use plain Ctrl+V instead, or rebind the shortcut in your browser's keyboard settings."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "That link's end is locked (the link, or the side it's on).",
     "lockLink": "Lock link ends",
     "unlockLink": "Unlock link ends",
-    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side dot to lock that side."
+    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side dot to lock that side.",
+    "endLocked": "Link end locked here (orange dot): this link stays on this side. Shift + double-click again to unlock.",
+    "endUnlocked": "Link end unlocked."
   }
 }

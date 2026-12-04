@@ -2499,6 +2499,7 @@ export function MapSidebar() {
                   <div className="map-sidebar__shortcut"><kbd>Shift + drag</kbd><span>{t("mapSidebar.shortcut.moveLinks")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + click</kbd><span>{t("mapSidebar.shortcut.moveOneLink")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + double-click</kbd><span>{t("mapSidebar.shortcut.lockSide")}</span></div>
+                  <div className="map-sidebar__shortcut"><kbd>Shift + double-click</kbd><span>{t("mapSidebar.shortcut.lockEnd")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Right-click</kbd><span>{t("mapSidebar.shortcut.lockLink")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + ⌘/Ctrl + V</kbd><span>{t("mapSidebar.shortcut.overwriteSigs")}</span></div>
                   <p className="map-sidebar__shortcut-note">{t("mapSidebar.shortcut.vivaldiNote")}</p>

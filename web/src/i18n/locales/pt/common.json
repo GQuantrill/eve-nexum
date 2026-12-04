@@ -2275,6 +2275,7 @@
       "moveLinks": "Num ponto lateral de um sistema: mover as suas ligações para outro lado do sistema (seleciona antes uma ligação para mover só essa)",
       "moveOneLink": "Num ponto lateral de um sistema, com uma ligação selecionada (traços em movimento): mover para lá só a ponta dessa ligação",
       "lockSide": "Num ponto lateral de um sistema: bloquear ou desbloquear esse lado. Um ponto vermelho está bloqueado: as suas ligações ficam no lugar ao mover, otimizar, arrumar, desembaraçar e redesenhar",
+      "lockEnd": "No ponto lateral usado por uma conexão selecionada (traços em movimento): travar ou destravar só a ponta dessa conexão. Um ponto laranja segura algumas das suas conexões, um vermelho todas",
       "lockLink": "Numa ligação: bloquear ou desbloquear só essa ligação onde está",
       "overwriteSigs": "Colar assinaturas em modo de substituição (remover as desaparecidas)",
       "vivaldiNote": "O Vivaldi (e alguns outros navegadores) vinculam Ctrl+Shift+V a um comando próprio, então ele nunca chega ao Nexum. Ative 'Sobrescrever ao colar' e use apenas Ctrl+V, ou remapeie o atalho nas configurações de teclado do navegador."
@@ -3493,6 +3494,8 @@
     "linkEndLocked": "Essa ponta da ligação está bloqueada (a ligação, ou o lado onde está).",
     "lockLink": "Bloquear pontas da ligação",
     "unlockLink": "Desbloquear pontas da ligação",
-    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move as suas ligações (seleciona antes uma ligação para mover só essa); Shift + duplo clique num ponto lateral bloqueia esse lado."
+    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move as suas ligações (seleciona antes uma ligação para mover só essa); Shift + duplo clique num ponto lateral bloqueia esse lado.",
+    "endLocked": "Ponta da conexão travada aqui (ponto laranja): esta conexão fica deste lado. Shift + duplo clique de novo para destravar.",
+    "endUnlocked": "Ponta da conexão destravada."
   }
 }
