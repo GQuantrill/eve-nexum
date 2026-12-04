@@ -1,6 +1,8 @@
 // Shift gestures on a system's side dots (utils/linkLocks.ts):
 //   Shift + drag from a side to another side of the same system moves its
 //   links there;
+//   Shift + click on a side, with a link selected, moves that link's end
+//   there;
 //   Shift + double-click on a side locks or unlocks that side.
 // Caught in the capture phase on the WINDOW, so React Flow never starts a new
 // link, a node drag or -- Shift being its selection key -- a selection box
@@ -9,7 +11,7 @@
 // (onPointerDownCapture) and stop it before a wrapper listener ran.
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toggleSideLock, moveLinkEnd } from '../../utils/linkLocks';
+import { toggleSideLock, moveLinkEnd, moveSelectedLinkTo } from '../../utils/linkLocks';
 import { toast } from '../../utils/toastStore';
 import type { Side } from './edgeUtils';
 
@@ -20,6 +22,10 @@ export interface LinkEndDrag { x1: number; y1: number; x2: number; y2: number }
 /** How far (screen px) from a side dot a Shift press still counts as on it --
  *  the dots are small, and a near miss would otherwise drag the system. */
 const NEAR_DOT = 16;
+
+/** A Shift + click waits this long (ms) to see if it's the first half of a
+ *  Shift + double-click (lock), so locking doesn't also move a link. */
+const CLICK_WAIT = 260;
 
 /** The side dot pressed: the one under the pointer, else the nearest within
  *  NEAR_DOT. The search covers every dot on the map, not just the element
@@ -74,6 +80,15 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
 
     let active: { nodeId: string; side: Side; x1: number; y1: number } | null = null;
     let cleanupDrag: (() => void) | null = null;
+    let clickTimer: ReturnType<typeof setTimeout> | null = null;
+    const cancelClick = () => { if (clickTimer) clearTimeout(clickTimer); clickTimer = null; };
+
+    // Shift + click on a dot: move the selected link's end there.
+    const clickDot = (nodeId: string, side: Side) => {
+      const r = moveSelectedLinkTo(nodeId, side);
+      if (r === 'none') toast.info(t('linkLocks.selectLinkFirst'));
+      else if (r === 'locked') toast.info(t('linkLocks.linkEndLocked'));
+    };
 
     const swallow = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
     const inMap = (e: Event) => e.target instanceof Node && el.contains(e.target);
@@ -92,7 +107,11 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
       };
       const up = (ev: PointerEvent) => {
         cleanupDrag?.();
-        if (Math.hypot(ev.clientX - start.x1, ev.clientY - start.y1) < 6) return;
+        if (Math.hypot(ev.clientX - start.x1, ev.clientY - start.y1) < 6) {
+          cancelClick();
+          clickTimer = setTimeout(() => { clickTimer = null; clickDot(start.nodeId, start.side); }, CLICK_WAIT);
+          return;
+        }
         const nodeEl = el.querySelector(`.react-flow__node[data-id="${CSS.escape(start.nodeId)}"]`);
         const hit = handleOf(document.elementFromPoint(ev.clientX, ev.clientY), ev.clientX, ev.clientY, el);
         const to = hit && hit.nodeId === start.nodeId ? hit.side : nodeEl ? sideNear(nodeEl, ev.clientX, ev.clientY) : null;
@@ -124,6 +143,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
       const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
+      cancelClick();
       toast.info(t(toggleSideLock(h.nodeId, h.side) ? 'linkLocks.sideLocked' : 'linkLocks.sideUnlocked'));
     };
 
@@ -137,6 +157,7 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     window.addEventListener('dblclick', onDblClick, true);
     return () => {
       cleanupDrag?.();
+      cancelClick();
       el.classList.remove('map-shift');
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);

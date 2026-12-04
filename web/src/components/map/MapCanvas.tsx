@@ -1034,7 +1034,7 @@ export function MapCanvas() {
           targetHandle: ov?.targetHandle ?? c.targetHandle ?? undefined,
           type: 'connection',
           // Lift highlighted edges above the rest so the traced link sits on top.
-          zIndex: inRoute ? 10 : 0,
+          zIndex: c.id === selectedConnectionId ? 11 : inRoute ? 10 : 0,
           data: {
             ...c, edgeStyle, connectionThickness, highlighted: inRoute, dimmed,
             parallelIndex: group.indexOf(c.id), parallelCount: group.length,

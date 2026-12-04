@@ -286,6 +286,18 @@ export const ConnectionEdge = memo(({
           opacity={conn?.dimmed ? 0.1 : 0.95}
         />
       )}
+      {/* The selected link: marching dashes over it, so it stands out from
+          the other lit links of a hovered system -- it's the one Shift + drag
+          or Shift + click on a side dot will move. Non-interactive. */}
+      {selected && (
+        <path
+          d={edgePath}
+          className="connection-picked"
+          fill="none"
+          strokeWidth={Math.max(2, strokeWidth - 2)}
+          pointerEvents="none"
+        />
+      )}
       <EdgeLabelRenderer>
         {broken && (
           <div
