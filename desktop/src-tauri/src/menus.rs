@@ -7,7 +7,6 @@
 use tauri::menu::AboutMetadata;
 use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::{AppHandle, Manager, Wry};
-use tauri_plugin_opener::OpenerExt;
 
 use crate::settings::Settings;
 use crate::{eve_logs, open_settings, show_main, tr, update, updater, AppState};
@@ -202,12 +201,14 @@ pub fn handle(app: &AppHandle, id: &str) {
         }
         "log_folder" => {
             if let Some(dir) = eve_logs::log_dir(app) {
-                let _ = app.opener().open_path(dir.to_string_lossy(), None::<&str>);
+                crate::os_open(app, &dir.to_string_lossy());
             }
         }
         "website" => {
             let server = app.state::<AppState>().settings.lock().unwrap().server_url.clone();
-            let _ = app.opener().open_url(server, None::<&str>);
+            if let Ok(u) = url::Url::parse(&server) {
+                crate::open_outside(app, &u);
+            }
         }
         "check_updates" => {
             let app = app.clone();

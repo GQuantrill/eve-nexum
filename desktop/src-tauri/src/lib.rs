@@ -178,9 +178,56 @@ fn reload_on_crash(_w: &tauri::WebviewWindow) {}
 
 /// A web link the page wants opened outside the app: the system browser, for
 /// http(s) only. Nothing else (file:, custom app schemes) is handed to the OS.
-fn open_outside(app: &AppHandle, url: &url::Url) {
+pub(crate) fn open_outside(app: &AppHandle, url: &url::Url) {
     if matches!(url.scheme(), "http" | "https") {
-        let _ = app.opener().open_url(url.as_str(), None::<&str>);
+        os_open(app, url.as_str());
+    }
+}
+
+/// Hand a web address or a folder to the system to open (browser, Explorer,
+/// Finder).
+///
+/// Windows asks the shell directly. The opener plugin starts a hidden
+/// PowerShell to do it there, which antivirus or policy can quietly stop:
+/// every link in the app then did nothing.
+pub(crate) fn os_open(app: &AppHandle, target: &str) {
+    #[cfg(windows)]
+    {
+        let target = target.to_owned();
+        let app = app.clone();
+        // Off the window's thread: the shell can take a moment, and this is
+        // often called from inside a webview event.
+        std::thread::spawn(move || {
+            if !shell_open(&target) {
+                eprintln!("[nexum] the shell could not open {target}; trying the opener");
+                if let Err(e) = app.opener().open_url(&target, None::<&str>) {
+                    eprintln!("[nexum] could not open {target}: {e}");
+                }
+            }
+        });
+    }
+    #[cfg(not(windows))]
+    if let Err(e) = app.opener().open_url(target, None::<&str>) {
+        eprintln!("[nexum] could not open {target}: {e}");
+    }
+}
+
+#[cfg(windows)]
+fn shell_open(target: &str) -> bool {
+    use windows_sys::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE};
+    use windows_sys::Win32::UI::Shell::ShellExecuteW;
+    use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let wide = |s: &str| s.encode_utf16().chain(std::iter::once(0)).collect::<Vec<u16>>();
+    let (verb, file) = (wide("open"), wide(target));
+    // The shell wants COM on the calling thread (ShellExecute docs).
+    unsafe {
+        CoInitializeEx(std::ptr::null(), (COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) as u32);
+        let r = ShellExecuteW(
+            std::ptr::null_mut(), verb.as_ptr(), file.as_ptr(),
+            std::ptr::null(), std::ptr::null(), SW_SHOWNORMAL,
+        );
+        // Above 32 means it worked.
+        (r as isize) > 32
     }
 }
 
