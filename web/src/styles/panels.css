@@ -713,4 +713,12 @@
 
 /* Flower placement's "Redraw map" + undo, top corner of the map. */
 .flower-redraw { display: flex; gap: 6px; }
-.flower-redraw__on { background: var(--border); border-color: var(--accent-alt); color: var(--text-bright); }
+/* Plain .btn has no colours of its own (the browser's light grey showed
+   behind white text): dark like the rest of the map chrome. */
+.flower-redraw .btn {
+  background: var(--surface-raised);
+  color: var(--text-default);
+  border: 1px solid var(--border);
+}
+.flower-redraw .btn:hover { background: var(--surface-overlay); color: var(--text-bright); }
+.flower-redraw .flower-redraw__on { background: var(--border); border-color: var(--accent-alt); color: var(--text-bright); }
