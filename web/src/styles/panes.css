@@ -846,3 +846,13 @@
   color: var(--text-muted);
   margin: 0 var(--sp-1);
 }
+
+/* The selected link (ConnectionEdge): marching dashes over its line. */
+.connection-picked {
+  stroke: var(--text-bright);
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  animation: connection-picked-march 0.6s linear infinite;
+}
+@keyframes connection-picked-march { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .connection-picked { animation: none; } }

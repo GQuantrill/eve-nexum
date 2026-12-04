@@ -60,6 +60,7 @@ import {
 } from '../../utils/mapBackground';
 import { resolveColorHex } from '../../utils/cssVar';
 import { ThemePicker } from './ThemePicker';
+import { AppearanceCode } from './AppearanceCode';
 import { HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HERE_PULSES, normalisePulse, safeColor, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, HOME_SHAPES, normaliseHomeShape } from '../../utils/mapMarkers';
 
 // Single labelled checkbox row backed by useUserSetting so the on/off
@@ -2450,6 +2451,7 @@ export function MapSidebar() {
                       </div>
                     </>
                   )}
+                  <AppearanceCode />
                 </>
               )}
 
@@ -2495,6 +2497,7 @@ export function MapSidebar() {
                   <div className="map-sidebar__shortcut"><kbd>Shift or ⌘/Ctrl + click</kbd><span>{t("mapSidebar.shortcut.multiSelect")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + drag</kbd><span>{t("mapSidebar.shortcut.rubberBand")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + drag</kbd><span>{t("mapSidebar.shortcut.moveLinks")}</span></div>
+                  <div className="map-sidebar__shortcut"><kbd>Shift + click</kbd><span>{t("mapSidebar.shortcut.moveOneLink")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + double-click</kbd><span>{t("mapSidebar.shortcut.lockSide")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Right-click</kbd><span>{t("mapSidebar.shortcut.lockLink")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + ⌘/Ctrl + V</kbd><span>{t("mapSidebar.shortcut.overwriteSigs")}</span></div>

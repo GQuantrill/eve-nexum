@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { toggleSideLock, moveLinkEnd, setLinkLocked } from './linkLocks';
+import { toggleSideLock, moveLinkEnd, moveSelectedLinkTo, setLinkLocked } from './linkLocks';
 import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
 import type { MapConnection } from '../types';
 
@@ -93,5 +93,34 @@ describe('moving and locking link ends', () => {
   it('a locked link is not moved', () => {
     setLinkLocked('ca', true);
     expect(moveLinkEnd('home', 'top', 'right')).toBe(0);
+  });
+});
+
+describe('Shift + click a dot with a link selected', () => {
+  it('moves just that link end on the clicked system', () => {
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    expect(moveSelectedLinkTo('home', 'left')).toBe(1);
+    expect(conns().find((c) => c.id === 'cb')!.sourceHandle).toBe('left');
+    expect(conns().find((c) => c.id === 'ca')!.sourceHandle).toBe('top');
+    // The other end, on its own system.
+    expect(moveSelectedLinkTo('b', 'top')).toBe(1);
+    expect(conns().find((c) => c.id === 'cb')!.targetHandle).toBe('top');
+  });
+
+  it('needs a selected link that ends on that system', () => {
+    expect(moveSelectedLinkTo('home', 'left')).toBe('none');
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    expect(moveSelectedLinkTo('a', 'top')).toBe('none');
+    expect(moveSelectedLinkTo('home', 'right')).toBe(0);
+  });
+
+  it('respects a locked link and a locked side', () => {
+    useMapStore.setState({ selectedConnectionId: 'cb' });
+    toggleSideLock('home', 'right');
+    expect(moveSelectedLinkTo('home', 'left')).toBe('locked');
+    toggleSideLock('home', 'right');
+    setLinkLocked('cb', true);
+    expect(moveSelectedLinkTo('home', 'left')).toBe('locked');
+    expect(conns().find((c) => c.id === 'cb')!.sourceHandle).toBe('right');
   });
 });

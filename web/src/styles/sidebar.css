@@ -2998,3 +2998,11 @@ select.sig-toolbar-btn option {
   background: var(--surface-well);
 }
 .theme-editor__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/* Settings > Appearance > Appearance code (AppearanceCode.tsx). */
+.appearance-code { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.appearance-code__row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.appearance-code__row input { flex: 1; min-width: 0; font-family: monospace; }
+.appearance-code__row input[aria-invalid="true"] { border-color: var(--danger); }
+.appearance-code__bad { color: var(--danger); }
+.appearance-code__actions { display: flex; justify-content: flex-end; gap: 8px; }

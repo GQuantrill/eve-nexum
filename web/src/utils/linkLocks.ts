@@ -3,6 +3,8 @@
 // Each system has four side dots a link can attach to.
 //   Shift + drag from a dot to another dot of the same system moves its links
 //   there (all of them, or just the selected link).
+//   Shift + click on a dot, with a link selected, moves that link's end on
+//   this system to the dot -- picking one link out of many on a side.
 //   Shift + double-click on a dot locks that side (red dot): every link on it
 //   -- including ones added later -- stays there when systems move and through
 //   Optimize, Tidy, Untangle and Redraw. Again unlocks it.
@@ -62,6 +64,26 @@ export function moveLinkEnd(systemId: string, from: Side, to: Side): number | 'l
     useMapStore.setState({ undoStack: [...stack.slice(0, -moving.length), cmd] });
   }
   return moving.length;
+}
+
+/** Shift + click on a dot with a link selected: move that link's end on this
+ *  system to the clicked side. 'none' when no selected link ends here,
+ *  'locked' when its end is held (the link, or the side it's on), 0 when it's
+ *  already there, else 1. */
+export function moveSelectedLinkTo(systemId: string, to: Side): number | 'none' | 'locked' {
+  const { map, updateConnection, selectedConnectionId } = useMapStore.getState();
+  const c = map.connections.find((x) => x.id === selectedConnectionId);
+  if (!c) return 'none';
+  // A link from a system to itself has two ends here: which one is meant
+  // can't be told from a click.
+  const end = c.sourceId === systemId && c.targetId !== systemId ? 'source'
+    : c.targetId === systemId && c.sourceId !== systemId ? 'target' : null;
+  if (!end) return 'none';
+  const from = end === 'source' ? c.sourceHandle : c.targetHandle;
+  if (from === to) return 0;
+  if (isLinkLocked({ conn: c, end }) || (from && lockedSidesOf(systemId).includes(from))) return 'locked';
+  updateConnection(c.id, end === 'source' ? { sourceHandle: to } : { targetHandle: to });
+  return 1;
 }
 
 /** Right-click on a link: lock or unlock both its ends. */
