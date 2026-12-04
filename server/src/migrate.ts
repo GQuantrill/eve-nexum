@@ -214,6 +214,13 @@ export async function migrate() {
     -- max lifetime and quarantines (marks broken) any connection they backed.
     -- DEFAULT FALSE — purely opt-in, nothing auto-deletes until enabled.
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS lazy_remove_wormholes BOOLEAN NOT NULL DEFAULT FALSE;
+    -- The map's own layout for new systems, overriding each pilot's setting:
+    -- '' = each pilot's choice (the default), 'clockwise' or 'flower', in
+    -- placement_direction. auto_redraw (flower maps only) lays the chain out
+    -- as a tree after each jump.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_pattern TEXT NOT NULL DEFAULT '';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_direction TEXT NOT NULL DEFAULT 'east';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS auto_redraw BOOLEAN NOT NULL DEFAULT FALSE;
     -- Map-level "Don't track K-space" policy for corp/alliance maps. When TRUE, no
     -- one on this map records K-space jumps, fully overriding each member's personal
     -- nexum.tracking.skipKspace while they are on the map. Only ever set on corp or
@@ -397,6 +404,9 @@ export async function migrate() {
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_note TEXT;
     -- Opt-in: make the flag icon blink on the edge to grab attention.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_blink BOOLEAN NOT NULL DEFAULT FALSE;
+    -- A link end locked to its side of the system: layout tools leave it be.
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS source_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS target_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
     -- Optional flag colour (hex, e.g. #f0a030). NULL = the default amber.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_color TEXT;
     ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMPTZ NOT NULL DEFAULT NOW();

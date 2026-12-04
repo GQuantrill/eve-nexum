@@ -1870,7 +1870,15 @@
     "centerOnMe": "Auf meinen Standort zentrieren",
     "redraw": "Karte neu zeichnen",
     "redrawUndo": "Rückgängig",
-    "redrawTooltip": "Die ganze Kette als Baum anordnen: zuerst Home, Abzweigungen in Spalten."
+    "redrawTooltip": "Die ganze Kette als Baum anordnen: zuerst Home, Abzweigungen in Spalten.",
+    "autoRedrawOn": "Auto-Neuzeichnen: an",
+    "autoRedrawOff": "Auto-Neuzeichnen: aus",
+    "autoRedrawTooltip": "Die Kette nach jedem Sprung neu zeichnen, für alle auf dieser Karte. Sie wächst {{direction}}.",
+    "dir_east": "nach rechts",
+    "dir_south": "nach unten",
+    "dir_west": "nach links",
+    "dir_north": "nach oben",
+    "layoutSaveFailed": "Das Kartenlayout konnte nicht gespeichert werden."
   },
   "mapEdge": {
     "lessThan24h": "< 24 Std",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarm",
       "low": "Tiefe Töne"
     },
-    "notifSounds": "Töne"
+    "notifSounds": "Töne",
+    "mapLayout": "Kartenlayout",
+    "mapLayoutPilot": "Einstellung jedes Piloten",
+    "mapLayoutHint": "Wie neue Systeme auf dieser Karte platziert werden, für alle darauf. Sonst gilt die Einstellung jedes Piloten.",
+    "autoRedraw": "Nach jedem Sprung automatisch neu zeichnen",
+    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt."
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",
@@ -3434,5 +3447,14 @@
     "markOnMapHint": "Jedes System markieren, in dem ein beobachteter Pilot gesehen wurde",
     "seenHere": "Hier gesehene beobachtete Piloten: {{list}}",
     "suggestions": "Auf deinen Karten gesehene Piloten"
+  },
+  "linkLocks": {
+    "some": "Verbindung an dieser Seite gesperrt. Erneut Umschalt + Doppelklick sperrt alle.",
+    "all": "Alle Verbindungen an dieser Seite gesperrt. Erneut Umschalt + Doppelklick entsperrt.",
+    "none": "Verbindungen an dieser Seite entsperrt.",
+    "nothingToMove": "Keine entsperrte Verbindung an dieser Seite zum Verschieben.",
+    "lockLink": "Verbindungsenden sperren",
+    "unlockLink": "Verbindungsenden entsperren",
+    "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt ein Ende; Umschalt + Doppelklick auf eine Seite sperrt ihre Verbindungen."
   }
 }

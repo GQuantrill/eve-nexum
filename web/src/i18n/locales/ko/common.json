@@ -1870,7 +1870,15 @@
     "centerOnMe": "내 위치를 중앙에",
     "redraw": "지도 다시 그리기",
     "redrawUndo": "실행 취소",
-    "redrawTooltip": "체인 전체를 트리로 배치합니다. 홈이 먼저, 분기는 열로 정렬됩니다."
+    "redrawTooltip": "체인 전체를 트리로 배치합니다. 홈이 먼저, 분기는 열로 정렬됩니다.",
+    "autoRedrawOn": "자동 다시 그리기: 켜짐",
+    "autoRedrawOff": "자동 다시 그리기: 꺼짐",
+    "autoRedrawTooltip": "점프할 때마다 이 지도의 모든 사람을 위해 체인을 다시 그립니다. {{direction}} 방향으로 뻗어 나갑니다.",
+    "dir_east": "오른쪽",
+    "dir_south": "아래쪽",
+    "dir_west": "왼쪽",
+    "dir_north": "위쪽",
+    "layoutSaveFailed": "지도 배치를 저장하지 못했습니다."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "경보",
       "low": "낮은 음"
     },
-    "notifSounds": "소리"
+    "notifSounds": "소리",
+    "mapLayout": "지도 배치",
+    "mapLayoutPilot": "각 파일럿의 설정",
+    "mapLayoutHint": "이 지도의 모든 사람에게 적용되는 새 성계 배치 방식입니다. 설정하지 않으면 각 파일럿의 설정을 따릅니다.",
+    "autoRedraw": "점프할 때마다 자동 다시 그리기",
+    "placementOverridden": "이 지도는 자체 배치를 사용하며, 그 지도에서는 당신의 설정보다 우선합니다."
   },
   "mass": {
     "billionKg": "{{value}}십억 kg",
@@ -3425,5 +3438,14 @@
     "markOnMapHint": "주시 중인 파일럿이 목격된 모든 성계에 표시",
     "seenHere": "여기서 목격된 주시 파일럿: {{list}}",
     "suggestions": "내 지도에서 목격된 파일럿"
+  },
+  "linkLocks": {
+    "some": "연결이 이쪽 면에 고정되었습니다. 다시 Shift + 더블클릭하면 모두 고정합니다.",
+    "all": "이쪽 면의 모든 연결이 고정되었습니다. 다시 Shift + 더블클릭하면 해제합니다.",
+    "none": "이쪽 면의 연결 고정이 해제되었습니다.",
+    "nothingToMove": "그 면에 옮길 수 있는 고정되지 않은 연결이 없습니다.",
+    "lockLink": "연결 끝 고정",
+    "unlockLink": "연결 끝 고정 해제",
+    "hint": "성계를 옮기거나 지도를 다시 그려도 이 연결을 지금의 면에 유지합니다. 면의 점을 Shift + 드래그하면 연결 끝을 옮기고, 면을 Shift + 더블클릭하면 그 연결들을 고정합니다."
   }
 }

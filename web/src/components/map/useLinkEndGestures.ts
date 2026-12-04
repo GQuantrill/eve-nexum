@@ -1,0 +1,133 @@
+// Shift gestures on a system's side dots (utils/linkLocks.ts):
+//   Shift + drag from a side to another side of the same system moves one
+//   link end there;
+//   Shift + double-click on a side locks its links (last edited, then all,
+//   then unlocks).
+// Caught in the capture phase on the map wrapper, so React Flow never starts
+// a new link or a node drag from the same press.
+import { useEffect, useState, type RefObject } from 'react';
+import { useTranslation } from 'react-i18next';
+import { cycleSideLock, moveLinkEnd } from '../../utils/linkLocks';
+import { toast } from '../../utils/toastStore';
+import type { Side } from './edgeUtils';
+
+const SIDE_SET = new Set<string>(['top', 'right', 'bottom', 'left']);
+
+export interface LinkEndDrag { x1: number; y1: number; x2: number; y2: number }
+
+function handleOf(t: EventTarget | null): { el: HTMLElement; nodeId: string; side: Side } | null {
+  const el = (t as Element | null)?.closest?.('.react-flow__handle.system-handle') as HTMLElement | null;
+  const nodeId = el?.dataset.nodeid;
+  const side = el?.dataset.handleid;
+  if (!el || !nodeId || !side || !SIDE_SET.has(side)) return null;
+  return { el, nodeId, side: side as Side };
+}
+
+/** The side of `nodeEl` nearest the pointer, if the pointer is on or just
+ *  around it -- so a drop needn't land exactly on the small dot. */
+function sideNear(nodeEl: Element, x: number, y: number): Side | null {
+  const r = nodeEl.getBoundingClientRect();
+  const PAD = 24;
+  if (x < r.left - PAD || x > r.right + PAD || y < r.top - PAD || y > r.bottom + PAD) return null;
+  const d: [Side, number][] = [
+    ['top', Math.abs(y - r.top)], ['bottom', Math.abs(y - r.bottom)],
+    ['left', Math.abs(x - r.left)], ['right', Math.abs(x - r.right)],
+  ];
+  return d.reduce((a, b) => (b[1] < a[1] ? b : a))[0];
+}
+
+export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enabled: boolean): LinkEndDrag | null {
+  const { t } = useTranslation();
+  const [drag, setDrag] = useState<LinkEndDrag | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !enabled) return;
+
+    let shift = false;
+    const setShift = (on: boolean) => {
+      if (on === shift) return;
+      shift = on;
+      el.classList.toggle('map-shift', on);
+    };
+    const onKey = (e: KeyboardEvent) => setShift(e.shiftKey);
+    const onBlur = () => setShift(false);
+    const onHover = (e: MouseEvent) => setShift(e.shiftKey);
+
+    let active: { nodeId: string; side: Side; x1: number; y1: number } | null = null;
+    let cleanupDrag: (() => void) | null = null;
+
+    const swallow = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
+
+    const onDown = (e: PointerEvent | MouseEvent) => {
+      if (!e.shiftKey || e.button !== 0) return;
+      const h = handleOf(e.target);
+      if (!h) return;
+      swallow(e);
+      if (e.type !== 'pointerdown' || active) return;
+      const r = h.el.getBoundingClientRect();
+      active = { nodeId: h.nodeId, side: h.side, x1: r.left + r.width / 2, y1: r.top + r.height / 2 };
+      const start = active;
+      const move = (ev: PointerEvent) => {
+        setDrag({ x1: start.x1, y1: start.y1, x2: ev.clientX, y2: ev.clientY });
+      };
+      const up = (ev: PointerEvent) => {
+        cleanupDrag?.();
+        if (Math.hypot(ev.clientX - start.x1, ev.clientY - start.y1) < 6) return;
+        const nodeEl = el.querySelector(`.react-flow__node[data-id="${CSS.escape(start.nodeId)}"]`);
+        const hit = handleOf(document.elementFromPoint(ev.clientX, ev.clientY));
+        const to = hit && hit.nodeId === start.nodeId ? hit.side : nodeEl ? sideNear(nodeEl, ev.clientX, ev.clientY) : null;
+        if (to && to !== start.side && !moveLinkEnd(start.nodeId, start.side, to)) {
+          toast.info(t('linkLocks.nothingToMove'));
+        }
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+      cleanupDrag = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        active = null;
+        cleanupDrag = null;
+        setDrag(null);
+      };
+    };
+
+    const onClick = (e: MouseEvent) => {
+      if (e.shiftKey && handleOf(e.target)) swallow(e);
+    };
+
+    const onDblClick = (e: MouseEvent) => {
+      if (!e.shiftKey) return;
+      const h = handleOf(e.target);
+      if (!h) return;
+      swallow(e);
+      const state = cycleSideLock(h.nodeId, h.side);
+      if (state) toast.info(t(`linkLocks.${state}`));
+    };
+
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('blur', onBlur);
+    el.addEventListener('mousemove', onHover);
+    el.addEventListener('pointerdown', onDown, true);
+    el.addEventListener('mousedown', onDown, true);
+    el.addEventListener('click', onClick, true);
+    el.addEventListener('dblclick', onDblClick, true);
+    return () => {
+      cleanupDrag?.();
+      el.classList.remove('map-shift');
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', onBlur);
+      el.removeEventListener('mousemove', onHover);
+      el.removeEventListener('pointerdown', onDown, true);
+      el.removeEventListener('mousedown', onDown, true);
+      el.removeEventListener('click', onClick, true);
+      el.removeEventListener('dblclick', onDblClick, true);
+    };
+  }, [ref, enabled, t]);
+
+  return drag;
+}

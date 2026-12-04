@@ -1870,7 +1870,15 @@
     "centerOnMe": "居中到我的位置",
     "redraw": "重绘地图",
     "redrawUndo": "撤销",
-    "redrawTooltip": "将整条链按树形排列：先是母星，分支按列排列。"
+    "redrawTooltip": "将整条链按树形排列：先是母星，分支按列排列。",
+    "autoRedrawOn": "自动重绘：开",
+    "autoRedrawOff": "自动重绘：关",
+    "autoRedrawTooltip": "每次跳跃后为此地图上的所有人重绘链路。向{{direction}}延伸。",
+    "dir_east": "右",
+    "dir_south": "下",
+    "dir_west": "左",
+    "dir_north": "上",
+    "layoutSaveFailed": "无法保存地图布局。"
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "警报",
       "low": "低音"
     },
-    "notifSounds": "提示音"
+    "notifSounds": "提示音",
+    "mapLayout": "地图布局",
+    "mapLayoutPilot": "各飞行员自己的设置",
+    "mapLayoutHint": "此地图上新星系的放置方式，对所有人生效。未设置时使用各飞行员自己的设置。",
+    "autoRedraw": "每次跳跃后自动重绘",
+    "placementOverridden": "此地图有自己的布局，在该地图上会覆盖你的设置。"
   },
   "mass": {
     "billionKg": "{{value}} 十亿 kg",
@@ -3425,5 +3438,14 @@
     "markOnMapHint": "在每个见过关注飞行员的星系上做标记",
     "seenHere": "在此见过的关注飞行员：{{list}}",
     "suggestions": "在你的地图上出现过的飞行员"
+  },
+  "linkLocks": {
+    "some": "连线已锁定在此侧。再次 Shift + 双击可锁定全部。",
+    "all": "此侧所有连线已锁定。再次 Shift + 双击可解锁。",
+    "none": "此侧连线已解锁。",
+    "nothingToMove": "该侧没有可移动的未锁定连线。",
+    "lockLink": "锁定连线端点",
+    "unlockLink": "解锁连线端点",
+    "hint": "移动星系或重绘地图时，让此连线保持在当前的侧边。Shift + 拖动侧边圆点可移动连线端点；Shift + 双击侧边可锁定其连线。"
   }
 }

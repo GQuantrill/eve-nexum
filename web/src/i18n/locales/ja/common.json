@@ -1870,7 +1870,15 @@
     "centerOnMe": "自分の位置を中央に",
     "redraw": "マップを再描画",
     "redrawUndo": "元に戻す",
-    "redrawTooltip": "チェーン全体をツリー状に並べ直します。ホームを先頭に、分岐は列に並びます。"
+    "redrawTooltip": "チェーン全体をツリー状に並べ直します。ホームを先頭に、分岐は列に並びます。",
+    "autoRedrawOn": "自動再描画：オン",
+    "autoRedrawOff": "自動再描画：オフ",
+    "autoRedrawTooltip": "ジャンプのたびに、このマップの全員に向けてチェーンを再描画します。{{direction}}へ伸びます。",
+    "dir_east": "右",
+    "dir_south": "下",
+    "dir_west": "左",
+    "dir_north": "上",
+    "layoutSaveFailed": "マップの配置を保存できませんでした。"
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "アラーム",
       "low": "低音"
     },
-    "notifSounds": "サウンド"
+    "notifSounds": "サウンド",
+    "mapLayout": "マップ配置",
+    "mapLayoutPilot": "各パイロットの設定",
+    "mapLayoutHint": "このマップで新しい星系をどう配置するか（全員に適用）。未設定なら各パイロットの設定に従います。",
+    "autoRedraw": "ジャンプごとに自動再描画",
+    "placementOverridden": "このマップには独自の配置があり、そこではあなたの設定より優先されます。"
   },
   "mass": {
     "billionKg": "{{value}}十億 kg",
@@ -3425,5 +3438,14 @@
     "markOnMapHint": "監視中のパイロットが目撃されたすべての星系に印を付ける",
     "seenHere": "ここで目撃された監視中のパイロット：{{list}}",
     "suggestions": "マップで目撃されたパイロット"
+  },
+  "linkLocks": {
+    "some": "接続をこの辺に固定しました。もう一度 Shift + ダブルクリックで全て固定します。",
+    "all": "この辺の接続を全て固定しました。もう一度 Shift + ダブルクリックで解除します。",
+    "none": "この辺の接続の固定を解除しました。",
+    "nothingToMove": "その辺に移動できる未固定の接続がありません。",
+    "lockLink": "接続の端を固定",
+    "unlockLink": "接続の端の固定を解除",
+    "hint": "星系の移動やマップの再描画でも、この接続を今の辺に保ちます。辺の点を Shift + ドラッグで接続の端を移動、辺を Shift + ダブルクリックでその接続を固定します。"
   }
 }

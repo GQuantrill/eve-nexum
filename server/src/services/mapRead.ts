@@ -17,6 +17,7 @@ const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0
 export const CONNECTION_COLS = `
   id, source_id AS "sourceId", target_id AS "targetId",
   source_handle AS "sourceHandle", target_handle AS "targetHandle",
+  source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked",
   connection_type AS "connectionType", mass_status AS "massStatus",
   time_status AS "timeStatus", size, wh_type AS "type",
   COALESCE(mass_used, 0)::float8 AS "massUsed",
@@ -121,6 +122,9 @@ export async function loadFullMap(mapId: string) {
               bookmark_format             AS "bookmarkFormat",
               site_bookmark_format        AS "siteBookmarkFormat",
               chain_numbering             AS "chainNumbering",
+              auto_redraw                 AS "autoRedraw",
+              placement_pattern           AS "placementPattern",
+              placement_direction         AS "placementDirection",
               share_token              AS "shareToken",
               share_expires_at         AS "shareExpiresAt",
               share_include_sigs       AS "shareIncludeSigs",

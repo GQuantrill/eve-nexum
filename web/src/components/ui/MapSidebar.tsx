@@ -14,6 +14,7 @@ import { useAuth, isAdminRole, isAllianceAdminRole, type Role } from "../../cont
 import { api, ApiError } from "../../api/client";
 import { toast } from '../../utils/toastStore';
 import { Select } from "./Select";
+import { MapLayoutSettings } from "./MapLayoutFields";
 import { ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT, cleanDangerWeight } from "../../hooks/useRoute";
 import { useProximityThreshold } from "../../hooks/useProximityAlerts";
 import { useStaleThreshold } from "../../hooks/useStaleThreshold";
@@ -1012,6 +1013,8 @@ export function MapSidebar() {
   const [minimapPosition, setMinimapPosition] = useMinimapPosition();
   const [placement, setPlacement] = useUserSetting<string>("nexum.map.placement", "east");
   const [placementPattern, setPlacementPattern] = useUserSetting<string>(PLACEMENT_PATTERN_KEY, "clockwise");
+  // The active map sets its own layout, which wins over these.
+  const mapSetsLayout = useMapStore((s) => !!s.map.placementPattern);
   const [colorVision, setColorVision] = useUserSetting<string>("nexum.a11y.colorVision", "off");
   const [homeColor, setHomeColor] = useUserSetting<string>(HOME_COLOR_KEY, HOME_COLOR_DEFAULT);
   const [hereColor, setHereColor] = useUserSetting<string>(HERE_COLOR_KEY, HERE_COLOR_DEFAULT);
@@ -1400,6 +1403,8 @@ export function MapSidebar() {
         </a>
 
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
+          {/* The map's own layout (for everyone on it): editors only. */}
+          {!hideTopologyTools && <MapLayoutSettings />}
           <SettingToggle
             settingKey="nexum.map.centerOnJump"
             label={t("mapSidebar.centerOnJump")}
@@ -2299,6 +2304,9 @@ export function MapSidebar() {
                   </div>
                   {normalizePlacementPattern(placementPattern) === "flower" && (
                     <div className="map-sidebar__hint">{t("mapSidebar.placementPatternFlowerHint")}</div>
+                  )}
+                  {mapSetsLayout && (
+                    <div className="map-sidebar__hint">{t("mapSidebar.placementOverridden")}</div>
                   )}
                 </>
               )}

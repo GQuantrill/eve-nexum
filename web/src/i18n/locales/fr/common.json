@@ -1870,7 +1870,15 @@
     "centerOnMe": "Centrer sur ma position",
     "redraw": "Redessiner la carte",
     "redrawUndo": "Annuler",
-    "redrawTooltip": "Disposer toute la chaîne en arbre : le home d'abord, les branches en colonnes."
+    "redrawTooltip": "Disposer toute la chaîne en arbre : le home d'abord, les branches en colonnes.",
+    "autoRedrawOn": "Redessin auto : activé",
+    "autoRedrawOff": "Redessin auto : désactivé",
+    "autoRedrawTooltip": "Redessiner la chaîne après chaque saut, pour tous sur cette carte. Elle s'étend {{direction}}.",
+    "dir_east": "vers la droite",
+    "dir_south": "vers le bas",
+    "dir_west": "vers la gauche",
+    "dir_north": "vers le haut",
+    "layoutSaveFailed": "Impossible d'enregistrer la disposition de la carte."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarme",
       "low": "Tons graves"
     },
-    "notifSounds": "Sons"
+    "notifSounds": "Sons",
+    "mapLayout": "Disposition",
+    "mapLayoutPilot": "Réglage de chaque pilote",
+    "mapLayoutHint": "Comment les nouveaux systèmes sont placés sur cette carte, pour tous. Sinon, le réglage de chaque pilote s'applique.",
+    "autoRedraw": "Redessiner après chaque saut",
+    "placementOverridden": "Cette carte a sa propre disposition, qui y remplace la vôtre."
   },
   "mass": {
     "billionKg": "{{value}} Md kg",
@@ -3434,5 +3447,14 @@
     "markOnMapHint": "Marquer chaque système où un pilote suivi a été vu",
     "seenHere": "Pilotes suivis vus ici : {{list}}",
     "suggestions": "Pilotes vus sur vos cartes"
+  },
+  "linkLocks": {
+    "some": "Lien verrouillé sur ce côté. Maj + double-clic à nouveau pour tous les verrouiller.",
+    "all": "Tous les liens verrouillés sur ce côté. Maj + double-clic à nouveau pour déverrouiller.",
+    "none": "Liens de ce côté déverrouillés.",
+    "nothingToMove": "Aucun lien déverrouillé à déplacer de ce côté.",
+    "lockLink": "Verrouiller les extrémités du lien",
+    "unlockLink": "Déverrouiller les extrémités du lien",
+    "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace une extrémité ; Maj + double-clic sur un côté verrouille ses liens."
   }
 }

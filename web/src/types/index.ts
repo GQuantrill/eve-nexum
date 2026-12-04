@@ -220,6 +220,10 @@ export interface MapConnection {
   targetId: string;
   sourceHandle: string | null;
   targetHandle: string | null;
+  /** The end is locked to its side (Shift + double-click on the side): layout
+   *  tools and moving systems leave it there. */
+  sourceHandleLocked?: boolean;
+  targetHandleLocked?: boolean;
   type: string | null;
   connectionType: ConnectionType;
   massStatus: MassStatus | null;
@@ -279,6 +283,13 @@ export interface WormholeMap {
   /** Opt-in: a server-side sweep removes wormhole sigs older than their type's
    *  max lifetime and quarantines (marks broken) any connection they backed. */
   lazyRemoveWormholes?: boolean;
+  /** The map's own layout for new systems, overriding each pilot's setting:
+   *  '' = each pilot's choice. With placementDirection. */
+  placementPattern?: '' | 'clockwise' | 'flower';
+  placementDirection?: 'east' | 'south' | 'west' | 'north';
+  /** Flower maps only: lay the chain out as a tree after each jump
+   *  (utils/redrawMap.ts), in the map's direction. */
+  autoRedraw?: boolean;
   /** Corp/alliance maps only: map-level "Don't track K-space" policy. When true,
    *  no one on this map records K-space jumps, overriding each member's personal
    *  nexum.tracking.skipKspace. Only owner/admins can change it. */

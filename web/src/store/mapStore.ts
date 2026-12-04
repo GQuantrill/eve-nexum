@@ -9,7 +9,9 @@ import { enqueue, isPermanentRejection } from './pendingQueue';
 import { toast } from '../utils/toastStore';
 import type { WormholeMap, MapSystem, MapConnection, SavedRoute, SystemClass, WormholeEffect } from '../types';
 import type { WhSig, UndivedHole } from '../utils/undivedWormholes';
-import { pickHandles } from '../components/map/edgeUtils';
+import { routeHandles } from '../components/map/edgeUtils';
+import { flowerDirection } from '../utils/placement';
+import { noteLinkEdited } from '../utils/lastEditedLink';
 import { isProtectedGate } from '../utils/gateProtection';
 import { collapseScoutFor, restoreScoutFor, type GoneLink } from '../utils/scoutCollapse';
 import { scoutConnectionsNow, setScoutExpired } from '../hooks/useScoutConnections';
@@ -477,7 +479,7 @@ export type RemoteEvent =
   | { type: 'route.update';      id: string; updates: Partial<SavedRoute> }
   | { type: 'route.remove';      id: string }
   | { type: 'route.reorder';     orderedIds: string[] }
-  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean }
+  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
   | { type: 'map.resync' }
   | { type: 'sig.changed';       systemId: string }
   | { type: 'structure.changed'; systemId: string }
@@ -1355,6 +1357,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
 
       const conn = get().map.connections.find((c) => c.id === id);
       if (conn) {
+        noteLinkEdited(id);
         get().pushUndo({ type: 'add_connection', connectionId: id });
         if (activeMapId) {
           const url  = `/api/maps/${activeMapId}/connections`;
@@ -1482,11 +1485,12 @@ export const useMapStore = create<MapStore>()((set, get) => {
     optimizeConnections: () => {
       const { map } = get();
       const posById = new Map(map.systems.map((s) => [s.id, s.position] as const));
+      const flowerDir = flowerDirection(map);
       for (const conn of map.connections) {
         const src = posById.get(conn.sourceId);
         const tgt = posById.get(conn.targetId);
         if (!src || !tgt) continue;
-        const { sourceHandle, targetHandle } = pickHandles(src, tgt);
+        const { sourceHandle, targetHandle } = routeHandles(conn, src, tgt, flowerDir);
         if (conn.sourceHandle !== sourceHandle || conn.targetHandle !== targetHandle) {
           get().updateConnection(conn.id, { sourceHandle, targetHandle });
         }
@@ -1677,6 +1681,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
             ...(event.bookmarkFormat !== undefined ? { bookmarkFormat: event.bookmarkFormat } : {}),
             ...(event.siteBookmarkFormat !== undefined ? { siteBookmarkFormat: event.siteBookmarkFormat } : {}),
             ...(event.chainNumbering !== undefined ? { chainNumbering: event.chainNumbering } : {}),
+            ...(event.autoRedraw !== undefined ? { autoRedraw: event.autoRedraw } : {}),
+            ...(event.placementPattern !== undefined ? { placementPattern: event.placementPattern } : {}),
+            ...(event.placementDirection !== undefined ? { placementDirection: event.placementDirection } : {}),
           };
           set((s) => ({
             map: { ...s.map, ...patch },

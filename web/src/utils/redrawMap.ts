@@ -1,0 +1,87 @@
+// Applying the flower tree layout (utils/flowerLayout.ts) to the live map:
+// by hand from the "Redraw map" button, or on its own after each jump when
+// the map has auto-redraw on.
+import { useMapStore, getPlacementCell, type UndoCommand } from '../store/mapStore';
+import { PLACEMENT_GAP, type PlacementDirection } from '../hooks/useLocationTracking';
+import { flowerLayout } from './flowerLayout';
+import { routeHandles } from '../components/map/edgeUtils';
+
+const GRID = 20;
+const ceilToGrid = (n: number) => Math.ceil(n / GRID) * GRID;
+const roundToGrid = (n: number) => Math.round(n / GRID) * GRID;
+
+export interface Redrawn {
+  mapId: string;
+  cmd: UndoCommand;
+  prev: Map<string, { x: number; y: number }>;
+}
+
+/** Redraw the active map as a tree. Null when nothing moved. With `undoable`
+ *  the move goes on the undo stack as one step. */
+export function redrawMap(direction: PlacementDirection, undoable = true): Redrawn | null {
+  const { map, activeMapId: mapId, moveSystem, pushUndo, updateConnection, snapToGrid } = useMapStore.getState();
+  if (!mapId) return null;
+  const cell = getPlacementCell();
+  const w = cell.w || 220;
+  const h = cell.h || 120;
+  const next = flowerLayout(map.systems, map.connections, {
+    direction,
+    // Columns need room for the link labels between them; rows only a gap.
+    stepX: ceilToGrid(w) + PLACEMENT_GAP,
+    stepY: ceilToGrid(h) + GRID,
+  });
+  const prev = new Map<string, { x: number; y: number }>();
+  const commands: UndoCommand[] = [];
+  const final = new Map(map.systems.map((s) => [s.id, s.position]));
+  for (const [id, p] of next) {
+    const sys = map.systems.find((s) => s.id === id);
+    if (!sys) continue;
+    const to = snapToGrid ? { x: roundToGrid(p.x), y: roundToGrid(p.y) } : p;
+    prev.set(id, sys.position);
+    final.set(id, to);
+    commands.push({ type: 'move_system', systemId: id, prevPosition: sys.position });
+    moveSystem(id, to, { skipUndo: true });
+  }
+  // Every branch leaves its system from the side facing the growth direction
+  // (unless an end is locked elsewhere), so a system's links share one side.
+  // Those changes go in the same single undo step as the moves.
+  // (updateConnection pushes one undo entry per call; take those back off.)
+  let rehandled = 0;
+  for (const c of map.connections) {
+    const s = final.get(c.sourceId), t = final.get(c.targetId);
+    if (!s || !t) continue;
+    const h = routeHandles(c, s, t, direction);
+    if (h.sourceHandle !== c.sourceHandle || h.targetHandle !== c.targetHandle) { updateConnection(c.id, h); rehandled++; }
+  }
+  if (rehandled) {
+    const stack = useMapStore.getState().undoStack;
+    commands.push(...stack.slice(-rehandled));
+    useMapStore.setState({ undoStack: stack.slice(0, -rehandled) });
+  }
+  if (commands.length === 0) return null;
+  const cmd: UndoCommand = { type: 'batch', commands };
+  if (undoable) pushUndo(cmd);
+  return { mapId, cmd, prev };
+}
+
+// After a jump, wait a moment so the new system has been drawn and measured,
+// and so a burst of changes (system, link, its sig) redraws once.
+const AUTO_DELAY_MS = 1200;
+let autoTimer: ReturnType<typeof setTimeout> | null = null;
+
+const autoOn = (m: { autoRedraw?: boolean; placementPattern?: string }) =>
+  !!m.autoRedraw && m.placementPattern === 'flower';
+
+/** Redraw after a jump that changed the chain, if this map has auto-redraw
+ *  on (flower maps only). Only the client that made the jump calls this, so
+ *  each jump redraws once, in the map's own direction. */
+export function scheduleAutoRedraw(): void {
+  if (!autoOn(useMapStore.getState().map)) return;
+  if (autoTimer) clearTimeout(autoTimer);
+  autoTimer = setTimeout(() => {
+    autoTimer = null;
+    const { map } = useMapStore.getState();
+    if (!autoOn(map)) return;
+    redrawMap(map.placementDirection ?? 'east', false);
+  }, AUTO_DELAY_MS);
+}

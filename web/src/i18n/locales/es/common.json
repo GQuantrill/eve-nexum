@@ -1870,7 +1870,15 @@
     "centerOnMe": "Centrar en mi ubicación",
     "redraw": "Redibujar mapa",
     "redrawUndo": "Deshacer",
-    "redrawTooltip": "Colocar toda la cadena como un árbol: primero el home, las ramas en columnas."
+    "redrawTooltip": "Colocar toda la cadena como un árbol: primero el home, las ramas en columnas.",
+    "autoRedrawOn": "Redibujo auto: activado",
+    "autoRedrawOff": "Redibujo auto: desactivado",
+    "autoRedrawTooltip": "Redibujar la cadena tras cada salto, para todos en este mapa. Crece {{direction}}.",
+    "dir_east": "hacia la derecha",
+    "dir_south": "hacia abajo",
+    "dir_west": "hacia la izquierda",
+    "dir_north": "hacia arriba",
+    "layoutSaveFailed": "No se pudo guardar el diseño del mapa."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
@@ -2409,7 +2417,12 @@
       "alarm": "Alarma",
       "low": "Tonos graves"
     },
-    "notifSounds": "Sonidos"
+    "notifSounds": "Sonidos",
+    "mapLayout": "Diseño del mapa",
+    "mapLayoutPilot": "Ajuste de cada piloto",
+    "mapLayoutHint": "Cómo se colocan los sistemas nuevos en este mapa, para todos. Si no, se usa el ajuste de cada piloto.",
+    "autoRedraw": "Redibujar tras cada salto",
+    "placementOverridden": "Este mapa tiene su propio diseño, que allí sustituye al tuyo."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -3434,5 +3447,14 @@
     "markOnMapHint": "Marcar cada sistema donde se vio a un piloto vigilado",
     "seenHere": "Pilotos vigilados vistos aquí: {{list}}",
     "suggestions": "Pilotos vistos en tus mapas"
+  },
+  "linkLocks": {
+    "some": "Enlace bloqueado en este lado. Mayús + doble clic de nuevo para bloquearlos todos.",
+    "all": "Todos los enlaces bloqueados en este lado. Mayús + doble clic de nuevo para desbloquear.",
+    "none": "Enlaces de este lado desbloqueados.",
+    "nothingToMove": "No hay ningún enlace desbloqueado en ese lado para mover.",
+    "lockLink": "Bloquear extremos del enlace",
+    "unlockLink": "Desbloquear extremos del enlace",
+    "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve un extremo; Mayús + doble clic en un lado bloquea sus enlaces."
   }
 }
