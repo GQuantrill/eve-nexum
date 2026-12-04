@@ -1398,6 +1398,15 @@ div.system-node__easy-handle {
     border-color: var(--danger) !important;
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 45%, transparent);
   }
+
+  /* Some of this side's links are locked here, not the side itself
+     (orange): a selected link's end, or a link locked from its menu. */
+  &.system-handle--end-locked {
+    opacity: 1 !important;
+    background: var(--warning) !important;
+    border-color: var(--warning) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 40%, transparent);
+  }
 }
 
 /* Shift held: every side dot is live for moving and locking link ends. */

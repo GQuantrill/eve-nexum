@@ -3,7 +3,8 @@
 //   links there;
 //   Shift + click on a side, with a link selected, moves that link's end
 //   there;
-//   Shift + double-click on a side locks or unlocks that side.
+//   Shift + double-click on a side locks or unlocks that side -- or, with a
+//   link selected whose end is on that side, just that link's end.
 // Caught in the capture phase on the WINDOW, so React Flow never starts a new
 // link, a node drag or -- Shift being its selection key -- a selection box
 // from the same press. Not on the map wrapper: React handles events at the
@@ -11,7 +12,7 @@
 // (onPointerDownCapture) and stop it before a wrapper listener ran.
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { toggleSideLock, moveLinkEnd, moveSelectedLinkTo } from '../../utils/linkLocks';
+import { toggleSideLock, toggleSelectedEndLock, moveLinkEnd, moveSelectedLinkTo } from '../../utils/linkLocks';
 import { toast } from '../../utils/toastStore';
 import type { Side } from './edgeUtils';
 
@@ -144,7 +145,9 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
       if (!h) return;
       swallow(e);
       cancelClick();
-      toast.info(t(toggleSideLock(h.nodeId, h.side) ? 'linkLocks.sideLocked' : 'linkLocks.sideUnlocked'));
+      const end = toggleSelectedEndLock(h.nodeId, h.side);
+      if (end !== null) toast.info(t(end ? 'linkLocks.endLocked' : 'linkLocks.endUnlocked'));
+      else toast.info(t(toggleSideLock(h.nodeId, h.side) ? 'linkLocks.sideLocked' : 'linkLocks.sideUnlocked'));
     };
 
     window.addEventListener('keydown', onKey);
