@@ -936,7 +936,26 @@ export function MapCanvas() {
   // its links can be traced through overlapping edges. Cleared on mouse-out.
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
   const onNodeMouseEnter = useCallback((_: React.MouseEvent, node: Node) => setHoveredNodeId(node.id), []);
-  const onNodeMouseLeave = useCallback(() => setHoveredNodeId(null), []);
+  // A lit link is raised above the systems, so its end can cover the side dot
+  // under the pointer. Moving onto one of the hovered system's own links keeps
+  // the hover -- otherwise it flickers: unlit, the link drops back under the
+  // dot, the pointer is on the system again, it lights, and so on.
+  const linkTouches = (el: EventTarget | null, nodeId: string) => {
+    const id = (el as Element | null)?.closest?.('.react-flow__edge')?.getAttribute('data-id');
+    const c = id ? useMapStore.getState().map.connections.find((x) => x.id === id) : undefined;
+    return !!c && (c.sourceId === nodeId || c.targetId === nodeId);
+  };
+  const onNodeMouseLeave = useCallback((e: React.MouseEvent, node: Node) => {
+    if (!linkTouches(e.relatedTarget, node.id)) setHoveredNodeId(null);
+  }, []);
+  const onEdgeMouseLeave = useCallback((e: React.MouseEvent) => {
+    const to = e.relatedTarget as Element | null;
+    setHoveredNodeId((h) => {
+      if (!h) return h;
+      const onNode = to?.closest?.('.react-flow__node')?.getAttribute('data-id') === h;
+      return onNode || linkTouches(to, h) ? h : null;
+    });
+  }, []);
 
   // Precomputed at drag-start so each drag frame doesn't re-scan every
   // connection and rebuild a position Map of every system: connections touching
@@ -2120,6 +2139,7 @@ export function MapCanvas() {
         onNodeDragStop={onNodeDragStop}
         onNodeMouseEnter={onNodeMouseEnter}
         onNodeMouseLeave={onNodeMouseLeave}
+        onEdgeMouseLeave={onEdgeMouseLeave}
         onPaneContextMenu={onPaneContextMenu}
         onNodeContextMenu={onNodeContextMenu}
         onEdgeContextMenu={onEdgeContextMenu}
