@@ -3,8 +3,11 @@
 //   link end there;
 //   Shift + double-click on a side locks its links (last edited, then all,
 //   then unlocks).
-// Caught in the capture phase on the map wrapper, so React Flow never starts
-// a new link or a node drag from the same press.
+// Caught in the capture phase on the WINDOW, so React Flow never starts a new
+// link, a node drag or -- Shift being its selection key -- a selection box
+// from the same press. Not on the map wrapper: React handles events at the
+// app root, above the wrapper, so React Flow's pane would take the press
+// (onPointerDownCapture) and stop it before a wrapper listener ran.
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cycleSideLock, moveLinkEnd } from '../../utils/linkLocks';
@@ -74,9 +77,10 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     let cleanupDrag: (() => void) | null = null;
 
     const swallow = (e: Event) => { e.stopPropagation(); e.preventDefault(); };
+    const inMap = (e: Event) => e.target instanceof Node && el.contains(e.target);
 
     const onDown = (e: PointerEvent | MouseEvent) => {
-      if (!e.shiftKey || e.button !== 0) return;
+      if (!e.shiftKey || e.button !== 0 || !inMap(e)) return;
       const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
@@ -111,11 +115,11 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     };
 
     const onClick = (e: MouseEvent) => {
-      if (e.shiftKey && handleOf(e.target, e.clientX, e.clientY, el)) swallow(e);
+      if (e.shiftKey && inMap(e) && handleOf(e.target, e.clientX, e.clientY, el)) swallow(e);
     };
 
     const onDblClick = (e: MouseEvent) => {
-      if (!e.shiftKey) return;
+      if (!e.shiftKey || !inMap(e)) return;
       const h = handleOf(e.target, e.clientX, e.clientY, el);
       if (!h) return;
       swallow(e);
@@ -127,10 +131,10 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
     window.addEventListener('keyup', onKey);
     window.addEventListener('blur', onBlur);
     el.addEventListener('mousemove', onHover);
-    el.addEventListener('pointerdown', onDown, true);
-    el.addEventListener('mousedown', onDown, true);
-    el.addEventListener('click', onClick, true);
-    el.addEventListener('dblclick', onDblClick, true);
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('mousedown', onDown, true);
+    window.addEventListener('click', onClick, true);
+    window.addEventListener('dblclick', onDblClick, true);
     return () => {
       cleanupDrag?.();
       el.classList.remove('map-shift');
@@ -138,10 +142,10 @@ export function useLinkEndGestures(ref: RefObject<HTMLDivElement | null>, enable
       window.removeEventListener('keyup', onKey);
       window.removeEventListener('blur', onBlur);
       el.removeEventListener('mousemove', onHover);
-      el.removeEventListener('pointerdown', onDown, true);
-      el.removeEventListener('mousedown', onDown, true);
-      el.removeEventListener('click', onClick, true);
-      el.removeEventListener('dblclick', onDblClick, true);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('mousedown', onDown, true);
+      window.removeEventListener('click', onClick, true);
+      window.removeEventListener('dblclick', onDblClick, true);
     };
   }, [ref, enabled, t]);
 
