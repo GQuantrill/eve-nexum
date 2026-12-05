@@ -933,7 +933,7 @@ export function MapSidebar() {
   // toolbar, with the rest of the pilot's controls.
   const settingsOpen = useMapStore((s) => s.mapSettingsOpen);
   const setSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
-  const [settingsTab, setSettingsTab] = useState<"display" | "appearance" | "signatures" | "shortcuts">("display");
+  const [settingsTab, setSettingsTab] = useState<"display" | "appearance" | "signatures" | "confirmations" | "shortcuts">("display");
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const notifPermission = useNotificationPermission();
   const { user } = useAuth();
@@ -1447,22 +1447,6 @@ export function MapSidebar() {
               <p className="map-sidebar__help">{t("mapSidebar.crossMapSyncHelp")}</p>
             </>
           )}
-          {/* Every "Don't show this again" in one place, to turn back on. */}
-          <span className="map-sidebar__label map-sidebar__label--group">{t("mapSidebar.confirmations")}</span>
-          <p className="map-sidebar__help">{t("mapSidebar.confirmationsHelp")}</p>
-          <SettingToggle
-            settingKey={SKIP_CONFIRM_KEY}
-            label={t("mapSidebar.confirmDeletes")}
-            invert
-          />
-          <SettingToggle
-            settingKey={CONFIRM_KEY_DELETE_KEY}
-            label={t("mapSidebar.confirmKeyDelete")}
-          />
-          <SettingToggle
-            settingKey={CONFIRM_SIG_MISMATCH_KEY}
-            label={t("mapSidebar.confirmSigMismatch")}
-          />
         </CollapsibleSection>
 
         <CollapsibleSection
@@ -2264,6 +2248,9 @@ export function MapSidebar() {
               <button type="button" className={`settings-modal__tab${settingsTab === "signatures" ? " settings-modal__tab--active" : ""}`} onClick={() => setSettingsTab("signatures")}>
                 {t("mapSidebar.sections.wormholeBookmarks")}
               </button>
+              <button type="button" className={`settings-modal__tab${settingsTab === "confirmations" ? " settings-modal__tab--active" : ""}`} onClick={() => setSettingsTab("confirmations")}>
+                {t("mapSidebar.confirmations")}
+              </button>
               <button type="button" className={`settings-modal__tab${settingsTab === "shortcuts" ? " settings-modal__tab--active" : ""}`} onClick={() => setSettingsTab("shortcuts")}>
                 {t("mapSidebar.sections.shortcuts")}
               </button>
@@ -2508,6 +2495,26 @@ export function MapSidebar() {
                       <li key={b.token}><code>{b.token}</code> - {b.desc}</li>
                     ))}
                   </ul>
+                </>
+              )}
+
+              {/* Every "Don't show this again" in one place, to turn back on. */}
+              {settingsTab === "confirmations" && (
+                <>
+                  <p className="map-sidebar__help">{t("mapSidebar.confirmationsHelp")}</p>
+                  <SettingToggle
+                    settingKey={SKIP_CONFIRM_KEY}
+                    label={t("mapSidebar.confirmDeletes")}
+                    invert
+                  />
+                  <SettingToggle
+                    settingKey={CONFIRM_KEY_DELETE_KEY}
+                    label={t("mapSidebar.confirmKeyDelete")}
+                  />
+                  <SettingToggle
+                    settingKey={CONFIRM_SIG_MISMATCH_KEY}
+                    label={t("mapSidebar.confirmSigMismatch")}
+                  />
                 </>
               )}
 
