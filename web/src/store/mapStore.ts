@@ -206,7 +206,10 @@ export type UndoCommand =
   | { type: 'add_connection';   connectionId: string }
   | { type: 'remove_connection'; connection: MapConnection }
   | { type: 'update_connection'; connectionId: string; prev: Partial<MapConnection> }
-  | { type: 'batch';            commands: UndoCommand[] };
+  | { type: 'batch';            commands: UndoCommand[] }
+  // Undo for something outside the map itself (a signature paste): it brings
+  // its own way back.
+  | { type: 'run';              run: () => Promise<void> };
 
 const MAX_UNDO = 50;
 
@@ -324,6 +327,9 @@ interface MapStore {
   undoStack: UndoCommand[];
   pushUndo: (cmd: UndoCommand) => void;
   undo: () => Promise<void>;
+  /** Undo one step taken off the stack by its owner (a sig paste carrying
+   *  the link changes it led to). */
+  applyUndoCommand: (cmd: UndoCommand) => Promise<void>;
 
   panelOrder: string[];
   applyPreferences: (prefs: { compactMode: boolean; snapToGrid: boolean; showMinimap: boolean; uniformSize: boolean; showStatics: boolean; easyConnect: boolean; connectionThickness: string; routeMode: string; uiZoom: number; panelOrder: string[] }) => void;
@@ -682,6 +688,10 @@ export const useMapStore = create<MapStore>()((set, get) => {
         }
         break;
       }
+      case 'run': {
+        await cmd.run();
+        break;
+      }
     }
   }
 
@@ -796,6 +806,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
       set((s) => ({ undoStack: s.undoStack.slice(0, -1) }));
       await applyUndo(cmd);
     },
+
+    applyUndoCommand: (cmd) => applyUndo(cmd),
 
     applyPreferences: ({ compactMode, snapToGrid, showMinimap, uniformSize, showStatics, easyConnect, connectionThickness, routeMode, uiZoom, panelOrder }) => {
       // Whitelist of valid panel keys. `standings` was briefly a panel here

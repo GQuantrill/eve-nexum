@@ -87,6 +87,11 @@ export function scheduleSigRemoval(mapId: string, systemId: string, sig: Signatu
   emit({ kind: 'scheduled', sigRowId: sig.id, systemId });
 }
 
+/** Whether this row is still waiting on its removal (not yet deleted). */
+export function isSigRemovalPending(sigRowId: string): boolean {
+  return pending.has(sigRowId);
+}
+
 /**
  * Drop a pending removal without deleting — the sig came back in a later paste,
  * or the row has already gone (manual delete).
