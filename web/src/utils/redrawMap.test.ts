@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { scheduleAutoRedraw } from './redrawMap';
+import { scheduleAutoRedraw, redrawSteps } from './redrawMap';
 
 const sys = (id: string, x: number, y: number, isHome = false) =>
   ({ id, name: id, systemClass: 'C3', eveSystemId: 1, position: { x, y }, isHome, locked: false } as never);
@@ -57,5 +57,16 @@ describe('the map layout overrides the pilot', () => {
     scheduleAutoRedraw();
     vi.advanceTimersByTime(2000);
     expect(posA()).toEqual({ x: 900, y: 900 });
+  });
+});
+
+describe('redraw spacing', () => {
+  it('leaves room for the links along the way the chain grows', () => {
+    // East/west: wide gap between columns, small one within a column.
+    expect(redrawSteps('east', 210, 110)).toEqual({ stepX: 220 + 80, stepY: 120 + 20 });
+    expect(redrawSteps('west', 210, 110)).toEqual({ stepX: 300, stepY: 140 });
+    // North/south grow down/up the screen: the wide gap goes between rows.
+    expect(redrawSteps('south', 210, 110)).toEqual({ stepX: 220 + 20, stepY: 120 + 80 });
+    expect(redrawSteps('north', 210, 110)).toEqual({ stepX: 240, stepY: 200 });
   });
 });
