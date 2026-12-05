@@ -16,6 +16,21 @@ export interface Redrawn {
   prev: Map<string, { x: number; y: number }>;
 }
 
+/**
+ * Spacing for a redraw. The links run between one hop and the next, so the
+ * gap along the way the chain grows needs room for them and their labels;
+ * systems side by side in a column only need a small one. Which of x and y
+ * that is turns with the direction: north/south chains grow down the screen,
+ * and giving them the east/west spacing squeezed every link into 20px.
+ */
+export function redrawSteps(direction: PlacementDirection, w: number, h: number): { stepX: number; stepY: number } {
+  const horizontal = direction === 'east' || direction === 'west';
+  return {
+    stepX: ceilToGrid(w) + (horizontal ? PLACEMENT_GAP : GRID),
+    stepY: ceilToGrid(h) + (horizontal ? GRID : PLACEMENT_GAP),
+  };
+}
+
 /** Redraw the active map as a tree. Null when nothing moved. With `undoable`
  *  the move goes on the undo stack as one step. */
 export function redrawMap(direction: PlacementDirection, undoable = true): Redrawn | null {
@@ -24,12 +39,7 @@ export function redrawMap(direction: PlacementDirection, undoable = true): Redra
   const cell = getPlacementCell();
   const w = cell.w || 220;
   const h = cell.h || 120;
-  const next = flowerLayout(map.systems, map.connections, {
-    direction,
-    // Columns need room for the link labels between them; rows only a gap.
-    stepX: ceilToGrid(w) + PLACEMENT_GAP,
-    stepY: ceilToGrid(h) + GRID,
-  });
+  const next = flowerLayout(map.systems, map.connections, { direction, ...redrawSteps(direction, w, h) });
   const prev = new Map<string, { x: number; y: number }>();
   const commands: UndoCommand[] = [];
   const final = new Map(map.systems.map((s) => [s.id, s.position]));

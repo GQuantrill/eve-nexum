@@ -3461,6 +3461,23 @@
     "seenHere": "Watched pilots seen here: {{list}}",
     "suggestions": "Pilots seen on your maps"
   },
+  "settingsTransfer": {
+    "title": "Your settings",
+    "hint": "Save all your settings to a file, then import it into another nexum (a corp's own, or a self-hosted one) to pick up where you left off. Pixel sizes and an uploaded background picture stay on this device.",
+    "export": "Export settings",
+    "import": "Import settings",
+    "exported": "Settings saved to a file.",
+    "exportFailed": "Couldn't export your settings.",
+    "bad": "That isn't a nexum settings file.",
+    "confirm_one": "This file holds {{count}} setting. Importing replaces yours where the file has one.",
+    "confirm_other": "This file holds {{count}} settings. Importing replaces yours where the file has one.",
+    "confirmDated_one": "This file, from {{date}}, holds {{count}} setting. Importing replaces yours where the file has one.",
+    "confirmDated_other": "This file, from {{date}}, holds {{count}} settings. Importing replaces yours where the file has one.",
+    "apply": "Import",
+    "imported": "Settings imported.",
+    "importFailed": "Couldn't import the settings.",
+    "tooLarge": "Too many settings to store: this nexum has a limit."
+  },
   "appearanceCode": {
     "title": "Appearance code",
     "hint": "Copy this client's look as a code, then paste it into another client, or give it to a corpmate, to make it look the same: theme, font size, density, colours, markers and background. An uploaded background picture isn't included. Four colours copied from an EVE theme paste in too.",

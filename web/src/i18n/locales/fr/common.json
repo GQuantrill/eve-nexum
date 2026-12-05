@@ -3461,6 +3461,23 @@
     "seenHere": "Pilotes suivis vus ici : {{list}}",
     "suggestions": "Pilotes vus sur vos cartes"
   },
+  "settingsTransfer": {
+    "title": "Vos paramètres",
+    "hint": "Enregistrez tous vos paramètres dans un fichier, puis importez-le dans un autre nexum (celui de votre corpo ou un auto-hébergé) pour reprendre là où vous en étiez. Les tailles en pixels et une image de fond téléversée restent sur cet appareil.",
+    "export": "Exporter les paramètres",
+    "import": "Importer les paramètres",
+    "exported": "Paramètres enregistrés dans un fichier.",
+    "exportFailed": "Impossible d'exporter vos paramètres.",
+    "bad": "Ce n'est pas un fichier de paramètres nexum.",
+    "confirm_one": "Ce fichier contient {{count}} paramètre. L'import remplace le vôtre là où le fichier en a un.",
+    "confirm_other": "Ce fichier contient {{count}} paramètres. L'import remplace les vôtres là où le fichier en a un.",
+    "confirmDated_one": "Ce fichier du {{date}} contient {{count}} paramètre. L'import remplace le vôtre là où le fichier en a un.",
+    "confirmDated_other": "Ce fichier du {{date}} contient {{count}} paramètres. L'import remplace les vôtres là où le fichier en a un.",
+    "apply": "Importer",
+    "imported": "Paramètres importés.",
+    "importFailed": "Impossible d'importer les paramètres.",
+    "tooLarge": "Trop de paramètres à enregistrer : ce nexum a une limite."
+  },
   "appearanceCode": {
     "title": "Code d'apparence",
     "hint": "Copiez l'apparence de ce client sous forme de code, puis collez-le dans un autre client, ou donnez-le à un membre de votre corpo, pour qu'il ait le même aspect : thème, taille du texte, densité, couleurs, repères et arrière-plan. Une image d'arrière-plan importée n'est pas incluse. Quatre couleurs copiées d'un thème EVE se collent aussi.",
