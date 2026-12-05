@@ -7,7 +7,7 @@ import {
   exportSettings, importSettings, parseSettingsFile, settingsCount, MAX_FILE_BYTES, type SettingsFile,
 } from '../../utils/settingsTransfer';
 
-// Settings > Display: all of this pilot's settings as a file, to take to
+// Sidebar > Import / Export: all of this pilot's settings as a file, to take to
 // another nexum (or keep). A file picked to import says what it holds before
 // anything changes.
 export function SettingsTransfer() {
@@ -48,27 +48,26 @@ export function SettingsTransfer() {
     ? europeanDate(new Date(picked.exportedAt)) : null;
 
   return (
-    <div className="map-sidebar__field appearance-code">
+    <div className="map-sidebar__section settings-transfer">
       <span className="map-sidebar__label">{t('settingsTransfer.title')}</span>
-      <p className="map-sidebar__help">{t('settingsTransfer.hint')}</p>
-      <div className="appearance-code__actions appearance-code__actions--start">
-        <button type="button" className="btn btn--ghost" disabled={busy} onClick={doExport}>
-          {t('settingsTransfer.export')}
-        </button>
-        <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => fileRef.current?.click()}>
-          {t('settingsTransfer.import')}
-        </button>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden
-          onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
-      </div>
+      <button type="button" className="map-sidebar__action" disabled={busy} onClick={doExport}
+        title={t('settingsTransfer.hint')}>
+        {'\u2193 '}{t('settingsTransfer.export')}
+      </button>
+      <button type="button" className="map-sidebar__action" disabled={busy} onClick={() => fileRef.current?.click()}
+        title={t('settingsTransfer.hint')}>
+        {'\u2191 '}{t('settingsTransfer.import')}
+      </button>
+      <input ref={fileRef} type="file" accept="application/json,.json" hidden
+        onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
       {picked && (
-        <div className="appearance-code__preview">
+        <div className="settings-transfer__confirm">
           <p className="map-sidebar__help">
             {when
               ? t('settingsTransfer.confirmDated', { count: settingsCount(picked), date: when })
               : t('settingsTransfer.confirm', { count: settingsCount(picked) })}
           </p>
-          <div className="appearance-code__actions">
+          <div className="settings-transfer__actions">
             <button type="button" className="btn btn--ghost" disabled={busy} onClick={() => setPicked(null)}>
               {t('actions.cancel')}
             </button>

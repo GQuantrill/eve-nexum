@@ -2069,8 +2069,10 @@ export function MapSidebar() {
           </CollapsibleSection>
         )}
 
-        {!hideTopologyTools && (
-          <CollapsibleSection title={t("mapSidebar.sections.importExport")} {...sectionProps("export")}>
+        <CollapsibleSection title={t("mapSidebar.sections.importExport")} {...sectionProps("export")}>
+          {/* Maps: not for read-only members of a corp map. Your own settings:
+              for everyone. */}
+          {!hideTopologyTools && (
             <div className="map-sidebar__section">
               <div
                 className={`map-sidebar__import-wrap${atMapLimit ? " map-sidebar__import-wrap--disabled" : ""}`}
@@ -2134,8 +2136,9 @@ export function MapSidebar() {
                 {t("mapSidebar.exportPng")}
               </button>
             </div>
-          </CollapsibleSection>
-        )}
+          )}
+          <SettingsTransfer />
+        </CollapsibleSection>
 
         <CollapsibleSection title={t("mapSidebar.sections.mergeMaps")} {...sectionProps("mergeMaps")}>
           <MergeSection />
@@ -2310,7 +2313,6 @@ export function MapSidebar() {
                   {mapSetsLayout && (
                     <div className="map-sidebar__hint">{t("mapSidebar.placementOverridden")}</div>
                   )}
-                  <SettingsTransfer />
                 </>
               )}
 

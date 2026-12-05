@@ -6,7 +6,7 @@ import { MAP_FILTER_KEY } from './pilotWatch';
 import { resyncSettings } from './settingsSync';
 import { readUserSetting } from '../hooks/useUserSetting';
 
-// Settings > Display: take every setting of yours to another nexum (a corp's
+// Sidebar > Import / Export: take every setting of yours to another nexum (a corp's
 // own instance, a self-hosted one) as a file, and bring one in.
 //
 // Exported from the server's copy rather than this browser's cache: the cache

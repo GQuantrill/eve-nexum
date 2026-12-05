@@ -3006,4 +3006,9 @@ select.sig-toolbar-btn option {
 .appearance-code__row input[aria-invalid="true"] { border-color: var(--danger); }
 .appearance-code__bad { color: var(--danger); }
 .appearance-code__actions { display: flex; justify-content: flex-end; gap: 8px; }
-.appearance-code__actions--start { justify-content: flex-start; }
+
+/* Import / Export: your own settings, under the map tools. */
+.map-sidebar__section + .settings-transfer { margin-top: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--border); }
+.settings-transfer__confirm { display: flex; flex-direction: column; gap: var(--sp-6); }
+.settings-transfer__confirm .map-sidebar__help { margin: 0; }
+.settings-transfer__actions { display: flex; justify-content: flex-end; gap: var(--sp-6); }
