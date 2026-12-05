@@ -27,13 +27,17 @@ import { shouldSkipConfirm } from '../../utils/confirmPref';
 import { NotesEditor } from './NotesEditor';
 import { WormholeTypePicker } from './WormholeTypePicker';
 import { Select } from './Select';
-import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon } from '../../icons';
+import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon, ArrowCounterClockwiseIcon } from '../../icons';
 import { LeadsToDropdown } from './LeadsToDropdown';
 import { loadStargateNeighbors, isKnownStargateAdjacent } from '../../utils/stargateAdjacency';
 import { toast } from '../../utils/toastStore';
 import { GHOST_TIERS, defaultGhostTier, ghostTier } from '../../utils/ghostSites';
 import { parseSigClipboard, pasteUpdatesFor, forScannedSystem, type ParsedSig } from '../../utils/sigPaste';
 import { reevaluateConnectionsForSystem } from '../../utils/whAutoDetect';
+import {
+  looksLikeOtherSystem, previousValues, pasteChanged, pushSigPasteUndo, undoStep, adoptRemovalSideEffects,
+  type SigPasteRecord,
+} from '../../utils/sigPasteUndo';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { alertInboundK162 } from '../../utils/k162Alert';
 import { dragColumn, edgeTarget } from '../../utils/columnResize';
@@ -44,7 +48,7 @@ import {
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
 import { duration, DASH } from '../../i18n/format';
 import {
-  scheduleSigRemoval, cancelSigRemoval, pendingRemovalIds, subscribeSigRemovals,
+  scheduleSigRemoval, cancelSigRemoval, pendingRemovalIds, subscribeSigRemovals, isSigRemovalPending,
 } from '../../store/sigRemovalQueue';
 
 // Whether deleting this sig could sever a wormhole: it names a hole and where
@@ -900,8 +904,11 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       setSelected((prev) => { const next = new Set(prev); next.delete(e.sigRowId); return next; });
       // A sig backing a wormhole vanishing means the hole collapsed: sever the
       // connection but keep it on the map.
+      // When a paste removed it, that paste's Ctrl+Z mends the link too.
       if (e.sig && backsALink(e.sig)) {
-        reevaluateConnectionsForSystem(systemId, sigsRef.current.filter((s) => s.id !== e.sigRowId), e.sig, true);
+        const sig = e.sig;
+        adoptRemovalSideEffects(e.sigRowId, () => reevaluateConnectionsForSystem(
+          systemId, sigsRef.current.filter((s) => s.id !== e.sigRowId), sig, true));
       }
     }
     setRemoving((prev) => {
@@ -1265,11 +1272,16 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     const existing = sigsRef.current.filter((s) => !isDraft(s.id));
     const toUpdate: { id: string; updates: Partial<Signature> }[] = [];
     const toCreate: ParsedSig[] = [];
+    // What this paste does, so Ctrl+Z can put it back (utils/sigPasteUndo).
+    const record: SigPasteRecord = { mapId: activeMapId, systemId, created: [], updated: [], removed: [], at: Date.now() };
 
     for (const p of parsed) {
       const match = existing.find((s) => s.sigId.toUpperCase() === p.sigId.toUpperCase());
       if (match) {
-        toUpdate.push({ id: match.id, updates: pasteUpdatesFor(match, p) });
+        const updates = pasteUpdatesFor(match, p);
+        toUpdate.push({ id: match.id, updates });
+        const prev = previousValues(match, updates);
+        if (Object.keys(prev).length) record.updated.push({ id: match.id, prev });
       } else {
         toCreate.push(p);
       }
@@ -1293,7 +1305,11 @@ export function SignaturePane({ systemId }: { systemId: string }) {
           continue;
         }
         if (pastedIds.has(s.sigId)) clearRemoval(s.id);
-        else scheduleRemoval(s.id, delaySec);
+        else {
+          // One already waiting belongs to an earlier paste's undo.
+          if (!isSigRemovalPending(s.id)) record.removed.push(s);
+          scheduleRemoval(s.id, delaySec);
+        }
       }
       // The scan also clears this system on the maps that sync with this one,
       // which otherwise keep sigs that despawned long ago. Server-side, and
@@ -1323,6 +1339,22 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     // A create that didn't reach the server (a deploy restarting it, say) must
     // say so: the pilot would otherwise take the missing rows as despawned.
     if (created.length < results.length) toast.error(t('signatures.saveFailed'));
+    // A create that landed on a row someone else added meanwhile (the server
+    // merges on scan id) isn't this paste's to take back.
+    const before = new Set(sigsRef.current.map((s) => s.id));
+    record.created = created.filter((c) => !before.has(c.id)).map((c) => c.id);
+
+    if (pasteChanged(record)) {
+      const step = pushSigPasteUndo(record);
+      // Marking sigs for removal is the part that hurts when the scan was the
+      // wrong one: say so, with the way back.
+      if (record.removed.length) {
+        toast.show(t('signatures.pasteMarked', { count: record.removed.length }), {
+          kind: 'info', ttlMs: 8000,
+          actions: [{ label: t('signatures.undoPaste'), onClick: () => { void undoStep(step); } }],
+        });
+      }
+    }
 
     // A create for an id someone else added meanwhile comes back as THAT row
     // (the server merges on scan id), which the live refresh may already have
@@ -1366,6 +1398,23 @@ export function SignaturePane({ systemId }: { systemId: string }) {
           message: t('signatures.pasteDifferentSystem', { current: currentName, selected: selectedName }),
           fn: () => processPaste(parsed, overwrite, delaySec),
           confirmLabel: t('actions.ok'),
+          showDontAskAgain: false,
+        });
+        return;
+      }
+
+      // The tracked character being here doesn't mean the scan is from here:
+      // a scan copied just after a jump (before the map has seen it), or by
+      // another character, lands on this system. Not one scan id in common
+      // with a system that has a few is the tell.
+      const scanned = sigsSystemRef.current === systemId
+        ? sigsRef.current.filter((s) => !isDraft(s.id) && s.sigId) : [];
+      if (looksLikeOtherSystem(scanned, parsed.map((p) => p.sigId))) {
+        const sel = mapSystems.find((s) => s.id === systemId);
+        setPendingAction({
+          message: t('signatures.pasteMismatch', { system: sel ? systemDisplayName(sel) : 'unknown' }),
+          fn: () => processPaste(parsed, overwrite, delaySec),
+          confirmLabel: t('signatures.pasteAnyway'),
           showDontAskAgain: false,
         });
         return;
@@ -1983,7 +2032,14 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                 )}
                 {!isShareMode && (
                   <td className="sig-cell--actions">
-                    {canEdit && (
+                    {canEdit && removing.has(sig.id) ? (
+                      // Marked for removal by an overwrite paste: keep this one.
+                      <button
+                        className="icon-btn"
+                        onClick={() => clearRemoval(sig.id)}
+                        title={t('signatures.keepSig')}
+                      ><ArrowCounterClockwiseIcon size={12} weight="bold" /></button>
+                    ) : canEdit && (
                       <button
                         className="icon-btn icon-btn--danger"
                         onClick={() => deleteSig(sig.id)}
