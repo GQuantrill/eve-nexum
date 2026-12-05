@@ -3006,3 +3006,4 @@ select.sig-toolbar-btn option {
 .appearance-code__row input[aria-invalid="true"] { border-color: var(--danger); }
 .appearance-code__bad { color: var(--danger); }
 .appearance-code__actions { display: flex; justify-content: flex-end; gap: 8px; }
+.appearance-code__actions--start { justify-content: flex-start; }

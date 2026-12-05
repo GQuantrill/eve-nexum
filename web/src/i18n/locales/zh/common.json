@@ -3452,6 +3452,23 @@
     "seenHere": "在此见过的关注飞行员：{{list}}",
     "suggestions": "在你的地图上出现过的飞行员"
   },
+  "settingsTransfer": {
+    "title": "你的设置",
+    "hint": "将你的所有设置保存到文件，然后导入到另一个 nexum（军团自己的或自托管的）以继续使用。像素尺寸和上传的背景图片保留在此设备上。",
+    "export": "导出设置",
+    "import": "导入设置",
+    "exported": "设置已保存到文件。",
+    "exportFailed": "无法导出你的设置。",
+    "bad": "这不是 nexum 设置文件。",
+    "confirm_one": "此文件包含 {{count}} 项设置。导入会替换文件中包含的对应设置。",
+    "confirm_other": "此文件包含 {{count}} 项设置。导入会替换文件中包含的对应设置。",
+    "confirmDated_one": "此文件（{{date}}）包含 {{count}} 项设置。导入会替换文件中包含的对应设置。",
+    "confirmDated_other": "此文件（{{date}}）包含 {{count}} 项设置。导入会替换文件中包含的对应设置。",
+    "apply": "导入",
+    "imported": "设置已导入。",
+    "importFailed": "无法导入设置。",
+    "tooLarge": "设置过多，无法保存：此 nexum 有数量限制。"
+  },
   "appearanceCode": {
     "title": "外观代码",
     "hint": "将此客户端的外观复制为代码，再粘贴到另一个客户端（或发给军团成员），即可让它看起来一样：主题、字体大小、密度、颜色、标记和背景。上传的背景图片不包含在内。从 EVE 主题复制的四种颜色也可以粘贴。",

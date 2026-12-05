@@ -3461,6 +3461,23 @@
     "seenHere": "Pilotos vigiados vistos aqui: {{list}}",
     "suggestions": "Pilotos vistos nos seus mapas"
   },
+  "settingsTransfer": {
+    "title": "Suas configurações",
+    "hint": "Salve todas as suas configurações em um arquivo e importe-o em outro nexum (o da sua corp ou um auto-hospedado) para continuar de onde parou. Tamanhos em pixels e uma imagem de fundo enviada ficam neste dispositivo.",
+    "export": "Exportar configurações",
+    "import": "Importar configurações",
+    "exported": "Configurações salvas em um arquivo.",
+    "exportFailed": "Não foi possível exportar suas configurações.",
+    "bad": "Isso não é um arquivo de configurações do nexum.",
+    "confirm_one": "Este arquivo tem {{count}} configuração. Importar substitui a sua onde o arquivo tiver uma.",
+    "confirm_other": "Este arquivo tem {{count}} configurações. Importar substitui as suas onde o arquivo tiver uma.",
+    "confirmDated_one": "Este arquivo, de {{date}}, tem {{count}} configuração. Importar substitui a sua onde o arquivo tiver uma.",
+    "confirmDated_other": "Este arquivo, de {{date}}, tem {{count}} configurações. Importar substitui as suas onde o arquivo tiver uma.",
+    "apply": "Importar",
+    "imported": "Configurações importadas.",
+    "importFailed": "Não foi possível importar as configurações.",
+    "tooLarge": "Configurações demais para salvar: este nexum tem um limite."
+  },
   "appearanceCode": {
     "title": "Código de aparência",
     "hint": "Copia o aspeto deste cliente como código e cola-o noutro cliente, ou dá-o a um colega de corp, para que fique igual: tema, tamanho da letra, densidade, cores, marcadores e fundo. Uma imagem de fundo carregada não está incluída. Também podes colar quatro cores copiadas de um tema do EVE.",

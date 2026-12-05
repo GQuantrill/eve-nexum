@@ -3461,6 +3461,23 @@
     "seenHere": "Pilotos vigilados vistos aquí: {{list}}",
     "suggestions": "Pilotos vistos en tus mapas"
   },
+  "settingsTransfer": {
+    "title": "Tus ajustes",
+    "hint": "Guarda todos tus ajustes en un archivo e impórtalo en otro nexum (el de tu corporación o uno autoalojado) para seguir donde lo dejaste. Los tamaños en píxeles y una imagen de fondo subida se quedan en este dispositivo.",
+    "export": "Exportar ajustes",
+    "import": "Importar ajustes",
+    "exported": "Ajustes guardados en un archivo.",
+    "exportFailed": "No se pudieron exportar tus ajustes.",
+    "bad": "Eso no es un archivo de ajustes de nexum.",
+    "confirm_one": "Este archivo contiene {{count}} ajuste. Importar reemplaza el tuyo donde el archivo tiene uno.",
+    "confirm_other": "Este archivo contiene {{count}} ajustes. Importar reemplaza los tuyos donde el archivo tiene uno.",
+    "confirmDated_one": "Este archivo, del {{date}}, contiene {{count}} ajuste. Importar reemplaza el tuyo donde el archivo tiene uno.",
+    "confirmDated_other": "Este archivo, del {{date}}, contiene {{count}} ajustes. Importar reemplaza los tuyos donde el archivo tiene uno.",
+    "apply": "Importar",
+    "imported": "Ajustes importados.",
+    "importFailed": "No se pudieron importar los ajustes.",
+    "tooLarge": "Demasiados ajustes para guardar: este nexum tiene un límite."
+  },
   "appearanceCode": {
     "title": "Código de apariencia",
     "hint": "Copia el aspecto de este cliente como un código y pégalo en otro cliente, o dáselo a un compañero de corp, para que se vea igual: tema, tamaño de letra, densidad, colores, marcadores y fondo. No incluye una imagen de fondo subida. También se pueden pegar cuatro colores copiados de un tema de EVE.",

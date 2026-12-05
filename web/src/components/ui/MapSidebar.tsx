@@ -61,6 +61,7 @@ import {
 import { resolveColorHex } from '../../utils/cssVar';
 import { ThemePicker } from './ThemePicker';
 import { AppearanceCode } from './AppearanceCode';
+import { SettingsTransfer } from './SettingsTransfer';
 import { HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HERE_PULSES, normalisePulse, safeColor, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, HOME_SHAPES, normaliseHomeShape } from '../../utils/mapMarkers';
 
 // Single labelled checkbox row backed by useUserSetting so the on/off
@@ -2309,6 +2310,7 @@ export function MapSidebar() {
                   {mapSetsLayout && (
                     <div className="map-sidebar__hint">{t("mapSidebar.placementOverridden")}</div>
                   )}
+                  <SettingsTransfer />
                 </>
               )}
 

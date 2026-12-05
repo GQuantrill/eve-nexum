@@ -3461,6 +3461,23 @@
     "seenHere": "Gevolgde piloten hier gezien: {{list}}",
     "suggestions": "Piloten gezien op je kaarten"
   },
+  "settingsTransfer": {
+    "title": "Je instellingen",
+    "hint": "Sla al je instellingen op in een bestand en importeer het in een andere nexum (die van je corp of een zelf gehoste) om verder te gaan waar je was. Pixelgroottes en een geüploade achtergrondafbeelding blijven op dit apparaat.",
+    "export": "Instellingen exporteren",
+    "import": "Instellingen importeren",
+    "exported": "Instellingen opgeslagen in een bestand.",
+    "exportFailed": "Je instellingen konden niet worden geëxporteerd.",
+    "bad": "Dat is geen nexum-instellingenbestand.",
+    "confirm_one": "Dit bestand bevat {{count}} instelling. Importeren vervangt de jouwe waar het bestand er een heeft.",
+    "confirm_other": "Dit bestand bevat {{count}} instellingen. Importeren vervangt de jouwe waar het bestand er een heeft.",
+    "confirmDated_one": "Dit bestand van {{date}} bevat {{count}} instelling. Importeren vervangt de jouwe waar het bestand er een heeft.",
+    "confirmDated_other": "Dit bestand van {{date}} bevat {{count}} instellingen. Importeren vervangt de jouwe waar het bestand er een heeft.",
+    "apply": "Importeren",
+    "imported": "Instellingen geïmporteerd.",
+    "importFailed": "De instellingen konden niet worden geïmporteerd.",
+    "tooLarge": "Te veel instellingen om op te slaan: deze nexum heeft een limiet."
+  },
   "appearanceCode": {
     "title": "Weergavecode",
     "hint": "Kopieer het uiterlijk van deze client als code en plak die in een andere client, of geef hem aan een corpgenoot, zodat die er hetzelfde uitziet: thema, lettergrootte, dichtheid, kleuren, markeringen en achtergrond. Een geüploade achtergrondafbeelding zit er niet bij. Vier kleuren gekopieerd uit een EVE-thema kun je ook plakken.",

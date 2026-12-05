@@ -3461,6 +3461,23 @@
     "seenHere": "Hier gesehene beobachtete Piloten: {{list}}",
     "suggestions": "Auf deinen Karten gesehene Piloten"
   },
+  "settingsTransfer": {
+    "title": "Deine Einstellungen",
+    "hint": "Speichere alle deine Einstellungen in einer Datei und importiere sie in ein anderes nexum (das deiner Corp oder ein selbst gehostetes), um dort weiterzumachen. Pixelgrößen und ein hochgeladenes Hintergrundbild bleiben auf diesem Gerät.",
+    "export": "Einstellungen exportieren",
+    "import": "Einstellungen importieren",
+    "exported": "Einstellungen in einer Datei gespeichert.",
+    "exportFailed": "Deine Einstellungen konnten nicht exportiert werden.",
+    "bad": "Das ist keine nexum-Einstellungsdatei.",
+    "confirm_one": "Diese Datei enthält {{count}} Einstellung. Beim Import wird deine ersetzt, wo die Datei eine hat.",
+    "confirm_other": "Diese Datei enthält {{count}} Einstellungen. Beim Import werden deine ersetzt, wo die Datei eine hat.",
+    "confirmDated_one": "Diese Datei vom {{date}} enthält {{count}} Einstellung. Beim Import wird deine ersetzt, wo die Datei eine hat.",
+    "confirmDated_other": "Diese Datei vom {{date}} enthält {{count}} Einstellungen. Beim Import werden deine ersetzt, wo die Datei eine hat.",
+    "apply": "Importieren",
+    "imported": "Einstellungen importiert.",
+    "importFailed": "Die Einstellungen konnten nicht importiert werden.",
+    "tooLarge": "Zu viele Einstellungen zum Speichern: dieses nexum hat ein Limit."
+  },
   "appearanceCode": {
     "title": "Darstellungscode",
     "hint": "Kopiere das Aussehen dieses Clients als Code und füge ihn in einen anderen Client ein – oder gib ihn einem Corp-Mitglied –, damit er genauso aussieht: Farbschema, Schriftgröße, Dichte, Farben, Markierungen und Hintergrund. Ein hochgeladenes Hintergrundbild ist nicht enthalten. Vier aus einem EVE-Theme kopierte Farben lassen sich ebenfalls einfügen.",
