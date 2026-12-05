@@ -15,7 +15,7 @@ import { useMapStore, awaitSystemCreate } from '../../store/mapStore';
 import { useCanEditContent } from '../../hooks/useCanEditContent';
 import { useShareMode } from '../../context/ShareModeContext';
 import { systemDisplayName } from '../../utils/systemName';
-import { useUserSetting } from '../../hooks/useUserSetting';
+import { useUserSetting, readUserSetting, writeUserSetting } from '../../hooks/useUserSetting';
 import { usePopover } from '../../hooks/usePopover';
 import type { Signature, SigType, MapConnection, MassStatus, TimeStatus, ConnectionSize } from '../../types';
 import { SigTypeIcon } from './SigTypeIcon';
@@ -23,7 +23,7 @@ import { connectionForSig, effectiveWhState, effectiveWhSize, lifePatch, LIFE_CY
 import { whSizeForType, whSizeLabel, whSizeShort } from '../../utils/wormholeSize';
 import { leadsToForTypeChange, isDrifterHole } from '../../utils/whDest';
 import { ConfirmModal } from './ConfirmModal';
-import { shouldSkipConfirm } from '../../utils/confirmPref';
+import { shouldSkipConfirm, CONFIRM_SIG_MISMATCH_KEY } from '../../utils/confirmPref';
 import { NotesEditor } from './NotesEditor';
 import { WormholeTypePicker } from './WormholeTypePicker';
 import { Select } from './Select';
@@ -638,7 +638,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
 
   const [sigs, setSigs]               = useState<Signature[]>([]);
   const [selected, setSelected]       = useState<Set<string>>(new Set());
-  const [pendingAction, setPendingAction] = useState<{ message: string; fn: () => void; confirmLabel?: string; showDontAskAgain?: boolean } | null>(null);
+  const [pendingAction, setPendingAction] = useState<{ message: string; fn: () => void; confirmLabel?: string; showDontAskAgain?: boolean; onDontAskAgain?: () => void } | null>(null);
   // Default sort is by Sig ID ascending so freshly-pasted rows slot into
   // alphabetical position. User clicks on column headers override this.
   const [sortCol, setSortCol]         = useState<SortCol | null>('sigId');
@@ -1409,13 +1409,16 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       // with a system that has a few is the tell.
       const scanned = sigsSystemRef.current === systemId
         ? sigsRef.current.filter((s) => !isDraft(s.id) && s.sigId) : [];
-      if (looksLikeOtherSystem(scanned, parsed.map((p) => p.sigId))) {
+      if (readUserSetting<boolean>(CONFIRM_SIG_MISMATCH_KEY, true)
+          && looksLikeOtherSystem(scanned, parsed.map((p) => p.sigId))) {
         const sel = mapSystems.find((s) => s.id === systemId);
         setPendingAction({
           message: t('signatures.pasteMismatch', { system: sel ? systemDisplayName(sel) : 'unknown' }),
           fn: () => processPaste(parsed, overwrite, delaySec),
           confirmLabel: t('signatures.pasteAnyway'),
-          showDontAskAgain: false,
+          // Its own setting, switched back on in Map Controls > Confirmations.
+          showDontAskAgain: true,
+          onDontAskAgain: () => writeUserSetting(CONFIRM_SIG_MISMATCH_KEY, false),
         });
         return;
       }
@@ -1541,6 +1544,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         onCancel={() => setPendingAction(null)}
         confirmLabel={pendingAction.confirmLabel}
         showDontAskAgain={pendingAction.showDontAskAgain}
+        onDontAskAgain={pendingAction.onDontAskAgain}
       />
     )}
     <div className="sig-pane">

@@ -52,7 +52,7 @@ import { countPersonalMaps } from '../../utils/personalMaps';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from '../../utils/linkSigIds';
 import { RouteAvoidList } from './RouteAvoidList';
-import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
+import { CONFIRM_KEY_DELETE_KEY, CONFIRM_SIG_MISMATCH_KEY, SKIP_CONFIRM_KEY } from '../../utils/confirmPref';
 import {
   MAP_BG_COLOR_KEY, MAP_BG_COLOR_DEFAULT, MAP_BG_THEME, GRID_COLOR_KEY, GRID_COLOR_AUTO, SHOW_GRID_KEY,
   BG_FITS, useMapBgImage, setBgImage, clearBgImage, setBgFit, setBgDim, BgImageError, type BgFit,
@@ -72,12 +72,19 @@ function SettingToggle({
   settingKey,
   label,
   defaultOn = true,
+  invert = false,
 }: {
   settingKey: string;
   label: string;
   defaultOn?: boolean;
+  /** The setting stores the opposite of the box (a "skip" flag shown as
+   *  "ask"). defaultOn is then the box's default, not the setting's. */
+  invert?: boolean;
 }) {
-  const [enabled, setEnabled] = useUserSetting<boolean>(settingKey, defaultOn);
+  const [stored, setStored] = useUserSetting<boolean>(settingKey, invert ? !defaultOn : defaultOn);
+  // Older values of a skip flag were the string "true".
+  const value = (stored as unknown) === 'true' ? true : (stored as unknown) === 'false' ? false : !!stored;
+  const enabled = invert ? !value : value;
   return (
     <label className="map-sidebar__row map-sidebar__toggle-row">
       <span className="map-sidebar__label">{label}</span>
@@ -85,7 +92,7 @@ function SettingToggle({
         type="checkbox"
         className="map-sidebar__toggle-input"
         checked={enabled}
-        onChange={(e) => setEnabled(e.target.checked)}
+        onChange={(e) => setStored(invert ? !e.target.checked : e.target.checked)}
       />
     </label>
   );
@@ -1422,10 +1429,6 @@ export function MapSidebar() {
             label={t("mapSidebar.invertZoom")}
             defaultOn={false}
           />
-          <SettingToggle
-            settingKey={CONFIRM_KEY_DELETE_KEY}
-            label={t("mapSidebar.confirmKeyDelete")}
-          />
           {isCorpMap || isAllianceMap ? (
             // Org maps opt in per map (set by admins), and only sync with the
             // same corp's / alliance's other opted-in maps.
@@ -1444,6 +1447,22 @@ export function MapSidebar() {
               <p className="map-sidebar__help">{t("mapSidebar.crossMapSyncHelp")}</p>
             </>
           )}
+          {/* Every "Don't show this again" in one place, to turn back on. */}
+          <span className="map-sidebar__label map-sidebar__label--group">{t("mapSidebar.confirmations")}</span>
+          <p className="map-sidebar__help">{t("mapSidebar.confirmationsHelp")}</p>
+          <SettingToggle
+            settingKey={SKIP_CONFIRM_KEY}
+            label={t("mapSidebar.confirmDeletes")}
+            invert
+          />
+          <SettingToggle
+            settingKey={CONFIRM_KEY_DELETE_KEY}
+            label={t("mapSidebar.confirmKeyDelete")}
+          />
+          <SettingToggle
+            settingKey={CONFIRM_SIG_MISMATCH_KEY}
+            label={t("mapSidebar.confirmSigMismatch")}
+          />
         </CollapsibleSection>
 
         <CollapsibleSection

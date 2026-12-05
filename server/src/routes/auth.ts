@@ -1036,6 +1036,8 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.showRegionBorders',
   'nexum.tracking.skipKspace',
   'nexum.skipDeleteConfirm',
+  // Ask before pasting a scan that matches none of the system's signatures.
+  'nexum.sigPane.confirmMismatch',
   'nexum.roller',
 
   // ── Jump planner: the pilot's own skills and preferences ──────────────────
