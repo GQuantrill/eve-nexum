@@ -3582,6 +3582,14 @@ mapsRouter.delete('/:mapId/systems/:systemId', async (req, res) => {
     ).catch(console.error);
     publishToMap(mapId, { type: 'system.remove', actor: req.get('x-client-id') ?? null, id: systemId });
     await publishOrphanDrop(mapId, removed[0].chainLabel);
+    // The hole that gave it its number gives it up too, as when the number is
+    // cleared by hand: a static rolled and its system deleted left the old
+    // hole holding "1" until rescanned, so the new static couldn't be 1.
+    if (removed[0].chainLabel) {
+      for (const id of await clearReservationsFor(mapId, removed[0].chainLabel)) {
+        publishToMap(mapId, { type: 'sig.changed', actor: null, systemId: id });
+      }
+    }
     recordMapAudit(req, mapId, { action: 'system.remove', targetId: systemId, subject: systemLabel(removed[0]) });
   }
   await touchMap(mapId);
