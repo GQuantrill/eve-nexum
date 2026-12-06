@@ -17,16 +17,22 @@ set -euo pipefail
 main() {
   cd "$(dirname "$0")"
 
-  echo "==> [1/3] git pull"
+  echo "==> [1/4] git pull"
   git pull
 
-  echo "==> [2/3] docker compose build"
+  echo "==> [2/4] docker compose build"
   docker compose build
 
-  echo "==> [3/3] docker compose up -d"
+  echo "==> [3/4] docker compose up -d"
   # up -d reconciles (only changed services are recreated); --remove-orphans
   # also drops containers for services deleted from the compose files.
   docker compose up -d --remove-orphans
+
+  # Reclaim disk from images this build superseded. Dangling-only (no -a), so it
+  # never touches an image a container is using; non-fatal so a prune hiccup
+  # can't fail an otherwise-good build.
+  echo "==> [4/4] prune dangling images"
+  docker image prune -f || true
 
   echo "==> done. Container status:"
   docker compose ps
