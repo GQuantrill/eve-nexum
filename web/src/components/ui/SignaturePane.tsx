@@ -179,7 +179,7 @@ function GhostTypeCell({ sig, isShareMode, onChange }: {
  */
 const MASS_CYCLE: Array<MassStatus | ''> = ['', 'moreThan50', 'destabilized', 'critical'];
 // Mass and life pick from a list like size does: the cell shows the short
-// form (EVE's own wording, coloured like the map's edge), the open list adds
+// form (EVE's own wording and colours), the open list adds
 // the full one.
 const MASS_SHORT: Record<string, string> = { '': '\u2013', moreThan50: '>50%', destabilized: '<50%', critical: '<10%' };
 const MASS_LONG = {

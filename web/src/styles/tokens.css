@@ -127,6 +127,10 @@
   --cv-stand-bad: #f5a623;
   --cv-stand-hostile: #e74c3c;
 
+  /* A hole's mass/life as EVE colours it: untouched light blue, reduced
+     light orange (the sig panel's pickers). */
+  --cv-wh-fresh: #7cc4f5;
+  --cv-wh-reduced: #f5b070;
   --cv-conn-4h: #f0c040;
   --cv-conn-1h: #ff9800;
   --cv-conn-expired: #f44336;
@@ -208,6 +212,10 @@
   --cv-stand-bad: #e69f00;
   --cv-stand-hostile: #d55e00;
 
+  /* A hole's mass/life as EVE colours it: untouched light blue, reduced
+     light orange (the sig panel's pickers). */
+  --cv-wh-fresh: #56b4e9;
+  --cv-wh-reduced: #f5c26b;
   --cv-conn-4h: #f0e442;
   --cv-conn-1h: #e69f00;
   --cv-conn-expired: #d55e00;
@@ -288,6 +296,10 @@
   --cv-stand-bad: #ee7733;
   --cv-stand-hostile: #cc3311;
 
+  /* A hole's mass/life as EVE colours it: untouched light blue, reduced
+     light orange (the sig panel's pickers). */
+  --cv-wh-fresh: #77aadd;
+  --cv-wh-reduced: #ee8866;
   --cv-conn-4h: #88ccaa;
   --cv-conn-1h: #ee7733;
   --cv-conn-expired: #cc3311;
