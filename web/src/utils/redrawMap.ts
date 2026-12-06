@@ -19,15 +19,22 @@ export interface Redrawn {
 /**
  * Spacing for a redraw. The links run between one hop and the next, so the
  * gap along the way the chain grows needs room for them and their labels;
- * systems side by side in a column only need a small one. Which of x and y
- * that is turns with the direction: north/south chains grow down the screen,
- * and giving them the east/west spacing squeezed every link into 20px.
+ * systems side by side need less. Which of x and y that is turns with the
+ * direction: north/south chains grow down the screen, and giving them the
+ * east/west spacing squeezed every link into 20px.
+ *
+ * Systems stacked in a column (east/west) need more than side by side: a
+ * node's label tab sits above it and its undived-hole pills hang below, so
+ * one row's pills met the next row's label at 20px.
  */
+const SIDE_GAP = GRID;
+const STACK_GAP = 3 * GRID;
+
 export function redrawSteps(direction: PlacementDirection, w: number, h: number): { stepX: number; stepY: number } {
   const horizontal = direction === 'east' || direction === 'west';
   return {
-    stepX: ceilToGrid(w) + (horizontal ? PLACEMENT_GAP : GRID),
-    stepY: ceilToGrid(h) + (horizontal ? GRID : PLACEMENT_GAP),
+    stepX: ceilToGrid(w) + (horizontal ? PLACEMENT_GAP : SIDE_GAP),
+    stepY: ceilToGrid(h) + (horizontal ? STACK_GAP : PLACEMENT_GAP),
   };
 }
 
