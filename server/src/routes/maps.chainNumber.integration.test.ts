@@ -331,6 +331,24 @@ describe.skipIf(!dbReady)('chain numbers (integration)', () => {
     expect(await sigLabel(sa)).toBe('1');
   });
 
+  it('a rolled static\'s number can go to the new one once its system is deleted', async () => {
+    const home = await system(true);
+    const old = await system(), next = await system();
+    await link(home, old); await link(home, next);
+    const so = await sig(home);
+    await reserve(home, [so]);                       // the old static reserved 1
+    await leadTo(so, home, old);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(await sysLabel(old)).toBe('1');
+    // It rolls: its system is deleted before the hole is rescanned away.
+    expect((await request(app).delete(`/api/maps/${mapId}/systems/${old}`)).status).toBeLessThan(300);
+    expect(await sigLabel(so)).toBeNull();
+    // The new static takes 1, jumped or set by hand.
+    expect((await jump(home, next)).body.chainLabel).toBe('1');
+    expect((await request(app).patch(`/api/maps/${mapId}/systems/${next}`).send({ chainLabel: '2' })).status).toBe(200);
+    expect((await request(app).patch(`/api/maps/${mapId}/systems/${next}`).send({ chainLabel: '1' })).status).toBe(200);
+  });
+
   it('says why a number beneath its own is refused', async () => {
     const a = await system();
     await db.query(`UPDATE map_systems SET chain_label = '31' WHERE id = $1`, [a]);
