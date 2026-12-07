@@ -278,6 +278,10 @@ export const config = {
   sdeAutoUpdate:       SDE_AUTO_UPDATE,
   sdeCheckUtc:         SDE_CHECK_UTC,
   includeDemoMap:      INCLUDE_DEMO_MAP,
+  // Minutes without interaction before the UI pauses on the lock screen
+  // (which also stops the idle tab's ESI location polling). Default 30;
+  // 0 = never lock. Instance-wide, for self-hosters: no per-pilot setting.
+  idleLockMinutes:     intEnv(process.env.IDLE_LOCK_MINUTES, 30),
   telemetry:           { enabled: TELEMETRY_ENABLED, url: TELEMETRY_URL },
   // Live kill flagging. OFF by default (KILL_FEED=1 to opt in) — when enabled a
   // single server-side consumer reads zKillboard's R2Z2 ephemeral feed and flags

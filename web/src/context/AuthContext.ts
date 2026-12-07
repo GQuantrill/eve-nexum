@@ -83,6 +83,8 @@ export interface AuthUser {
   canViewReports: boolean;
   /** External read API (/api/v1) is switched off — the UI disables API-key creation. */
   externalApiDisabled?: boolean;
+  /** Minutes idle before the lock screen (IDLE_LOCK_MINUTES); 0 = never. */
+  idleLockMinutes?: number;
 }
 
 interface AuthContextValue {

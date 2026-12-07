@@ -342,6 +342,7 @@ Edit `.env` and fill in the required values:
 | `MAX_USER_MAPS` | Optional | Max number of personal maps per user. Default `5`. |
 | `MAX_CORP_MAPS` | Optional | Max number of corp maps per corp. Default `5`. |
 | `MAX_ALLIANCE_MAPS` | Optional | Max number of alliance maps per alliance. Default `5`. |
+| `IDLE_LOCK_MINUTES` | Optional | Minutes without interaction before the map pauses on the "Paused" screen (one click resumes; no re-login). The pause also stops an idle tab polling ESI for the pilot's location. Default `30`. Set to `0` to never pause: tabs left open keep tracking and polling for as long as they stay open. |
 | `INCLUDE_DEMO_MAP` | Optional | `1` / `true` (default) seeds a starter **Demo Map** on each user's first login so the canvas isn't blank. Set to `0` / `false` to give new users an empty map instead. |
 | `LAZY_WH_SWEEP_MINUTES` | Optional | Cadence (minutes) of the lazy wormhole-removal sweep, which removes aged-out WH sigs and quarantines the connections they backed on maps that have opted in. Default `15`. Set to `0` to disable the sweep entirely. |
 | `ACCESS_REVALIDATE_MINUTES` | Optional | Cadence (minutes) of the login-access re-validation sweep, which logs out any live session the access gate no longer permits — e.g. a pilot who dropped below the auto-admit standing or left an admitted corp. Restricted deployments only. Default `60`. Set to `0` to disable the periodic sweep (an admin settings change still evicts immediately). |

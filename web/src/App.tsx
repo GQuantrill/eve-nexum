@@ -264,10 +264,11 @@ function AppShell() {
           : '/map';
   usePageviewTracking(analyticsPage);
 
-  // Idle-lock after 30 min (only while logged in and not already locked).
-  // Pauses the UI without ending the session, so "Continue" resumes with no
-  // SSO; the map unmounts while locked, stopping its ESI polling.
-  useIdleLock(!!user && !locked);
+  // Idle-lock after IDLE_LOCK_MINUTES (default 30, 0 = never; only while
+  // logged in and not already locked). Pauses the UI without ending the
+  // session, so "Continue" resumes with no SSO; the map unmounts while locked,
+  // stopping its ESI polling.
+  useIdleLock(!!user && !locked, user?.idleLockMinutes);
 
   // After the add-character SSO flow the server redirects with ?added=<name>
   // on success or ?link_error=<code> on failure (e.g. the character isn't in
