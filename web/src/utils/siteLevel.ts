@@ -62,7 +62,8 @@ const LEVELS: Record<string, Level> = {
   'rampant drone fabricator': 2,
   // Data site in shattered holes only.
   'the silent battleground': 5,
-  // Drifter relic site (unguarded).
+  // Drifter relic site (unguarded). Level 3 in a hole (IN_WH); elsewhere
+  // still the listed range.
   'collapsed drifter cache': [2, 3],
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
@@ -197,6 +198,17 @@ const DED: Array<[string, Level]> = [
 ];
 for (const [n, l] of DED) LEVELS[siteKey(n)] = l;
 
+// Kinds with a known level in wormhole space only, as met in play. They win
+// over LEVELS there; anywhere else LEVELS still applies.
+const IN_WH: Record<string, number> = {
+  'collapsed drifter cache': 3,
+};
+
+/** The kind's level when it's in a hole and listed in IN_WH, else null. */
+function inWh(key: string, systemClass: string | null | undefined): number | null {
+  return levelSpace(systemClass) === 'wh' ? (IN_WH[key] ?? null) : null;
+}
+
 /** The level-relevant space for a map system class. */
 export function levelSpace(systemClass: string | null | undefined): LevelSpace {
   const c = (systemClass ?? '').trim();
@@ -247,6 +259,8 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   if (/^(?:unsecured|forgotten) (?:perimeter|frontier|core) /.test(key)) {
     return levelSpace(systemClass) === 'wh' ? 3 : null;
   }
+  const wh = inWh(key, systemClass);
+  if (wh != null) return wh;
   const l = LEVELS[key];
   if (l == null || Array.isArray(l)) return null;
   if (typeof l === 'number') return l;
@@ -260,6 +274,8 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
  */
 export function siteLevelLabel(name: string | null | undefined, systemClass?: string | null): string | null {
   const key = siteKey(name);
+  const wh = inWh(key, systemClass);
+  if (wh != null) return String(wh);
   const range = LEVELS[key];
   if (Array.isArray(range)) return `${range[0]}-${range[1]}`;
   // Hidden ore deposits not named above are level 1 or 2.

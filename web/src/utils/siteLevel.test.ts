@@ -127,6 +127,9 @@ describe('siteLevel', () => {
   it('levels the other data and combat sites', () => {
     expect(siteLevel('SCC Secure Key Storage', 'LS')).toBe(2);
     expect(siteLevelLabel('Collapsed Drifter Cache')).toBe('2-3');
+    expect(siteLevelLabel('Collapsed Drifter Cache', 'C3')).toBe('3');
+    expect(siteLevel('Collapsed Drifter Cache', 'C5')).toBe(3);
+    expect(siteLevelLabel('Collapsed Drifter Cache', 'NS')).toBe('2-3');
     expect(siteLevel('Fabricated Rogue Cache')).toBe(3);
     expect(siteLevel('Fabricated Drone Cache')).toBe(3);
     expect(siteLevel('Rogue Fabricated Cache')).toBe(3);
