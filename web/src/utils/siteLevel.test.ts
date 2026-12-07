@@ -66,7 +66,8 @@ describe('siteLevel', () => {
     // A gas site, not a Sleeper relic site, whatever the hole.
     expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3-4');
     expect(siteLevelLabel('Barren Perimeter Reservoir', 'C1')).toBe('1');
-    expect(siteLevelLabel('Token Perimeter Reservoir', 'C1')).toBe('1-2');
+    expect(siteLevelLabel('Token Perimeter Reservoir', 'C1')).toBe('1');
+    expect(siteLevelLabel('Minor Perimeter Reservoir', 'C1')).toBe('1-2');
     expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1-2');
     expect(siteLevelLabel('Vital Core Reservoir', 'C6')).toBe('3');
     expect(siteLevelLabel('Guristas Chemical Lab', 'NS')).toBe('2-3');
