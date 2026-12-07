@@ -947,6 +947,10 @@ docker compose build web && docker compose up -d
 
 Only ever use a container ID you own. The ID is inlined at build time, so a rebuild is required to change it.
 
+### Keeping a private install out of search results
+
+A corp or alliance install doesn't need its landing page on Google. Set `NOINDEX=1` in `.env` and restart the web container (no rebuild): every response then carries `X-Robots-Tag: noindex, nofollow`, and search engines drop the site the next time they crawl it. Unset (the default), the site is indexed as before.
+
 ### Deployment telemetry (anonymous ping) — on by default
 
 So the project can see how many people use Nexum, self-hosted installs included, the server sends a small anonymous ping. It is **on by default**. Once a day it sends:

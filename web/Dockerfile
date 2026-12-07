@@ -31,5 +31,8 @@ RUN sed -i "s|__CSP_SCRIPT_HASHES__|$(cat /usr/share/nginx/html/csp-script-hashe
       /etc/nginx/templates/default.conf.template \
  && rm /usr/share/nginx/html/csp-script-hashes.txt
 ENV NGINX_ENVSUBST_TEMPLATE_SUFFIX=.template
-ENV NGINX_ENVSUBST_FILTER='^API_PORT$'
+ENV NGINX_ENVSUBST_FILTER='^(API_PORT|NOINDEX)$'
+# Defined (empty) by default: envsubst leaves an UNSET var as literal text,
+# which nginx would then read as an unknown variable and refuse to start.
+ENV NOINDEX=
 EXPOSE 80

@@ -467,6 +467,8 @@ export function LandingPage() {
             <>
               <a
                 href={returningHref}
+                // Login redirects to EVE SSO: not a page for search engines.
+                rel="nofollow"
                 className="landing__returning"
                 onClick={remembered ? undefined : pickFirst}
               >
@@ -486,7 +488,7 @@ export function LandingPage() {
             </>
           ) : (
             <>
-              <a href={apiUrl('/auth/login')} className="landing__login-wrap" onClick={pickFirst}>
+              <a href={apiUrl('/auth/login')} rel="nofollow" className="landing__login-wrap" onClick={pickFirst}>
                 <img
                   src="/vendor/eve-sso-login-white-large.png"
                   alt={t('landing.cta.loginAlt')}
