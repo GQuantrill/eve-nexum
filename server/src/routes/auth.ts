@@ -770,6 +770,8 @@ authRouter.get('/me', async (req, res) => {
       canViewReports: config.reportsCharId !== null && req.session.characterId === config.reportsCharId,
       // When the external API is off, the UI hides/disables API-key creation.
       externalApiDisabled: config.externalApiDisabled,
+      // Idle-lock timeout for this instance (IDLE_LOCK_MINUTES); 0 = never.
+      idleLockMinutes: config.idleLockMinutes,
       // The org's starting layout. Delivered here rather than from its own
       // endpoint because it is needed before first paint -- a second round-trip
       // would show the wrong layout and then visibly re-lay-out. Settings only:

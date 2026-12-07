@@ -68,7 +68,8 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Barren Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Token Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Minor Perimeter Reservoir', 'C1')).toBe('1-2');
-    expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1-2');
+    expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1');
+    expect(siteLevelLabel('Sizable Perimeter Reservoir', 'C2')).toBe('1');
     expect(siteLevelLabel('Vital Core Reservoir', 'C6')).toBe('3');
     expect(siteLevelLabel('Guristas Chemical Lab', 'NS')).toBe('2-3');
     expect(siteLevelLabel('Unknown Nebula')).toBeNull();
