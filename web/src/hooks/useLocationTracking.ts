@@ -531,12 +531,15 @@ export function useLocationTracking(enabled: boolean) {
 
     const system = location.system;
     if (!location.online || !system) {
+      // Offline -- or ESI's online flag flickering, which it does. Forget only
+      // where the pilot IS, never where they came from: wiping the jump anchor
+      // here meant the next jump after a flicker drew no connection and landed
+      // the new system away from the chain (a gate hop Col -> Tegheon, both
+      // known, left unlinked). A pilot can't move while logged off, so the
+      // next online read connecting from the last system is right; a long
+      // gap is still caught by the unobserved check, because lastCheckedAt
+      // keeps the last ONLINE read rather than being reset.
       lastEveSystemId.current = null;
-      lastMapSystemId.current = null;
-      prevPhysical.current = null;
-      lastShipItemId.current = null;
-      lastCheckedAt.current = null;
-      lastDocked.current = false;
       setCurrentSystem(null);
       return;
     }
