@@ -1,18 +1,10 @@
 import type { Signature, SigType } from '../types';
 import { GHOST_SUFFIX } from './ghostSites';
 import { leadsToFromSigName } from './whDest';
+import { SITE_GROUPS, ANOM_GROUPS, scanKey } from './scanLocale';
 
 // Reading a probe-scanner paste, and what it may change on a signature that is
 // already on the map. Kept out of SignaturePane so the rules can be tested.
-
-const EVE_GROUP_TO_TYPE: Record<string, SigType> = {
-  'data site':   'data',
-  'gas site':    'gas',
-  'relic site':  'relic',
-  'combat site': 'combat',
-  'ore site':    'ore',
-  'wormhole':    'wormhole',
-};
 
 export interface ParsedSig { sigId: string; sigType: SigType; name: string; whLeadsTo: string; }
 
@@ -29,8 +21,9 @@ export function parseSigClipboard(text: string): ParsedSig[] {
       // group column ("Cosmic Anomaly" vs "Cosmic Signature") lets a single
       // Ctrl+A/Ctrl+C of the whole window route each row to the right pane.
       // Rows without a group column (partial/manual pastes) still pass through.
-      if ((parts[1]?.trim().toLowerCase() ?? '') === 'cosmic anomaly') return [];
-      const group = parts[2]?.trim() ?? '';
+      // In the client's language (scanLocale.ts).
+      if (ANOM_GROUPS.has(scanKey(parts[1]))) return [];
+      const group = scanKey(parts[2]);
       const col3 = parts[3]?.trim() ?? '';
       const name = /^\d+\.?\d*%$/.test(col3) ? '' : col3;
       // Ghost sites report as an ordinary site in the scanner's type column —
@@ -38,7 +31,7 @@ export function parseSigClipboard(text: string): ParsedSig[] {
       // Research Facility"). Same string the server already uses to log them.
       const sigType: SigType = GHOST_SUFFIX.test(name)
         ? 'ghost'
-        : (EVE_GROUP_TO_TYPE[group.toLowerCase()] ?? 'unknown');
+        : (SITE_GROUPS[group] ?? 'unknown');
       // "Unidentified Wormhole" is a Drifter hole and says so before anyone
       // identifies it. Only for a row we already know is a wormhole — the
       // leads-to cell isn't rendered for other types, so it would be storing a
