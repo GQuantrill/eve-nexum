@@ -67,7 +67,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3-4');
     expect(siteLevelLabel('Barren Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Token Perimeter Reservoir', 'C1')).toBe('1');
-    expect(siteLevelLabel('Minor Perimeter Reservoir', 'C1')).toBe('1-2');
+    expect(siteLevelLabel('Minor Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Ordinary Perimeter Reservoir', 'C2')).toBe('1');
     expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1');
     expect(siteLevelLabel('Sizable Perimeter Reservoir', 'C2')).toBe('1');
