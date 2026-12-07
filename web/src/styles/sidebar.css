@@ -1947,6 +1947,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   position: relative;
 }
 
+/* At the map limit: why, and what to use instead, is its data-tooltip. */
 .map-sidebar__import-wrap--disabled {
   cursor: not-allowed;
 
@@ -1954,26 +1955,6 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
     color: var(--text-dim);
     pointer-events: none;
   }
-
-  &::after {
-    content: 'Maximum maps reached';
-    position: absolute;
-    right: calc(100% + 8px);
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--surface-well);
-    border: 1px solid var(--border-accent);
-    border-radius: 5px;
-    color: var(--text-secondary);
-    font-size: calc(16px * var(--font-scale, 1));
-    padding: var(--sp-4) var(--sp-10);
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.1s;
-  }
-
-  &:hover::after { opacity: 1; }
 }
 
 /* ── Content filter sidebar panel ────────────────────────────────────────── */
