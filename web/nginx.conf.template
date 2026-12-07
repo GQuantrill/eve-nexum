@@ -1,3 +1,13 @@
+# NOINDEX=1 (a private corp/alliance install) keeps the site out of search
+# results: every response, redirects and API included, says noindex. Unset or
+# anything else: no header, indexed as before. robots.txt still allows
+# crawling, or the crawler would never see the header.
+map "${NOINDEX}" $nexum_robots {
+    default "";
+    "1"     "noindex, nofollow";
+    "true"  "noindex, nofollow";
+}
+
 server {
     listen 80;
     root /usr/share/nginx/html;
@@ -66,6 +76,8 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    # Empty unless NOINDEX is set (map at the top); nginx skips an empty header.
+    add_header X-Robots-Tag $nexum_robots always;
 
     # HSTS — only meaningful when served over HTTPS, but harmless via
     # HTTP (browsers ignore it). Traefik terminates TLS in the

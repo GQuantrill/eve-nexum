@@ -133,6 +133,8 @@ services:
       # docker network. Must match the server's PORT — otherwise the
       # proxy returns 502 because nginx is asking a port nobody answers.
       API_PORT: ${PORT:-3001}
+      # NOINDEX=1 keeps a private install out of search results (see .env.example).
+      NOINDEX: ${NOINDEX:-}
     ports:
       # Host-side WEB_PORT (default 80). nginx inside always listens on 80.
       - "${WEB_PORT:-80}:80"
