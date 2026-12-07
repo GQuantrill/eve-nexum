@@ -97,9 +97,10 @@ const LEVELS: Record<string, Level> = {
   'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
   'cardinal nebula': [3, 4], 'red dragonfly nebula': [3, 4],
   'wispy nebula': [3, 4],
-  // Barren and Token: level 1 in play.
+  // Barren, Token and Ordinary: level 1 in play.
   'barren perimeter reservoir': 1, 'token perimeter reservoir': 1,
-  'minor perimeter reservoir': [1, 2], 'ordinary perimeter reservoir': [1, 2],
+  'ordinary perimeter reservoir': 1,
+  'minor perimeter reservoir': [1, 2],
   // Spelt both ways in the community lists. Level 1 in play.
   'sizable perimeter reservoir': 1, 'sizeable perimeter reservoir': 1,
   'bountiful frontier reservoir': [1, 2], 'vast frontier reservoir': [1, 2],
