@@ -58,3 +58,28 @@ describe('pasting in a Drifter system', () => {
     expect(normal.whLeadsTo).toBe('');
   });
 });
+
+describe('scans from other client languages (#816)', () => {
+  it('reads the site kinds a Chinese client shows', () => {
+    const parsed = parseSigClipboard([
+      row('YNP-540', '空间信号', '遗迹地点', '毁坏的萨沙纪念设施', '100.0%', '34.41 AU'),
+      row('FCX-546', '空间信号', '数据地点', '萨沙中央信号发射中心', '100.0%', '48.63 AU'),
+      row('WHO-111', '空间信号', '虫洞', '', '100.0%', '2.1 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigType)).toEqual(['relic', 'data', 'wormhole']);
+    expect(parsed[0].name).toBe('毁坏的萨沙纪念设施');
+  });
+
+  it('reads German, French and Russian, and leaves their anomalies to the anomaly list', () => {
+    const parsed = parseSigClipboard([
+      row('AAA-001', 'Kosmische Signatur', 'Gasgebiet', '', '40.0%', '3 AU'),
+      row('AAA-002', 'Signature cosmique', 'Site de données', '', '40.0%', '3 AU'),
+      row('AAA-003', 'Скрытый сигнал', 'Червоточина', '', '40.0%', '3 AU'),
+      row('AAA-004', 'Kosmische Anomalie', 'Kampfgebiet', 'Blood Hideaway', '100.0%', '3 AU'),
+      row('AAA-005', 'Космическая аномалия', 'Боевой район', 'x', '100.0%', '3 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => [p.sigId, p.sigType])).toEqual([
+      ['AAA-001', 'gas'], ['AAA-002', 'data'], ['AAA-003', 'wormhole'],
+    ]);
+  });
+});

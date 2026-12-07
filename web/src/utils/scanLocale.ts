@@ -1,0 +1,39 @@
+import type { SigType } from '../types';
+
+// The probe scanner's group and type columns come out in the client's
+// language, so a scan pasted from a German, French, Russian or Chinese client
+// read every row as "unknown" (#816). These are the names each client shows,
+// lowercased; English first. Taken from the other mappers that read the same
+// paste (Pathfinder, Tripwire, Wanderer), which agree on them, and the Chinese
+// from Pathfinder's table and the report itself.
+//
+// Japanese, Korean and Spanish clients aren't here yet: nobody has a sample.
+// Their rows still come in, as "unknown", as every language's did before.
+
+/** The scanner's type column (a signature's or anomaly's site kind). */
+export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
+  // English
+  'combat site': 'combat', 'relic site': 'relic', 'data site': 'data',
+  'gas site': 'gas', 'ore site': 'ore', 'wormhole': 'wormhole',
+  // German
+  'kampfgebiet': 'combat', 'reliktgebiet': 'relic', 'datengebiet': 'data',
+  'gasgebiet': 'gas', 'mineraliengebiet': 'ore', 'wurmloch': 'wormhole',
+  // French
+  'site de combat': 'combat', 'site de reliques': 'relic', 'site de données': 'data',
+  'site de collecte de gaz': 'gas', 'site de minerai': 'ore', 'trou de ver': 'wormhole',
+  // Russian
+  'боевой район': 'combat', 'археологический район': 'relic', 'информационный район': 'data',
+  'газовый район': 'gas', 'астероидный район': 'ore', 'червоточина': 'wormhole',
+  // Chinese
+  '战斗地点': 'combat', '遗迹地点': 'relic', '数据地点': 'data',
+  '气云地点': 'gas', '矿石地点': 'ore', '虫洞': 'wormhole',
+};
+
+/** The scanner's group column for an anomaly ("Cosmic Anomaly"). Rows with
+ *  it go to the anomaly list, every other row to the signature list. */
+export const ANOM_GROUPS: ReadonlySet<string> = new Set([
+  'cosmic anomaly', 'kosmische anomalie', 'anomalie cosmique', 'космическая аномалия',
+]);
+
+/** A scanner column, as the tables above key it. */
+export const scanKey = (cell: string | undefined): string => (cell ?? '').trim().toLowerCase();
