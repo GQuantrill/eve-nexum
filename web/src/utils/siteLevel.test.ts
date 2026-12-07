@@ -127,6 +127,8 @@ describe('siteLevel', () => {
 
   it('levels the other data and combat sites', () => {
     expect(siteLevel('SCC Secure Key Storage', 'LS')).toBe(2);
+    expect(siteLevel('Deepflow Rift', 'C3')).toBe(1);
+    expect(siteLevel('Deepflow Rift', 'NS')).toBe(1);
     expect(siteLevelLabel('Collapsed Drifter Cache')).toBe('2-3');
     expect(siteLevelLabel('Collapsed Drifter Cache', 'C3')).toBe('3');
     expect(siteLevel('Collapsed Drifter Cache', 'C5')).toBe(3);
