@@ -3289,7 +3289,7 @@
   },
   "importSystems": {
     "title": "Systeme importieren",
-    "intro": "Füge Zeilen ein oder öffne eine CSV- oder tabulatorgetrennte Datei mit Kopfzeile. Spalten: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Nur system ist nötig. Systeme, die diese Karte schon hat, bleiben wie sie sind; nur Fehlendes wird ergänzt.",
+    "intro": "Füge Zeilen ein oder öffne eine CSV- oder tabulatorgetrennte Datei mit Kopfzeile oder eine JSON-Datei aus „Systeme exportieren“. Spalten: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Nur system ist nötig. Systeme, die diese Karte schon hat, bleiben wie sie sind; nur Fehlendes wird ergänzt.",
     "paste": "Zeilen",
     "openFile": "Datei öffnen…",
     "meaningHint": {

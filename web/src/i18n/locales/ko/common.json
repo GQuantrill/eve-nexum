@@ -3284,7 +3284,7 @@
   },
   "importSystems": {
     "title": "성계 가져오기",
-    "intro": "행을 붙여 넣거나, 머리글 행이 있는 CSV 또는 탭 구분 파일을 여세요. 열: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. system만 필수입니다. 이 지도에 이미 있는 성계는 그대로 두고, 없는 것만 추가합니다.",
+    "intro": "행을 붙여 넣거나, 머리글 행이 있는 CSV 또는 탭 구분 파일, 또는 성계 내보내기의 JSON 파일을 여세요. 열: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. system만 필수입니다. 이 지도에 이미 있는 성계는 그대로 두고, 없는 것만 추가합니다.",
     "paste": "행",
     "openFile": "파일 열기…",
     "meaningHint": {

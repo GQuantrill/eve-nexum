@@ -3359,7 +3359,7 @@
   },
   "importSystems": {
     "title": "Импорт систем",
-    "intro": "Вставьте строки или откройте файл CSV или с табуляцией, со строкой заголовка. Столбцы: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Обязателен только system. Системы, которые уже есть на этой карте, остаются как есть; добавляется только недостающее.",
+    "intro": "Вставьте строки или откройте файл CSV или с табуляцией, со строкой заголовка, или JSON-файл из «Экспорта систем». Столбцы: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Обязателен только system. Системы, которые уже есть на этой карте, остаются как есть; добавляется только недостающее.",
     "paste": "Строки",
     "openFile": "Открыть файл…",
     "meaningHint": {

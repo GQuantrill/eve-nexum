@@ -3289,7 +3289,7 @@
   },
   "importSystems": {
     "title": "Import systems",
-    "intro": "Paste rows, or open a CSV or tab-separated file, with a header line. Columns: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Only system is needed. Systems this map already has stay as they are; only what's missing is added.",
+    "intro": "Paste rows, or open a CSV or tab-separated file, with a header line, or a JSON file from Export systems. Columns: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Only system is needed. Systems this map already has stay as they are; only what's missing is added.",
     "paste": "Rows",
     "openFile": "Open a file…",
     "meaningHint": {

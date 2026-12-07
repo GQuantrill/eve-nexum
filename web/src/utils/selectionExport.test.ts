@@ -34,6 +34,22 @@ describe('exporting selected systems', () => {
     expect(rows[3]).toMatchObject({ system: 'Amarr', signature: '' });
   });
 
+  it('fills a blank row from the link it is pinned to, as the signature list does', () => {
+    const blank: Clip = {
+      name: 'M',
+      systems: [{ id: 'a', name: 'J100001', systemClass: 'C3' }, { id: 'b', name: 'J100002', systemClass: 'C5' }],
+      signatures: [
+        // Pinned to the far system by name, but no type and no formal tie.
+        { id: 'g1', systemId: 'a', sigId: 'ABC-123', sigType: 'wormhole', name: '', whType: '', whLeadsTo: 'J100002' },
+      ],
+      connections: [{ sourceId: 'a', targetId: 'b', size: 'large', massStatus: null, timeStatus: null,
+        sourceSignatureId: null, targetSignatureId: null, connectionType: 'standard', type: 'H296' }],
+    };
+    expect(exportRows(blank, false, 'map', { H296: { dest: 'C5' } })[0]).toMatchObject({
+      'to-system': 'J100002', 'from-type': 'H296', 'to-type': 'K162', size: 'large',
+    });
+  });
+
   it('can leave locked systems out', () => {
     expect(exportRows(clip, true).map((r) => r.system)).toEqual(['J100001', 'J100001', 'Amarr']);
   });

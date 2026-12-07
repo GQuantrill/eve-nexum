@@ -3284,7 +3284,7 @@
   },
   "importSystems": {
     "title": "导入星系",
-    "intro": "粘贴多行，或打开带表头行的 CSV 或制表符分隔文件。列：group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining。只有 system 是必需的。这张地图已有的星系保持不变，只添加缺少的内容。",
+    "intro": "粘贴多行，或打开带表头行的 CSV 或制表符分隔文件，或“导出星系”生成的 JSON 文件。列：group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining。只有 system 是必需的。这张地图已有的星系保持不变，只添加缺少的内容。",
     "paste": "行",
     "openFile": "打开文件…",
     "meaningHint": {

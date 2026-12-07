@@ -15,6 +15,10 @@ describe('reading an import table', () => {
   it('splits quoted CSV and picks the separator from the header', () => {
     expect(splitTable('a,"b,c","d ""e"""\r\n1,2,3\n', ',')).toEqual([['a', 'b,c', 'd "e"'], ['1', '2', '3']]);
     expect(readTable('Group;System\nA;J100001')![0].cells.system).toBe('J100001');
+    // Our own JSON export reads back, by the same column names.
+    const json = readTable(JSON.stringify([{ system: 'J100001', signature: 'ABC-123', 'to-system': 'J100002', extra: 1 }]))!;
+    expect(json[0].cells).toMatchObject({ system: 'J100001', signature: 'ABC-123', 'to-system': 'J100002' });
+    expect(readTable('[{"nope": 1}]')).toBeNull();
     expect(readTable('group\tsystem\tmass\nA\tJ100001\t50')![0].cells['mass-remaining']).toBe('50');
     expect(readTable('name,signature\nx,ABC-123')).toBeNull();
   });
