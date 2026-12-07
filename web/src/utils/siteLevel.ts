@@ -113,9 +113,9 @@ const LEVELS: Record<string, Level> = {
   'observatory infiltration': 2,
   'overmind nursery grove': 3,
   // Unrated complexes ("Angel Hideout", "Guristas Military Complex", ...; the
-  // faction drops out of the key). Watch and Vigil are sometimes level 2 in
-  // lower-sec systems, hence the range.
-  'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': [1, 2],
+  // faction drops out of the key). Watch is sometimes level 2 in lower-sec
+  // systems, hence the range. Vigil (any faction): level 3 in play.
+  'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': 3,
   'provisional outpost': 2, 'outpost': 2,
   'minor annex': 2, 'annex': 2,
   // Base (any faction): level 1 in play (listed at 3).
