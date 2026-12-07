@@ -3284,7 +3284,7 @@
   },
   "importSystems": {
     "title": "星系をインポート",
-    "intro": "行を貼り付けるか、ヘッダー行のある CSV またはタブ区切りファイルを開いてください。列：group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining。必須は system だけです。このマップにすでにある星系はそのままで、足りないものだけを追加します。",
+    "intro": "行を貼り付けるか、ヘッダー行のある CSV またはタブ区切りファイル、または「星系をエクスポート」の JSON ファイルを開いてください。列：group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining。必須は system だけです。このマップにすでにある星系はそのままで、足りないものだけを追加します。",
     "paste": "行",
     "openFile": "ファイルを開く…",
     "meaningHint": {

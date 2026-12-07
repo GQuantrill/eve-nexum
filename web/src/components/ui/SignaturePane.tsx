@@ -1,6 +1,7 @@
 import {
   withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, type SigChainState,
 } from '../../utils/chainNumber';
+import { linkFill } from '../../utils/whSigFill';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -1072,7 +1073,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }
   };
 
-  const updateSig = (id: string, updates: Partial<Signature>) => {
+  // quiet: a fill worked out from the map, not a pilot's edit -- no K162 alert.
+  const updateSig = (id: string, updates: Partial<Signature>, quiet = false) => {
     if (isDraft(id)) {
       setSigs((prev) => prev.map((s) => (s.id === id ? { ...s, ...updates } : s)));
       clearTimeout(debounceTimers.current.get(id));
@@ -1087,6 +1089,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     // (anything else, including blank, → K162). Strong intel signal that
     // something just connected to this system from outside the chain.
     if (
+      !quiet &&
       'whType' in updates &&
       updates.whType?.toUpperCase() === 'K162' &&
       existing?.whType?.toUpperCase() !== 'K162'
@@ -1171,6 +1174,28 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sigs, mapConnections, mapSystems, systemId, canEdit, isShareMode]);
+
+  // A hole's type and leads-to, where its row has none, from the link it backs
+  // on the map (utils/whSigFill.ts). The link can know them when the row
+  // doesn't -- typed on the link, the K162 end of a hole typed at the other,
+  // a jump -- and the map then said "B735" while the row, and everything read
+  // from the rows (copy, export), stayed blank. Blanks only.
+  const whSigsBySystem = useMapStore((s) => s.whSigsBySystem);
+  useEffect(() => {
+    if (!canEdit || isShareMode) return;
+    const hereSys = mapSystems.find((s) => s.id === systemId);
+    if (!hereSys) return;
+    const here = { id: hereSys.id, name: hereSys.name ?? '', systemClass: hereSys.systemClass };
+    const systems = new Map(mapSystems.map((s) => [s.id, { id: s.id, name: s.name ?? '', systemClass: s.systemClass }]));
+    const mine = sigs.filter((s) => !isDraft(s.id) && s.sigType === 'wormhole')
+      .map((s) => ({ id: s.id, whType: s.whType ?? '', leadsTo: s.whLeadsTo ?? '' }));
+    const bySystem = { ...whSigsBySystem, [systemId]: mine };
+    for (const s of mine) {
+      const fill = linkFill(s, here, systems, mapConnections, bySystem, whTypes);
+      if (fill.whType || fill.whLeadsTo) updateSig(s.id, fill, true);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sigs, mapConnections, mapSystems, whSigsBySystem, whTypes, systemId, canEdit, isShareMode]);
 
   // Quarantine orphaned wormhole links. A live wormhole always shows as a sig
   // on BOTH ends, so if this system has been scanned (has sigs) yet carries no

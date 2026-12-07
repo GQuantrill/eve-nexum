@@ -3289,7 +3289,7 @@
   },
   "importSystems": {
     "title": "Importer des systèmes",
-    "intro": "Collez des lignes ou ouvrez un fichier CSV ou séparé par tabulations, avec une ligne d'en-tête. Colonnes : group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Seule system est requise. Les systèmes déjà sur cette carte restent tels quels ; seul ce qui manque est ajouté.",
+    "intro": "Collez des lignes ou ouvrez un fichier CSV ou séparé par tabulations, avec une ligne d'en-tête, ou un fichier JSON issu d'Exporter les systèmes. Colonnes : group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Seule system est requise. Les systèmes déjà sur cette carte restent tels quels ; seul ce qui manque est ajouté.",
     "paste": "Lignes",
     "openFile": "Ouvrir un fichier…",
     "meaningHint": {

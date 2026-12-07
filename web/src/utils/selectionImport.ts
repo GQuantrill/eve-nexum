@@ -83,6 +83,8 @@ export interface RawRow { line: number; cells: Record<Column, string> }
  * Null if there is no "system" column.
  */
 export function readTable(text: string): RawRow[] | null {
+  const json = readJsonRows(text);
+  if (json !== undefined) return json;
   const first = text.split(/\r?\n/, 1)[0] ?? '';
   const sep = first.includes('\t') ? '\t' : (first.split(';').length > first.split(',').length ? ';' : ',');
   const table = splitTable(text.replace(/^\uFEFF/, ''), sep);
@@ -97,6 +99,30 @@ export function readTable(text: string): RawRow[] | null {
     head.forEach((c, j) => { if (c) out[c] = (cells[j] ?? '').trim(); });
     return { line: i + 2, cells: out };
   });
+}
+
+/** The rows of a JSON export (selectionExport.ts toJson): an array of objects
+ *  keyed by column. Undefined when the text isn't JSON at all, so it's read as
+ *  a table; null when it is JSON but not rows with a system. */
+function readJsonRows(text: string): RawRow[] | null | undefined {
+  const t = text.replace(/^\uFEFF/, '').trim();
+  if (!t.startsWith('[')) return undefined;
+  let v: unknown;
+  try { v = JSON.parse(t); } catch { return undefined; }
+  if (!Array.isArray(v)) return null;
+  const rows: RawRow[] = [];
+  v.forEach((o, i) => {
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+    const out = Object.fromEntries(COLUMNS.map((c) => [c, ''])) as Record<Column, string>;
+    for (const [k, raw] of Object.entries(o as Record<string, unknown>)) {
+      const key = k.trim().toLowerCase().replace(/[\s_]+/g, '-');
+      const c = (COLUMNS as readonly string[]).includes(key) ? (key as Column) : ALIASES[key];
+      if (c && (typeof raw === 'string' || typeof raw === 'number')) out[c] = String(raw).trim();
+    }
+    // Numbered as the export lays them out: one row per object.
+    rows.push({ line: i + 1, cells: out });
+  });
+  return rows.some((r) => r.cells.system) ? rows : null;
 }
 
 // ── Checking the rows ────────────────────────────────────────────────────────

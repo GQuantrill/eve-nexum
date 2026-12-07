@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useWormholeTypes } from '../../hooks/useWormholeTypes';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { XIcon } from '../../icons';
@@ -36,7 +37,8 @@ export function ExportSystemsModal({ mapId, systemIds, onClose }: Props) {
     return () => { live = false; };
   }, [mapId, systemIds]);
 
-  const rows = useMemo(() => (clip ? exportRows(clip, skipLocked, meaning) : []), [clip, skipLocked, meaning]);
+  const whTypes = useWormholeTypes();
+  const rows = useMemo(() => (clip ? exportRows(clip, skipLocked, meaning, whTypes) : []), [clip, skipLocked, meaning, whTypes]);
   const text = format === 'json' ? toJson(rows) : toDelimited(rows, format === 'csv' ? ',' : '\t');
   const lockedCount = clip?.systems.filter((s) => s.locked).length ?? 0;
 

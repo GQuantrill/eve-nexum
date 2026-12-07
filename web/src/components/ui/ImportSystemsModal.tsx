@@ -113,7 +113,7 @@ export function ImportSystemsModal({ mapId, anchor, onClose }: Props) {
           <div className={styles.fileRow}>
             <label className="btn btn--ghost">
               {t('importSystems.openFile')}
-              <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" hidden
+              <input type="file" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,text/plain,application/json" hidden
                 onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
             </label>
           </div>

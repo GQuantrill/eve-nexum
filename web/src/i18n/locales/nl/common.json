@@ -3289,7 +3289,7 @@
   },
   "importSystems": {
     "title": "Systemen importeren",
-    "intro": "Plak rijen of open een CSV- of tab-gescheiden bestand met een kopregel. Kolommen: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Alleen system is nodig. Systemen die deze kaart al heeft blijven zoals ze zijn; alleen wat ontbreekt wordt toegevoegd.",
+    "intro": "Plak rijen of open een CSV- of tab-gescheiden bestand met een kopregel, of een JSON-bestand van Systemen exporteren. Kolommen: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Alleen system is nodig. Systemen die deze kaart al heeft blijven zoals ze zijn; alleen wat ontbreekt wordt toegevoegd.",
     "paste": "Rijen",
     "openFile": "Bestand openen…",
     "meaningHint": {

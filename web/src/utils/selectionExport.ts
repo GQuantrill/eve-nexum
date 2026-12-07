@@ -4,15 +4,20 @@
 // systems uses (mapClipboard.ts), so it sees exactly what Copy would.
 
 import type { GroupMeaning } from './selectionImport';
+import { endType, tiedLink, type FillSig, type FillSystem, type FillLink } from './whSigFill';
+import type { WormholeSpec } from '../hooks/useWormholeTypes';
 
-export interface ClipSystem { id: string; name: string; alias?: string | null; locked?: boolean; customLabels?: string[] }
+export interface ClipSystem {
+  id: string; name: string; alias?: string | null; locked?: boolean; customLabels?: string[]; systemClass?: string;
+}
 export interface ClipSignature {
   id: string; systemId: string; sigId: string; sigType: string; name: string;
-  whType: string; massStatus?: string; timeStatus?: string;
+  whType: string; whLeadsTo?: string; massStatus?: string; timeStatus?: string;
 }
 export interface ClipConnection {
   sourceId: string; targetId: string; size: string; massStatus: string | null; timeStatus: string | null;
   sourceSignatureId: string | null; targetSignatureId: string | null;
+  connectionType?: string; type?: string | null; broken?: boolean;
 }
 export interface Clip {
   name: string;
@@ -38,7 +43,10 @@ const LIFE: Record<string, string> = {
 // The text of a custom label: 't:<text>' or 't:#rrggbb:<text>'; icons have none.
 const labelText = (l: string) => (l.startsWith('t:') ? l.replace(/^t:(#[0-9a-fA-F]{6}:)?/, '') : '');
 
-export function exportRows(clip: Clip, skipLocked: boolean, meaning: GroupMeaning = 'map'): ExportRow[] {
+export function exportRows(
+  clip: Clip, skipLocked: boolean, meaning: GroupMeaning = 'map',
+  whTypes: Readonly<Record<string, Pick<WormholeSpec, 'dest'>>> = {},
+): ExportRow[] {
   // What goes in "group": the map's name, the saved chain the system is in,
   // or its first text label.
   const chainOf = new Map<string, string>();
@@ -58,6 +66,28 @@ export function exportRows(clip: Clip, skipLocked: boolean, meaning: GroupMeanin
     if (c.targetSignatureId) linkOf.set(c.targetSignatureId, { c, other: c.sourceId, otherSig: c.sourceSignatureId });
   }
 
+  // A signature not formally tied to its link can still be the hole: the only
+  // one there pinned to the far system by name (whSigFill.ts). And a blank
+  // type can be worked out from the link, as the signature list fills it in.
+  const fillSystems = new Map<string, FillSystem>(clip.systems.map((s) =>
+    [s.id, { id: s.id, name: s.name, systemClass: s.systemClass ?? '' }]));
+  const fillSigs: Record<string, FillSig[]> = {};
+  for (const g of clip.signatures) {
+    if (g.sigType !== 'wormhole') continue;
+    (fillSigs[g.systemId] ??= []).push({ id: g.id, whType: g.whType ?? '', leadsTo: g.whLeadsTo ?? '' });
+  }
+  const clipOf = new Map<FillLink, ClipConnection>();
+  const fillLinks: FillLink[] = clip.connections.map((c) => {
+    const f = { ...c, connectionType: c.connectionType ?? 'standard', type: c.type ?? null };
+    clipOf.set(f, c);
+    return f;
+  });
+  const tiedOf = (g: ClipSignature) => {
+    const here = fillSystems.get(g.systemId);
+    const me = fillSigs[g.systemId]?.find((x) => x.id === g.id);
+    return here && me ? { here, t: tiedLink(me, here, fillSystems, fillLinks, fillSigs) } : null;
+  };
+
   const empty = (s: ClipSystem): ExportRow => ({
     group: groupOf(s), system: s.name, signature: '', 'sig-type': '', name: '', 'to-system': '', 'from-type': '',
     'to-type': '', size: '', 'mass-remaining': '', 'life-remaining': '',
@@ -70,12 +100,19 @@ export function exportRows(clip: Clip, skipLocked: boolean, meaning: GroupMeanin
     for (const g of sigs) {
       const row = { ...empty(s), signature: g.sigId, 'sig-type': g.sigType, name: g.name };
       if (g.sigType === 'wormhole') {
-        const l = linkOf.get(g.id);
+        const tied = tiedOf(g);
+        const l = linkOf.get(g.id) ?? (tied?.t
+          ? { c: clipOf.get(tied.t.link)!, other: tied.t.far.id, otherSig: tied.t.farSig?.id ?? null }
+          : undefined);
         const mass = l?.c.massStatus ?? g.massStatus ?? '';
         const life = l?.c.timeStatus ?? g.timeStatus ?? '';
         row['to-system'] = l ? nameOf.get(l.other) ?? '' : '';
-        row['from-type'] = g.whType ?? '';
-        row['to-type'] = l?.otherSig ? sigById.get(l.otherSig)?.whType ?? '' : '';
+        const farType = l?.otherSig ? sigById.get(l.otherSig)?.whType ?? '' : '';
+        const t = tied?.t;
+        row['from-type'] = g.whType
+          || (t ? endType(t.link, tied!.here, t.far, farType, whTypes) ?? '' : '');
+        row['to-type'] = farType
+          || (t ? endType(t.link, t.far, tied!.here, g.whType ?? '', whTypes) ?? '' : '');
         row.size = l?.c.size ?? '';
         row['mass-remaining'] = MASS[mass] ?? '';
         row['life-remaining'] = LIFE[life] ?? '';

@@ -3289,7 +3289,7 @@
   },
   "importSystems": {
     "title": "Importar sistemas",
-    "intro": "Pega filas o abre un archivo CSV o separado por tabulaciones, con una línea de encabezado. Columnas: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Solo system es obligatoria. Los sistemas que este mapa ya tiene quedan como están; solo se añade lo que falta.",
+    "intro": "Pega filas o abre un archivo CSV o separado por tabulaciones, con una línea de encabezado, o un archivo JSON de Exportar sistemas. Columnas: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Solo system es obligatoria. Los sistemas que este mapa ya tiene quedan como están; solo se añade lo que falta.",
     "paste": "Filas",
     "openFile": "Abrir un archivo…",
     "meaningHint": {
