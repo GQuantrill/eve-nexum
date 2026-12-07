@@ -7,8 +7,7 @@ import { toast } from '../../utils/toastStore';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
-import { useMapStore } from '../../store/mapStore';
-import { pasteSystems } from '../../utils/mapClipboard';
+import { pasteSystems, reloadAfterPaste } from '../../utils/mapClipboard';
 import {
   readTable, checkRows, planImport, GROUP_MEANINGS, GROUP_MEANING_KEY,
   type GroupMeaning, type KnownSystem, type RawRow,
@@ -84,7 +83,7 @@ export function ImportSystemsModal({ mapId, anchor, onClose }: Props) {
         toast.success(t('importSystems.done', {
           systems: r.systems, connections: r.connections, signatures: r.signatures, labels: r.labels, chains: r.chains,
         }));
-        await useMapStore.getState().switchMap(mapId);
+        await reloadAfterPaste(mapId);
         onClose();
       })
       .catch(() => toast.error(t('importSystems.failed')))

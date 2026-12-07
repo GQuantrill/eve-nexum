@@ -76,6 +76,9 @@ describe('turning rows into a paste', () => {
     expect(clip.connections).toHaveLength(2);
     expect(clip.connections[0]).toMatchObject({ sourceSignatureId: 'g2', targetSignatureId: 'g3', type: 'D382' });
     expect(clip.signatures).toHaveLength(4);
+    // Each hole says where it goes, not just the link.
+    expect(clip.signatures[0]).toMatchObject({ sigId: 'ABC-123', whType: 'D382', whLeadsTo: 'J100002' });
+    expect(clip.signatures[3]).toMatchObject({ sigId: 'GAS-001', whLeadsTo: '' });
     expect(plan.chains).toEqual([]);
     expect(plan.mergeLabels).toBe(false);
   });
