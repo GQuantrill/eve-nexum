@@ -87,7 +87,7 @@ import { useIntelStore } from '../../store/intelStore';
 import { IntelModal } from '../ui/IntelModal';
 import { usePresenceStore } from '../../store/presenceStore';
 import { toast } from '../../utils/toastStore';
-import { copySystems, pasteSystems, parseClip } from '../../utils/mapClipboard';
+import { copySystems, pasteSystems, parseClip, reloadAfterPaste } from '../../utils/mapClipboard';
 import { ExportSystemsModal } from '../ui/ExportSystemsModal';
 import { ImportSystemsModal } from '../ui/ImportSystemsModal';
 import { CHAIN_LABEL_RE } from '../../utils/chainNumber';
@@ -1205,7 +1205,7 @@ export function MapCanvas() {
         toast.success(i18n.t('ctxMenu.pastedSystems', {
           systems: r.systems, connections: r.connections, signatures: r.signatures,
         }));
-        await useMapStore.getState().switchMap(mapId);
+        await reloadAfterPaste(mapId);
         // Nodes are placed by their top-left corner; aim at the middle.
         if (r.focus) setCenter(r.focus.x + 100, r.focus.y + 40, { zoom: getZoom(), duration: 300 });
       })

@@ -6,6 +6,7 @@
 // servers as well (an alliance install and eve-nexum.com, say).
 
 import { api } from '../api/client';
+import { useMapStore } from '../store/mapStore';
 
 export const CLIP_FORMAT = 'nexum-systems';
 
@@ -74,4 +75,15 @@ export function pasteSystems(
   return api<PasteResult>(`/api/maps/${mapId}/paste`, {
     method: 'POST', body: JSON.stringify({ clip, anchor, ...extras }),
   });
+}
+
+/** After a paste or import: the map again, and every signature list on it
+ *  read afresh. Reloading the map alone left an open list showing the rows
+ *  it had before, blank until the page was refreshed. */
+export async function reloadAfterPaste(mapId: string): Promise<void> {
+  const store = useMapStore.getState();
+  await store.switchMap(mapId);
+  const { map, bumpSigRev } = useMapStore.getState();
+  if (map.id !== mapId) return;
+  for (const s of map.systems) bumpSigRev(s.id);
 }

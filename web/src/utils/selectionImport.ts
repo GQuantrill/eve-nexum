@@ -280,6 +280,8 @@ export function planImport(
       sigId = `g${r.line}`;
       signatures.push({
         id: sigId, systemId: here, sigId: r.signature, sigType: r.sigType, name: r.name, whType: r.fromType,
+        // Where it goes, as the row says: the link alone left the row blank.
+        whLeadsTo: r.toSystem,
         massStatus: r.sigType === 'wormhole' ? r.mass : '', timeStatus: r.sigType === 'wormhole' ? r.life : '',
       });
     }

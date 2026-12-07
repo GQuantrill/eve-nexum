@@ -2079,6 +2079,7 @@ export function MapSidebar() {
             <div className="map-sidebar__section">
               <div
                 className={`map-sidebar__import-wrap${atMapLimit ? " map-sidebar__import-wrap--disabled" : ""}`}
+                data-tooltip={atMapLimit ? t("mapSidebar.importAtLimit", { max: maxMaps }) : undefined}
               >
                 <button
                   className="map-sidebar__action"
@@ -2090,6 +2091,7 @@ export function MapSidebar() {
               </div>
               <div
                 className={`map-sidebar__import-wrap${atMapLimit ? " map-sidebar__import-wrap--disabled" : ""}`}
+                data-tooltip={atMapLimit ? t("mapSidebar.importAtLimit", { max: maxMaps }) : undefined}
               >
                 <button
                   className="map-sidebar__action"
