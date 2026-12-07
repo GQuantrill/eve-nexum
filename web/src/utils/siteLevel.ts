@@ -44,7 +44,8 @@ const LEVELS: Record<string, Level> = {
   'regional data terminal': 3, 'regional data mining site': [2, 3],
   'regional backup server': 4, 'regional secure server': 4,
   // Data: null-sec and wormholes
-  'central sparking transmitter': 1, 'central survey site': 1,
+  // Survey Site: level 2 in play (EVE University says 1).
+  'central sparking transmitter': 1, 'central survey site': 2,
   'central command center': 3,
   'central data mining site': { wh: 3, null: 4 },
   // Other data sites
@@ -114,12 +115,14 @@ const LEVELS: Record<string, Level> = {
   'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': [1, 2],
   'provisional outpost': 2, 'outpost': 2,
   'minor annex': 2, 'annex': 2,
-  'base': 3, 'fortress': 3, 'military complex': 3,
+  // Base (any faction): level 1 in play (listed at 3).
+  'base': 1, 'fortress': 3, 'military complex': 3,
   // Their rogue drone equivalents.
   'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
   'rogue trial yard': 2, 'dirty site': 2,
   // Null-sec rogue drone unrated complexes.
-  'independence': 1, 'radiance': 2, 'hierarchy': 3, 'infested carrier': [2, 3],
+  // Radiance: level 1 in play (listed at 2).
+  'independence': 1, 'radiance': 1, 'hierarchy': 3, 'infested carrier': [2, 3],
   // Rogue drone data sites (drone regions). Some are listed at either of two
   // levels with nothing in the name to tell which, so they show the range.
   'abandoned research complex da005': 1,

@@ -89,13 +89,15 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Guristas Watch')).toBe('1-2');
     expect(siteLevel('Serpentis Outpost', 'LS')).toBe(2);
     expect(siteLevel('Minor Sansha Annex', 'NS')).toBe(2);
+    expect(siteLevel('Sansha Base', 'NS')).toBe(1);
+    expect(siteLevel("Blood Raider Base", 'NS')).toBe(1);
     expect(siteLevel("Sansha's Fortress", 'NS')).toBe(3);
     expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(3);
     expect(siteLevel('Haunted Yard')).toBe(1);
     expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
     expect(siteLevel('Independence', 'NS')).toBe(1);
-    expect(siteLevel('Rogue Drone Radiance')).toBe(2);
+    expect(siteLevel('Rogue Drone Radiance')).toBe(1);
     expect(siteLevel('Hierarchy')).toBe(3);
     expect(siteLevelLabel('Infested Carrier')).toBe('2-3');
     // Not to be confused with the DED ones.
@@ -143,7 +145,7 @@ describe('siteLevel', () => {
     // A Detected crystal site other than Guristas is its plain level.
     expect(siteLevelLabel('Detected Ruined Sansha Crystal Quarry', 'NS')).toBe('4');
     expect(siteLevelLabel('Detected Ruined Angel Crystal Quarry', 'NS')).toBe('4');
-    expect(siteLevelLabel('  detected  CENTRAL guristas   survey site ', 'NS')).toBe('1');
+    expect(siteLevelLabel('  detected  CENTRAL guristas   survey site ', 'NS')).toBe('2');
     expect(siteLevel('Detected Central Sansha Data Mining Site', 'NS')).toBe(4);
     // The Guristas crystal quirk stays a flat 5.
     expect(siteLevelLabel('Detected Ruined Guristas Crystal Quarry', 'NS')).toBe('5');
@@ -173,7 +175,7 @@ describe('siteLevel', () => {
   });
 
   it('copes with pasted names', () => {
-    expect(siteLevel('  CENTRAL guristas   survey site ')).toBe(1);
+    expect(siteLevel('  CENTRAL guristas   survey site ')).toBe(2);
     expect(siteKey('Ruined Blood Raiders Monument Site')).toBe('ruined monument site');
   });
 
