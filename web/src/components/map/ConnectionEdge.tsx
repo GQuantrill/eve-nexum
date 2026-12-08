@@ -217,7 +217,8 @@ export const ConnectionEdge = memo(({
 
   // The sig to warp to at each end: the top/left system's above the label,
   // the other's below. Short links leave no room either side, so a
-  // side-by-side link adds a chevron pointing at the system each sig is in.
+  // side-by-side link adds a chevron pointing the way each sig leads: the
+  // left system's sig points right, across the link, and vice versa.
   const endSigs = !noLifetime && !broken ? conn?.endSigs ?? null : null;
   const sideBySide = Math.abs(targetX - sourceX) >= Math.abs(targetY - sourceY);
   const sourceFirst = sideBySide ? sourceX <= targetX : sourceY <= targetY;
@@ -233,8 +234,8 @@ export const ConnectionEdge = memo(({
   const [firstId, lastId] = endSigs
     ? sourceFirst ? [endSigs.source, endSigs.target] : [endSigs.target, endSigs.source]
     : [null, null];
-  const firstSig = sigTag(firstId, 'before');
-  const lastSig = sigTag(lastId, 'after');
+  const firstSig = sigTag(firstId, 'after');
+  const lastSig = sigTag(lastId, 'before');
 
   // Prefer the live bucket label; fall back to the stored category label only
   // for a connection whose lifetime is unknown but which carries a legacy
