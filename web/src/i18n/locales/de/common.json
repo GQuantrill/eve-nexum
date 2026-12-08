@@ -2334,6 +2334,7 @@
     "updateShareFailed": "Freigabeoptionen konnten nicht aktualisiert werden",
     "version": "Version",
     "wandererImported": "Aus Wanderer importiert: {{systems}} Systeme, {{connections}} Verbindungen ({{skipped}} übersprungen).",
+    "wandererImportedSigs": "Aus Wanderer importiert: {{systems}} Systeme, {{connections}} Verbindungen, {{signatures}} Signaturen ({{skipped}} übersprungen).",
     "working": "Arbeitet…",
     "panelColumns": "Panel-Spalten",
     "panelColumnsTooltip": "Teilt die Bereiche des Panels in nebeneinanderliegende Spalten, sodass Notizen oder das Killboard neben den Signaturen statt darunter stehen.",

@@ -13,6 +13,7 @@ import { useIntelReports } from '../desktop/intel';
 import { playIntelSound, DEFAULT_INTEL_SOUND } from '../desktop/intelSounds';
 import { useAnnouncer } from '../audio/announcer';
 import { ANN, announcerEnabled } from './useAnnouncerEvents';
+import { useAuth } from '../context/AuthContext';
 import i18n from '../i18n';
 
 /** 'intel': a system named in one of the pilot's intel channels (desktop app). */
@@ -202,6 +203,10 @@ export function useProximityAlerts(): {
   // location; without it intel only pulses on the map.
   const alertedRef = useRef(new Set<string>());
   const located = location.system?.eveSystemId != null;
+  // The character active in the app. A report it typed is news to everyone
+  // else in the channel, not to the pilot, so it doesn't alert them.
+  const { user } = useAuth();
+  const activeName = (user?.characterName ?? '').trim().toLowerCase();
   useEffect(() => {
     for (const r of intel.values()) {
       const key = `${r.eveSystemId}:${r.at}`;
@@ -210,6 +215,7 @@ export function useProximityAlerts(): {
       // Wait for the distance while it's being looked up.
       if (!route && located) continue;
       alertedRef.current.add(key);
+      if (activeName && r.sender.toLowerCase() === activeName) continue;
       const jumps = route?.jumps ?? null;
       if (jumps === null || jumps > threshold) {
         // Out of range (or no location), but naming a watched pilot: read
@@ -225,7 +231,7 @@ export function useProximityAlerts(): {
       if (notifyOn(NOTIFY.intelSound)) playIntelSound(intelSoundName());
       if (announcerEnabled() && readUserSetting<boolean>(ANN.intel, true)) speakIntel(r.name, jumps, r.pilots);
     }
-  }, [intel, routes, threshold, located]);
+  }, [intel, routes, threshold, located, activeName]);
 
   // Desktop app: the intel overlay's list (overlay.rs), nearest first. An
   // older app without the overlay just refuses the call.

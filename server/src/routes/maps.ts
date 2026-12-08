@@ -55,6 +55,7 @@ import { recentKillsForSystems } from '../services/killBuffer.js';
 import { storedKills, windowSeconds } from './killboard.js';
 import { twNotesBySystem } from '../utils/tripwireNotes.js';
 import { recordMapAudit, auditActor, systemLabel, connectionLabel, chainLabel, MAP_AUDIT_RETENTION_DAYS } from '../services/mapAudit.js';
+import { W_MASS, W_SIZE, wandererSystemId, wandererLife, wandererSig, type WSystem, type WConn, type WSig } from '../services/wandererImport';
 
 const log = createLogger('maps');
 const discordLog = createLogger('discord');
@@ -1069,6 +1070,7 @@ const MAX_MAP_NAME_LEN  = 200;
 const MAX_BOOKMARK_FMT_LEN = 200;
 const MAX_IMPORT_SYSTEMS     = 500;
 const MAX_IMPORT_CONNECTIONS = 2000;
+const MAX_IMPORT_SIGNATURES  = 10000;
 
 // GET /api/maps
 // Resolve the session identity and return the full set of maps the caller can
@@ -1748,14 +1750,11 @@ mapsRouter.post('/:mapId/paste', async (req, res) => {
 // enrich each system's name/class/effect/statics/region from our SDE, classify
 // each connection as gate vs wormhole from map_stargates (Wanderer doesn't export
 // that), de-overlap the layout for our larger nodes, and create a personal map.
-// Not recoverable from the export: wormhole types (N062/K162) and signatures.
-const W_MASS: Record<number, string> = { 0: 'stable', 1: 'destabilized', 2: 'critical' };
-const W_TIME: Record<number, string> = { 0: 'fresh', 1: 'eol' };
-const W_SIZE: Record<number, string> = { 0: 'small', 1: 'medium', 2: 'large', 3: 'xl' };
-
-interface WSystem { id?: unknown; position?: { x?: unknown; y?: unknown }; locked?: unknown; tag?: unknown; description?: unknown }
-interface WConn   { source?: unknown; target?: unknown; mass_status?: unknown; time_status?: unknown; ship_size_type?: unknown }
-
+//
+// Two shapes. The original (no `version`) gives systems as { id, position, ... }
+// and nothing else. Wanderer's current map transfer export ("version": 1) gives
+// systems as { solar_system_id, position, custom_name, ... }, connections with
+// their type, hole code and a life in hours, and the map's signatures.
 // Push overlapping node boxes apart (our nodes are far bigger than Wanderer's),
 // preserving relative layout. Same idea as the region seeder.
 function deOverlapCoords(coords: Array<{ x: number; y: number }>): void {
@@ -1775,18 +1774,21 @@ function deOverlapCoords(coords: Array<{ x: number; y: number }>): void {
 }
 
 mapsRouter.post('/import/wanderer', async (req, res) => {
-  const body = req.body as { name?: unknown; systems?: unknown; connections?: unknown };
+  const body = req.body as { name?: unknown; version?: unknown; systems?: unknown; connections?: unknown; signatures?: unknown };
   const systems     = Array.isArray(body.systems) ? (body.systems as WSystem[]) : null;
   const connections = Array.isArray(body.connections) ? (body.connections as WConn[]) : [];
+  const signatures  = Array.isArray(body.signatures) ? (body.signatures as WSig[]) : [];
+  const v1 = Number(body.version) >= 1;
   if (!systems)                                   { res.status(400).json({ error: 'systems must be an array' }); return; }
   if (systems.length > MAX_IMPORT_SYSTEMS)        { res.status(413).json({ error: `Too many systems (max ${MAX_IMPORT_SYSTEMS})` }); return; }
   if (connections.length > MAX_IMPORT_CONNECTIONS) { res.status(413).json({ error: `Too many connections (max ${MAX_IMPORT_CONNECTIONS})` }); return; }
+  if (signatures.length > MAX_IMPORT_SIGNATURES) { res.status(413).json({ error: `Too many signatures (max ${MAX_IMPORT_SIGNATURES})` }); return; }
 
   // v1 imports to a PERSONAL map — enforce that scope's quota.
   const oid = await resolveOwnerId(req);
   if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
 
-  const eveIds = [...new Set(systems.map((s) => Number(s.id)).filter((n) => Number.isInteger(n) && n > 0))];
+  const eveIds = [...new Set(systems.map(wandererSystemId).filter((n) => !Number.isNaN(n)))];
   if (eveIds.length === 0) { res.status(400).json({ error: 'No valid EVE system ids in the file' }); return; }
 
   // Enrich from the SDE; unknown ids (Abyssal, bad data) are skipped.
@@ -1809,8 +1811,8 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
 
   // Keep only systems we could enrich; carry their Wanderer layout + fields.
   const kept = systems
-    .map((s) => ({ s, eve: Number(s.id) }))
-    .filter(({ eve }) => Number.isInteger(eve) && sdeById.has(eve));
+    .map((s) => ({ s, eve: wandererSystemId(s) }))
+    .filter(({ eve }) => sdeById.has(eve));
   if (kept.length === 0) { res.status(400).json({ error: 'None of the systems were recognised (not in the EVE SDE)' }); return; }
   const coords = kept.map(({ s }) => ({ x: Number(s.position?.x) || 0, y: Number(s.position?.y) || 0 }));
   deOverlapCoords(coords);
@@ -1827,12 +1829,16 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
 
     // Systems.
     const idByEve = new Map<number, string>();
-    const SYSCOLS = 16;
+    const SYSCOLS = 17;
     const sysPh: string[] = []; const sysVals: unknown[] = [];
     kept.forEach(({ s, eve }, i) => {
       const info = sdeById.get(eve)!;
+      if (idByEve.has(eve)) return;   // listed twice
       const newId = crypto.randomUUID();
       idByEve.set(eve, newId);
+      // Wanderer's rename (or its temporary name) is a display-only label, as our alias is.
+      const rename = [s.custom_name, s.temporary_name]
+        .map((v) => (typeof v === 'string' ? v.trim() : '')).find((v) => v && v !== info.name) ?? '';
       const base = sysVals.length;
       sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
       sysVals.push(
@@ -1841,13 +1847,14 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
         coords[i].x, coords[i].y, 'unknown', false, s.locked === true,
         typeof s.description === 'string' ? s.description.slice(0, 2000) : '',
         typeof s.tag === 'string' ? s.tag.slice(0, 50) : null,
+        rename ? rename.slice(0, 100) : null,
       );
     });
     if (sysPh.length > 0) {
       await client.query(
         `INSERT INTO map_systems
            (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
-            position_x, position_y, status, is_home, locked, notes, tag)
+            position_x, position_y, status, is_home, locked, notes, tag, alias)
          VALUES ${sysPh.join(',')}`,
         sysVals,
       );
@@ -1855,7 +1862,7 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
 
     // Connections — only where both endpoints survived; dedup undirected pair.
     const seen = new Set<string>();
-    const CONNCOLS = 8;
+    const CONNCOLS = 10;
     const connPh: string[] = []; const connVals: unknown[] = [];
     for (const c of connections) {
       const a = Number(c.source), b = Number(c.target);
@@ -1864,27 +1871,57 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
       const key = src < tgt ? `${src}|${tgt}` : `${tgt}|${src}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      const type = gatePairs.has(pairKey(a, b)) ? 'gate' : 'standard';
+      // Version 1 marks Ansiblex bridges (type 2); stargates still come from
+      // our own gate table, which the original export needed anyway.
+      const type = gatePairs.has(pairKey(a, b)) ? 'gate' : v1 && Number(c.type) === 2 ? 'jumpgate' : 'standard';
+      const life = type === 'standard' ? wandererLife(c, v1) : { timeStatus: 'fresh', lifetimeExpiresAt: null };
+      const code = type === 'standard' && typeof c.wormhole_type === 'string' ? c.wormhole_type.trim().toUpperCase() : '';
       const base = connVals.length;
       connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
       connVals.push(
         crypto.randomUUID(), mapId, src, tgt, type,
         W_MASS[Number(c.mass_status)] ?? 'stable',
-        W_TIME[Number(c.time_status)] ?? 'fresh',
+        life.timeStatus,
         W_SIZE[Number(c.ship_size_type)] ?? 'large',
+        life.lifetimeExpiresAt,
+        /^[A-Z0-9]{2,8}$/.test(code) ? code : null,
       );
     }
     if (connPh.length > 0) {
       await client.query(
         `INSERT INTO map_connections
-           (id, map_id, source_id, target_id, connection_type, mass_status, time_status, size)
+           (id, map_id, source_id, target_id, connection_type, mass_status, time_status, size,
+            lifetime_expires_at, wh_type)
          VALUES ${connPh.join(',')}`,
         connVals,
       );
     }
 
+    // Signatures (version 1 only carries them): cosmic signatures on systems
+    // that came across. Anomalies, structures and ships are left out.
+    const SIGCOLS = 8;
+    const sigPh: string[] = []; const sigVals: unknown[] = [];
+    for (const raw of signatures) {
+      const sysId = idByEve.get(Number(raw.solar_system_id));
+      const sig = sysId ? wandererSig(raw) : null;
+      if (!sysId || !sig) continue;
+      const base = sigVals.length;
+      sigPh.push(`(${Array.from({ length: SIGCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+      sigVals.push(crypto.randomUUID(), sysId, sig.sigId, sig.sigType, sig.name, sig.notes, sig.whType, req.session.userId);
+    }
+    let sigCount = 0;
+    if (sigPh.length > 0) {
+      const r = await client.query(
+        `INSERT INTO map_signatures (id, system_id, sig_id, sig_type, name, notes, wh_type, created_by_user_id)
+         VALUES ${sigPh.join(',')}
+         ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`,
+        sigVals,
+      );
+      sigCount = r.rowCount ?? 0;
+    }
+
     await client.query('COMMIT');
-    res.status(201).json({ id: mapId, imported: { systems: sysPh.length, connections: connPh.length, skipped: systems.length - kept.length } });
+    res.status(201).json({ id: mapId, imported: { systems: sysPh.length, connections: connPh.length, signatures: sigCount, skipped: systems.length - kept.length } });
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

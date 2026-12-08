@@ -2334,6 +2334,7 @@
     "updateShareFailed": "Falha ao atualizar as opções de partilha",
     "version": "Versão",
     "wandererImported": "Importado do Wanderer: {{systems}} sistemas, {{connections}} ligações ({{skipped}} ignorados).",
+    "wandererImportedSigs": "Importado do Wanderer: {{systems}} sistemas, {{connections}} ligações, {{signatures}} assinaturas ({{skipped}} ignorados).",
     "working": "A processar…",
     "panelColumns": "Colunas de painéis",
     "panelColumnsTooltip": "Divide os painéis em colunas lado a lado, para que as notas ou o killboard fiquem junto às assinaturas em vez de por baixo.",

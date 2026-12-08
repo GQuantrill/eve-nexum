@@ -1269,9 +1269,12 @@ export function MapSidebar() {
   // codes), so it goes to a dedicated endpoint that enriches from the SDE and
   // classifies gate vs wormhole. Creates a new personal map.
   async function handleImportWanderer(file: File) {
-    let parsed: { systems?: unknown; connections?: unknown };
+    // Both Wanderer export shapes: the original (systems + connections only)
+    // and its map transfer export, which adds a version, the map's name and
+    // signatures. The server reads either.
+    let parsed: { version?: unknown; map?: { name?: unknown }; systems?: unknown; connections?: unknown; signatures?: unknown };
     try {
-      parsed = JSON.parse(await file.text()) as { systems?: unknown; connections?: unknown };
+      parsed = JSON.parse(await file.text()) as typeof parsed;
     } catch {
       toast.error(t("mapSidebar.invalidJson"));
       return;
@@ -1280,13 +1283,17 @@ export function MapSidebar() {
       toast.error(t("mapSidebar.notWandererMap"));
       return;
     }
-    const name = file.name.replace(/\.json$/i, "") || "Imported from Wanderer";
+    const mapName = typeof parsed.map?.name === "string" ? parsed.map.name.trim() : "";
+    const name = mapName || file.name.replace(/\.json$/i, "") || "Imported from Wanderer";
     try {
-      const { id, imported } = await api<{ id: string; imported: { systems: number; connections: number; skipped: number } }>(
+      const { id, imported } = await api<{ id: string; imported: { systems: number; connections: number; signatures?: number; skipped: number } }>(
         "/api/maps/import/wanderer",
         {
           method: "POST",
-          body: JSON.stringify({ name, systems: parsed.systems, connections: parsed.connections ?? [] }),
+          body: JSON.stringify({
+            name, version: parsed.version, systems: parsed.systems,
+            connections: parsed.connections ?? [], signatures: parsed.signatures ?? [],
+          }),
         },
       );
       await useMapStore.getState().loadMaps();
@@ -1300,8 +1307,9 @@ export function MapSidebar() {
         useMapStore.getState().requestFitView();
       }, 500);
       toast.success(
-        t("mapSidebar.wandererImported", {
-          systems: imported.systems, connections: imported.connections, skipped: imported.skipped,
+        t(imported.signatures ? "mapSidebar.wandererImportedSigs" : "mapSidebar.wandererImported", {
+          systems: imported.systems, connections: imported.connections,
+          signatures: imported.signatures, skipped: imported.skipped,
         }),
       );
     } catch (err) {

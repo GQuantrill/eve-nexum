@@ -2334,6 +2334,7 @@
     "updateShareFailed": "共有オプションの更新に失敗しました",
     "version": "バージョン",
     "wandererImported": "Wanderer からインポート：{{systems}} システム、{{connections}} 接続（{{skipped}} 件スキップ）。",
+    "wandererImportedSigs": "Wanderer からインポート：{{systems}} システム、{{connections}} 接続、{{signatures}} シグネチャ（{{skipped}} 件スキップ）。",
     "working": "処理中…",
     "panelColumns": "パネルの列数",
     "panelColumnsTooltip": "パネル内のペインを横並びの列に分割し、メモやキルボードをシグネチャの下ではなく横に表示します。",
