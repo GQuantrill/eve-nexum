@@ -144,6 +144,7 @@ describe('siteLevel', () => {
     expect(siteLevel('Minmatar Operation Center')).toBe(3);
     expect(siteLevelLabel('Crimson Network Hub')).toBe('2-3');
     expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('2-3');
+    expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
   });
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {
