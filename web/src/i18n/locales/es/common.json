@@ -2057,6 +2057,7 @@
     "connectionStyle": "Estilo de conexión",
     "connectionThickness": "Grosor de las conexiones",
     "linkSigIds": "ID de firma en enlaces",
+    "pushApart": "Separar sistemas al soltar",
     "confirmKeyDelete": "Confirmar al eliminar con Supr/Retroceso",
     "confirmations": "Confirmaciones",
     "confirmationsHelp": "Vuelve a activar aquí cualquier aviso en el que marcaste \"No volver a mostrar\".",
