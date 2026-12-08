@@ -31,6 +31,26 @@ describe('flowerLayout', () => {
     expect(new Set(spots).size).toBe(systems.length);
   });
 
+  it('packs branches: a bushy branch one column out does not push its siblings down', () => {
+    // home -> a, b ; a -> four leaves. b only needs to clear a (same column),
+    // not a's leaves (the next column out).
+    const systems = [
+      sys('home', 0, 0, { isHome: true }), sys('a', 100, 0), sys('b', 100, 100),
+      sys('a1', 200, 0), sys('a2', 200, 100), sys('a3', 200, 200), sys('a4', 200, 300),
+    ];
+    const conns = [
+      { sourceId: 'home', targetId: 'a' }, { sourceId: 'home', targetId: 'b' },
+      ...['a1', 'a2', 'a3', 'a4'].map((t) => ({ sourceId: 'a', targetId: t })),
+    ];
+    const out = flowerLayout(systems, conns, { direction: 'east', stepX: S, stepY: S });
+    const p = (id: string) => at(out, systems, id);
+    expect(p('b').y - p('a').y).toBe(S);
+    // Same column never closer than a row; leaves stay a row apart.
+    expect(p('a2').y - p('a1').y).toBe(S);
+    const spots = systems.map((s) => `${p(s.id).x},${p(s.id).y}`);
+    expect(new Set(spots).size).toBe(systems.length);
+  });
+
   it('never moves a locked system, and steps around it', () => {
     const systems = [sys('home', 0, 0, { isHome: true }), sys('lock', S, 0, { locked: true }), sys('a', 500, 500)];
     const out = flowerLayout(systems, [{ sourceId: 'home', targetId: 'a' }], { direction: 'east', stepX: S, stepY: S });
