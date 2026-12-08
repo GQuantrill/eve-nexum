@@ -33,8 +33,12 @@ Invoke-Step '[3/4] docker compose up -d' { docker compose up -d --remove-orphans
 # Reclaim disk from images this build superseded. Dangling-only (no -a), so it
 # never touches an in-use image. Called directly (not via Invoke-Step) so a
 # non-zero exit is non-fatal and can't fail an otherwise-good build.
-Write-Host '==> [4/4] prune dangling images' -ForegroundColor Cyan
+Write-Host '==> [4/4] prune dangling images and stale build cache' -ForegroundColor Cyan
 docker image prune -f
+# Build cache nothing has used for a week: old dependency installs from
+# earlier lockfiles, a GB or two each, that no build will reuse. Cache a
+# recent build touched is kept, so the next build stays fast.
+docker builder prune -f --filter until=168h
 
 Write-Host '==> done. Container status:' -ForegroundColor Green
 docker compose ps

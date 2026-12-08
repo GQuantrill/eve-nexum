@@ -1,8 +1,11 @@
 # Deploy nexum with the Traefik overlay: pull latest, rebuild, restart.
 #
-# BOTH compose files are required - a plain `up` without the traefik overlay
-# 404s the live site. Passing explicit -f flags also means the dev-only
+# The traefik + www overlays are required - a plain `up` without the traefik
+# overlay 404s the live site. Passing explicit -f flags also means the dev-only
 # docker-compose.override.yml is deliberately NOT loaded.
+#
+# Self-updating: if `git pull` changes this script, it re-runs the pulled
+# version once (see the guard below) so a deploy never runs stale logic.
 #
 # Stops on the first failure (a failed pull/build never reaches `up`), so a
 # broken build never replaces the running site.
@@ -50,8 +53,26 @@ function Invoke-Step {
     if ($LASTEXITCODE -ne 0) { throw "$Label failed (exit $LASTEXITCODE)" }
 }
 
-Invoke-Step '[1/3] git pull'             { git pull }
-Invoke-Step '[2/3] docker compose build' { docker compose @compose build }
+$before = git rev-parse HEAD
+Invoke-Step '[1/4] git pull' { git pull }
+$after = git rev-parse HEAD
+
+# If this pull changed the deploy script itself, the copy running now is stale:
+# PowerShell parsed the pre-pull version up front, so it would deploy with the
+# OLD compose list / logic. Re-run the freshly-pulled version ONCE so a deploy
+# always runs current code. NEXUM_DEPLOY_REEXECED guards against a loop. Same
+# rule as build-traefik.sh.
+if ($before -ne $after -and [string]::IsNullOrEmpty($env:NEXUM_DEPLOY_REEXECED)) {
+    git diff --quiet $before $after -- (Split-Path -Leaf $PSCommandPath)
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host '==> deploy script changed in this pull - re-running the updated version' -ForegroundColor Cyan
+        $env:NEXUM_DEPLOY_REEXECED = '1'
+        try { & $PSCommandPath @args } finally { Remove-Item Env:NEXUM_DEPLOY_REEXECED -ErrorAction SilentlyContinue }
+        exit $LASTEXITCODE
+    }
+}
+
+Invoke-Step '[2/4] docker compose build' { docker compose @compose build }
 # up -d reconciles (only changed services are recreated); --remove-orphans also
 # drops containers for services deleted from the compose files. Scoped to this
 # compose project, so a separate stack (e.g. QA) is untouched.
@@ -60,8 +81,12 @@ Invoke-Step '[3/4] docker compose up -d' { docker compose @compose up -d --remov
 # Reclaim disk from images this build superseded. Dangling-only (no -a), so it
 # never touches an in-use image. Called directly (not via Invoke-Step) so a
 # non-zero exit is non-fatal and can't fail an otherwise-good deploy.
-Write-Host '==> [4/4] prune dangling images' -ForegroundColor Cyan
+Write-Host '==> [4/4] prune dangling images and stale build cache' -ForegroundColor Cyan
 docker image prune -f
+# Build cache nothing has used for a week: old dependency installs from
+# earlier lockfiles, a GB or two each, that no build will reuse. Cache a
+# recent build touched is kept, so the next build stays fast.
+docker builder prune -f --filter until=168h
 
 Write-Host '==> done. Container status:' -ForegroundColor Green
 docker compose @compose ps
