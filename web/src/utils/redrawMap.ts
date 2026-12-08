@@ -6,6 +6,8 @@ import { PLACEMENT_GAP, type PlacementDirection } from '../hooks/useLocationTrac
 import { flowerLayout } from './flowerLayout';
 import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
 import { isDesktop } from '../desktop/bridge';
+import { readUserSetting } from '../hooks/useUserSetting';
+import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from './linkSigIds';
 
 const GRID = 20;
 const ceilToGrid = (n: number) => Math.ceil(n / GRID) * GRID;
@@ -29,17 +31,30 @@ export interface Redrawn {
  * one row's pills met the next row's label at 20px. And the links fanning
  * out to a column meet it halfway between rows, so their labels (sig IDs,
  * type, mass, life: about 100px tall) are only half a row apart -- at 60px
- * they ran into each other. 100px gives each one clear room.
+ * they ran into each other. 100px gives each one clear room. With sig IDs
+ * on links turned off a label is two rows shorter, and folded links show
+ * only a small marker; for either, 60px is enough.
  */
 const SIDE_GAP = GRID;
 const STACK_GAP = 5 * GRID;
+const STACK_GAP_SHORT_LABELS = 3 * GRID;
 
-export function redrawSteps(direction: PlacementDirection, w: number, h: number): { stepX: number; stepY: number } {
+export function redrawSteps(
+  direction: PlacementDirection, w: number, h: number, tallLabels = true,
+): { stepX: number; stepY: number } {
   const horizontal = direction === 'east' || direction === 'west';
+  const stack = tallLabels ? STACK_GAP : STACK_GAP_SHORT_LABELS;
   return {
     stepX: ceilToGrid(w) + (horizontal ? PLACEMENT_GAP : SIDE_GAP),
-    stepY: ceilToGrid(h) + (horizontal ? STACK_GAP : PLACEMENT_GAP),
+    stepY: ceilToGrid(h) + (horizontal ? stack : PLACEMENT_GAP),
   };
+}
+
+/** Whether this pilot's link labels are full height: sig IDs shown, and
+ *  links not folded to a marker. */
+function tallLinkLabels(): boolean {
+  return readUserSetting<boolean>(LINK_SIG_IDS_KEY, true)
+    && readUserSetting<ConnInfoMode>(CONN_INFO_KEY, 'full') !== 'folded';
 }
 
 /** Redraw the active map as a tree. Null when nothing moved. With `undoable`
@@ -50,7 +65,7 @@ export function redrawMap(direction: PlacementDirection, undoable = true): Redra
   const cell = getPlacementCell();
   const w = cell.w || 220;
   const h = cell.h || 120;
-  const next = flowerLayout(map.systems, map.connections, { direction, ...redrawSteps(direction, w, h) });
+  const next = flowerLayout(map.systems, map.connections, { direction, ...redrawSteps(direction, w, h, tallLinkLabels()) });
   const prev = new Map<string, { x: number; y: number }>();
   const commands: UndoCommand[] = [];
   const final = new Map(map.systems.map((s) => [s.id, s.position]));

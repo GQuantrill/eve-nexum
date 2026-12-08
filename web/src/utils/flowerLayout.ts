@@ -97,17 +97,46 @@ export function flowerLayout(
       queue.push(...kids);
     }
 
-    // Rows: each leaf takes the next row; a parent sits level with the
-    // middle of its first and last child.
+    // Rows, packed like a tidy tree: each branch is laid out on its own, then
+    // slid up against the branch before it as far as it will go without two
+    // systems in the SAME column coming closer than a row. Branches in
+    // different columns can share rows, so one bushy branch no longer pushes
+    // every later sibling down past all of its leaves. A parent sits level
+    // with the middle of its first and last child.
     const row = new Map<string, number>();
-    let nextRow = 0;
-    const place = (id: string): void => {
+    type Contour = Map<number, { lo: number; hi: number }>; // by depth below the branch root
+    const pack = (id: string): { rows: Map<string, number>; contour: Contour } => {
       const kids = children.get(id)!;
-      if (kids.length === 0) { row.set(id, nextRow++); return; }
-      for (const k of kids) place(k);
-      row.set(id, (row.get(kids[0])! + row.get(kids[kids.length - 1])!) / 2);
+      if (kids.length === 0) {
+        return { rows: new Map([[id, 0]]), contour: new Map([[0, { lo: 0, hi: 0 }]]) };
+      }
+      const rows = new Map<string, number>();
+      const acc: Contour = new Map();
+      const kidRows: number[] = [];
+      for (const k of kids) {
+        const sub = pack(k);
+        let shift = -Infinity;
+        for (const [d, c] of sub.contour) {
+          const a = acc.get(d);
+          if (a) shift = Math.max(shift, a.hi + 1 - c.lo);
+        }
+        if (shift === -Infinity) shift = 0;
+        for (const [n, r] of sub.rows) rows.set(n, r + shift);
+        for (const [d, c] of sub.contour) {
+          const a = acc.get(d);
+          acc.set(d, a ? { lo: Math.min(a.lo, c.lo + shift), hi: Math.max(a.hi, c.hi + shift) }
+                       : { lo: c.lo + shift, hi: c.hi + shift });
+        }
+        kidRows.push(shift);
+      }
+      const mid = (kidRows[0] + kidRows[kidRows.length - 1]) / 2;
+      const out = new Map<string, number>([[id, 0]]);
+      for (const [n, r] of rows) out.set(n, r - mid);
+      const contour: Contour = new Map([[0, { lo: 0, hi: 0 }]]);
+      for (const [d, c] of acc) contour.set(d + 1, { lo: c.lo - mid, hi: c.hi - mid });
+      return { rows: out, contour };
     };
-    place(root);
+    for (const [n, r] of pack(root).rows) row.set(n, r);
 
     const rootPos = byId.get(root)!.position;
     const rootMain = main(rootPos);

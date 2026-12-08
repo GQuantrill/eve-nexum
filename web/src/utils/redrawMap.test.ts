@@ -84,6 +84,8 @@ describe('redraw spacing', () => {
     // East/west: wide gap between columns, small one within a column.
     expect(redrawSteps('east', 210, 110)).toEqual({ stepX: 220 + 80, stepY: 120 + 100 });
     expect(redrawSteps('west', 210, 110)).toEqual({ stepX: 300, stepY: 220 });
+    // Sig IDs off or links folded: shorter labels, the old 60px between rows.
+    expect(redrawSteps('east', 210, 110, false)).toEqual({ stepX: 300, stepY: 180 });
     // North/south grow down/up the screen: the wide gap goes between rows.
     expect(redrawSteps('south', 210, 110)).toEqual({ stepX: 220 + 20, stepY: 120 + 80 });
     expect(redrawSteps('north', 210, 110)).toEqual({ stepX: 240, stepY: 200 });
