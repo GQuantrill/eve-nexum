@@ -99,3 +99,24 @@ describe('a hole jumped before it was scanned', () => {
     expect((opts.actions ?? []).map((a) => a.label)).not.toContain('AAA-111');
   });
 });
+
+describe('a hole already pinned to where the pilot arrived', () => {
+  beforeEach(() => {
+    sigs.length = 0;
+    toastShow.mockReset();
+  });
+
+  it('ties it to the link at once, handing over the life noted on it', async () => {
+    const { reevaluateConnectionsForSystem } = await import('../utils/whAutoDetect');
+    const reeval = vi.mocked(reevaluateConnectionsForSystem);
+    reeval.mockClear();
+    sigs.push(hole({ whLeadsTo: 'J100001', timeStatus: 'lessThan4h' }));
+    await maybeConfirmWhJump(ctx);
+    expect(toastShow).not.toHaveBeenCalled();
+    expect(reeval).toHaveBeenCalledTimes(1);
+    const [systemId, passed, , , consume] = reeval.mock.calls[0];
+    expect(systemId).toBe('s');
+    expect(passed[0].timeStatus).toBe('lessThan4h');
+    expect(typeof consume).toBe('function');
+  });
+});
