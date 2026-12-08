@@ -26,10 +26,13 @@ export interface Redrawn {
  *
  * Systems stacked in a column (east/west) need more than side by side: a
  * node's label tab sits above it and its undived-hole pills hang below, so
- * one row's pills met the next row's label at 20px.
+ * one row's pills met the next row's label at 20px. And the links fanning
+ * out to a column meet it halfway between rows, so their labels (sig IDs,
+ * type, mass, life: about 100px tall) are only half a row apart -- at 60px
+ * they ran into each other. 100px gives each one clear room.
  */
 const SIDE_GAP = GRID;
-const STACK_GAP = 3 * GRID;
+const STACK_GAP = 5 * GRID;
 
 export function redrawSteps(direction: PlacementDirection, w: number, h: number): { stepX: number; stepY: number } {
   const horizontal = direction === 'east' || direction === 'west';
