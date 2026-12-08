@@ -1,7 +1,7 @@
 {
   "name": "nexum-web",
   "private": true,
-  "version": "6.14.12",
+  "version": "6.14.13",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "author": {

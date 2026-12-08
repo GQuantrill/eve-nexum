@@ -104,7 +104,8 @@ const LEVELS: Record<string, Level> = {
   'sizable perimeter reservoir': 1, 'sizeable perimeter reservoir': 1,
   'bountiful frontier reservoir': [1, 2], 'vast frontier reservoir': [1, 2],
   'instrumental core reservoir': 3, 'vital core reservoir': 3,
-  'chemical lab': [2, 3],
+  // Chemical Lab (any faction): level 3 in play.
+  'chemical lab': 3,
   // Ore signatures. These three are level 2; any other "Hidden ... Deposit"
   // is 1-2 (see siteLevelLabel).
   'hidden omber deposit': 2, 'hidden gneiss deposit': 2,

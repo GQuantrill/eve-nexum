@@ -101,6 +101,16 @@ export function registerPlacementFix(nodeId: string, sourceId: string, fixY: boo
 // doesn't force every node tall — placement needs a cell big enough for ANY
 // node, so cells tile with consistent 3-square gutters and nothing overflows
 // into its neighbour. Returns {0,0} until at least one node has reported a size.
+/** Every system's signature + anomaly revision added up: ticks whenever a
+ *  change arrives anywhere on the map, so the signature index knows to re-pull
+ *  and anything reading it can tell whether it's caught up. */
+export function sigRevTotal(s: { sigRev: Record<string, number>; anomRev: Record<string, number> }): number {
+  let n = 0;
+  for (const k in s.sigRev) n += s.sigRev[k];
+  for (const k in s.anomRev) n += s.anomRev[k];
+  return n;
+}
+
 export function getPlacementCell(): { w: number; h: number } {
   let w = 0, h = 0;
   for (const s of nodeSizes.values()) {
@@ -420,6 +430,11 @@ interface MapStore {
   // wait for this, so a slow load doesn't make the whole chain look new.
   sigIndexMapId: string | null;
   setSigIndexMapId: (id: string | null) => void;
+  /** The signature revision (sigRevTotal) the index above was loaded at.
+   *  Behind the live total means a change has arrived that the index hasn't
+   *  caught up with yet. */
+  sigIndexRev: number | null;
+  setSigIndexRev: (rev: number | null) => void;
   // Scan progress per system: how many of its signatures have been identified
   // (any type other than 'unknown') out of the total. Drives the "% scanned"
   // badge on the node, which is how an unscanned sig appearing in your home
@@ -752,6 +767,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     sigTypesBySystem: {},
     sigIndexMapId: null,
     setSigIndexMapId: (id) => set({ sigIndexMapId: id }),
+    sigIndexRev: null,
+    setSigIndexRev: (rev) => set({ sigIndexRev: rev }),
     scanBySystem: {},
     setScanBulk: (next) => set((s) => {
       const v = shareRecord(s.scanBySystem, next);
@@ -889,7 +906,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
         const keepSel     = prev.sel     && map.systems.some((s) => s.id === prev.sel)      ? prev.sel     : null;
         const keepConn    = prev.conn    && map.connections.some((c) => c.id === prev.conn) ? prev.conn    : null;
         const keepCurrent = prev.current && map.systems.some((s) => s.id === prev.current)  ? prev.current : null;
-        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } });
+        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } });
       } catch (err) {
         // 403/404 — the grant was revoked, or the map was deleted. Reload
         // the list (which will trigger the revocation-detection path above
