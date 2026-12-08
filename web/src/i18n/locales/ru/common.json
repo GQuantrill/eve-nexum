@@ -2358,6 +2358,7 @@
     "updateShareFailed": "Не удалось обновить параметры доступа",
     "version": "Версия",
     "wandererImported": "Импортировано из Wanderer: {{systems}} систем, {{connections}} соединений ({{skipped}} пропущено).",
+    "wandererImportedSigs": "Импортировано из Wanderer: {{systems}} систем, {{connections}} соединений, {{signatures}} сигнатур ({{skipped}} пропущено).",
     "working": "Обработка…",
     "panelColumns": "Столбцы панелей",
     "panelColumnsTooltip": "Разделяет панели на колонки, чтобы заметки или killboard располагались рядом с сигнатурами, а не под ними.",

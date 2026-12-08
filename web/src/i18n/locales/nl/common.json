@@ -2334,6 +2334,7 @@
     "updateShareFailed": "Share-opties bijwerken mislukt",
     "version": "Versie",
     "wandererImported": "Geïmporteerd uit Wanderer: {{systems}} systemen, {{connections}} verbindingen ({{skipped}} overgeslagen).",
+    "wandererImportedSigs": "Geïmporteerd uit Wanderer: {{systems}} systemen, {{connections}} verbindingen, {{signatures}} signatures ({{skipped}} overgeslagen).",
     "working": "Bezig…",
     "panelColumns": "Paneelkolommen",
     "panelColumnsTooltip": "Splitst de panelen van het paneelgebied in kolommen naast elkaar, zodat notities of het killboard naast de signaturen kunnen staan in plaats van eronder.",

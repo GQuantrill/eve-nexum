@@ -2334,6 +2334,7 @@
     "updateShareFailed": "Échec de la mise à jour des options de partage",
     "version": "Version",
     "wandererImported": "Importé depuis Wanderer : {{systems}} systèmes, {{connections}} connexions ({{skipped}} ignorés).",
+    "wandererImportedSigs": "Importé depuis Wanderer : {{systems}} systèmes, {{connections}} connexions, {{signatures}} signatures ({{skipped}} ignorés).",
     "working": "En cours…",
     "panelColumns": "Colonnes de panneaux",
     "panelColumnsTooltip": "Répartit les volets du panneau en colonnes côte à côte, pour que les notes ou le killboard soient à côté des signatures plutôt qu'en dessous.",

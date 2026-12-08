@@ -2334,6 +2334,7 @@
     "updateShareFailed": "Failed to update share options",
     "version": "Version",
     "wandererImported": "Imported from Wanderer: {{systems}} systems, {{connections}} connections ({{skipped}} skipped).",
+    "wandererImportedSigs": "Imported from Wanderer: {{systems}} systems, {{connections}} connections, {{signatures}} signatures ({{skipped}} skipped).",
     "working": "Working…",
     "panelColumns": "Panel columns",
     "panelColumnsTooltip": "Splits the panel's panes into side-by-side columns, so notes or the killboard can sit beside signatures instead of below them.",
