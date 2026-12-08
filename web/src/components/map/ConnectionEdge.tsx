@@ -2,7 +2,7 @@ import { memo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getBezierPath, getStraightPath, getSmoothStepPath,
-  EdgeLabelRenderer, BaseEdge,
+  EdgeLabelRenderer, BaseEdge, useStore,
 } from '@xyflow/react';
 import type { EdgeProps } from '@xyflow/react';
 import type { MapConnection } from '../../types';
@@ -72,7 +72,7 @@ function bucketDisplay(
 }
 
 export const ConnectionEdge = memo(({
-  id, sourceX, sourceY, targetX, targetY,
+  id, source, target, sourceX, sourceY, targetX, targetY,
   sourcePosition, targetPosition, data, selected,
 }: EdgeProps) => {
   const { t } = useTranslation();
@@ -220,8 +220,26 @@ export const ConnectionEdge = memo(({
   // side-by-side link adds a chevron pointing the way each sig leads: the
   // left system's sig points right, across the link, and vice versa.
   const endSigs = !noLifetime && !broken ? conn?.endSigs ?? null : null;
-  const sideBySide = Math.abs(targetX - sourceX) >= Math.abs(targetY - sourceY);
-  const sourceFirst = sideBySide ? sourceX <= targetX : sourceY <= targetY;
+  // Judged from the systems' centres, not the handle ends: two systems
+  // dragged close or overlapping cross their handles, which would swap the
+  // sigs' places and chevrons while the systems still sit side by side.
+  const layout = useStore((s) => {
+    const a = s.nodeLookup.get(source);
+    const b = s.nodeLookup.get(target);
+    if (!a || !b) return null;
+    const dx = (b.internals.positionAbsolute.x + (b.measured.width ?? 0) / 2)
+             - (a.internals.positionAbsolute.x + (a.measured.width ?? 0) / 2);
+    const dy = (b.internals.positionAbsolute.y + (b.measured.height ?? 0) / 2)
+             - (a.internals.positionAbsolute.y + (a.measured.height ?? 0) / 2);
+    const side = Math.abs(dx) >= Math.abs(dy);
+    return side ? (dx >= 0 ? 'side' : 'side-rev') : (dy >= 0 ? 'stack' : 'stack-rev');
+  });
+  const sideBySide = layout
+    ? layout.startsWith('side')
+    : Math.abs(targetX - sourceX) >= Math.abs(targetY - sourceY);
+  const sourceFirst = layout
+    ? !layout.endsWith('-rev')
+    : sideBySide ? sourceX <= targetX : sourceY <= targetY;
   const sigTag = (sigId: string | null, chevron: 'before' | 'after') => sigId
     ? (
       <span className="connection-sig" title={sigId}>
