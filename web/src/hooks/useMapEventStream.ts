@@ -10,6 +10,7 @@ import { CLIENT_ID } from '../api/clientId';
 import { alertKill, alertConnectionEol } from '../utils/mapAlerts';
 import { onSettingsChanged, onPrefsChanged, resyncSettings } from '../utils/settingsSync';
 import { useAuth } from '../context/AuthContext';
+import { noteRemoteMove } from '../utils/redrawMap';
 
 // Subscribes to the active map's live-edit SSE stream and applies incoming
 // edits from other clients to the store. One stream at a time — it follows
@@ -127,6 +128,7 @@ export function useMapEventStream(): void {
         // announcer's "new chain" event (only remote adds reach here, never our
         // own saves, and NOT plain map connections — only saved chains).
         if (data.type === 'route.add') useRemoteActivity.getState().noteChainAdd();
+        if (data.type === 'system.update' && (data.updates as { position?: unknown } | undefined)?.position) noteRemoteMove();
         useMapStore.getState().applyRemote(data as unknown as RemoteEvent);
       } catch { /* ignore malformed frame */ }
     };

@@ -5,6 +5,7 @@ import { useMapStore, getPlacementCell, type UndoCommand } from '../store/mapSto
 import { PLACEMENT_GAP, type PlacementDirection } from '../hooks/useLocationTracking';
 import { flowerLayout } from './flowerLayout';
 import { routeHandles, sideLocksOf } from '../components/map/edgeUtils';
+import { isDesktop } from '../desktop/bridge';
 
 const GRID = 20;
 const ceilToGrid = (n: number) => Math.ceil(n / GRID) * GRID;
@@ -85,21 +86,43 @@ export function redrawMap(direction: PlacementDirection, undoable = true): Redra
 // After a jump, wait a moment so the new system has been drawn and measured,
 // and so a burst of changes (system, link, its sig) redraws once.
 const AUTO_DELAY_MS = 1200;
+// The same pilot is often tracked by two copies of the map at once (the
+// desktop app and a browser tab). Both see the jump and both would redraw,
+// each from its own half-synced positions, and the server keeps whichever
+// move lands last per system -- a mix of two layouts, systems on top of one
+// another. So a browser waits longer than the desktop app (plus a little
+// jitter for two browsers), and a copy that sees another one's redraw
+// arrive while it waits stands down.
+const BROWSER_EXTRA_MS = 2500;
+const JITTER_MS = 800;
+// A redraw moves many systems; a teammate dragging one doesn't count.
+const REMOTE_REDRAW_MOVES = 2;
 let autoTimer: ReturnType<typeof setTimeout> | null = null;
+let remoteMoves = 0;
 
 const autoOn = (m: { autoRedraw?: boolean; placementPattern?: string }) =>
   !!m.autoRedraw && m.placementPattern === 'flower';
 
 /** Redraw after a jump that changed the chain, if this map has auto-redraw
- *  on (flower maps only). Only the client that made the jump calls this, so
- *  each jump redraws once, in the map's own direction. */
+ *  on (flower maps only), in the map's own direction. */
 export function scheduleAutoRedraw(): void {
   if (!autoOn(useMapStore.getState().map)) return;
   if (autoTimer) clearTimeout(autoTimer);
+  remoteMoves = 0;
+  const delay = AUTO_DELAY_MS + (isDesktop() ? 0 : BROWSER_EXTRA_MS) + Math.random() * JITTER_MS;
   autoTimer = setTimeout(() => {
     autoTimer = null;
+    if (remoteMoves >= REMOTE_REDRAW_MOVES) return;
     const { map } = useMapStore.getState();
     if (!autoOn(map)) return;
     redrawMap(map.placementDirection ?? 'east', false);
-  }, AUTO_DELAY_MS);
+  }, delay);
+}
+
+/** Another client moved a system on this map. Enough of them while an auto
+ *  redraw is pending means another copy is redrawing; let it. */
+export function noteRemoteMove(): void {
+  if (!autoTimer) return;
+  remoteMoves++;
+  if (remoteMoves >= REMOTE_REDRAW_MOVES) { clearTimeout(autoTimer); autoTimer = null; }
 }

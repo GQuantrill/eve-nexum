@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { scheduleAutoRedraw, redrawSteps } from './redrawMap';
+import { scheduleAutoRedraw, noteRemoteMove, redrawSteps } from './redrawMap';
 
 const sys = (id: string, x: number, y: number, isHome = false) =>
   ({ id, name: id, systemClass: 'C3', eveSystemId: 1, position: { x, y }, isHome, locked: false } as never);
@@ -27,7 +27,7 @@ describe('auto-redraw after a jump', () => {
   it('redraws a map that has it on', () => {
     seed(true);
     scheduleAutoRedraw();
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(5000);
     expect(posA()).not.toEqual({ x: 900, y: 900 });
     expect(posA().y).toBe(0); // level with home, one column out
   });
@@ -35,8 +35,27 @@ describe('auto-redraw after a jump', () => {
   it('leaves a map without it alone', () => {
     seed(false);
     scheduleAutoRedraw();
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(5000);
     expect(posA()).toEqual({ x: 900, y: 900 });
+  });
+
+  // The desktop app and a browser tab both tracking the same pilot: the
+  // first to redraw wins, the other sees its moves arrive and stands down.
+  it('stands down when another copy redraws first', () => {
+    seed(true);
+    scheduleAutoRedraw();
+    noteRemoteMove();
+    noteRemoteMove();
+    vi.advanceTimersByTime(5000);
+    expect(posA()).toEqual({ x: 900, y: 900 });
+  });
+
+  it('still redraws when someone drags a single system meanwhile', () => {
+    seed(true);
+    scheduleAutoRedraw();
+    noteRemoteMove();
+    vi.advanceTimersByTime(5000);
+    expect(posA().y).toBe(0);
   });
 });
 
@@ -55,7 +74,7 @@ describe('the map layout overrides the pilot', () => {
     seed(true);
     useMapStore.setState((s) => ({ map: { ...s.map, placementPattern: 'clockwise' } }));
     scheduleAutoRedraw();
-    vi.advanceTimersByTime(2000);
+    vi.advanceTimersByTime(5000);
     expect(posA()).toEqual({ x: 900, y: 900 });
   });
 });
