@@ -143,7 +143,7 @@ describe('siteLevel', () => {
     expect(siteLevel('Caldari Operation Center', 'LS')).toBe(3);
     expect(siteLevel('Minmatar Operation Center')).toBe(3);
     expect(siteLevelLabel('Crimson Network Hub')).toBe('2-3');
-    expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('2-3');
+    expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('3');
     expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
   });
 

@@ -55,9 +55,8 @@ const LEVELS: Record<string, Level> = {
   // Seasonal event hacking sites: level 2 or 3 by tier and space. Names
   // change each event, so only the ones seen so far.
   'crimson network node': [2, 3], 'crimson network hub': [2, 3],
-  'wightstorm comms relay': [2, 3],
-  // Level 4 in play.
-  'wightstorm crypto facility': 4,
+  // Wightstorm: both levelled in play.
+  'wightstorm comms relay': 3, 'wightstorm crypto facility': 4,
   // Rogue drone cache: new, and named inconsistently, so every spelling.
   'fabricated rogue cache': 3, 'fabricated drone cache': 3, 'rogue fabricated cache': 3,
   // Sites first met in play, levelled as they're found (combat unless noted).
