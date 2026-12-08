@@ -72,7 +72,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Sizeable Perimeter Reservoir')).toBe('1');
     expect(siteLevelLabel('Sizable Perimeter Reservoir', 'C2')).toBe('1');
     expect(siteLevelLabel('Vital Core Reservoir', 'C6')).toBe('3');
-    expect(siteLevelLabel('Guristas Chemical Lab', 'NS')).toBe('2-3');
+    expect(siteLevelLabel('Guristas Chemical Lab', 'NS')).toBe('3');
     expect(siteLevelLabel('Unknown Nebula')).toBeNull();
   });
 
@@ -115,8 +115,8 @@ describe('siteLevel', () => {
     expect(siteLevel('Digital Matrix', 'NS')).toBe(4);
     expect(siteLevel('Digital Tessellation')).toBe(4);
     expect(siteLevel('digital  plexus chemical lab')).toBe(4);
-    // A plain chemical lab keeps its own range.
-    expect(siteLevelLabel('Guristas Chemical Lab')).toBe('2-3');
+    expect(siteLevelLabel('Guristas Chemical Lab')).toBe('3');
+    expect(siteLevelLabel('Blood Raider Chemical Lab', 'NS')).toBe('3');
   });
 
   it('levels hidden ore deposits', () => {
