@@ -87,6 +87,8 @@ export interface IntelReport {
   eveSystemId: number; name: string; at: number;
   /** Watched pilots the line names (they can be announced at any range). */
   pilots: string[];
+  /** Who reported it, as the channel shows them. */
+  sender: string;
 }
 
 let reports = new Map<number, IntelReport>();
@@ -154,6 +156,7 @@ async function flush(): Promise<void> {
         ...sys,
         at: line.at,
         pilots,
+        sender: line.sender.trim(),
       });
     }
   }
