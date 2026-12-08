@@ -97,7 +97,8 @@ const LEVELS: Record<string, Level> = {
   'snowy owl nebula': [3, 4], 'arctic fox nebula': [3, 4],
   'glistening nebula': [3, 4], 'murky nebula': [3, 4],
   'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
-  'cardinal nebula': [3, 4], 'red dragonfly nebula': [3, 4],
+  // Cardinal: level 4 in play.
+  'cardinal nebula': 4, 'red dragonfly nebula': [3, 4],
   'wispy nebula': [3, 4],
   // Barren, Token, Minor and Ordinary: level 1 in play.
   'barren perimeter reservoir': 1, 'token perimeter reservoir': 1,
