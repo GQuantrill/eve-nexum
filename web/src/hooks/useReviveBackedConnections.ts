@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useMapStore } from '../store/mapStore';
+import { useMapStore, sigRevTotal } from '../store/mapStore';
 import { useCanEdit } from './useCanEdit';
 import { useWormholeTypes } from './useWormholeTypes';
 import { collapseState } from '../utils/rolling';
@@ -103,11 +103,18 @@ export function useReviveBackedConnections() {
   const whSigsBySystem = useMapStore((s) => s.whSigsBySystem);
   const updateConnection = useMapStore((s) => s.updateConnection);
   const whTypes = useWormholeTypes();
+  // Only judge from a signature index that's caught up. A deleted sig's
+  // "signatures changed" and "link severed" arrive together, but the index
+  // re-pulls after a short wait; in between, this copy still saw the deleted
+  // sig, called the link backed at both ends and revived the link the server
+  // had just severed. (Any other copy open on the map -- the desktop app
+  // beside a browser tab, a corpmate -- did the same.)
+  const indexCurrent = useMapStore((s) => s.sigIndexRev != null && s.sigIndexRev === sigRevTotal(s));
 
   useEffect(() => {
-    if (!canEdit) return;
+    if (!canEdit || !indexCurrent) return;
     for (const id of connectionsToRevive(systems, connections, whSigsBySystem, whTypes)) {
       updateConnection(id, { broken: false });
     }
-  }, [canEdit, systems, connections, whSigsBySystem, whTypes, updateConnection]);
+  }, [canEdit, indexCurrent, systems, connections, whSigsBySystem, whTypes, updateConnection]);
 }

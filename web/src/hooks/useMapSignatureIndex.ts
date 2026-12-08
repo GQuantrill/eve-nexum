@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { api } from '../api/client';
-import { useMapStore } from '../store/mapStore';
+import { useMapStore, sigRevTotal } from '../store/mapStore';
 import type { SystemContent } from '../store/mapStore';
 import type { WhSig } from '../utils/undivedWormholes';
 import { useShareMode } from '../context/ShareModeContext';
@@ -32,21 +32,17 @@ export function useMapSignatureIndex() {
   const setContentBulk = useMapStore((s) => s.setContentBulk);
   const setWhSigsBulk = useMapStore((s) => s.setWhSigsBulk);
   const setSigIndexMapId = useMapStore((s) => s.setSigIndexMapId);
+  const setSigIndexRev = useMapStore((s) => s.setSigIndexRev);
   const { isShareMode } = useShareMode();
   // Sum of all per-system sig + anom revisions — bumps when any remote change
   // arrives, so we re-pull. Cheap; the map's system set is small.
-  const rev = useMapStore((s) => {
-    let n = 0;
-    for (const k in s.sigRev) n += s.sigRev[k];
-    for (const k in s.anomRev) n += s.anomRev[k];
-    return n;
-  });
+  const rev = useMapStore(sigRevTotal);
 
   // The map last loaded: a new map loads at once, a change on the same map waits.
   const loadedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!activeMapId || isShareMode) { loadedFor.current = null; setSigTypesBulk({}); setScanBulk({}); setContentBulk({}); setWhSigsBulk({}); setSigIndexMapId(null); return; }
+    if (!activeMapId || isShareMode) { loadedFor.current = null; setSigTypesBulk({}); setScanBulk({}); setContentBulk({}); setWhSigsBulk({}); setSigIndexMapId(null); setSigIndexRev(null); return; }
     let cancelled = false;
     const ctrl = new AbortController();
     // Changes arrive in bursts -- a paste or a sweep sends one event per
@@ -98,9 +94,10 @@ export function useMapSignatureIndex() {
           setContentBulk(content);
           setWhSigsBulk(whSigs);
           setSigIndexMapId(activeMapId);
+          setSigIndexRev(rev);
         })
         .catch(() => { /* non-fatal — filter/watchlist just won't see unopened content */ });
     }, delay);
     return () => { cancelled = true; clearTimeout(timer); ctrl.abort(); };
-  }, [activeMapId, isShareMode, rev, setSigTypesBulk, setScanBulk, setContentBulk, setWhSigsBulk, setSigIndexMapId]);
+  }, [activeMapId, isShareMode, rev, setSigTypesBulk, setScanBulk, setContentBulk, setWhSigsBulk, setSigIndexMapId, setSigIndexRev]);
 }
