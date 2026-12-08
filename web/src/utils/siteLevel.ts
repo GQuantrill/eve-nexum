@@ -62,6 +62,7 @@ const LEVELS: Record<string, Level> = {
   // Sites first met in play, levelled as they're found (combat unless noted).
   'rampant drone fabricator': 2,
   'deepflow rift': 1,
+  'minecore harvester depot': 2,
   // Data site in shattered holes only.
   'the silent battleground': 5,
   // Drifter relic site (unguarded). Level 3 in a hole (IN_WH); elsewhere
