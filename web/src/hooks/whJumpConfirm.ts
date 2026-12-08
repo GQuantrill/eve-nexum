@@ -84,6 +84,18 @@ export interface WhJumpContext {
   toMapSystemId?:  string;
 }
 
+// Whether the connection jumped is a wormhole: the server's gate classification
+// (the same check that draws the 'G' badge). A fresh connection awaits its
+// create POST's result; an existing one is already classified in the store.
+async function isWormholeLink(connId: string | null): Promise<boolean> {
+  if (!connId) return true;
+  const pending = awaitConnectionType(connId);
+  const ct = pending
+    ? await pending
+    : useMapStore.getState().map.connections.find((c) => c.id === connId)?.connectionType ?? 'standard';
+  return ct === 'standard';
+}
+
 export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
   // Nothing filled or asked: the jumped hole won't be known, so a chain number
   // waiting for it goes ahead now.
@@ -110,7 +122,16 @@ async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<bo
   // is the "asked which sig on the way back even though one already leads home"
   // case.
   const arrived = toName.toUpperCase();
-  if (sigs.some((s) => s.sigType === 'wormhole' && (s.whLeadsTo || '').toUpperCase() === arrived)) return false;
+  if (sigs.some((s) => s.sigType === 'wormhole' && (s.whLeadsTo || '').toUpperCase() === arrived)) {
+    // Tie it to the link now, though. The pane that would otherwise do it has
+    // just moved on to the arrival, so the hole stayed untied until someone
+    // reopened this system -- and a life or mass noted on the sig before the
+    // jump never reached the link (only the far end's sig, if saved, did).
+    if (await isWormholeLink(connId)) {
+      reevaluateConnectionsForSystem(fromMapSystemId, sigs, undefined, false, consumeStaged);
+    }
+    return false;
+  }
 
   // Eligible = known wormhole sigs not yet pinned to a system, whose class is
   // compatible with where we arrived. Unknowns (non-wormhole) are never touched.
@@ -132,12 +153,13 @@ async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<bo
   // connection, await the create POST's result; an existing one is already
   // classified in the store. Proceed ONLY for a confirmed 'standard' (wormhole)
   // — a gate / jump-bridge / unknown is left alone, so no false fills on a gate.
-  if (connId) {
-    const pending = awaitConnectionType(connId);
-    const ct = pending
-      ? await pending
-      : useMapStore.getState().map.connections.find((c) => c.id === connId)?.connectionType ?? 'standard';
-    if (ct !== 'standard') return false;
+  if (!(await isWormholeLink(connId))) return false;
+
+  function consumeStaged(sigRowId: string): void {
+    api(`/api/maps/${mapId}/systems/${fromMapSystemId}/signatures/${sigRowId}`, {
+      method: 'PATCH',
+      body:   JSON.stringify({ massStatus: '', timeStatus: '', whSize: '' }),
+    }).catch(() => { /* the connection holds the state now; a stale copy only shows until linked */ });
   }
 
   const t = i18n.t.bind(i18n);
@@ -163,7 +185,7 @@ async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<bo
       // is already taken by the write above).
       .finally(() => { if (value === toName) settle(); });
     const updated = sigs.map((x) => (x.id === s.id ? { ...x, ...patch } : x));
-    reevaluateConnectionsForSystem(fromMapSystemId, updated, oldSig, false, undefined, s.id);
+    reevaluateConnectionsForSystem(fromMapSystemId, updated, oldSig, false, consumeStaged, s.id);
   };
 
   // One plausible hole → fill it directly (no prompt), with an undo. Several →
