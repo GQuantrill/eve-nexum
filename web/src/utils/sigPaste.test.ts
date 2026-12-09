@@ -89,6 +89,8 @@ describe('scans from other client languages (#816)', () => {
       row('HOF-372', 'Señal cósmica', 'Zona de combate', 'Grieta de flujo profundo', '100.0%', '19.72 AU'),
       row('WPQ-720', 'Señal cósmica', 'Zona de reliquias', 'x', '100.0%', '19.80 AU'),
       row('TFE-963', 'Señal cósmica', 'Agujero de gusano', 'Agujero de gusano inestable', '100.0%', '15.52 AU'),
+      row('ZUE-192', 'Señal cósmica', 'Zona de gas', 'Nebulosa tenue', '100.0 %', '38.24 AU'),
+      row('LEC-638', 'Señal cósmica', '', '', '0.0 %', '25.21 AU'),
       row('ALE-746', '宇宙のシグネチャ', 'データサイト', 'x', '100.0%', '86.31AU'),
       row('CBA-604', '宇宙のシグネチャ', '遺物サイト', 'x', '100.0%', '21.66AU'),
       row('SBK-200', '宇宙のシグネチャ', '戦闘サイト', 'エンジェル要塞', '100.0%', '89.11AU'),
@@ -99,10 +101,10 @@ describe('scans from other client languages (#816)', () => {
       row('TFE-965', '코즈믹 시그니처', '웜홀', 'x', '100.0%', '15.52 AU'),
     ].join('\n'));
     expect(parsed.map((p) => p.sigType)).toEqual([
-      'data', 'combat', 'relic', 'wormhole', 'data', 'relic', 'combat', 'wormhole',
+      'data', 'combat', 'relic', 'wormhole', 'gas', 'unknown', 'data', 'relic', 'combat', 'wormhole',
       'data', 'relic', 'combat', 'wormhole',
     ]);
-    expect(parsed[6].name).toBe('エンジェル要塞');
+    expect(parsed[8].name).toBe('エンジェル要塞');
   });
 
   it('leaves Spanish, Japanese, Korean and Chinese anomalies to the anomaly list (#828)', () => {
