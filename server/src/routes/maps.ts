@@ -2900,6 +2900,11 @@ mapsRouter.post('/:mapId/merge-file', importBodyParser, async (req, res) => {
       [userId, ownerId, plan.name],
     );
     await plan.fill(client, tmp.id, userId);
+    // A file that read as nothing (the wrong format for it, say) is an error,
+    // not a merge that quietly adds nothing.
+    const { rows: [n] } = await client.query<{ c: number }>(
+      `SELECT count(*)::int AS c FROM map_systems WHERE map_id = $1`, [tmp.id]);
+    if (!n?.c) throw new ImportError(400, 'No systems found in that file.');
     result = await mergeMapContents(client, { sourceId: tmp.id, destId, sourceName: plan.name, include, userId });
     await client.query(`DELETE FROM maps WHERE id = $1`, [tmp.id]);
     if (dest.corp_id !== null) {

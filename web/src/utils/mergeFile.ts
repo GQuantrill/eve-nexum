@@ -42,8 +42,11 @@ export function mergeFilePayload(raw: string, fileName: string): MergeFilePayloa
 
   if (!Array.isArray(o.systems)) return null;
   const first = o.systems.find(isObj);
-  // An older nexum export: the raw map, its systems named and keyed by uuid.
-  if (Array.isArray(o.connections) && first && ('eveSystemId' in first || typeof first.name === 'string')) {
+  // An older nexum export: the raw map, its systems keyed by uuid and carrying
+  // eveSystemId. (Wanderer's systems are named too, so a name proves nothing;
+  // they carry solar_system_id, or a numeric id in its older export.)
+  if (Array.isArray(o.connections) && first && !('solar_system_id' in first)
+      && ('eveSystemId' in first || typeof first.id === 'string')) {
     return { format: 'nexum', file: o };
   }
   // Wanderer: systems by EVE id (solar_system_id in its transfer export).
