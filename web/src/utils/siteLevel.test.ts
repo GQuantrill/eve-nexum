@@ -98,7 +98,8 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Base', 'NS')).toBe(1);
     expect(siteLevel("Blood Raider Base", 'NS')).toBe(1);
     expect(siteLevel("Sansha's Fortress", 'NS')).toBe(3);
-    expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(3);
+    expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(2);
+    expect(siteLevel('Angel Military Complex')).toBe(2);
     expect(siteLevel('Haunted Yard')).toBe(1);
     expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
