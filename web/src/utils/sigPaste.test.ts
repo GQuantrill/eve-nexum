@@ -82,4 +82,60 @@ describe('scans from other client languages (#816)', () => {
       ['AAA-001', 'gas'], ['AAA-002', 'data'], ['AAA-003', 'wormhole'],
     ]);
   });
+
+  it('reads the site kinds Spanish, Japanese and Korean clients show', () => {
+    const parsed = parseSigClipboard([
+      row('ENY-682', 'Señal cósmica', 'Zona de datos', 'Ctro. de mando central de los Ángeles', '100.0%', '26.52 AU'),
+      row('HOF-372', 'Señal cósmica', 'Zona de combate', 'Grieta de flujo profundo', '100.0%', '19.72 AU'),
+      row('WPQ-720', 'Señal cósmica', 'Zona de reliquias', 'x', '100.0%', '19.80 AU'),
+      row('TFE-963', 'Señal cósmica', 'Agujero de gusano', 'Agujero de gusano inestable', '100.0%', '15.52 AU'),
+      row('ZUE-192', 'Señal cósmica', 'Zona de gas', 'Nebulosa tenue', '100.0 %', '38.24 AU'),
+      row('LEC-638', 'Señal cósmica', '', '', '0.0 %', '25.21 AU'),
+      row('ALE-746', '宇宙のシグネチャ', 'データサイト', 'x', '100.0%', '86.31AU'),
+      row('CBA-604', '宇宙のシグネチャ', '遺物サイト', 'x', '100.0%', '21.66AU'),
+      row('ZUE-193', '宇宙のシグネチャ', 'ガスサイト', 'かすみのような星雲', '100.0%', '38.24AU'),
+      row('FTM-876', '宇宙のシグネチャ', '', '', '0.0%', '23.59AU'),
+      row('SBK-200', '宇宙のシグネチャ', '戦闘サイト', 'エンジェル要塞', '100.0%', '89.11AU'),
+      row('TFE-964', '宇宙のシグネチャ', 'ワームホール', 'x', '100.0%', '15.52AU'),
+      row('ALE-747', '코즈믹 시그니처', '데이터 사이트', 'x', '100.0%', '86.31 AU'),
+      row('CBA-605', '코즈믹 시그니처', '유물 사이트', 'x', '100.0%', '21.66 AU'),
+      row('ZUE-194', '코즈믹 시그니처', '가스 사이트', '소염 네뷸라', '100.0%', '38.24 AU'),
+      row('FTM-877', '코즈믹 시그니처', '', '', '0.0%', '23.59 AU'),
+      row('SBK-201', '코즈믹 시그니처', '전투 사이트', '엔젤 요새', '100.0%', '89.11 AU'),
+      row('TFE-965', '코즈믹 시그니처', '웜홀', 'x', '100.0%', '15.52 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigType)).toEqual([
+      'data', 'combat', 'relic', 'wormhole', 'gas', 'unknown', 'data', 'relic', 'gas', 'unknown', 'combat', 'wormhole',
+      'data', 'relic', 'gas', 'unknown', 'combat', 'wormhole',
+    ]);
+    expect(parsed[10].name).toBe('エンジェル要塞');
+    expect(parsed[8].name).toBe('かすみのような星雲');
+    expect(parsed[14].name).toBe('소염 네뷸라');
+  });
+
+  it('takes a site kind it has no name for as ore, or gas when it says gas', () => {
+    const parsed = parseSigClipboard([
+      row('AAA-001', 'Señal cósmica', 'Zona de mena', 'x', '100.0 %', '3 AU'),
+      row('AAA-002', '宇宙のシグネチャ', 'ガスサイト', 'x', '100.0%', '3AU'),
+      row('AAA-003', '코즈믹 시그니처', '가스 사이트', 'x', '100.0%', '3 AU'),
+      row('AAA-004', '宇宙のシグネチャ', '鉱石サイト', '', '40.0%', '3AU'),
+      row('AAA-005', 'Señal cósmica', '', '', '0.0 %', '3 AU'),
+      row('AAA-006', 'Señal cósmica', 'Zona de mena', '40.0 %', '3 AU', ''),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigType)).toEqual(['ore', 'gas', 'gas', 'ore', 'unknown', 'ore']);
+    expect(parsed[5].name).toBe('');
+    // A partial paste (no group column) isn't guessed at.
+    expect(parseSigClipboard('AAA-007\t\tSomething\t')[0].sigType).toBe('unknown');
+  });
+
+  it('leaves Spanish, Japanese, Korean and Chinese anomalies to the anomaly list (#828)', () => {
+    const parsed = parseSigClipboard([
+      row('AAA-001', 'Cosmic Signature', 'Gas Site', '', '40.0%', '3 AU'),
+      row('AAA-002', 'Anomalía cósmica', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-003', '宇宙の特異点', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-004', '코즈믹 어노말리', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-005', '异常空间', '战斗地点', 'x', '100.0%', '3 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigId)).toEqual(['AAA-001']);
+  });
 });

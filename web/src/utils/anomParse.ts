@@ -73,7 +73,7 @@ export function parseAnomClipboard(text: string): ParsedAnom[] {
       const col3 = parts[3]?.trim() ?? '';
       // Column 3 is the site name, unless the row is short enough that the
       // signal strength has slid into it.
-      const name = /^\d+\.?\d*%$/.test(col3) ? '' : col3;
+      const name = /^\d+\.?\d*\s?%$/.test(col3) ? '' : col3;
       return [{ anomId, anomType: classifyAnom(type, name), name }];
     });
 }

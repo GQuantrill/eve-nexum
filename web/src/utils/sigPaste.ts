@@ -1,7 +1,7 @@
 import type { Signature, SigType } from '../types';
 import { GHOST_SUFFIX } from './ghostSites';
 import { leadsToFromSigName } from './whDest';
-import { SITE_GROUPS, ANOM_GROUPS, scanKey } from './scanLocale';
+import { SITE_GROUPS, siteKind, ANOM_GROUPS, scanKey } from './scanLocale';
 
 // Reading a probe-scanner paste, and what it may change on a signature that is
 // already on the map. Kept out of SignaturePane so the rules can be tested.
@@ -25,13 +25,17 @@ export function parseSigClipboard(text: string): ParsedSig[] {
       if (ANOM_GROUPS.has(scanKey(parts[1]))) return [];
       const group = scanKey(parts[2]);
       const col3 = parts[3]?.trim() ?? '';
-      const name = /^\d+\.?\d*%$/.test(col3) ? '' : col3;
+      // A Spanish client writes "40.0 %".
+      const name = /^\d+\.?\d*\s?%$/.test(col3) ? '' : col3;
+      // Working out a type we don't know the name of (siteKind) is only for a
+      // full scanner row; a partial paste can have anything in that column.
+      const full = parts.length >= 5 && !!scanKey(parts[1]);
       // Ghost sites report as an ordinary site in the scanner's type column —
       // the name is what gives them away ("Superior Blood Raider Covert
       // Research Facility"). Same string the server already uses to log them.
       const sigType: SigType = GHOST_SUFFIX.test(name)
         ? 'ghost'
-        : (SITE_GROUPS[group] ?? 'unknown');
+        : full ? siteKind(group) : (SITE_GROUPS[group] ?? 'unknown');
       // "Unidentified Wormhole" is a Drifter hole and says so before anyone
       // identifies it. Only for a row we already know is a wormhole — the
       // leads-to cell isn't rendered for other types, so it would be storing a

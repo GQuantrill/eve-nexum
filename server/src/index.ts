@@ -106,11 +106,13 @@ app.use(cors({
 // sends them, and body-parser < 1.20.9 can be stalled by trailing bytes after
 // a compressed body (GHSA, Dependabot #58) -- this closes that path outright.
 const jsonBody = express.json({ limit: '2mb', inflate: false });
-// Map import reads its own body, with a larger cap, once the router has
+// Merge-file (a file merged into a map) reads its own body the same way.
+const MERGE_FILE_PATH = /^\/api\/maps\/[0-9a-f-]{36}\/merge-file$/i;
+// Map import (and merge-file) reads its own body, with a larger cap, once the router has
 // checked the session (routes/maps.ts) -- so a big upload is never parsed for
 // someone who isn't signed in.
 app.use((req, res, next) => {
-  if (req.method === 'POST' && req.path === '/api/maps/import') { next(); return; }
+  if (req.method === 'POST' && (req.path === '/api/maps/import' || MERGE_FILE_PATH.test(req.path))) { next(); return; }
   jsonBody(req, res, next);
 });
 

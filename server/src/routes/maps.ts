@@ -10,6 +10,7 @@ import { getScoutConnections } from './scout.js';
 const SCOUT_GRACE_MINUTES = 60;
 import type { Request, Response } from 'express';
 import { db } from '../db.js';
+import type { PoolClient } from 'pg';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { authUser, isAdmin, isAllianceAdmin, canEditTopology } from '../middleware/authContext.js';
 import { config } from '../config.js';
@@ -1551,6 +1552,68 @@ mapsRouter.post('/from-region', async (req, res) => {
 // signed-in user can send one.
 const importBodyParser = express.json({ limit: '8mb', inflate: false });
 
+// ── File imports, shared shape ──────────────────────────────────────────────
+// Each file importer (nexum backup, Wanderer, Pathfinder, Tripwire) is split
+// in two: a prepare step that checks the untrusted file and does its lookups
+// (throwing ImportError with the status to send), and a fill step that writes
+// the result into a given map inside the caller's transaction. The /import
+// routes fill a new map; merge-file fills a throwaway one and merges it.
+class ImportError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+interface ImportPlan {
+  /** The map's name from the file (or the importer's default). */
+  name: string;
+  /** Write the import into mapId; returns the counts the client shows. */
+  fill: (client: PoolClient, mapId: string, userId: number) => Promise<object>;
+}
+
+/** Run an import into a new personal map (the caller has checked the cap). */
+async function importToNewMap(
+  req: Request, res: Response, ownerId: number | null, prepare: () => Promise<ImportPlan>,
+): Promise<void> {
+  let plan: ImportPlan;
+  try {
+    plan = await prepare();
+  } catch (err) {
+    if (err instanceof ImportError) { res.status(err.status).json({ error: err.message }); return; }
+    throw err;
+  }
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    const mapRes = await client.query<{ id: string }>(
+      `INSERT INTO maps (user_id, owner_id, name) VALUES ($1, $2, $3) RETURNING id`,
+      [req.session.userId, ownerId, plan.name],
+    );
+    const mapId = mapRes.rows[0].id;
+    const imported = await plan.fill(client, mapId, req.session.userId!);
+    await client.query('COMMIT');
+    res.status(201).json({ id: mapId, imported });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** A nexum backup file, as a plan (merge-file; /import keeps its own route,
+ *  which also carries the map's settings and corp/alliance scope). */
+async function prepareNexumImport(raw: unknown): Promise<ImportPlan> {
+  let backup: ReturnType<typeof parseMapBackup>;
+  try {
+    backup = parseMapBackup(raw);
+  } catch (err) {
+    if (err instanceof BackupError) throw new ImportError(err.status, err.message);
+    throw err;
+  }
+  return {
+    name: backup.name.slice(0, MAX_MAP_NAME_LEN),
+    fill: (client, mapId, userId) => restoreMapBackup(client, mapId, backup, userId),
+  };
+}
+
 mapsRouter.post('/import', importBodyParser, async (req, res) => {
   const importBody     = req.body as Record<string, unknown>;
   const isAllianceImport = config.allianceMode && importBody.isAllianceMap === true;
@@ -1773,23 +1836,19 @@ function deOverlapCoords(coords: Array<{ x: number; y: number }>): void {
   }
 }
 
-mapsRouter.post('/import/wanderer', async (req, res) => {
-  const body = req.body as { name?: unknown; version?: unknown; systems?: unknown; connections?: unknown; signatures?: unknown };
+async function prepareWandererImport(raw: unknown): Promise<ImportPlan> {
+  const body = (raw && typeof raw === 'object' ? raw : {}) as { name?: unknown; version?: unknown; systems?: unknown; connections?: unknown; signatures?: unknown };
   const systems     = Array.isArray(body.systems) ? (body.systems as WSystem[]) : null;
   const connections = Array.isArray(body.connections) ? (body.connections as WConn[]) : [];
   const signatures  = Array.isArray(body.signatures) ? (body.signatures as WSig[]) : [];
   const v1 = Number(body.version) >= 1;
-  if (!systems)                                   { res.status(400).json({ error: 'systems must be an array' }); return; }
-  if (systems.length > MAX_IMPORT_SYSTEMS)        { res.status(413).json({ error: `Too many systems (max ${MAX_IMPORT_SYSTEMS})` }); return; }
-  if (connections.length > MAX_IMPORT_CONNECTIONS) { res.status(413).json({ error: `Too many connections (max ${MAX_IMPORT_CONNECTIONS})` }); return; }
-  if (signatures.length > MAX_IMPORT_SIGNATURES) { res.status(413).json({ error: `Too many signatures (max ${MAX_IMPORT_SIGNATURES})` }); return; }
-
-  // v1 imports to a PERSONAL map — enforce that scope's quota.
-  const oid = await resolveOwnerId(req);
-  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
+  if (!systems)                                   { throw new ImportError(400, 'systems must be an array'); }
+  if (systems.length > MAX_IMPORT_SYSTEMS)        { throw new ImportError(413, `Too many systems (max ${MAX_IMPORT_SYSTEMS})`); }
+  if (connections.length > MAX_IMPORT_CONNECTIONS) { throw new ImportError(413, `Too many connections (max ${MAX_IMPORT_CONNECTIONS})`); }
+  if (signatures.length > MAX_IMPORT_SIGNATURES) { throw new ImportError(413, `Too many signatures (max ${MAX_IMPORT_SIGNATURES})`); }
 
   const eveIds = [...new Set(systems.map(wandererSystemId).filter((n) => !Number.isNaN(n)))];
-  if (eveIds.length === 0) { res.status(400).json({ error: 'No valid EVE system ids in the file' }); return; }
+  if (eveIds.length === 0) { throw new ImportError(400, 'No valid EVE system ids in the file'); }
 
   // Enrich from the SDE; unknown ids (Abyssal, bad data) are skipped.
   const { rows: sde } = await db.query<{ id: number; name: string; systemClass: string | null; effect: string | null; statics: string[]; regionName: string | null }>(
@@ -1813,121 +1872,115 @@ mapsRouter.post('/import/wanderer', async (req, res) => {
   const kept = systems
     .map((s) => ({ s, eve: wandererSystemId(s) }))
     .filter(({ eve }) => sdeById.has(eve));
-  if (kept.length === 0) { res.status(400).json({ error: 'None of the systems were recognised (not in the EVE SDE)' }); return; }
+  if (kept.length === 0) { throw new ImportError(400, 'None of the systems were recognised (not in the EVE SDE)'); }
   const coords = kept.map(({ s }) => ({ x: Number(s.position?.x) || 0, y: Number(s.position?.y) || 0 }));
   deOverlapCoords(coords);
 
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
-    const name = String(typeof body.name === 'string' && body.name.trim() ? body.name : 'Imported from Wanderer').slice(0, MAX_MAP_NAME_LEN);
-    const mapRes = await client.query<{ id: string }>(
-      `INSERT INTO maps (user_id, owner_id, name) VALUES ($1, $2, $3) RETURNING id`,
-      [req.session.userId, oid, name],
-    );
-    const mapId = mapRes.rows[0].id;
+  const name = String(typeof body.name === 'string' && body.name.trim() ? body.name : 'Imported from Wanderer').slice(0, MAX_MAP_NAME_LEN);
+  return {
+    name,
+    fill: async (client, mapId, userId) => {
+      // Systems.
+      const idByEve = new Map<number, string>();
+      const SYSCOLS = 17;
+      const sysPh: string[] = []; const sysVals: unknown[] = [];
+      kept.forEach(({ s, eve }, i) => {
+        const info = sdeById.get(eve)!;
+        if (idByEve.has(eve)) return;   // listed twice
+        const newId = crypto.randomUUID();
+        idByEve.set(eve, newId);
+        // Wanderer's rename (or its temporary name) is a display-only label, as our alias is.
+        const rename = [s.custom_name, s.temporary_name]
+          .map((v) => (typeof v === 'string' ? v.trim() : '')).find((v) => v && v !== info.name) ?? '';
+        const base = sysVals.length;
+        sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        sysVals.push(
+          newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
+          info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
+          coords[i].x, coords[i].y, 'unknown', false, s.locked === true,
+          typeof s.description === 'string' ? s.description.slice(0, 2000) : '',
+          typeof s.tag === 'string' ? s.tag.slice(0, 50) : null,
+          rename ? rename.slice(0, 100) : null,
+        );
+      });
+      if (sysPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_systems
+             (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
+              position_x, position_y, status, is_home, locked, notes, tag, alias)
+           VALUES ${sysPh.join(',')}`,
+          sysVals,
+        );
+      }
 
-    // Systems.
-    const idByEve = new Map<number, string>();
-    const SYSCOLS = 17;
-    const sysPh: string[] = []; const sysVals: unknown[] = [];
-    kept.forEach(({ s, eve }, i) => {
-      const info = sdeById.get(eve)!;
-      if (idByEve.has(eve)) return;   // listed twice
-      const newId = crypto.randomUUID();
-      idByEve.set(eve, newId);
-      // Wanderer's rename (or its temporary name) is a display-only label, as our alias is.
-      const rename = [s.custom_name, s.temporary_name]
-        .map((v) => (typeof v === 'string' ? v.trim() : '')).find((v) => v && v !== info.name) ?? '';
-      const base = sysVals.length;
-      sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      sysVals.push(
-        newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
-        info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
-        coords[i].x, coords[i].y, 'unknown', false, s.locked === true,
-        typeof s.description === 'string' ? s.description.slice(0, 2000) : '',
-        typeof s.tag === 'string' ? s.tag.slice(0, 50) : null,
-        rename ? rename.slice(0, 100) : null,
-      );
-    });
-    if (sysPh.length > 0) {
-      await client.query(
-        `INSERT INTO map_systems
-           (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
-            position_x, position_y, status, is_home, locked, notes, tag, alias)
-         VALUES ${sysPh.join(',')}`,
-        sysVals,
-      );
-    }
+      // Connections — only where both endpoints survived; dedup undirected pair.
+      const seen = new Set<string>();
+      const CONNCOLS = 10;
+      const connPh: string[] = []; const connVals: unknown[] = [];
+      for (const c of connections) {
+        const a = Number(c.source), b = Number(c.target);
+        const src = idByEve.get(a), tgt = idByEve.get(b);
+        if (!src || !tgt || src === tgt) continue;
+        const key = src < tgt ? `${src}|${tgt}` : `${tgt}|${src}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        // Version 1 marks Ansiblex bridges (type 2); stargates still come from
+        // our own gate table, which the original export needed anyway.
+        const type = gatePairs.has(pairKey(a, b)) ? 'gate' : v1 && Number(c.type) === 2 ? 'jumpgate' : 'standard';
+        const life = type === 'standard' ? wandererLife(c, v1) : { timeStatus: 'fresh', lifetimeExpiresAt: null };
+        const code = type === 'standard' && typeof c.wormhole_type === 'string' ? c.wormhole_type.trim().toUpperCase() : '';
+        const base = connVals.length;
+        connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        connVals.push(
+          crypto.randomUUID(), mapId, src, tgt, type,
+          W_MASS[Number(c.mass_status)] ?? 'stable',
+          life.timeStatus,
+          W_SIZE[Number(c.ship_size_type)] ?? 'large',
+          life.lifetimeExpiresAt,
+          /^[A-Z0-9]{2,8}$/.test(code) ? code : null,
+        );
+      }
+      if (connPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_connections
+             (id, map_id, source_id, target_id, connection_type, mass_status, time_status, size,
+              lifetime_expires_at, wh_type)
+           VALUES ${connPh.join(',')}`,
+          connVals,
+        );
+      }
 
-    // Connections — only where both endpoints survived; dedup undirected pair.
-    const seen = new Set<string>();
-    const CONNCOLS = 10;
-    const connPh: string[] = []; const connVals: unknown[] = [];
-    for (const c of connections) {
-      const a = Number(c.source), b = Number(c.target);
-      const src = idByEve.get(a), tgt = idByEve.get(b);
-      if (!src || !tgt || src === tgt) continue;
-      const key = src < tgt ? `${src}|${tgt}` : `${tgt}|${src}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      // Version 1 marks Ansiblex bridges (type 2); stargates still come from
-      // our own gate table, which the original export needed anyway.
-      const type = gatePairs.has(pairKey(a, b)) ? 'gate' : v1 && Number(c.type) === 2 ? 'jumpgate' : 'standard';
-      const life = type === 'standard' ? wandererLife(c, v1) : { timeStatus: 'fresh', lifetimeExpiresAt: null };
-      const code = type === 'standard' && typeof c.wormhole_type === 'string' ? c.wormhole_type.trim().toUpperCase() : '';
-      const base = connVals.length;
-      connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      connVals.push(
-        crypto.randomUUID(), mapId, src, tgt, type,
-        W_MASS[Number(c.mass_status)] ?? 'stable',
-        life.timeStatus,
-        W_SIZE[Number(c.ship_size_type)] ?? 'large',
-        life.lifetimeExpiresAt,
-        /^[A-Z0-9]{2,8}$/.test(code) ? code : null,
-      );
-    }
-    if (connPh.length > 0) {
-      await client.query(
-        `INSERT INTO map_connections
-           (id, map_id, source_id, target_id, connection_type, mass_status, time_status, size,
-            lifetime_expires_at, wh_type)
-         VALUES ${connPh.join(',')}`,
-        connVals,
-      );
-    }
+      // Signatures (version 1 only carries them): cosmic signatures on systems
+      // that came across. Anomalies, structures and ships are left out.
+      const SIGCOLS = 8;
+      const sigPh: string[] = []; const sigVals: unknown[] = [];
+      for (const raw of signatures) {
+        const sysId = idByEve.get(Number(raw.solar_system_id));
+        const sig = sysId ? wandererSig(raw) : null;
+        if (!sysId || !sig) continue;
+        const base = sigVals.length;
+        sigPh.push(`(${Array.from({ length: SIGCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        sigVals.push(crypto.randomUUID(), sysId, sig.sigId, sig.sigType, sig.name, sig.notes, sig.whType, userId);
+      }
+      let sigCount = 0;
+      if (sigPh.length > 0) {
+        const r = await client.query(
+          `INSERT INTO map_signatures (id, system_id, sig_id, sig_type, name, notes, wh_type, created_by_user_id)
+           VALUES ${sigPh.join(',')}
+           ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`,
+          sigVals,
+        );
+        sigCount = r.rowCount ?? 0;
+      }
+      return { systems: sysPh.length, connections: connPh.length, signatures: sigCount, skipped: systems.length - kept.length };
+    },
+  };
+}
 
-    // Signatures (version 1 only carries them): cosmic signatures on systems
-    // that came across. Anomalies, structures and ships are left out.
-    const SIGCOLS = 8;
-    const sigPh: string[] = []; const sigVals: unknown[] = [];
-    for (const raw of signatures) {
-      const sysId = idByEve.get(Number(raw.solar_system_id));
-      const sig = sysId ? wandererSig(raw) : null;
-      if (!sysId || !sig) continue;
-      const base = sigVals.length;
-      sigPh.push(`(${Array.from({ length: SIGCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      sigVals.push(crypto.randomUUID(), sysId, sig.sigId, sig.sigType, sig.name, sig.notes, sig.whType, req.session.userId);
-    }
-    let sigCount = 0;
-    if (sigPh.length > 0) {
-      const r = await client.query(
-        `INSERT INTO map_signatures (id, system_id, sig_id, sig_type, name, notes, wh_type, created_by_user_id)
-         VALUES ${sigPh.join(',')}
-         ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`,
-        sigVals,
-      );
-      sigCount = r.rowCount ?? 0;
-    }
-
-    await client.query('COMMIT');
-    res.status(201).json({ id: mapId, imported: { systems: sysPh.length, connections: connPh.length, signatures: sigCount, skipped: systems.length - kept.length } });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+mapsRouter.post('/import/wanderer', async (req, res) => {
+  const oid = await resolveOwnerId(req);
+  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
+  await importToNewMap(req, res, oid, () => prepareWandererImport(req.body));
 });
 
 // ── Pathfinder import ───────────────────────────────────────────────────────
@@ -1960,22 +2013,20 @@ interface PfSystem {
 }
 interface PfConn { source?: unknown; target?: unknown; scope?: unknown; type?: unknown }
 
-mapsRouter.post('/import/pathfinder', async (req, res) => {
-  const body = req.body as { name?: unknown; config?: { name?: unknown }; data?: unknown; systems?: unknown; connections?: unknown };
+async function preparePathfinderImport(raw: unknown): Promise<ImportPlan> {
+  const body = (raw && typeof raw === 'object' ? raw : {}) as { name?: unknown; config?: { name?: unknown }; data?: unknown; systems?: unknown; connections?: unknown };
   // Accept the file as exported, and also a pre-unwrapped `data` object.
   const data = (body.data && typeof body.data === 'object' ? body.data : body) as { systems?: unknown; connections?: unknown };
   const systems = Array.isArray(data.systems) ? (data.systems as PfSystem[]) : null;
   const conns   = Array.isArray(data.connections) ? (data.connections as PfConn[]) : [];
-  if (!systems)                             { res.status(400).json({ error: 'No systems in that file — is it a Pathfinder export?' }); return; }
-  if (systems.length > MAX_IMPORT_SYSTEMS)  { res.status(413).json({ error: `Too many systems (max ${MAX_IMPORT_SYSTEMS})` }); return; }
-  if (conns.length > MAX_IMPORT_CONNECTIONS) { res.status(413).json({ error: `Too many connections (max ${MAX_IMPORT_CONNECTIONS})` }); return; }
+  if (!systems)                             { throw new ImportError(400, 'No systems in that file — is it a Pathfinder export?'); }
+  if (systems.length > MAX_IMPORT_SYSTEMS)  { throw new ImportError(413, `Too many systems (max ${MAX_IMPORT_SYSTEMS})`); }
+  if (conns.length > MAX_IMPORT_CONNECTIONS) { throw new ImportError(413, `Too many connections (max ${MAX_IMPORT_CONNECTIONS})`); }
 
-  const oid = await resolveOwnerId(req);
-  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
 
   const eveOf = (s: PfSystem) => Number(s.systemId);
   const eveIds = [...new Set(systems.map(eveOf).filter((n) => Number.isInteger(n) && n > 0))];
-  if (eveIds.length === 0) { res.status(400).json({ error: 'No valid EVE system ids in that file' }); return; }
+  if (eveIds.length === 0) { throw new ImportError(400, 'No valid EVE system ids in that file'); }
 
   const { rows: sde } = await db.query<{ id: number; name: string; systemClass: string | null; effect: string | null; statics: string[]; regionName: string | null }>(
     `SELECT s.id, s.name, s.class AS "systemClass", s.effect, s.statics, r.name AS "regionName"
@@ -1995,111 +2046,102 @@ mapsRouter.post('/import/pathfinder', async (req, res) => {
     seenEve.add(eve);
     kept.push({ s, eve });
   }
-  if (kept.length === 0) { res.status(400).json({ error: 'None of the systems were recognised (not in the EVE SDE)' }); return; }
+  if (kept.length === 0) { throw new ImportError(400, 'None of the systems were recognised (not in the EVE SDE)'); }
 
   // Pathfinder's nodes are smaller than ours, so its spacing has to be opened
   // out — same treatment the Wanderer layout gets.
   const coords = kept.map(({ s }) => ({ x: Number(s.position?.x) || 0, y: Number(s.position?.y) || 0 }));
   deOverlapCoords(coords);
 
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
-    const fromFile = typeof body.name === 'string' && body.name.trim() ? body.name
-      : (typeof body.config?.name === 'string' && body.config.name.trim() ? body.config.name : 'Imported from Pathfinder');
-    const name = String(fromFile).slice(0, MAX_MAP_NAME_LEN);
-    const mapRes = await client.query<{ id: string }>(
-      `INSERT INTO maps (user_id, owner_id, name) VALUES ($1, $2, $3) RETURNING id`,
-      [req.session.userId, oid, name],
-    );
-    const mapId = mapRes.rows[0].id;
-
-    // Connections address systems by Pathfinder's own row id, not the EVE one.
-    const idByPf = new Map<string, string>();
-    const SYSCOLS = 15;
-    const sysPh: string[] = []; const sysVals: unknown[] = [];
-    kept.forEach(({ s, eve }, i) => {
-      const info = sdeById.get(eve)!;
-      const newId = crypto.randomUUID();
-      if (s.id != null) idByPf.set(String(s.id), newId);
-      // Pathfinder's alias is a display-only rename, the same thing ours is, so
-      // it maps straight across. It defaults to the system's own name, which
-      // would just be a rename to what it is already called.
-      const alias = typeof s.alias === 'string' ? s.alias.trim() : '';
-      const base = sysVals.length;
-      sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      sysVals.push(
-        newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
-        info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
-        coords[i].x, coords[i].y, 'unknown', false, s.locked === true || s.locked === 1,
-        alias && alias !== info.name ? alias.slice(0, 100) : null,
-      );
-    });
-    await client.query(
-      `INSERT INTO map_systems
-         (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
-          position_x, position_y, status, is_home, locked, alias)
-       VALUES ${sysPh.join(',')}`,
-      sysVals,
-    );
-
-    // Intel is a separate pass: most systems carry none, so a second statement
-    // for the few that do beats widening every row.
-    const intelRows = kept
-      .map(({ s }) => ({ id: s.id != null ? idByPf.get(String(s.id)) : undefined, intel: PF_INTEL[Number(s.status?.id)] }))
-      .filter((r): r is { id: string; intel: string } => !!r.id && !!r.intel);
-    for (const r of intelRows) {
-      await client.query(`UPDATE map_systems SET intel = $1 WHERE id = $2`, [r.intel, r.id]);
-    }
-
-    const CONNCOLS = 8;
-    const connPh: string[] = []; const connVals: unknown[] = [];
-    const seenPair = new Set<string>();
-    for (const c of conns) {
-      const src = idByPf.get(String(c.source)), tgt = idByPf.get(String(c.target));
-      if (!src || !tgt || src === tgt) continue;
-      const key = src < tgt ? `${src}|${tgt}` : `${tgt}|${src}`;
-      if (seenPair.has(key)) continue;
-      seenPair.add(key);
-
-      const flags = Array.isArray(c.type) ? (c.type as unknown[]).map(String) : [];
-      const connType = PF_SCOPE[String(c.scope)] ?? 'standard';
-      const isWh = connType === 'standard';
-      const mass = flags.map((f) => PF_MASS[f]).find(Boolean) ?? 'stable';
-      const size = flags.map((f) => PF_SIZE[f]).find(Boolean) ?? 'large';
-      const base = connVals.length;
-      connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      connVals.push(
-        crypto.randomUUID(), mapId, src, tgt, connType,
-        isWh ? mass : 'stable',
-        size,
-        // EOL is a band here, not a flag: record the life it implies and let
-        // the bucket be derived, or marking it does nothing (a bare time_status
-        // gets recomputed away).
-        isWh && flags.includes('wh_eol') ? new Date(Date.now() + 4 * 3_600_000 - 60_000).toISOString() : null,
-      );
-    }
-    if (connPh.length > 0) {
+  const fromFile = typeof body.name === 'string' && body.name.trim() ? body.name
+    : (typeof body.config?.name === 'string' && body.config.name.trim() ? body.config.name : 'Imported from Pathfinder');
+  const name = String(fromFile).slice(0, MAX_MAP_NAME_LEN);
+  return {
+    name,
+    fill: async (client, mapId, userId) => {
+      // Connections address systems by Pathfinder's own row id, not the EVE one.
+      const idByPf = new Map<string, string>();
+      const SYSCOLS = 15;
+      const sysPh: string[] = []; const sysVals: unknown[] = [];
+      kept.forEach(({ s, eve }, i) => {
+        const info = sdeById.get(eve)!;
+        const newId = crypto.randomUUID();
+        if (s.id != null) idByPf.set(String(s.id), newId);
+        // Pathfinder's alias is a display-only rename, the same thing ours is, so
+        // it maps straight across. It defaults to the system's own name, which
+        // would just be a rename to what it is already called.
+        const alias = typeof s.alias === 'string' ? s.alias.trim() : '';
+        const base = sysVals.length;
+        sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        sysVals.push(
+          newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
+          info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
+          coords[i].x, coords[i].y, 'unknown', false, s.locked === true || s.locked === 1,
+          alias && alias !== info.name ? alias.slice(0, 100) : null,
+        );
+      });
       await client.query(
-        `INSERT INTO map_connections
-           (id, map_id, source_id, target_id, connection_type, mass_status, size, lifetime_expires_at)
-         VALUES ${connPh.join(',')}`,
-        connVals,
+        `INSERT INTO map_systems
+           (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
+            position_x, position_y, status, is_home, locked, alias)
+         VALUES ${sysPh.join(',')}`,
+        sysVals,
       );
-    }
 
-    await client.query('COMMIT');
-    res.status(201).json({
-      id: mapId,
-      imported: { systems: sysPh.length, connections: connPh.length, intel: intelRows.length,
-                  skipped: systems.length - kept.length },
-    });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+      // Intel is a separate pass: most systems carry none, so a second statement
+      // for the few that do beats widening every row.
+      const intelRows = kept
+        .map(({ s }) => ({ id: s.id != null ? idByPf.get(String(s.id)) : undefined, intel: PF_INTEL[Number(s.status?.id)] }))
+        .filter((r): r is { id: string; intel: string } => !!r.id && !!r.intel);
+      for (const r of intelRows) {
+        await client.query(`UPDATE map_systems SET intel = $1 WHERE id = $2`, [r.intel, r.id]);
+      }
+
+      const CONNCOLS = 8;
+      const connPh: string[] = []; const connVals: unknown[] = [];
+      const seenPair = new Set<string>();
+      for (const c of conns) {
+        const src = idByPf.get(String(c.source)), tgt = idByPf.get(String(c.target));
+        if (!src || !tgt || src === tgt) continue;
+        const key = src < tgt ? `${src}|${tgt}` : `${tgt}|${src}`;
+        if (seenPair.has(key)) continue;
+        seenPair.add(key);
+
+        const flags = Array.isArray(c.type) ? (c.type as unknown[]).map(String) : [];
+        const connType = PF_SCOPE[String(c.scope)] ?? 'standard';
+        const isWh = connType === 'standard';
+        const mass = flags.map((f) => PF_MASS[f]).find(Boolean) ?? 'stable';
+        const size = flags.map((f) => PF_SIZE[f]).find(Boolean) ?? 'large';
+        const base = connVals.length;
+        connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        connVals.push(
+          crypto.randomUUID(), mapId, src, tgt, connType,
+          isWh ? mass : 'stable',
+          size,
+          // EOL is a band here, not a flag: record the life it implies and let
+          // the bucket be derived, or marking it does nothing (a bare time_status
+          // gets recomputed away).
+          isWh && flags.includes('wh_eol') ? new Date(Date.now() + 4 * 3_600_000 - 60_000).toISOString() : null,
+        );
+      }
+      if (connPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_connections
+             (id, map_id, source_id, target_id, connection_type, mass_status, size, lifetime_expires_at)
+           VALUES ${connPh.join(',')}`,
+          connVals,
+        );
+      }
+      return { systems: sysPh.length, connections: connPh.length, intel: intelRows.length,
+        skipped: systems.length - kept.length };
+    },
+  };
+}
+
+mapsRouter.post('/import/pathfinder', async (req, res) => {
+  const oid = await resolveOwnerId(req);
+  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
+  await importToNewMap(req, res, oid, () => preparePathfinderImport(req.body));
 });
 
 // ── Tripwire import ─────────────────────────────────────────────────────────
@@ -2184,15 +2226,15 @@ function layoutChain(eveIds: number[], edges: Array<[number, number]>): Map<numb
   return pos;
 }
 
-mapsRouter.post('/import/tripwire', async (req, res) => {
-  const body = req.body as { name?: unknown; signatures?: unknown; wormholes?: unknown; notes?: unknown; origin?: unknown };
+async function prepareTripwireImport(raw: unknown): Promise<ImportPlan> {
+  const body = (raw && typeof raw === 'object' ? raw : {}) as { name?: unknown; signatures?: unknown; wormholes?: unknown; notes?: unknown; origin?: unknown };
   const sigs  = twValues<TwSig>(body.signatures);
   const holes = twValues<TwHole>(body.wormholes);
   // Systems carrying a note. Resolved with no origin so the map-wide sticky
   // note (key "0") doesn't invent a system of its own.
   const noteSysIds = [...twNotesBySystem(body.notes, null).keys()];
-  if (sigs.length === 0 && noteSysIds.length === 0) { res.status(400).json({ error: 'No signatures in that data — is it a Tripwire chain?' }); return; }
-  if (holes.length > MAX_IMPORT_CONNECTIONS) { res.status(413).json({ error: `Too many connections (max ${MAX_IMPORT_CONNECTIONS})` }); return; }
+  if (sigs.length === 0 && noteSysIds.length === 0) { throw new ImportError(400, 'No signatures in that data — is it a Tripwire chain?'); }
+  if (holes.length > MAX_IMPORT_CONNECTIONS) { throw new ImportError(413, `Too many connections (max ${MAX_IMPORT_CONNECTIONS})`); }
 
   // Signature rows are keyed by their own id; wormholes point at those ids.
   const sigById = new Map<string, TwSig>();
@@ -2208,11 +2250,9 @@ mapsRouter.post('/import/tripwire', async (req, res) => {
     ...sigs.map((s) => Number(s.systemID)).filter((n) => Number.isInteger(n) && n > 0),
     ...noteSysIds,
   ])];
-  if (eveIds.length === 0)                 { res.status(400).json({ error: 'No valid EVE system ids in that data' }); return; }
-  if (eveIds.length > MAX_IMPORT_SYSTEMS)  { res.status(413).json({ error: `Too many systems (max ${MAX_IMPORT_SYSTEMS})` }); return; }
+  if (eveIds.length === 0)                 { throw new ImportError(400, 'No valid EVE system ids in that data'); }
+  if (eveIds.length > MAX_IMPORT_SYSTEMS)  { throw new ImportError(413, `Too many systems (max ${MAX_IMPORT_SYSTEMS})`); }
 
-  const oid = await resolveOwnerId(req);
-  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
 
   const { rows: sde } = await db.query<{ id: number; name: string; systemClass: string | null; effect: string | null; statics: string[]; regionName: string | null }>(
     `SELECT s.id, s.name, s.class AS "systemClass", s.effect, s.statics, r.name AS "regionName"
@@ -2222,7 +2262,7 @@ mapsRouter.post('/import/tripwire', async (req, res) => {
   );
   const sdeById = new Map(sde.map((r) => [r.id, r]));
   const kept = eveIds.filter((id) => sdeById.has(id));
-  if (kept.length === 0) { res.status(400).json({ error: 'None of the systems were recognised (not in the EVE SDE)' }); return; }
+  if (kept.length === 0) { throw new ImportError(400, 'None of the systems were recognised (not in the EVE SDE)'); }
 
   // Edges first — the layout needs them, and both endpoints must have survived.
   const keptSet = new Set(kept);
@@ -2246,109 +2286,100 @@ mapsRouter.post('/import/tripwire', async (req, res) => {
   const originId = Number(body.origin);
   const noteBySys = twNotesBySystem(body.notes, Number.isInteger(originId) && keptSet.has(originId) ? originId : null);
 
-  const client = await db.connect();
-  try {
-    await client.query('BEGIN');
-    const name = String(typeof body.name === 'string' && body.name.trim() ? body.name : 'Imported from Tripwire').slice(0, MAX_MAP_NAME_LEN);
-    const mapRes = await client.query<{ id: string }>(
-      `INSERT INTO maps (user_id, owner_id, name) VALUES ($1, $2, $3) RETURNING id`,
-      [req.session.userId, oid, name],
-    );
-    const mapId = mapRes.rows[0].id;
-
-    const idByEve = new Map<number, string>();
-    const SYSCOLS = 14;
-    const sysPh: string[] = []; const sysVals: unknown[] = [];
-    kept.forEach((eve) => {
-      const info = sdeById.get(eve)!;
-      const newId = crypto.randomUUID();
-      idByEve.set(eve, newId);
-      const p = pos.get(eve) ?? { x: 0, y: 0 };
-      const base = sysVals.length;
-      sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      sysVals.push(
-        newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
-        info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
-        p.x, p.y, 'unknown', false, noteBySys.get(eve) ?? '',
-      );
-    });
-    await client.query(
-      `INSERT INTO map_systems
-         (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
-          position_x, position_y, status, is_home, notes)
-       VALUES ${sysPh.join(',')}`,
-      sysVals,
-    );
-
-    // Connections. A "GATE" hole is Tripwire's way of recording a stargate, so
-    // it becomes a gate link with no wormhole code.
-    const CONNCOLS = 8;
-    const connPh: string[] = []; const connVals: unknown[] = [];
-    for (const { a, b, hole } of edges) {
-      const rawType = typeof hole.type === 'string' ? hole.type.trim() : '';
-      const isGate  = rawType.toUpperCase() === 'GATE';
-      const base = connVals.length;
-      connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      connVals.push(
-        crypto.randomUUID(), mapId, idByEve.get(a), idByEve.get(b),
-        isGate ? 'gate' : 'standard',
-        isGate ? null : (rawType || null),
-        isGate ? 'stable' : (TW_MASS[String(hole.mass)] ?? 'stable'),
-        // Tripwire's life is stable/critical, where critical means EOL. Ours is
-        // an expiry with the band derived from it, so record the band's worth of
-        // life rather than the band alone — a band on its own is recomputed away.
-        String(hole.life) === 'critical' ? new Date(Date.now() + 4 * 3_600_000 - 60_000).toISOString() : null,
-      );
-    }
-    if (connPh.length > 0) {
+  const name = String(typeof body.name === 'string' && body.name.trim() ? body.name : 'Imported from Tripwire').slice(0, MAX_MAP_NAME_LEN);
+  return {
+    name,
+    fill: async (client, mapId, userId) => {
+      const idByEve = new Map<number, string>();
+      const SYSCOLS = 14;
+      const sysPh: string[] = []; const sysVals: unknown[] = [];
+      kept.forEach((eve) => {
+        const info = sdeById.get(eve)!;
+        const newId = crypto.randomUUID();
+        idByEve.set(eve, newId);
+        const p = pos.get(eve) ?? { x: 0, y: 0 };
+        const base = sysVals.length;
+        sysPh.push(`(${Array.from({ length: SYSCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        sysVals.push(
+          newId, mapId, eve, info.name, info.systemClass ?? 'unknown',
+          info.effect ?? 'none', info.statics ?? [], info.regionName ?? null, null,
+          p.x, p.y, 'unknown', false, noteBySys.get(eve) ?? '',
+        );
+      });
       await client.query(
-        `INSERT INTO map_connections
-           (id, map_id, source_id, target_id, connection_type, wh_type, mass_status, lifetime_expires_at)
-         VALUES ${connPh.join(',')}`,
-        connVals,
+        `INSERT INTO map_systems
+           (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
+            position_x, position_y, status, is_home, notes)
+         VALUES ${sysPh.join(',')}`,
+        sysVals,
       );
-    }
 
-    // Signatures — the reason this import beats a screenshot.
-    const SIGCOLS = 6;
-    const sigPh: string[] = []; const sigVals: unknown[] = [];
-    for (const sig of sigs) {
-      const sysId = idByEve.get(Number(sig.systemID));
-      if (!sysId) continue;
-      // "???" is Tripwire's placeholder for an unscanned id, not a real one.
-      const rawSigId = typeof sig.signatureID === 'string' ? sig.signatureID.trim().toUpperCase() : '';
-      const sigId = rawSigId && rawSigId !== '???' ? rawSigId.slice(0, 7) : '';
-      const type  = TW_SIG_TYPE[String(sig.type).toLowerCase()] ?? 'unknown';
-      const base = sigVals.length;
-      sigPh.push(`(${Array.from({ length: SIGCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
-      sigVals.push(
-        crypto.randomUUID(), sysId, sigId, type,
-        typeof sig.name === 'string' ? sig.name.slice(0, 200) : '',
-        req.session.userId,
-      );
-    }
-    if (sigPh.length > 0) {
-      await client.query(
-        `INSERT INTO map_signatures (id, system_id, sig_id, sig_type, name, created_by_user_id)
-         VALUES ${sigPh.join(',')}
-         ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`,
-        sigVals,
-      );
-    }
+      // Connections. A "GATE" hole is Tripwire's way of recording a stargate, so
+      // it becomes a gate link with no wormhole code.
+      const CONNCOLS = 8;
+      const connPh: string[] = []; const connVals: unknown[] = [];
+      for (const { a, b, hole } of edges) {
+        const rawType = typeof hole.type === 'string' ? hole.type.trim() : '';
+        const isGate  = rawType.toUpperCase() === 'GATE';
+        const base = connVals.length;
+        connPh.push(`(${Array.from({ length: CONNCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        connVals.push(
+          crypto.randomUUID(), mapId, idByEve.get(a), idByEve.get(b),
+          isGate ? 'gate' : 'standard',
+          isGate ? null : (rawType || null),
+          isGate ? 'stable' : (TW_MASS[String(hole.mass)] ?? 'stable'),
+          // Tripwire's life is stable/critical, where critical means EOL. Ours is
+          // an expiry with the band derived from it, so record the band's worth of
+          // life rather than the band alone — a band on its own is recomputed away.
+          String(hole.life) === 'critical' ? new Date(Date.now() + 4 * 3_600_000 - 60_000).toISOString() : null,
+        );
+      }
+      if (connPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_connections
+             (id, map_id, source_id, target_id, connection_type, wh_type, mass_status, lifetime_expires_at)
+           VALUES ${connPh.join(',')}`,
+          connVals,
+        );
+      }
 
-    await client.query('COMMIT');
-    res.status(201).json({
-      id: mapId,
-      imported: { systems: sysPh.length, connections: connPh.length, signatures: sigPh.length,
-                  notes: kept.filter((eve) => noteBySys.get(eve)).length,
-                  skipped: eveIds.length - kept.length },
-    });
-  } catch (err) {
-    await client.query('ROLLBACK');
-    throw err;
-  } finally {
-    client.release();
-  }
+      // Signatures — the reason this import beats a screenshot.
+      const SIGCOLS = 6;
+      const sigPh: string[] = []; const sigVals: unknown[] = [];
+      for (const sig of sigs) {
+        const sysId = idByEve.get(Number(sig.systemID));
+        if (!sysId) continue;
+        // "???" is Tripwire's placeholder for an unscanned id, not a real one.
+        const rawSigId = typeof sig.signatureID === 'string' ? sig.signatureID.trim().toUpperCase() : '';
+        const sigId = rawSigId && rawSigId !== '???' ? rawSigId.slice(0, 7) : '';
+        const type  = TW_SIG_TYPE[String(sig.type).toLowerCase()] ?? 'unknown';
+        const base = sigVals.length;
+        sigPh.push(`(${Array.from({ length: SIGCOLS }, (_, k) => `$${base + k + 1}`).join(',')})`);
+        sigVals.push(
+          crypto.randomUUID(), sysId, sigId, type,
+          typeof sig.name === 'string' ? sig.name.slice(0, 200) : '',
+          userId,
+        );
+      }
+      if (sigPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_signatures (id, system_id, sig_id, sig_type, name, created_by_user_id)
+           VALUES ${sigPh.join(',')}
+           ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`,
+          sigVals,
+        );
+      }
+      return { systems: sysPh.length, connections: connPh.length, signatures: sigPh.length,
+        notes: kept.filter((eve) => noteBySys.get(eve)).length,
+        skipped: eveIds.length - kept.length };
+    },
+  };
+}
+
+mapsRouter.post('/import/tripwire', async (req, res) => {
+  const oid = await resolveOwnerId(req);
+  if (await countPersonalMaps(oid) >= await mapCapFor(oid)) { res.status(403).json({ error: 'Maximum maps reached' }); return; }
+  await importToNewMap(req, res, oid, () => prepareTripwireImport(req.body));
 });
 
 // Merge a source system note into a destination note. Destination is truth:
@@ -2363,6 +2394,350 @@ function mergeSystemNote(destNote: string, srcNote: string, srcMapName: string):
   if (d === s || d.includes(s)) return null;
   const stamp = new Date().toISOString().slice(0, 10);
   return `${destNote}\n\n--- merged from "${srcMapName}" (${stamp}) ---\n${srcNote}`;
+}
+
+// The body of a merge: fold the source map's contents into the destination,
+// inside the caller's transaction (see the merge route below for the rules).
+// Throws ImportError(413) for a source over the system limit.
+async function mergeMapContents(
+  client: PoolClient,
+  { sourceId, destId, sourceName, include, userId }: {
+    sourceId: string; destId: string; sourceName: string; userId: number;
+    include: { signatures: boolean; structures: boolean; notes: boolean };
+  },
+) {
+  // ── Load both sides ─────────────────────────────────────────────────
+  // Sequential awaits, not Promise.all: these all run on the ONE pooled
+  // transaction client, which node-pg already serialises — and the concurrent
+  // form ("client.query while the client is executing a query") is deprecated
+  // and removed in pg@9. Same in-transaction snapshot either way.
+  const destSysRes = await client.query<{ id: string; eveSystemId: number | null; name: string; notes: string; x: number; y: number }>(
+    `SELECT id, eve_system_id AS "eveSystemId", name, notes, position_x AS x, position_y AS y
+       FROM map_systems WHERE map_id = $1`, [destId]);
+  const destConnRes = await client.query<{ sourceId: string; targetId: string }>(
+    `SELECT source_id AS "sourceId", target_id AS "targetId" FROM map_connections WHERE map_id = $1`, [destId]);
+  const srcSysRes = await client.query<{
+    id: string; eveSystemId: number | null; name: string; systemClass: string; effect: string;
+    statics: string[]; regionName: string | null; npcType: string | null; x: number; y: number;
+    status: string; notes: string;
+  }>(
+    `SELECT id, eve_system_id AS "eveSystemId", name, system_class AS "systemClass", effect, statics,
+            region_name AS "regionName", npc_type AS "npcType", position_x AS x, position_y AS y, status, notes
+       FROM map_systems WHERE map_id = $1`, [sourceId]);
+  const srcConnRes = await client.query<{
+    sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null;
+    connectionType: string; massStatus: string | null; timeStatus: string | null; size: string; whType: string | null;
+    lifetimeExpiresAt: Date | null;
+  }>(
+    `SELECT source_id AS "sourceId", target_id AS "targetId", source_handle AS "sourceHandle",
+            target_handle AS "targetHandle", connection_type AS "connectionType",
+            mass_status AS "massStatus", time_status AS "timeStatus", size, wh_type AS "whType",
+            lifetime_expires_at AS "lifetimeExpiresAt"
+       FROM map_connections WHERE map_id = $1`, [sourceId]);
+
+  if (srcSysRes.rows.length > MAX_IMPORT_SYSTEMS) {
+    throw new ImportError(413, `Source map too large (max ${MAX_IMPORT_SYSTEMS} systems)`);
+  }
+
+  // ── Destination lookup (truth) — keep each system's position so we can
+  // align incoming systems into the destination's coordinate frame ────────
+  const destByEve  = new Map<number, { id: string; notes: string; x: number; y: number }>();
+  const destByName = new Map<string, { id: string; notes: string; x: number; y: number }>();
+  let destMaxX = -Infinity, destMinY = Infinity;
+  for (const d of destSysRes.rows) {
+    const ref = { id: d.id, notes: d.notes, x: d.x, y: d.y };
+    if (d.eveSystemId != null) destByEve.set(d.eveSystemId, ref);
+    destByName.set(d.name.toLowerCase(), ref);
+    destMaxX = Math.max(destMaxX, d.x);
+    destMinY = Math.min(destMinY, d.y);
+  }
+  const hasDest = destSysRes.rows.length > 0;
+
+  // ── Classify source systems: matched (dedup) vs new (to insert) ─────────
+  // Collect matched (source position → destination position) pairs so we can
+  // fit a transform and drop new systems where they belong relative to the
+  // systems both maps share — rather than as a far-away block.
+  const idMap = new Map<string, string>();                 // srcSystemId → destSystemId
+  const noteMerges: { destSysId: string; notes: string }[] = [];
+  const matchedPairs: { sx: number; sy: number; dx: number; dy: number }[] = [];
+  const newSystems: { row: typeof srcSysRes.rows[number]; newId: string }[] = [];
+
+  for (const s of srcSysRes.rows) {
+    const matched =
+      (s.eveSystemId != null ? destByEve.get(s.eveSystemId) : undefined)
+      ?? destByName.get(String(s.name).toLowerCase());
+
+    if (matched) {
+      idMap.set(s.id, matched.id);
+      matchedPairs.push({ sx: s.x, sy: s.y, dx: matched.x, dy: matched.y });
+      if (include.notes) {
+        const merged = mergeSystemNote(matched.notes, s.notes, sourceName);
+        if (merged !== null) noteMerges.push({ destSysId: matched.id, notes: merged });
+      }
+      continue;
+    }
+    newSystems.push({ row: s, newId: crypto.randomUUID() });
+    idMap.set(s.id, newSystems[newSystems.length - 1].newId);
+  }
+  const addedSystems = newSystems.length;
+
+  // ── Place the new systems ───────────────────────────────────────────────
+  // Preferred: fit translation + uniform scale from the matched pairs (both
+  // maps came from the same region projection, so this aligns the incoming
+  // layout to the destination's frame). Fallback (no shared systems): drop
+  // the source cluster to the right of the destination's bounding box.
+  const placed = newSystems.map(({ row, newId }) => ({ row, newId, x: row.x, y: row.y }));
+  if (matchedPairs.length > 0) {
+    let msx = 0, msy = 0, mdx = 0, mdy = 0;
+    for (const p of matchedPairs) { msx += p.sx; msy += p.sy; mdx += p.dx; mdy += p.dy; }
+    const n = matchedPairs.length;
+    msx /= n; msy /= n; mdx /= n; mdy /= n;
+    let srcVar = 0, destVar = 0;
+    for (const p of matchedPairs) {
+      srcVar  += (p.sx - msx) ** 2 + (p.sy - msy) ** 2;
+      destVar += (p.dx - mdx) ** 2 + (p.dy - mdy) ** 2;
+    }
+    // Uniform scale from the ratio of spreads; needs ≥2 spread-ful pairs,
+    // else translation-only (the region projection already shares a scale).
+    const s = (n >= 2 && srcVar > 0) ? Math.sqrt(destVar / srcVar) : 1;
+    for (const p of placed) {
+      p.x = s * (p.row.x - msx) + mdx;
+      p.y = s * (p.row.y - msy) + mdy;
+    }
+  } else if (hasDest) {
+    const GAP = 300;
+    let srcMinX = Infinity, srcMinY = Infinity;
+    for (const s of srcSysRes.rows) { srcMinX = Math.min(srcMinX, s.x); srcMinY = Math.min(srcMinY, s.y); }
+    const offsetX = destMaxX + GAP - srcMinX;
+    const offsetY = destMinY - srcMinY;
+    for (const p of placed) { p.x = p.row.x + offsetX; p.y = p.row.y + offsetY; }
+  }
+
+  // De-overlap the new nodes against the existing (fixed) destination nodes
+  // and each other, so aligned positions that land on a neighbour separate
+  // out without disturbing the user's existing layout.
+  const MIN_DIST = 150;
+  const fixed = destSysRes.rows.map((d) => ({ x: d.x, y: d.y }));
+  for (let pass = 0; pass < 12; pass++) {
+    let moved = false;
+    for (const a of placed) {
+      for (const f of fixed) {
+        let dx = a.x - f.x, dy = a.y - f.y, d = Math.hypot(dx, dy);
+        if (d === 0) { dx = 1; dy = 0; d = 1; }
+        if (d < MIN_DIST) { a.x += dx / d * (MIN_DIST - d); a.y += dy / d * (MIN_DIST - d); moved = true; }
+      }
+    }
+    for (let i = 0; i < placed.length; i++) {
+      for (let j = i + 1; j < placed.length; j++) {
+        const a = placed[i], b = placed[j];
+        let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d === 0) { dx = 1; dy = 0; d = 1; }
+        if (d < MIN_DIST) {
+          const push = (MIN_DIST - d) / 2, ux = dx / d, uy = dy / d;
+          a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+  }
+
+  // ── Insert the new systems ───────────────────────────────────────────────
+  const sysCols = 15;
+  const sysPlaceholders: string[] = [];
+  const sysValues: unknown[] = [];
+  for (const { row, newId, x, y } of placed) {
+    const base = sysValues.length;
+    sysPlaceholders.push(`(${Array.from({ length: sysCols }, (_, i) => `$${base + i + 1}`).join(',')})`);
+    sysValues.push(
+      newId, destId, row.eveSystemId, row.name, row.systemClass,
+      row.effect ?? 'none', row.statics ?? [], row.regionName ?? null, row.npcType ?? null,
+      x, y, row.status ?? 'unknown', false, false,
+      include.notes ? (row.notes ?? '') : '',
+    );
+  }
+
+  if (sysPlaceholders.length > 0) {
+    await client.query(
+      `INSERT INTO map_systems
+         (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
+          position_x, position_y, status, is_home, locked, notes)
+       VALUES ${sysPlaceholders.join(',')}`,
+      sysValues,
+    );
+  }
+
+  // ── Connections: union, seeded with the destination's existing pairs ─
+  const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+  const seenPair = new Set<string>();
+  for (const c of destConnRes.rows) seenPair.add(pairKey(c.sourceId, c.targetId));
+
+  const connCols = 12;
+  const connPlaceholders: string[] = [];
+  const connValues: unknown[] = [];
+  let addedConnections = 0;
+  for (const c of srcConnRes.rows) {
+    const src = idMap.get(c.sourceId);
+    const tgt = idMap.get(c.targetId);
+    if (!src || !tgt || src === tgt) continue;
+    const key = pairKey(src, tgt);
+    if (seenPair.has(key)) continue;
+    seenPair.add(key);
+    const base = connValues.length;
+    connPlaceholders.push(`(${Array.from({ length: connCols }, (_, i) => `$${base + i + 1}`).join(',')})`);
+    connValues.push(
+      crypto.randomUUID(), destId, src, tgt, c.sourceHandle ?? null, c.targetHandle ?? null,
+      c.connectionType ?? 'standard', c.massStatus ?? null, c.timeStatus ?? null, c.size ?? 'large', c.whType ?? null,
+      c.lifetimeExpiresAt ?? null,
+    );
+    addedConnections++;
+  }
+  if (connPlaceholders.length > 0) {
+    await client.query(
+      `INSERT INTO map_connections
+         (id, map_id, source_id, target_id, source_handle, target_handle,
+          connection_type, mass_status, time_status, size, wh_type, lifetime_expires_at)
+       VALUES ${connPlaceholders.join(',')}`,
+      connValues,
+    );
+  }
+
+  const srcSysIds  = srcSysRes.rows.map((s) => s.id);
+  const destSysIds = [...new Set(idMap.values())];
+
+  // ── Signatures: upsert by sig_id within the destination system ───────
+  let addedSignatures = 0, updatedSignatures = 0;
+  if (include.signatures && srcSysIds.length > 0) {
+    const srcSigs = await client.query<{ systemId: string; sigId: string; sigType: string; name: string; notes: string; whType: string; whLeadsTo: string; ghostType: string }>(
+      `SELECT system_id AS "systemId", sig_id AS "sigId", sig_type AS "sigType", name, notes,
+              wh_type AS "whType", wh_leads_to AS "whLeadsTo", ghost_type AS "ghostType"
+         FROM map_signatures WHERE system_id = ANY($1::uuid[])`, [srcSysIds]);
+    const destSigs = await client.query<{ id: string; systemId: string; sigId: string }>(
+      `SELECT id, system_id AS "systemId", sig_id AS "sigId"
+         FROM map_signatures WHERE system_id = ANY($1::uuid[])`, [destSysIds]);
+    const destSigMap = new Map<string, string>(); // `${destSysId}|${sigIdLower}` → dest sig id
+    for (const ds of destSigs.rows) {
+      const k = ds.sigId.trim().toLowerCase();
+      if (k) destSigMap.set(`${ds.systemId}|${k}`, ds.id);
+    }
+    const sigPh: string[] = []; const sigVals: unknown[] = [];
+    // Collisions are collected and flushed as one set-based UPDATE (below)
+    // instead of a query per row inside the transaction.
+    const sigUp: { id: string; sigType: string; name: string; notes: string; whType: string; whLeadsTo: string; ghostType: string }[] = [];
+    for (const sg of srcSigs.rows) {
+      const destSysId = idMap.get(sg.systemId);
+      if (!destSysId) continue;
+      const k = sg.sigId.trim().toLowerCase();
+      const existing = k ? destSigMap.get(`${destSysId}|${k}`) : undefined;
+      if (existing) {
+        sigUp.push({ id: existing, sigType: sg.sigType, name: sg.name, notes: sg.notes, whType: sg.whType, whLeadsTo: sg.whLeadsTo, ghostType: sg.ghostType });
+        updatedSignatures++;
+      } else {
+        const base = sigVals.length;
+        sigPh.push(`(${Array.from({ length: 10 }, (_, i) => `$${base + i + 1}`).join(',')})`);
+        // from_merge = TRUE → excluded from user stats / admin reporting; the
+        // sig was copied in, not scanned. (The update branch above leaves
+        // pre-existing dest sigs as-is, so they stay countable.)
+        sigVals.push(destSysId, sg.sigId, sg.sigType, sg.name, sg.notes, sg.whType, sg.whLeadsTo, sg.ghostType, userId, true);
+        addedSignatures++;
+      }
+    }
+    if (sigUp.length > 0) {
+      // One UPDATE for every collision — unnest of per-column arrays (7 params
+      // total, no param-cap / no per-row round-trips).
+      await client.query(
+        `UPDATE map_signatures AS m
+            SET sig_type = v.sig_type, name = v.name, notes = v.notes,
+                wh_type = v.wh_type, wh_leads_to = v.wh_leads_to,
+                ghost_type = v.ghost_type, updated_at = NOW()
+           FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[])
+                AS v(id, sig_type, name, notes, wh_type, wh_leads_to, ghost_type)
+          WHERE m.id = v.id`,
+        [sigUp.map(u => u.id), sigUp.map(u => u.sigType), sigUp.map(u => u.name),
+         sigUp.map(u => u.notes), sigUp.map(u => u.whType), sigUp.map(u => u.whLeadsTo),
+         sigUp.map(u => u.ghostType)],
+      );
+    }
+    if (sigPh.length > 0) {
+      await client.query(
+        `INSERT INTO map_signatures (system_id, sig_id, sig_type, name, notes, wh_type, wh_leads_to, ghost_type, created_by_user_id, from_merge)
+         VALUES ${sigPh.join(',')}
+         ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`, sigVals,
+      );
+    }
+  }
+
+  // ── Structures: upsert by eve_id, falling back to name, per system ───
+  let addedStructures = 0, updatedStructures = 0;
+  if (include.structures && srcSysIds.length > 0) {
+    const srcStructs = await client.query<{ systemId: string; name: string; structureType: string; ownerCorp: string; eveId: string | null; notes: string; ownerCorpId: number | null }>(
+      `SELECT system_id AS "systemId", name, structure_type AS "structureType", owner_corp AS "ownerCorp",
+              eve_id AS "eveId", notes, owner_corp_id AS "ownerCorpId"
+         FROM map_structures WHERE system_id = ANY($1::uuid[])`, [srcSysIds]);
+    const destStructs = await client.query<{ id: string; systemId: string; name: string; eveId: string | null }>(
+      `SELECT id, system_id AS "systemId", name, eve_id AS "eveId"
+         FROM map_structures WHERE system_id = ANY($1::uuid[])`, [destSysIds]);
+    const byEve  = new Map<string, string>(); // `${destSysId}|${eveId}`     → id
+    const byName = new Map<string, string>(); // `${destSysId}|${nameLower}` → id
+    for (const d of destStructs.rows) {
+      if (d.eveId != null) byEve.set(`${d.systemId}|${d.eveId}`, d.id);
+      const nk = (d.name ?? '').trim().toLowerCase();
+      if (nk) byName.set(`${d.systemId}|${nk}`, d.id);
+    }
+    const stPh: string[] = []; const stVals: unknown[] = [];
+    const stUp: { id: string; name: string; structureType: string; ownerCorp: string; ownerCorpId: number | null; eveId: string | null; notes: string }[] = [];
+    for (const st of srcStructs.rows) {
+      const destSysId = idMap.get(st.systemId);
+      if (!destSysId) continue;
+      let existing = st.eveId != null ? byEve.get(`${destSysId}|${st.eveId}`) : undefined;
+      if (!existing) {
+        const nk = (st.name ?? '').trim().toLowerCase();
+        if (nk) existing = byName.get(`${destSysId}|${nk}`);
+      }
+      if (existing) {
+        stUp.push({ id: existing, name: st.name, structureType: st.structureType, ownerCorp: st.ownerCorp, ownerCorpId: st.ownerCorpId, eveId: st.eveId, notes: st.notes });
+        updatedStructures++;
+      } else {
+        const base = stVals.length;
+        stPh.push(`(${Array.from({ length: 8 }, (_, i) => `$${base + i + 1}`).join(',')})`);
+        stVals.push(destSysId, st.name, st.structureType, st.ownerCorp, st.eveId, st.notes, userId, st.ownerCorpId);
+        addedStructures++;
+      }
+    }
+    if (stUp.length > 0) {
+      await client.query(
+        `UPDATE map_structures AS m
+            SET name = v.name, structure_type = v.structure_type, owner_corp = v.owner_corp,
+                owner_corp_id = v.owner_corp_id, eve_id = v.eve_id, notes = v.notes, updated_at = NOW()
+           FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::int[], $6::bigint[], $7::text[])
+                AS v(id, name, structure_type, owner_corp, owner_corp_id, eve_id, notes)
+          WHERE m.id = v.id`,
+        [stUp.map(u => u.id), stUp.map(u => u.name), stUp.map(u => u.structureType), stUp.map(u => u.ownerCorp),
+         stUp.map(u => u.ownerCorpId), stUp.map(u => u.eveId), stUp.map(u => u.notes)],
+      );
+    }
+    if (stPh.length > 0) {
+      await client.query(
+        `INSERT INTO map_structures (system_id, name, structure_type, owner_corp, eve_id, notes, created_by_user_id, owner_corp_id)
+         VALUES ${stPh.join(',')}`, stVals,
+      );
+    }
+  }
+
+  // ── Apply queued system-note merges (one set-based UPDATE) ────────────
+  if (noteMerges.length > 0) {
+    await client.query(
+      `UPDATE map_systems AS m SET notes = v.notes
+         FROM unnest($1::uuid[], $2::text[]) AS v(id, notes)
+        WHERE m.id = v.id`,
+      [noteMerges.map((nm) => nm.destSysId), noteMerges.map((nm) => nm.notes)],
+    );
+  }
+
+  return {
+    added:   { systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures },
+    updated: { signatures: updatedSignatures, structures: updatedStructures, systemNotes: noteMerges.length },
+  };
 }
 
 // POST /api/maps/:mapId/merge  — fold a source map's contents into this
@@ -2426,332 +2801,9 @@ mapsRouter.post('/:mapId/merge', async (req, res) => {
   try {
     await client.query('BEGIN');
 
-    // ── Load both sides ─────────────────────────────────────────────────
-    // Sequential awaits, not Promise.all: these all run on the ONE pooled
-    // transaction client, which node-pg already serialises — and the concurrent
-    // form ("client.query while the client is executing a query") is deprecated
-    // and removed in pg@9. Same in-transaction snapshot either way.
-    const destSysRes = await client.query<{ id: string; eveSystemId: number | null; name: string; notes: string; x: number; y: number }>(
-      `SELECT id, eve_system_id AS "eveSystemId", name, notes, position_x AS x, position_y AS y
-         FROM map_systems WHERE map_id = $1`, [destId]);
-    const destConnRes = await client.query<{ sourceId: string; targetId: string }>(
-      `SELECT source_id AS "sourceId", target_id AS "targetId" FROM map_connections WHERE map_id = $1`, [destId]);
-    const srcSysRes = await client.query<{
-      id: string; eveSystemId: number | null; name: string; systemClass: string; effect: string;
-      statics: string[]; regionName: string | null; npcType: string | null; x: number; y: number;
-      status: string; notes: string;
-    }>(
-      `SELECT id, eve_system_id AS "eveSystemId", name, system_class AS "systemClass", effect, statics,
-              region_name AS "regionName", npc_type AS "npcType", position_x AS x, position_y AS y, status, notes
-         FROM map_systems WHERE map_id = $1`, [sourceId]);
-    const srcConnRes = await client.query<{
-      sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null;
-      connectionType: string; massStatus: string | null; timeStatus: string | null; size: string; whType: string | null;
-    }>(
-      `SELECT source_id AS "sourceId", target_id AS "targetId", source_handle AS "sourceHandle",
-              target_handle AS "targetHandle", connection_type AS "connectionType",
-              mass_status AS "massStatus", time_status AS "timeStatus", size, wh_type AS "whType"
-         FROM map_connections WHERE map_id = $1`, [sourceId]);
-
-    if (srcSysRes.rows.length > MAX_IMPORT_SYSTEMS) {
-      await client.query('ROLLBACK');
-      res.status(413).json({ error: `Source map too large (max ${MAX_IMPORT_SYSTEMS} systems)` });
-      return;
-    }
-
-    // ── Destination lookup (truth) — keep each system's position so we can
-    // align incoming systems into the destination's coordinate frame ────────
-    const destByEve  = new Map<number, { id: string; notes: string; x: number; y: number }>();
-    const destByName = new Map<string, { id: string; notes: string; x: number; y: number }>();
-    let destMaxX = -Infinity, destMinY = Infinity;
-    for (const d of destSysRes.rows) {
-      const ref = { id: d.id, notes: d.notes, x: d.x, y: d.y };
-      if (d.eveSystemId != null) destByEve.set(d.eveSystemId, ref);
-      destByName.set(d.name.toLowerCase(), ref);
-      destMaxX = Math.max(destMaxX, d.x);
-      destMinY = Math.min(destMinY, d.y);
-    }
-    const hasDest = destSysRes.rows.length > 0;
-
-    // ── Classify source systems: matched (dedup) vs new (to insert) ─────────
-    // Collect matched (source position → destination position) pairs so we can
-    // fit a transform and drop new systems where they belong relative to the
-    // systems both maps share — rather than as a far-away block.
-    const idMap = new Map<string, string>();                 // srcSystemId → destSystemId
-    const noteMerges: { destSysId: string; notes: string }[] = [];
-    const matchedPairs: { sx: number; sy: number; dx: number; dy: number }[] = [];
-    const newSystems: { row: typeof srcSysRes.rows[number]; newId: string }[] = [];
-
-    for (const s of srcSysRes.rows) {
-      const matched =
-        (s.eveSystemId != null ? destByEve.get(s.eveSystemId) : undefined)
-        ?? destByName.get(String(s.name).toLowerCase());
-
-      if (matched) {
-        idMap.set(s.id, matched.id);
-        matchedPairs.push({ sx: s.x, sy: s.y, dx: matched.x, dy: matched.y });
-        if (include.notes) {
-          const merged = mergeSystemNote(matched.notes, s.notes, srcMeta.name);
-          if (merged !== null) noteMerges.push({ destSysId: matched.id, notes: merged });
-        }
-        continue;
-      }
-      newSystems.push({ row: s, newId: crypto.randomUUID() });
-      idMap.set(s.id, newSystems[newSystems.length - 1].newId);
-    }
-    const addedSystems = newSystems.length;
-
-    // ── Place the new systems ───────────────────────────────────────────────
-    // Preferred: fit translation + uniform scale from the matched pairs (both
-    // maps came from the same region projection, so this aligns the incoming
-    // layout to the destination's frame). Fallback (no shared systems): drop
-    // the source cluster to the right of the destination's bounding box.
-    const placed = newSystems.map(({ row, newId }) => ({ row, newId, x: row.x, y: row.y }));
-    if (matchedPairs.length > 0) {
-      let msx = 0, msy = 0, mdx = 0, mdy = 0;
-      for (const p of matchedPairs) { msx += p.sx; msy += p.sy; mdx += p.dx; mdy += p.dy; }
-      const n = matchedPairs.length;
-      msx /= n; msy /= n; mdx /= n; mdy /= n;
-      let srcVar = 0, destVar = 0;
-      for (const p of matchedPairs) {
-        srcVar  += (p.sx - msx) ** 2 + (p.sy - msy) ** 2;
-        destVar += (p.dx - mdx) ** 2 + (p.dy - mdy) ** 2;
-      }
-      // Uniform scale from the ratio of spreads; needs ≥2 spread-ful pairs,
-      // else translation-only (the region projection already shares a scale).
-      const s = (n >= 2 && srcVar > 0) ? Math.sqrt(destVar / srcVar) : 1;
-      for (const p of placed) {
-        p.x = s * (p.row.x - msx) + mdx;
-        p.y = s * (p.row.y - msy) + mdy;
-      }
-    } else if (hasDest) {
-      const GAP = 300;
-      let srcMinX = Infinity, srcMinY = Infinity;
-      for (const s of srcSysRes.rows) { srcMinX = Math.min(srcMinX, s.x); srcMinY = Math.min(srcMinY, s.y); }
-      const offsetX = destMaxX + GAP - srcMinX;
-      const offsetY = destMinY - srcMinY;
-      for (const p of placed) { p.x = p.row.x + offsetX; p.y = p.row.y + offsetY; }
-    }
-
-    // De-overlap the new nodes against the existing (fixed) destination nodes
-    // and each other, so aligned positions that land on a neighbour separate
-    // out without disturbing the user's existing layout.
-    const MIN_DIST = 150;
-    const fixed = destSysRes.rows.map((d) => ({ x: d.x, y: d.y }));
-    for (let pass = 0; pass < 12; pass++) {
-      let moved = false;
-      for (const a of placed) {
-        for (const f of fixed) {
-          let dx = a.x - f.x, dy = a.y - f.y, d = Math.hypot(dx, dy);
-          if (d === 0) { dx = 1; dy = 0; d = 1; }
-          if (d < MIN_DIST) { a.x += dx / d * (MIN_DIST - d); a.y += dy / d * (MIN_DIST - d); moved = true; }
-        }
-      }
-      for (let i = 0; i < placed.length; i++) {
-        for (let j = i + 1; j < placed.length; j++) {
-          const a = placed[i], b = placed[j];
-          let dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
-          if (d === 0) { dx = 1; dy = 0; d = 1; }
-          if (d < MIN_DIST) {
-            const push = (MIN_DIST - d) / 2, ux = dx / d, uy = dy / d;
-            a.x -= ux * push; a.y -= uy * push; b.x += ux * push; b.y += uy * push;
-            moved = true;
-          }
-        }
-      }
-      if (!moved) break;
-    }
-
-    // ── Insert the new systems ───────────────────────────────────────────────
-    const sysCols = 15;
-    const sysPlaceholders: string[] = [];
-    const sysValues: unknown[] = [];
-    for (const { row, newId, x, y } of placed) {
-      const base = sysValues.length;
-      sysPlaceholders.push(`(${Array.from({ length: sysCols }, (_, i) => `$${base + i + 1}`).join(',')})`);
-      sysValues.push(
-        newId, destId, row.eveSystemId, row.name, row.systemClass,
-        row.effect ?? 'none', row.statics ?? [], row.regionName ?? null, row.npcType ?? null,
-        x, y, row.status ?? 'unknown', false, false,
-        include.notes ? (row.notes ?? '') : '',
-      );
-    }
-
-    if (sysPlaceholders.length > 0) {
-      await client.query(
-        `INSERT INTO map_systems
-           (id, map_id, eve_system_id, name, system_class, effect, statics, region_name, npc_type,
-            position_x, position_y, status, is_home, locked, notes)
-         VALUES ${sysPlaceholders.join(',')}`,
-        sysValues,
-      );
-    }
-
-    // ── Connections: union, seeded with the destination's existing pairs ─
-    const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
-    const seenPair = new Set<string>();
-    for (const c of destConnRes.rows) seenPair.add(pairKey(c.sourceId, c.targetId));
-
-    const connCols = 11;
-    const connPlaceholders: string[] = [];
-    const connValues: unknown[] = [];
-    let addedConnections = 0;
-    for (const c of srcConnRes.rows) {
-      const src = idMap.get(c.sourceId);
-      const tgt = idMap.get(c.targetId);
-      if (!src || !tgt || src === tgt) continue;
-      const key = pairKey(src, tgt);
-      if (seenPair.has(key)) continue;
-      seenPair.add(key);
-      const base = connValues.length;
-      connPlaceholders.push(`(${Array.from({ length: connCols }, (_, i) => `$${base + i + 1}`).join(',')})`);
-      connValues.push(
-        crypto.randomUUID(), destId, src, tgt, c.sourceHandle ?? null, c.targetHandle ?? null,
-        c.connectionType ?? 'standard', c.massStatus ?? null, c.timeStatus ?? null, c.size ?? 'large', c.whType ?? null,
-      );
-      addedConnections++;
-    }
-    if (connPlaceholders.length > 0) {
-      await client.query(
-        `INSERT INTO map_connections
-           (id, map_id, source_id, target_id, source_handle, target_handle,
-            connection_type, mass_status, time_status, size, wh_type)
-         VALUES ${connPlaceholders.join(',')}`,
-        connValues,
-      );
-    }
-
-    const srcSysIds  = srcSysRes.rows.map((s) => s.id);
-    const destSysIds = [...new Set(idMap.values())];
-
-    // ── Signatures: upsert by sig_id within the destination system ───────
-    let addedSignatures = 0, updatedSignatures = 0;
-    if (include.signatures && srcSysIds.length > 0) {
-      const srcSigs = await client.query<{ systemId: string; sigId: string; sigType: string; name: string; notes: string; whType: string; whLeadsTo: string; ghostType: string }>(
-        `SELECT system_id AS "systemId", sig_id AS "sigId", sig_type AS "sigType", name, notes,
-                wh_type AS "whType", wh_leads_to AS "whLeadsTo", ghost_type AS "ghostType"
-           FROM map_signatures WHERE system_id = ANY($1::uuid[])`, [srcSysIds]);
-      const destSigs = await client.query<{ id: string; systemId: string; sigId: string }>(
-        `SELECT id, system_id AS "systemId", sig_id AS "sigId"
-           FROM map_signatures WHERE system_id = ANY($1::uuid[])`, [destSysIds]);
-      const destSigMap = new Map<string, string>(); // `${destSysId}|${sigIdLower}` → dest sig id
-      for (const ds of destSigs.rows) {
-        const k = ds.sigId.trim().toLowerCase();
-        if (k) destSigMap.set(`${ds.systemId}|${k}`, ds.id);
-      }
-      const sigPh: string[] = []; const sigVals: unknown[] = [];
-      // Collisions are collected and flushed as one set-based UPDATE (below)
-      // instead of a query per row inside the transaction.
-      const sigUp: { id: string; sigType: string; name: string; notes: string; whType: string; whLeadsTo: string; ghostType: string }[] = [];
-      for (const sg of srcSigs.rows) {
-        const destSysId = idMap.get(sg.systemId);
-        if (!destSysId) continue;
-        const k = sg.sigId.trim().toLowerCase();
-        const existing = k ? destSigMap.get(`${destSysId}|${k}`) : undefined;
-        if (existing) {
-          sigUp.push({ id: existing, sigType: sg.sigType, name: sg.name, notes: sg.notes, whType: sg.whType, whLeadsTo: sg.whLeadsTo, ghostType: sg.ghostType });
-          updatedSignatures++;
-        } else {
-          const base = sigVals.length;
-          sigPh.push(`(${Array.from({ length: 10 }, (_, i) => `$${base + i + 1}`).join(',')})`);
-          // from_merge = TRUE → excluded from user stats / admin reporting; the
-          // sig was copied in, not scanned. (The update branch above leaves
-          // pre-existing dest sigs as-is, so they stay countable.)
-          sigVals.push(destSysId, sg.sigId, sg.sigType, sg.name, sg.notes, sg.whType, sg.whLeadsTo, sg.ghostType, req.session.userId, true);
-          addedSignatures++;
-        }
-      }
-      if (sigUp.length > 0) {
-        // One UPDATE for every collision — unnest of per-column arrays (7 params
-        // total, no param-cap / no per-row round-trips).
-        await client.query(
-          `UPDATE map_signatures AS m
-              SET sig_type = v.sig_type, name = v.name, notes = v.notes,
-                  wh_type = v.wh_type, wh_leads_to = v.wh_leads_to,
-                  ghost_type = v.ghost_type, updated_at = NOW()
-             FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[])
-                  AS v(id, sig_type, name, notes, wh_type, wh_leads_to, ghost_type)
-            WHERE m.id = v.id`,
-          [sigUp.map(u => u.id), sigUp.map(u => u.sigType), sigUp.map(u => u.name),
-           sigUp.map(u => u.notes), sigUp.map(u => u.whType), sigUp.map(u => u.whLeadsTo),
-           sigUp.map(u => u.ghostType)],
-        );
-      }
-      if (sigPh.length > 0) {
-        await client.query(
-          `INSERT INTO map_signatures (system_id, sig_id, sig_type, name, notes, wh_type, wh_leads_to, ghost_type, created_by_user_id, from_merge)
-           VALUES ${sigPh.join(',')}
-           ON CONFLICT (system_id, UPPER(sig_id)) WHERE sig_id <> '' DO NOTHING`, sigVals,
-        );
-      }
-    }
-
-    // ── Structures: upsert by eve_id, falling back to name, per system ───
-    let addedStructures = 0, updatedStructures = 0;
-    if (include.structures && srcSysIds.length > 0) {
-      const srcStructs = await client.query<{ systemId: string; name: string; structureType: string; ownerCorp: string; eveId: string | null; notes: string; ownerCorpId: number | null }>(
-        `SELECT system_id AS "systemId", name, structure_type AS "structureType", owner_corp AS "ownerCorp",
-                eve_id AS "eveId", notes, owner_corp_id AS "ownerCorpId"
-           FROM map_structures WHERE system_id = ANY($1::uuid[])`, [srcSysIds]);
-      const destStructs = await client.query<{ id: string; systemId: string; name: string; eveId: string | null }>(
-        `SELECT id, system_id AS "systemId", name, eve_id AS "eveId"
-           FROM map_structures WHERE system_id = ANY($1::uuid[])`, [destSysIds]);
-      const byEve  = new Map<string, string>(); // `${destSysId}|${eveId}`     → id
-      const byName = new Map<string, string>(); // `${destSysId}|${nameLower}` → id
-      for (const d of destStructs.rows) {
-        if (d.eveId != null) byEve.set(`${d.systemId}|${d.eveId}`, d.id);
-        const nk = (d.name ?? '').trim().toLowerCase();
-        if (nk) byName.set(`${d.systemId}|${nk}`, d.id);
-      }
-      const stPh: string[] = []; const stVals: unknown[] = [];
-      const stUp: { id: string; name: string; structureType: string; ownerCorp: string; ownerCorpId: number | null; eveId: string | null; notes: string }[] = [];
-      for (const st of srcStructs.rows) {
-        const destSysId = idMap.get(st.systemId);
-        if (!destSysId) continue;
-        let existing = st.eveId != null ? byEve.get(`${destSysId}|${st.eveId}`) : undefined;
-        if (!existing) {
-          const nk = (st.name ?? '').trim().toLowerCase();
-          if (nk) existing = byName.get(`${destSysId}|${nk}`);
-        }
-        if (existing) {
-          stUp.push({ id: existing, name: st.name, structureType: st.structureType, ownerCorp: st.ownerCorp, ownerCorpId: st.ownerCorpId, eveId: st.eveId, notes: st.notes });
-          updatedStructures++;
-        } else {
-          const base = stVals.length;
-          stPh.push(`(${Array.from({ length: 8 }, (_, i) => `$${base + i + 1}`).join(',')})`);
-          stVals.push(destSysId, st.name, st.structureType, st.ownerCorp, st.eveId, st.notes, req.session.userId, st.ownerCorpId);
-          addedStructures++;
-        }
-      }
-      if (stUp.length > 0) {
-        await client.query(
-          `UPDATE map_structures AS m
-              SET name = v.name, structure_type = v.structure_type, owner_corp = v.owner_corp,
-                  owner_corp_id = v.owner_corp_id, eve_id = v.eve_id, notes = v.notes, updated_at = NOW()
-             FROM unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::int[], $6::bigint[], $7::text[])
-                  AS v(id, name, structure_type, owner_corp, owner_corp_id, eve_id, notes)
-            WHERE m.id = v.id`,
-          [stUp.map(u => u.id), stUp.map(u => u.name), stUp.map(u => u.structureType), stUp.map(u => u.ownerCorp),
-           stUp.map(u => u.ownerCorpId), stUp.map(u => u.eveId), stUp.map(u => u.notes)],
-        );
-      }
-      if (stPh.length > 0) {
-        await client.query(
-          `INSERT INTO map_structures (system_id, name, structure_type, owner_corp, eve_id, notes, created_by_user_id, owner_corp_id)
-           VALUES ${stPh.join(',')}`, stVals,
-        );
-      }
-    }
-
-    // ── Apply queued system-note merges (one set-based UPDATE) ────────────
-    if (noteMerges.length > 0) {
-      await client.query(
-        `UPDATE map_systems AS m SET notes = v.notes
-           FROM unnest($1::uuid[], $2::text[]) AS v(id, notes)
-          WHERE m.id = v.id`,
-        [noteMerges.map((nm) => nm.destSysId), noteMerges.map((nm) => nm.notes)],
-      );
-    }
+    const result = await mergeMapContents(client, {
+      sourceId, destId, sourceName: srcMeta.name, include, userId: req.session.userId!,
+    });
 
     // ── Audit: one row per corp map involved (inside the transaction) ────
     if (srcMeta.corp_id !== null) {
@@ -2770,22 +2822,105 @@ mapsRouter.post('/:mapId/merge', async (req, res) => {
     publishToMap(destId, { type: 'map.resync', actor: req.get('x-client-id') ?? null });
     recordMapAudit(req, destId, {
       action: 'map.merge', targetId: sourceId, subject: srcMeta.name,
-      details: { values: {
-        systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures,
-      } },
+      details: { values: { ...result.added } },
     });
 
-    res.json({
-      added:   { systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures },
-      updated: { signatures: updatedSignatures, structures: updatedStructures, systemNotes: noteMerges.length },
-    });
+    res.json(result);
   } catch (err) {
     await client.query('ROLLBACK');
+    if (err instanceof ImportError) { res.status(err.status).json({ error: err.message }); return; }
     log.error('map merge failed:', err);
     throw err;
   } finally {
     client.release();
   }
+});
+
+// POST /api/maps/:mapId/merge-file { format, file, include } -- merge a file
+// straight into this map: the same as importing it and merging that map in,
+// in one step. The imported map only exists inside this transaction -- filled,
+// merged from and deleted before COMMIT -- so no one else ever sees it and it
+// doesn't count against a map cap. Same rights as merging another map in.
+// Reads its own body, like /import (a nexum backup can pass 2 MB).
+const MERGE_FILE_FORMATS: Record<string, (raw: unknown) => Promise<ImportPlan>> = {
+  nexum: prepareNexumImport,
+  wanderer: prepareWandererImport,
+  pathfinder: preparePathfinderImport,
+  tripwire: prepareTripwireImport,
+};
+
+mapsRouter.post('/:mapId/merge-file', importBodyParser, async (req, res) => {
+  const destId = req.params.mapId;
+  if (!UUID_RE.test(destId)) { res.status(404).json({ error: 'Map not found' }); return; }
+  const body = req.body as {
+    format?: unknown; file?: unknown;
+    include?: { signatures?: boolean; structures?: boolean; notes?: boolean };
+  };
+  const prepare = typeof body.format === 'string' && Object.hasOwn(MERGE_FILE_FORMATS, body.format)
+    ? MERGE_FILE_FORMATS[body.format] : null;
+  if (!prepare) { res.status(400).json({ error: 'Unknown file format' }); return; }
+  const include = {
+    signatures: body.include?.signatures !== false,
+    structures: body.include?.structures !== false,
+    notes:      body.include?.notes      !== false,
+  };
+
+  const destAccess = await requireMapWrite(res, destId, req);
+  if (!destAccess) return;
+  const { rows: [dest] } = await db.query<{
+    name: string; user_id: number; owner_char: number; corp_id: number | null; allow_as_merge_destination: boolean;
+  }>(
+    `SELECT m.name, m.user_id, u.character_id AS owner_char, m.corp_id, m.allow_as_merge_destination
+       FROM maps m JOIN users u ON u.id = m.user_id WHERE m.id = $1`,
+    [destId],
+  );
+  if (!dest) { res.status(404).json({ error: 'Map not found' }); return; }
+  // As for a merge: a corp map only takes one when it's enabled for it.
+  if (dest.corp_id !== null && !dest.allow_as_merge_destination) {
+    res.status(403).json({ error: 'This corp map is not enabled as a merge destination' });
+    return;
+  }
+
+  let plan: ImportPlan;
+  try {
+    plan = await prepare(body.file);
+  } catch (err) {
+    if (err instanceof ImportError) { res.status(err.status).json({ error: err.message }); return; }
+    throw err;
+  }
+  const ownerId = await resolveOwnerId(req);
+  const userId = req.session.userId!;
+
+  const client = await db.connect();
+  let result: Awaited<ReturnType<typeof mergeMapContents>>;
+  try {
+    await client.query('BEGIN');
+    const { rows: [tmp] } = await client.query<{ id: string }>(
+      `INSERT INTO maps (user_id, owner_id, name) VALUES ($1, $2, $3) RETURNING id`,
+      [userId, ownerId, plan.name],
+    );
+    await plan.fill(client, tmp.id, userId);
+    result = await mergeMapContents(client, { sourceId: tmp.id, destId, sourceName: plan.name, include, userId });
+    await client.query(`DELETE FROM maps WHERE id = $1`, [tmp.id]);
+    if (dest.corp_id !== null) {
+      await audit(req, dest.user_id, dest.owner_char, 'corp_map_merge_destination', plan.name, dest.name, client);
+    }
+    await client.query(`UPDATE maps SET updated_at = NOW() WHERE id = $1`, [destId]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK');
+    if (err instanceof ImportError) { res.status(err.status).json({ error: err.message }); return; }
+    log.error('map merge-file failed:', err);
+    throw err;
+  } finally {
+    client.release();
+  }
+
+  publishToMap(destId, { type: 'map.resync', actor: req.get('x-client-id') ?? null });
+  recordMapAudit(req, destId, {
+    action: 'map.merge', subject: plan.name, details: { values: { ...result.added } },
+  });
+  res.json(result);
 });
 
 // GET /api/maps/:mapId  — full map (systems + connections)
