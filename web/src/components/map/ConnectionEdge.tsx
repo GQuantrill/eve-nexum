@@ -139,7 +139,7 @@ export const ConnectionEdge = memo(({
   const route = useLinkRoute(id);
   // Its ends are the router's own: links sharing a side are nudged apart
   // there, a few pixels either side of the handle.
-  const routed = route && routeFits(route, sourceX, sourceY, targetX, targetY) ? routePath(route) : null;
+  const routed = route && routeFits(route, sourceX, sourceY, targetX, targetY) ? routePath(route.pts) : null;
   if (routed) [edgePath, labelX, labelY] = [routed.path, routed.labelX, routed.labelY];
 
   const parallelCount = conn?.parallelCount ?? 1;

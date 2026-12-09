@@ -18,19 +18,26 @@ export const ROUTE_LINKS_KEY = 'nexum.map.routeLinks';
 export interface RoutePoint { x: number; y: number }
 export interface RouteBox { id: string; x: number; y: number; w: number; h: number }
 export type Side = 'top' | 'right' | 'bottom' | 'left';
-export interface RouteLink { id: string; source: string; target: string; sourceSide: Side; targetSide: Side }
+export interface RouteLink {
+  id: string; source: string; target: string; sourceSide: Side; targetSide: Side;
+  /** The side to route from instead, when the handle's side is covered by
+   *  another system (overlapping systems). */
+  sourceRouteSide?: Side; targetRouteSide?: Side;
+}
+/** A routed path, and where the link's handles were when it was routed. */
+export interface LinkRoute { pts: RoutePoint[]; sx: number; sy: number; tx: number; ty: number }
 
 // ── Store of routed paths ───────────────────────────────────────────────────
-let routes = new Map<string, RoutePoint[]>();
+let routes = new Map<string, LinkRoute>();
 const subs = new Set<() => void>();
-function publish(next: Map<string, RoutePoint[]>): void {
+function publish(next: Map<string, LinkRoute>): void {
   routes = next;
   subs.forEach((f) => f());
 }
 const subscribe = (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb); }; };
 
 /** The routed path for a link, or undefined to draw it the normal way. */
-export function useLinkRoute(id: string): RoutePoint[] | undefined {
+export function useLinkRoute(id: string): LinkRoute | undefined {
   return useSyncExternalStore(subscribe, () => routes.get(id), () => undefined);
 }
 
@@ -62,6 +69,10 @@ const PIN: Record<Side, { x: number; y: number; class: number }> = {
   bottom: { x: 0.5, y: 1,   class: 3 },
   left:   { x: 0,   y: 0.5, class: 4 },
 };
+/** The middle of a box's side: where that side's handle is. */
+export function sidePoint(b: RouteBox, side: Side): RoutePoint {
+  return { x: b.x + PIN[side].x * b.w, y: b.y + PIN[side].y * b.h };
+}
 
 /** Route every link around the boxes and publish the paths. */
 export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise<void> {
@@ -79,6 +90,7 @@ export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise
   router.setRoutingOption(Avoid.nudgeSharedPathsWithCommonEndPoint, true);
 
   const shapes = new Map<string, unknown>();
+  const boxById = new Map(boxes.map((b) => [b.id, b]));
   for (const b of boxes) {
     const shape = new Avoid.ShapeRef(router, new Avoid.Rectangle(
       new Avoid.Point(b.x, b.y), new Avoid.Point(b.x + b.w, b.y + b.h)));
@@ -92,25 +104,33 @@ export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise
     shapes.set(b.id, shape);
   }
 
-  const conns: Array<{ id: string; ref: Avoid }> = [];
+  const conns: Array<{ id: string; ref: Avoid; s: RoutePoint; t: RoutePoint }> = [];
   for (const l of links) {
     const s = shapes.get(l.source), t = shapes.get(l.target);
     if (!s || !t || l.source === l.target) continue;
     const ref = new Avoid.ConnRef(router,
-      new Avoid.ConnEnd(s, PIN[l.sourceSide].class), new Avoid.ConnEnd(t, PIN[l.targetSide].class));
-    conns.push({ id: l.id, ref });
+      new Avoid.ConnEnd(s, PIN[l.sourceRouteSide ?? l.sourceSide].class),
+      new Avoid.ConnEnd(t, PIN[l.targetRouteSide ?? l.targetSide].class));
+    conns.push({
+      id: l.id, ref,
+      s: sidePoint(boxById.get(l.source)!, l.sourceSide), t: sidePoint(boxById.get(l.target)!, l.targetSide),
+    });
   }
 
   router.processTransaction();
-  const next = new Map<string, RoutePoint[]>();
-  for (const { id, ref } of conns) {
+  const next = new Map<string, LinkRoute>();
+  for (const { id, ref, s, t } of conns) {
     const line = ref.displayRoute();
     const pts: RoutePoint[] = [];
     for (let i = 0; i < line.size(); i++) {
       const p = line.get_ps(i);
       pts.push({ x: p.x, y: p.y });
     }
-    if (pts.length >= 2) next.set(id, pts);
+    // A route it couldn't find comes back as a straight line between the
+    // systems' centres. Only right-angled paths are routes; anything else
+    // draws the normal way.
+    const square = pts.every((p, i) => i === 0 || Math.abs(p.x - pts[i - 1].x) < 0.5 || Math.abs(p.y - pts[i - 1].y) < 0.5);
+    if (pts.length >= 2 && square) next.set(id, { pts, sx: s.x, sy: s.y, tx: t.x, ty: t.y });
   }
   Avoid.destroy(router);
   publish(next);
@@ -119,11 +139,12 @@ export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise
 // ── Drawing a route ─────────────────────────────────────────────────────────
 const CORNER = 8;
 
-/** Whether a route still fits the link's ends (within a few pixels). */
-export function routeFits(pts: RoutePoint[], sx: number, sy: number, tx: number, ty: number): boolean {
-  const a = pts[0], b = pts[pts.length - 1];
-  const near = (p: RoutePoint, x: number, y: number) => Math.abs(p.x - x) <= 12 && Math.abs(p.y - y) <= 12;
-  return near(a, sx, sy) && near(b, tx, ty);
+/** Whether a route still fits: the link's handles are where they were when
+ *  it was routed (within a few pixels). The route's own ends can differ --
+ *  nudged apart, or on another side when the handle was covered. */
+export function routeFits(r: LinkRoute, sx: number, sy: number, tx: number, ty: number): boolean {
+  const near = (ax: number, ay: number, x: number, y: number) => Math.abs(ax - x) <= 12 && Math.abs(ay - y) <= 12;
+  return near(r.sx, r.sy, sx, sy) && near(r.tx, r.ty, tx, ty);
 }
 
 /** An SVG path through the points with rounded corners, plus where its label

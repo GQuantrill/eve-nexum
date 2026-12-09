@@ -3,7 +3,7 @@ import { useStore } from '@xyflow/react';
 import { useMapStore } from '../store/mapStore';
 import { useUserSetting } from './useUserSetting';
 import {
-  ROUTE_LINKS_KEY, routeLinks, clearLinkRoutes, type RouteBox, type RouteLink, type Side,
+  ROUTE_LINKS_KEY, routeLinks, clearLinkRoutes, sidePoint, type RouteBox, type RouteLink, type Side,
 } from '../utils/linkRouting';
 
 /** How long the map has to sit still before links are routed again. */
@@ -42,13 +42,37 @@ export function useLinkRouting(): void {
         const p = n.internals.positionAbsolute;
         boxes.push({ id: n.id, x: p.x, y: p.y, w, h });
       }
+      // A handle sitting under another system (overlapping systems) can't be
+      // reached without crossing that system, so that end is routed from the
+      // uncovered side nearest the other end instead.
+      const byId = new Map(boxes.map((b) => [b.id, b]));
+      const covered = (own: RouteBox, side: Side): boolean => {
+        const p = sidePoint(own, side);
+        return boxes.some((b) => b.id !== own.id && p.x > b.x && p.x < b.x + b.w && p.y > b.y && p.y < b.y + b.h);
+      };
+      const routeSide = (id: string, side: Side, otherId: string): Side | undefined => {
+        const own = byId.get(id), other = byId.get(otherId);
+        if (!own || !other || !covered(own, side)) return undefined;
+        const ox = other.x + other.w / 2, oy = other.y + other.h / 2;
+        const free = (['top', 'right', 'bottom', 'left'] as Side[]).filter((sd) => !covered(own, sd));
+        free.sort((a, b) => {
+          const pa = sidePoint(own, a), pb = sidePoint(own, b);
+          return Math.hypot(pa.x - ox, pa.y - oy) - Math.hypot(pb.x - ox, pb.y - oy);
+        });
+        return free[0];
+      };
       const links: RouteLink[] = [];
       for (const c of connections) {
         const sb = nodeLookup.get(c.sourceId)?.internals.handleBounds;
         const tb = nodeLookup.get(c.targetId)?.internals.handleBounds;
         const sourceSide = sideOf(sb?.source, c.sourceHandle);
         const targetSide = sideOf([...(tb?.target ?? []), ...(tb?.source ?? [])], c.targetHandle);
-        if (sourceSide && targetSide) links.push({ id: c.id, source: c.sourceId, target: c.targetId, sourceSide, targetSide });
+        if (!sourceSide || !targetSide) continue;
+        links.push({
+          id: c.id, source: c.sourceId, target: c.targetId, sourceSide, targetSide,
+          sourceRouteSide: routeSide(c.sourceId, sourceSide, c.targetId),
+          targetRouteSide: routeSide(c.targetId, targetSide, c.sourceId),
+        });
       }
       void routeLinks(boxes, links).catch((err) => {
         if (!cancelled) console.warn('[linkRouting] routing failed', err);
