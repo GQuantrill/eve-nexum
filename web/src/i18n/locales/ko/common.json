@@ -2057,6 +2057,7 @@
     "connectionStyle": "연결 스타일",
     "connectionThickness": "연결 두께",
     "linkSigIds": "연결에 시그니처 ID 표시",
+    "pushApart": "놓을 때 겹친 성계 밀어내기",
     "confirmKeyDelete": "Delete/Backspace 삭제 시 확인",
     "confirmations": "확인 창",
     "confirmationsHelp": "\"다시 표시하지 않기\"를 선택했던 팝업을 여기서 다시 켤 수 있습니다.",
