@@ -16,7 +16,7 @@ vi.mock('./discord.js', () => ({
 }));
 vi.mock('./appSettings.js', () => ({ getSetting: async () => null, setSetting: async () => {} }));
 
-import { planStart, processKill, dispatchDiscord, type KillRow } from './killFeed.js';
+import { planStart, processKill, dispatchDiscord, type KillRow, retryAfterMs, refusedWaitMs } from './killFeed.js';
 import { recentKillsForSystems } from './killBuffer.js';
 import { config } from '../config.js';
 
@@ -134,5 +134,22 @@ describe('dispatchDiscord', () => {
   it('posts once when both alerts share a webhook, as the special one', () => {
     dispatchDiscord([hook({ killWebhook: 'X', specialWebhook: 'X' })], kill(2e9, ['billion']), true);
     expect(discord.sent).toEqual([{ url: 'X', kind: 'special', why: ['billion'] }]);
+  });
+});
+
+describe('when R2Z2 refuses us', () => {
+  it('reads Retry-After as seconds or a date, ignoring rubbish', () => {
+    expect(retryAfterMs('120')).toBe(120_000);
+    expect(retryAfterMs(new Date(10_000 + 90_000).toUTCString(), 10_000)).toBe(90_000);
+    expect(retryAfterMs(null)).toBeNull();
+    expect(retryAfterMs('soon')).toBeNull();
+    expect(retryAfterMs('0')).toBeNull();
+    expect(retryAfterMs('999999')).toBe(2 * 60 * 60_000); // capped
+  });
+
+  it('waits minutes, doubling to half an hour, or longer if asked', () => {
+    expect([1, 2, 3, 4, 5, 6].map((n) => refusedWaitMs(n, null) / 60_000)).toEqual([2, 4, 8, 16, 30, 30]);
+    expect(refusedWaitMs(1, 60 * 60_000)).toBe(60 * 60_000);
+    expect(refusedWaitMs(3, 30_000)).toBe(8 * 60_000);
   });
 });
