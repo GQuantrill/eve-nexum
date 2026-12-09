@@ -2057,6 +2057,7 @@
     "connectionStyle": "Connection Style",
     "connectionThickness": "Connection Thickness",
     "linkSigIds": "Sig IDs on links",
+    "routeLinks": "Route links around systems",
     "confirmKeyDelete": "Confirm Delete/Backspace deletes",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Turn back on any popup you ticked \"Don't show this again\" on.",

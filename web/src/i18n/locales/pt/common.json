@@ -2057,6 +2057,7 @@
     "connectionStyle": "Estilo de conexão",
     "connectionThickness": "Espessura das conexões",
     "linkSigIds": "IDs de assinatura nas ligações",
+    "routeLinks": "Contornar sistemas com as ligações",
     "confirmKeyDelete": "Confirmar exclusão com Delete/Backspace",
     "confirmations": "Confirmações",
     "confirmationsHelp": "Reative aqui qualquer aviso em que você marcou \"Não mostrar novamente\".",

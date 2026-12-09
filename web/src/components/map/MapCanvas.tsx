@@ -111,6 +111,7 @@ import {
 import { PilotSightContext } from '../../context/PilotSightContext';
 import { usePilotSightings } from '../../hooks/usePilotSightings';
 import { resolveIntelColor } from '../../utils/intelColors';
+import { useLinkRouting } from '../../hooks/useLinkRouting';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -208,6 +209,7 @@ export function MapCanvas() {
   useUndivedWormholeIndex();
   useLeadsToIndex();
   useReviveBackedConnections();
+  useLinkRouting();
   // Drives the jump-range overlay from the store's staging system, so the
   // "Jump range from here" context-menu action highlights reachable systems
   // even when the Jump Range pane isn't open.

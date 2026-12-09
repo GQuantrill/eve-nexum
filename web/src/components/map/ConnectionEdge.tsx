@@ -21,6 +21,7 @@ import { shortSigId, CONN_INFO_KEY, type ConnInfoMode, type LinkEndSigs } from '
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { InfoIcon } from '../../icons';
 import type { TFunction } from 'i18next';
+import { useLinkRoute, routeFits, routePath } from '../../utils/linkRouting';
 
 // CSS custom properties (resolved via the edge path's inline `style`) so the
 // colour-vision palettes (--cv-conn-* in styles/tokens.css) re-map connection colours.
@@ -132,8 +133,17 @@ export const ConnectionEdge = memo(({
   // top of each other. Bow each one perpendicular to the straight source->
   // target line by an index-based offset, symmetric around the centre, so they
   // fan apart. Style-agnostic: a single edge (the common case) is untouched.
+  // Routed around the systems in its way ("Route links around systems"), when
+  // the route still matches where the link's ends are. libavoid already keeps
+  // parallel links apart, so the bow below is skipped for a routed one.
+  const route = useLinkRoute(id);
+  // Its ends are the router's own: links sharing a side are nudged apart
+  // there, a few pixels either side of the handle.
+  const routed = route && routeFits(route, sourceX, sourceY, targetX, targetY) ? routePath(route) : null;
+  if (routed) [edgePath, labelX, labelY] = [routed.path, routed.labelX, routed.labelY];
+
   const parallelCount = conn?.parallelCount ?? 1;
-  if (parallelCount > 1) {
+  if (parallelCount > 1 && !routed) {
     const idx    = conn?.parallelIndex ?? 0;
     const spread = (idx - (parallelCount - 1) / 2) * PARALLEL_SEP;
     if (spread !== 0) {

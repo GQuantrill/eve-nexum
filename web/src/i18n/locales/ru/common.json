@@ -2079,6 +2079,7 @@
     "connectionStyle": "Стиль соединений",
     "connectionThickness": "Толщина соединений",
     "linkSigIds": "ID сигнатур на связях",
+    "routeLinks": "Вести связи в обход систем",
     "confirmKeyDelete": "Подтверждать удаление клавишами Delete/Backspace",
     "confirmations": "Подтверждения",
     "confirmationsHelp": "Снова включите здесь любое окно, в котором вы отметили «Больше не показывать».",
