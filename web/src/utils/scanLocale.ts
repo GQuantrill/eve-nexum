@@ -8,7 +8,7 @@ import type { SigType } from '../types';
 // from Pathfinder's table and the report itself.
 //
 // Spanish, Japanese and Korean are from scans taken in those clients. The
-// ones not here yet (Spanish and Japanese ore, Korean gas and ore: no sample,
+// ones not here yet (Spanish, Japanese and Korean ore: no sample,
 // and the SDE doesn't carry them) are worked out by siteKind below.
 
 /** The scanner's type column (a signature's or anomaly's site kind). */
@@ -35,7 +35,8 @@ export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
   '戦闘サイト': 'combat', '遺物サイト': 'relic', 'データサイト': 'data', 'ガスサイト': 'gas',
   'ワームホール': 'wormhole',
   // Korean
-  '전투 사이트': 'combat', '유물 사이트': 'relic', '데이터 사이트': 'data', '웜홀': 'wormhole',
+  '전투 사이트': 'combat', '유물 사이트': 'relic', '데이터 사이트': 'data', '가스 사이트': 'gas',
+  '웜홀': 'wormhole',
 };
 
 /** The scanner's group column for an anomaly ("Cosmic Anomaly"). Rows with
@@ -46,11 +47,10 @@ export const ANOM_GROUPS: ReadonlySet<string> = new Set([
   'anomalía cósmica', '宇宙の特異点', '코즈믹 어노말리', '异常空间',
 ]);
 
-/** A signature row's site kind from its type column. A kind we don't know
- *  the name of can only be one of the few we have no sample for -- every
- *  client language's combat, relic, data and wormhole are above, and gas in
- *  all but Korean. So it's gas when it says so (ガス, 가스), and
- *  otherwise ore. A blank type (not yet scanned far enough) is unknown. */
+/** A signature row's site kind from its type column. Every client
+ *  language's combat, relic, data, gas and wormhole are above, so a kind we
+ *  don't know the name of is ore (gas should it say so: ガス, 가스). A blank
+ *  type (not yet scanned far enough) is unknown. */
 export function siteKind(group: string): SigType {
   if (!group) return 'unknown';
   const known = SITE_GROUPS[group];
