@@ -16,13 +16,19 @@ import { useSyncExternalStore } from 'react';
 export const ROUTE_LINKS_KEY = 'nexum.map.routeLinks';
 
 export interface RoutePoint { x: number; y: number }
-export interface RouteBox { id: string; x: number; y: number; w: number; h: number }
+export interface RouteBox {
+  id: string; x: number; y: number; w: number; h: number;
+  /** Overlaps another system: its links keep to named sides (libavoid can't
+   *  choose a side on overlapping shapes). Otherwise the router picks. */
+  overlapping?: boolean;
+}
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 export interface RouteLink {
   id: string; source: string; target: string; sourceSide: Side; targetSide: Side;
   /** The side to route from instead, when the handle's side is covered by
    *  another system (overlapping systems). */
   sourceRouteSide?: Side; targetRouteSide?: Side;
+
 }
 /** A routed path, and where the link's handles were when it was routed. */
 export interface LinkRoute { pts: RoutePoint[]; sx: number; sy: number; tx: number; ty: number }
@@ -70,6 +76,13 @@ const PIN: Record<Side, { x: number; y: number; class: number }> = {
   left:   { x: 0,   y: 0.5, class: 4 },
 };
 /** The middle of a box's side: where that side's handle is. */
+/** One class on every side's pin: the router picks the side. The handles
+ *  were chosen for a curve, and a right-angled path often wants another
+ *  (top to west, say). A pin can only have one class -- two at the same spot
+ *  stop libavoid routing at all -- so a system has either these or the
+ *  per-side ones. */
+const ANY_SIDE = 5;
+
 export function sidePoint(b: RouteBox, side: Side): RoutePoint {
   return { x: b.x + PIN[side].x * b.w, y: b.y + PIN[side].y * b.h };
 }
@@ -97,7 +110,7 @@ export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise
     // A pin in the middle of each side, leaving that way only (as the handles do).
     for (const side of Object.keys(PIN) as Side[]) {
       const p = PIN[side];
-      const pin = new Avoid.ShapeConnectionPin(shape, p.class, p.x, p.y, true, 0, dir[side]);
+      const pin = new Avoid.ShapeConnectionPin(shape, b.overlapping ? p.class : ANY_SIDE, p.x, p.y, true, 0, dir[side]);
       // Pins are exclusive by default (one link each); a side often has several.
       pin.setExclusive(false);
     }
@@ -109,8 +122,8 @@ export async function routeLinks(boxes: RouteBox[], links: RouteLink[]): Promise
     const s = shapes.get(l.source), t = shapes.get(l.target);
     if (!s || !t || l.source === l.target) continue;
     const ref = new Avoid.ConnRef(router,
-      new Avoid.ConnEnd(s, PIN[l.sourceRouteSide ?? l.sourceSide].class),
-      new Avoid.ConnEnd(t, PIN[l.targetRouteSide ?? l.targetSide].class));
+      new Avoid.ConnEnd(s, boxById.get(l.source)!.overlapping ? PIN[l.sourceRouteSide ?? l.sourceSide].class : ANY_SIDE),
+      new Avoid.ConnEnd(t, boxById.get(l.target)!.overlapping ? PIN[l.targetRouteSide ?? l.targetSide].class : ANY_SIDE));
     conns.push({
       id: l.id, ref,
       s: sidePoint(boxById.get(l.source)!, l.sourceSide), t: sidePoint(boxById.get(l.target)!, l.targetSide),

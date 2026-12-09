@@ -61,6 +61,10 @@ export function useLinkRouting(): void {
         });
         return free[0];
       };
+      for (const a of boxes) {
+        a.overlapping = boxes.some((b) => b.id !== a.id
+          && a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h);
+      }
       const links: RouteLink[] = [];
       for (const c of connections) {
         const sb = nodeLookup.get(c.sourceId)?.internals.handleBounds;
