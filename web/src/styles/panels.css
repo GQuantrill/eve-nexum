@@ -51,6 +51,10 @@
 .system-panel--float .conn-col { flex: 1 1 220px; }
 .system-panel--float .conn-col--roller  { flex-basis: 280px; }
 .system-panel--float .conn-col--jumplog { flex-basis: 240px; max-width: none; }
+/* The docked bar caps the jump log's height so a busy hole doesn't grow the
+   bar. A floating window is resized by hand and its body scrolls, so let the
+   list show every jump there and the window decide how much is visible. */
+.system-panel--float .jumplog__list { max-height: none; }
 /* Gate / jump-bridge note: its own full-width row, flush with everything else. */
 .system-panel--float .conn-gate-note { flex: 1 1 100%; padding-left: 0; }
 
