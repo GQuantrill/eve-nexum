@@ -115,8 +115,9 @@ export async function buildKillRow(k: BufferedKill): Promise<KillRow> {
 // /ephemeral/{seq}.json in order, incrementing until a 404 (caught up), then
 // sleep >= 6s and resume. Fair-use: one consumer, a reachable User-Agent
 // contact (a blank UA is Cloudflare-blocked), stay under 15 req/s, and honour
-// the mandatory 6s idle wait (violating it earns a 403). See
-// https://github.com/zKillboard/zKillboard/wiki/API-(R2Z2)
+// the mandatory 6s idle wait (violating it earns a 403). When refused (429, or
+// 403), back off for minutes and honour Retry-After: retrying every few
+// seconds keeps the whole IP refused. See https://zkillboard.com/api/docs/
 const log = createLogger('killFeed');
 
 const R2Z2_SEQUENCE_URL = 'https://r2z2.zkillboard.com/ephemeral/sequence.json';
@@ -124,11 +125,16 @@ const r2z2KillUrl = (seq: number) => `https://r2z2.zkillboard.com/ephemeral/${se
 const USER_AGENT = `Eve-Nexum/1.0 (${config.killFeed.contact})`; // non-blank UA required (Cloudflare)
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_BACKOFF_MS = 30_000;
+// Refused by R2Z2 (429/403): wait at least this, doubling to the max, or as
+// long as its Retry-After asks if that's longer.
+const REFUSED_MIN_MS = 2 * 60_000;
+const REFUSED_MAX_MS = 30 * 60_000;
 const IDLE_SLEEP_MS = 10_000; // wait after a 404 (caught up). R2Z2 mandates >=6s (shorter is 403'd); 10s is comfortably safe and kills already lag by minutes.
-// ~5 req/s while catching up. R2Z2 caps at 15 req/s per IP, and several nexum
-// instances can share one IP (three on the main host, all with the feed on):
-// three catching up at once after a restart stay at 15 between them.
-const REQ_SPACING_MS = 200;
+// Under ~2.5 req/s while catching up. R2Z2 caps at 15 req/s per IP, and
+// several nexum instances can share one IP (three on the main host, all with
+// the feed on, all restarted together on a deploy): at 5 each they sat right
+// on the cap between them and got the IP refused (429) for hours.
+const REQ_SPACING_MS = 400;
 const SEEN_CAP = 2000;
 
 // R2Z2 ephemeral payload — untrusted external input. Every field is coerced with
@@ -171,6 +177,22 @@ function sleep(ms: number): Promise<void> {
 
 // GET a JSON document. A 404 is a normal signal (no killmail at this sequence
 // yet), returned as status 404 with a null body rather than thrown.
+/** R2Z2 refused us (rate limited). `waitMs` is its Retry-After, if any. */
+export class R2z2Refused extends Error {
+  constructor(readonly status: number, readonly waitMs: number | null) {
+    super(`R2Z2 HTTP ${status}`);
+  }
+}
+
+/** A Retry-After header (seconds, or an HTTP date) in ms; null when absent or
+ *  unreadable. Capped, so a bad header can't park the feed for days. */
+export function retryAfterMs(h: string | null, now = Date.now()): number | null {
+  if (!h) return null;
+  const secs = Number(h);
+  const ms = Number.isFinite(secs) ? secs * 1000 : Date.parse(h) - now;
+  return Number.isFinite(ms) && ms > 0 ? Math.min(ms, 2 * 60 * 60_000) : null;
+}
+
 async function getJson(url: string): Promise<{ status: number; body: unknown }> {
   const res = await fetch(url, {
     headers: { 'User-Agent': USER_AGENT, Accept: 'application/json' },
@@ -178,6 +200,9 @@ async function getJson(url: string): Promise<{ status: number; body: unknown }> 
     redirect: 'error',
   });
   if (res.status === 404) return { status: 404, body: null };
+  if (res.status === 429 || res.status === 403) {
+    throw new R2z2Refused(res.status, retryAfterMs(res.headers.get('retry-after')));
+  }
   if (!res.ok) throw new Error(`R2Z2 HTTP ${res.status}`);
   return { status: 200, body: await res.json() };
 }
@@ -448,6 +473,8 @@ async function sequenceAt(targetMs: number, head: number): Promise<number> {
     }
     return hi;
   } catch (err) {
+    // Refused: no point carrying on from an estimate; the loop backs off.
+    if (err instanceof R2z2Refused) throw err;
     log.warn('R2Z2 backfill search failed, estimating:', err instanceof Error ? err.message : err);
     return Math.max(1, head - Math.ceil(config.killFeed.backfillSeconds / 3600) * 1_500);
   }
@@ -484,8 +511,15 @@ async function boot(): Promise<number> {
   return plan.start;
 }
 
+/** How long to wait after R2Z2 refuses us for the `n`th time running (1-based). */
+export function refusedWaitMs(n: number, retryAfter: number | null): number {
+  const ours = Math.min(REFUSED_MIN_MS * 2 ** Math.max(0, n - 1), REFUSED_MAX_MS);
+  return Math.max(ours, retryAfter ?? 0);
+}
+
 async function loop(): Promise<void> {
   let backoff = 1_000;
+  let refused = 0;
   while (running) {
     try {
       // Work out a starting sequence once (and again after a hard error resets it).
@@ -497,6 +531,7 @@ async function loop(): Promise<void> {
         // minimum), then retry the SAME sequence.
         await sleep(IDLE_SLEEP_MS);
         backoff = 1_000;
+        refused = 0;
         continue;
       }
       const kill = body as EphemeralKill;
@@ -506,8 +541,15 @@ async function loop(): Promise<void> {
       if (Number.isFinite(up)) feed.lastUploadedMs = up;
       feed.seq = seq + 1;           // advance past the processed killmail
       backoff = 1_000;
+      refused = 0;
       await sleep(REQ_SPACING_MS);  // pace catch-up bursts under the 15 req/s cap
     } catch (err) {
+      if (err instanceof R2z2Refused) {
+        const wait = refusedWaitMs(++refused, err.waitMs);
+        log.warn(`R2Z2 refused us (HTTP ${err.status}${err.waitMs != null ? `, Retry-After ${Math.round(err.waitMs / 1000)}s` : ''}); waiting ${Math.round(wait / 60_000)} min`);
+        await sleep(wait);
+        continue;
+      }
       log.warn(`R2Z2 poll failed (retry in ${Math.round(backoff / 1000)}s):`, err instanceof Error ? err.message : err);
       await sleep(backoff);
       backoff = Math.min(backoff * 2, MAX_BACKOFF_MS);
