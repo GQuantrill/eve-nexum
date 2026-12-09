@@ -827,7 +827,6 @@ function MapBookmarkFormatModal({ onClose }: { onClose: () => void }) {
 function MergeSection() {
   const { t } = useTranslation();
   const map = useMapStore((s) => s.map);
-  const mapCount = useMapStore((s) => s.maps.length);
   const { user } = useAuth();
   const role = user?.role ?? "readonly";
   const isCorpMap = !!map.isCorpMap;
@@ -871,7 +870,6 @@ function MergeSection() {
       <button
         className="map-sidebar__action"
         onClick={() => setOpen(true)}
-        disabled={mapCount < 2}
       >
         {t("mapSidebar.mergeButton")}
       </button>
