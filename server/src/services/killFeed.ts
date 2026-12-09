@@ -126,15 +126,24 @@ const USER_AGENT = `Eve-Nexum/1.0 (${config.killFeed.contact})`; // non-blank UA
 const FETCH_TIMEOUT_MS = 15_000;
 const MAX_BACKOFF_MS = 30_000;
 // Refused by R2Z2 (429/403): wait at least this, doubling to the max, or as
-// long as its Retry-After asks if that's longer.
+// long as its Retry-After asks if that's longer -- plus 1-5 minutes at random,
+// so instances refused together (one IP, one ban) don't all come back at once.
 const REFUSED_MIN_MS = 2 * 60_000;
 const REFUSED_MAX_MS = 30 * 60_000;
 const IDLE_SLEEP_MS = 10_000; // wait after a 404 (caught up). R2Z2 mandates >=6s (shorter is 403'd); 10s is comfortably safe and kills already lag by minutes.
-// Under ~2.5 req/s while catching up. R2Z2 caps at 15 req/s per IP, and
+// At most ~1 req/s while catching up. R2Z2 caps at 15 req/s per IP, and
 // several nexum instances can share one IP (three on the main host, all with
 // the feed on, all restarted together on a deploy): at 5 each they sat right
-// on the cap between them and got the IP refused (429) for hours.
-const REQ_SPACING_MS = 400;
+// on the cap between them and got the IP refused (429) for hours, and at 2.5
+// each, catching up on hours of kills, refused again. Kills arrive every ~5s
+// on average, so this still keeps up easily.
+const REQ_SPACING_MS = 1_000;
+// After a restart or an outage, read back at most this far: the last 15
+// minutes, not hours (an hours-long catch-up is thousands of requests per
+// instance). Older kills could no longer flash anyway; the in-memory kill log
+// and live heat refill as new kills come in, and the week-long store
+// (killStore) keeps what it already had.
+const CATCHUP_SECONDS = 15 * 60;
 const SEEN_CAP = 2000;
 
 // R2Z2 ephemeral payload — untrusted external input. Every field is coerced with
@@ -425,9 +434,10 @@ const HEARTBEAT_MS = 120_000;
 // silently dropping whatever happened while the server was down.
 const CURSOR_KEY = 'killfeed_sequence';
 const CURSOR_SAVE_MS = 60_000;
-// Never replay more than this many killmails on boot (~a day at New Eden's
-// usual rate); after a longer outage, start from the backfill window instead.
-const MAX_REPLAY = 30_000;
+// How far below the head the search for the catch-up window's start looks
+// (15 minutes is ~200 killmails; this leaves plenty of room). Each search step
+// is a request, so a narrower range is fewer of them.
+const MAX_REPLAY = 3_000;
 
 const feed = {
   seq:        null as number | null, // next sequence to fetch
@@ -439,20 +449,15 @@ const feed = {
 export interface StartPlan { start: number; replayUntil: number }
 
 /**
- * Where to start reading after a boot.
- *
- * The in-memory buffers (kill log, killboard pane) want the last
- * backfillSeconds of kills, so start at least that far back (`windowStart`).
- * When a previous run left a cursor, also start no later than just after it, so
- * nothing that happened while the server was down is skipped -- but never more
- * than MAX_REPLAY back. Everything up to the cursor is a replay; with no cursor
- * (first run) everything before the current head is.
+ * Where to start reading after a boot: `windowStart`, the start of the short
+ * catch-up window (CATCHUP_SECONDS back), and never further back -- whatever
+ * happened while the server was down for longer than that is skipped, not
+ * replayed. Everything up to the saved cursor is a replay (already counted
+ * and flashed by an earlier run); with no cursor (first run) everything before
+ * the current head is.
  */
 export function planStart(head: number, windowStart: number, saved: number | null): StartPlan {
-  const floor = head - MAX_REPLAY;
-  let start = Math.min(windowStart, head);
-  if (saved != null && saved < head) start = Math.min(start, saved + 1);
-  start = Math.max(start, floor, 1);
+  const start = Math.max(Math.min(windowStart, head), 1);
   const replayUntil = saved != null && saved < head ? saved : head - 1;
   return { start, replayUntil };
 }
@@ -476,7 +481,7 @@ async function sequenceAt(targetMs: number, head: number): Promise<number> {
     // Refused: no point carrying on from an estimate; the loop backs off.
     if (err instanceof R2z2Refused) throw err;
     log.warn('R2Z2 backfill search failed, estimating:', err instanceof Error ? err.message : err);
-    return Math.max(1, head - Math.ceil(config.killFeed.backfillSeconds / 3600) * 1_500);
+    return Math.max(1, head - 200); // ~15 minutes of kills
   }
 }
 
@@ -503,7 +508,8 @@ async function boot(): Promise<number> {
   const head = Number((body as { sequence?: number } | null)?.sequence);
   if (!Number.isFinite(head)) throw new Error('R2Z2 sequence.json: missing sequence');
   const saved = await loadCursor();
-  const windowStart = await sequenceAt(Date.now() - config.killFeed.backfillSeconds * 1000, head);
+  const back = Math.min(config.killFeed.backfillSeconds, CATCHUP_SECONDS);
+  const windowStart = await sequenceAt(Date.now() - back * 1000, head);
   const plan = planStart(head, windowStart, saved);
   feed.replayUntil = plan.replayUntil;
   log.info(`starting at sequence ${plan.start} (head ${head}, ${head - plan.start} to catch up` +
@@ -512,9 +518,9 @@ async function boot(): Promise<number> {
 }
 
 /** How long to wait after R2Z2 refuses us for the `n`th time running (1-based). */
-export function refusedWaitMs(n: number, retryAfter: number | null): number {
+export function refusedWaitMs(n: number, retryAfter: number | null, rand = Math.random()): number {
   const ours = Math.min(REFUSED_MIN_MS * 2 ** Math.max(0, n - 1), REFUSED_MAX_MS);
-  return Math.max(ours, retryAfter ?? 0);
+  return Math.max(ours, retryAfter ?? 0) + 60_000 + Math.floor(rand * 4 * 60_000);
 }
 
 async function loop(): Promise<void> {

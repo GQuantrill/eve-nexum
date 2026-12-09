@@ -21,25 +21,17 @@ import { recentKillsForSystems } from './killBuffer.js';
 import { config } from '../config.js';
 
 describe('planStart', () => {
-  it('with no saved position, reads back over the backfill window as a replay', () => {
-    expect(planStart(1_000_000, 997_000, null)).toEqual({ start: 997_000, replayUntil: 999_999 });
+  it('with no saved position, reads back over the catch-up window as a replay', () => {
+    expect(planStart(1_000_000, 999_800, null)).toEqual({ start: 999_800, replayUntil: 999_999 });
   });
 
-  it('resumes just after the saved position when that is earlier than the window', () => {
-    // Down for longer than the window: pick up every killmail since we stopped.
-    expect(planStart(1_000_000, 997_000, 990_000)).toEqual({ start: 990_001, replayUntil: 990_000 });
+  it('after an outage longer than the window, skips the gap rather than replaying it', () => {
+    // Down for hours: start at the window; nothing in it was seen before.
+    expect(planStart(1_000_000, 999_800, 990_000)).toEqual({ start: 999_800, replayUntil: 990_000 });
   });
 
-  it('still reads the whole window when the saved position is recent', () => {
-    // A quick restart: replay the window to refill memory; only what came after
-    // the saved position is new.
-    expect(planStart(1_000_000, 997_000, 999_500)).toEqual({ start: 997_000, replayUntil: 999_500 });
-  });
-
-  it('never replays more than a day or so after a long outage', () => {
-    const plan = planStart(1_000_000, 997_000, 10);
-    expect(plan.start).toBe(1_000_000 - 30_000);
-    expect(plan.replayUntil).toBe(10);
+  it('reads the whole window after a quick restart; only what came after the saved position is new', () => {
+    expect(planStart(1_000_000, 999_800, 999_900)).toEqual({ start: 999_800, replayUntil: 999_900 });
   });
 
   it('ignores a saved position at or past the head (R2Z2 was reset)', () => {
@@ -148,8 +140,9 @@ describe('when R2Z2 refuses us', () => {
   });
 
   it('waits minutes, doubling to half an hour, or longer if asked', () => {
-    expect([1, 2, 3, 4, 5, 6].map((n) => refusedWaitMs(n, null) / 60_000)).toEqual([2, 4, 8, 16, 30, 30]);
-    expect(refusedWaitMs(1, 60 * 60_000)).toBe(60 * 60_000);
-    expect(refusedWaitMs(3, 30_000)).toBe(8 * 60_000);
+    // Plus 1-5 minutes at random (rand 0 -> 1, rand ~1 -> 5).
+    expect([1, 2, 3, 4, 5, 6].map((n) => refusedWaitMs(n, null, 0) / 60_000)).toEqual([3, 5, 9, 17, 31, 31]);
+    expect(refusedWaitMs(1, 60 * 60_000, 0)).toBe(61 * 60_000);
+    expect(refusedWaitMs(3, 30_000, 0.999)).toBeCloseTo(8 * 60_000 + 60_000 + 0.999 * 240_000, -3);
   });
 });

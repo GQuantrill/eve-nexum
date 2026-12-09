@@ -121,6 +121,10 @@ describe.skipIf(!dbReady)('merge a file into a map (integration)', () => {
     expect(bad.status).toBe(400);
     const fmt = await request(app).post(`/api/maps/${destMap}/merge-file`).send({ format: 'toString', file: {} });
     expect(fmt.status).toBe(400);
+    // A file read as the wrong format comes out empty: an error, not "+0".
+    const wrong = await request(app).post(`/api/maps/${destMap}/merge-file`)
+      .send({ format: 'nexum', file: { systems: [{ name: 'J124744', solar_system_id: A }], connections: [] } });
+    expect(wrong.status).toBe(400);
     expect(await mapCount(ownerId)).toBe(1);
   });
 
