@@ -112,6 +112,7 @@ import { PilotSightContext } from '../../context/PilotSightContext';
 import { usePilotSightings } from '../../hooks/usePilotSightings';
 import { resolveIntelColor } from '../../utils/intelColors';
 import { useLinkRouting } from '../../hooks/useLinkRouting';
+import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -240,6 +241,8 @@ export function MapCanvas() {
   const snapToGrid           = useMapStore((s) => s.snapToGrid);
   // Snap's grid drawn as lines (default) or dots on the snap points (Settings).
   const [snapGridStyle]      = useUserSetting<'lines' | 'dots'>('nexum.snapGridStyle', 'lines');
+  // Routed links run beside systems, so their labels are lifted above them.
+  const [routeLinksOn]       = useUserSetting<boolean>(ROUTE_LINKS_KEY, false);
   const gridLines            = snapToGrid && snapGridStyle !== 'dots';
   const gridDots             = snapToGrid && !gridLines;
   // The pilot's background colour, grid colour and picture (utils/mapBackground.ts).
@@ -2146,6 +2149,7 @@ export function MapCanvas() {
           Connections are made by dragging, here and from the context menu's
           "Connect to system", so the click route was only ever a surprise. */}
       <ReactFlow
+        className={routeLinksOn ? 'map-flow--routed' : undefined}
         ariaLabelConfig={ariaLabelConfig}
         nodes={nodes}
         edges={edges}
