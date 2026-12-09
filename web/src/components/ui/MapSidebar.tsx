@@ -1008,7 +1008,6 @@ export function MapSidebar() {
   const snapToGrid = useMapStore((s) => s.snapToGrid);
   const setSnapToGrid = useMapStore((s) => s.setSnapToGrid);
   const [snapGridStyle, setSnapGridStyle] = useUserSetting<"lines" | "dots">("nexum.snapGridStyle", "lines");
-  const [routeLinksOn, setRouteLinksOn] = useUserSetting<boolean>(ROUTE_LINKS_KEY, false);
   const compactMode = useMapStore((s) => s.compactMode);
   const panelSideBySide = useMapStore((s) => s.panelSideBySide);
   const [exitsMinSec, setExitsMinSec] = useUserSetting<number>(EXITS_MIN_SECURITY_KEY, EXITS_MIN_SECURITY_DEFAULT);
@@ -1437,6 +1436,11 @@ export function MapSidebar() {
           <SettingToggle
             settingKey="nexum.map.invertZoom"
             label={t("mapSidebar.invertZoom")}
+            defaultOn={false}
+          />
+          <SettingToggle
+            settingKey={ROUTE_LINKS_KEY}
+            label={t("mapSidebar.routeLinks")}
             defaultOn={false}
           />
           {isCorpMap || isAllianceMap ? (
@@ -2292,12 +2296,6 @@ export function MapSidebar() {
                       ]} />
                     </div>
                   )}
-                  <div className="map-sidebar__row">
-                    <label className="map-sidebar__label">{t("mapSidebar.routeLinks")}</label>
-                    <button className={`toolbar__toggle${routeLinksOn ? " toolbar__toggle--on" : ""}`} onClick={() => setRouteLinksOn(!routeLinksOn)} aria-pressed={routeLinksOn}>
-                      {routeLinksOn ? t("actions.on") : t("actions.off")}
-                    </button>
-                  </div>
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label">{t("mapSidebar.minimap")}</label>
                     <button className={`toolbar__toggle${showMinimap ? " toolbar__toggle--on" : ""}`} onClick={() => setShowMinimap(!showMinimap)} aria-pressed={showMinimap}>
