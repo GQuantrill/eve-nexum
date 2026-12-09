@@ -13,6 +13,18 @@
   cursor: pointer;
 }
 
+/* "Route links around systems": links run alongside systems rather than over
+   them, so a label can sit beside a system or another link. Lift the labels
+   over both, on a solid backing so no line shows between the chips. */
+.map-flow--routed .react-flow__edgelabel-renderer {
+  z-index: 2000;
+}
+.map-flow--routed .connection-label {
+  background: var(--surface-base);
+  border-radius: 4px;
+  padding: 2px;
+}
+
 .connection-label__row {
   display: flex;
   gap: var(--sp-3);

@@ -2057,6 +2057,8 @@
     "connectionStyle": "Stijl van verbindingen",
     "connectionThickness": "Dikte van verbindingen",
     "linkSigIds": "Sig-ID's op verbindingen",
+    "pushApart": "Systemen bij neerzetten uit elkaar duwen",
+    "routeLinks": "Verbindingen om systemen heen leiden",
     "confirmKeyDelete": "Verwijderen met Delete/Backspace bevestigen",
     "confirmations": "Bevestigingen",
     "confirmationsHelp": "Zet hier elke pop-up weer aan waarbij je \"Dit niet meer tonen\" hebt aangevinkt.",

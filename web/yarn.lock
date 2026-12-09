@@ -2201,6 +2201,11 @@ levn@^0.4.1:
     prelude-ls "^1.2.1"
     type-check "~0.4.0"
 
+libavoid-js@0.4.5:
+  version "0.4.5"
+  resolved "https://registry.yarnpkg.com/libavoid-js/-/libavoid-js-0.4.5.tgz#445f1f5efaaa0682972473e32b6de92d42f0664e"
+  integrity sha512-9BrYRXAQ+nmLuHZSqf4z52YN8TroBPxyqo6A6h6Pj03j5UYNx/Hhnd/rg+kiLVrE76wzBeBVO3OW7kaEpzYC9Q==
+
 lightningcss-android-arm64@1.33.0:
   version "1.33.0"
   resolved "https://registry.yarnpkg.com/lightningcss-android-arm64/-/lightningcss-android-arm64-1.33.0.tgz#9a6841f88ae50fc83502903892b41af41bc2b907"

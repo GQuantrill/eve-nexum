@@ -111,6 +111,9 @@ import {
 import { PilotSightContext } from '../../context/PilotSightContext';
 import { usePilotSightings } from '../../hooks/usePilotSightings';
 import { resolveIntelColor } from '../../utils/intelColors';
+import { resolveCollisions, PUSH_APART_KEY } from '../../utils/nodeCollisions';
+import { useLinkRouting } from '../../hooks/useLinkRouting';
+import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -208,6 +211,7 @@ export function MapCanvas() {
   useUndivedWormholeIndex();
   useLeadsToIndex();
   useReviveBackedConnections();
+  useLinkRouting();
   // Drives the jump-range overlay from the store's staging system, so the
   // "Jump range from here" context-menu action highlights reachable systems
   // even when the Jump Range pane isn't open.
@@ -238,6 +242,8 @@ export function MapCanvas() {
   const snapToGrid           = useMapStore((s) => s.snapToGrid);
   // Snap's grid drawn as lines (default) or dots on the snap points (Settings).
   const [snapGridStyle]      = useUserSetting<'lines' | 'dots'>('nexum.snapGridStyle', 'lines');
+  // Routed links run beside systems, so their labels are lifted above them.
+  const [routeLinksOn]       = useUserSetting<boolean>(ROUTE_LINKS_KEY, false);
   const gridLines            = snapToGrid && snapGridStyle !== 'dots';
   const gridDots             = snapToGrid && !gridLines;
   // The pilot's background colour, grid colour and picture (utils/mapBackground.ts).
@@ -1133,11 +1139,37 @@ export function MapCanvas() {
       // Reuse the drag-start snapshot (store hasn't committed the move yet),
       // overriding only the just-dragged positions.
       const moved = new Map(movedNodes.map((n) => [n.id, n.position]));
+
+      // "Push systems apart": anything the drop landed on is moved clear. The
+      // dropped systems and locked ones stay put. Their links re-route below
+      // along with the dragged ones'.
+      const pushed = new Set<string>();
+      if (readUserSetting<boolean>(PUSH_APART_KEY, false)) {
+        const lockedIds = new Set(useMapStore.getState().map.systems.filter((s) => s.locked).map((s) => s.id));
+        const boxes = getNodes().map((n) => {
+          const p = moved.get(n.id) ?? n.position;
+          return {
+            id: n.id, x: p.x, y: p.y,
+            w: n.measured?.width ?? n.width ?? 200, h: n.measured?.height ?? n.height ?? 100,
+            fixed: moved.has(n.id) || lockedIds.has(n.id),
+          };
+        });
+        for (const [id, pos] of resolveCollisions(boxes, { margin: 20, grid: useMapStore.getState().snapToGrid ? 20 : 0 })) {
+          moveSystem(id, pos);
+          moved.set(id, pos);
+          pushed.add(id);
+        }
+      }
+      const linksToCheck = pushed.size === 0 ? dragConns.current : [
+        ...dragConns.current,
+        ...useMapStore.getState().map.connections.filter((c) =>
+          (pushed.has(c.sourceId) || pushed.has(c.targetId)) && !dragConns.current.some((d) => d.id === c.id)),
+      ];
       const posOf = (id: string) => moved.get(id) ?? dragBasePos.current.get(id);
       const flowerDir = flowerDirection(useMapStore.getState().map);
       const sideLocks = sideLocksOf(useMapStore.getState().map.systems);
 
-      for (const conn of dragConns.current) {
+      for (const conn of linksToCheck) {
         const src = posOf(conn.sourceId);
         const tgt = posOf(conn.targetId);
         if (!src || !tgt) continue;
@@ -1150,7 +1182,7 @@ export function MapCanvas() {
       // drop the overrides (no flicker — the store write above is synchronous).
       setDragHandles((prev) => (prev.size ? new Map() : prev));
     },
-    [moveSystem, updateConnection, canEdit],
+    [moveSystem, updateConnection, canEdit, getNodes],
   );
 
   const nodeCtxFired = useRef(false);
@@ -2144,6 +2176,7 @@ export function MapCanvas() {
           Connections are made by dragging, here and from the context menu's
           "Connect to system", so the click route was only ever a surprise. */}
       <ReactFlow
+        className={routeLinksOn ? 'map-flow--routed' : undefined}
         ariaLabelConfig={ariaLabelConfig}
         nodes={nodes}
         edges={edges}

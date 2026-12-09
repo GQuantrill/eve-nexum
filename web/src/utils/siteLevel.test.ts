@@ -143,7 +143,10 @@ describe('siteLevel', () => {
     expect(siteLevel('Caldari Operation Center', 'LS')).toBe(3);
     expect(siteLevel('Minmatar Operation Center')).toBe(3);
     expect(siteLevelLabel('Crimson Network Hub')).toBe('2-3');
-    expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('2-3');
+    expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('3');
+    expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
+    expect(siteLevelLabel('Minecore Harvester Depot')).toBe('2');
+    expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
   });
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {

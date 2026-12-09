@@ -51,6 +51,8 @@ import type { WormholeMap } from "../../types";
 import { countPersonalMaps } from '../../utils/personalMaps';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from '../../utils/linkSigIds';
+import { PUSH_APART_KEY } from '../../utils/nodeCollisions';
+import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 import { RouteAvoidList } from './RouteAvoidList';
 import { CONFIRM_KEY_DELETE_KEY, CONFIRM_SIG_MISMATCH_KEY, SKIP_CONFIRM_KEY } from '../../utils/confirmPref';
 import {
@@ -1007,6 +1009,7 @@ export function MapSidebar() {
   const snapToGrid = useMapStore((s) => s.snapToGrid);
   const setSnapToGrid = useMapStore((s) => s.setSnapToGrid);
   const [snapGridStyle, setSnapGridStyle] = useUserSetting<"lines" | "dots">("nexum.snapGridStyle", "lines");
+  const [pushApart, setPushApart] = useUserSetting<boolean>(PUSH_APART_KEY, false);
   const compactMode = useMapStore((s) => s.compactMode);
   const panelSideBySide = useMapStore((s) => s.panelSideBySide);
   const [exitsMinSec, setExitsMinSec] = useUserSetting<number>(EXITS_MIN_SECURITY_KEY, EXITS_MIN_SECURITY_DEFAULT);
@@ -1435,6 +1438,11 @@ export function MapSidebar() {
           <SettingToggle
             settingKey="nexum.map.invertZoom"
             label={t("mapSidebar.invertZoom")}
+            defaultOn={false}
+          />
+          <SettingToggle
+            settingKey={ROUTE_LINKS_KEY}
+            label={t("mapSidebar.routeLinks")}
             defaultOn={false}
           />
           {isCorpMap || isAllianceMap ? (
@@ -2290,6 +2298,12 @@ export function MapSidebar() {
                       ]} />
                     </div>
                   )}
+                  <div className="map-sidebar__row">
+                    <label className="map-sidebar__label">{t("mapSidebar.pushApart")}</label>
+                    <button className={`toolbar__toggle${pushApart ? " toolbar__toggle--on" : ""}`} onClick={() => setPushApart(!pushApart)} aria-pressed={pushApart}>
+                      {pushApart ? t("actions.on") : t("actions.off")}
+                    </button>
+                  </div>
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label">{t("mapSidebar.minimap")}</label>
                     <button className={`toolbar__toggle${showMinimap ? " toolbar__toggle--on" : ""}`} onClick={() => setShowMinimap(!showMinimap)} aria-pressed={showMinimap}>
