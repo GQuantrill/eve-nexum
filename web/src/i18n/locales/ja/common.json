@@ -2058,6 +2058,7 @@
     "connectionThickness": "接続の太さ",
     "linkSigIds": "接続にシグネチャIDを表示",
     "pushApart": "ドロップ時に重なった星系を押し出す",
+    "routeLinks": "リンクを星系を避けて配置",
     "confirmKeyDelete": "Delete/Backspace での削除を確認する",
     "confirmations": "確認ダイアログ",
     "confirmationsHelp": "「今後表示しない」にチェックしたポップアップをここで再び有効にできます。",

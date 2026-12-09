@@ -2058,6 +2058,7 @@
     "connectionThickness": "Épaisseur des connexions",
     "linkSigIds": "ID de sig sur les liens",
     "pushApart": "Écarter les systèmes au dépôt",
+    "routeLinks": "Faire contourner les systèmes aux liens",
     "confirmKeyDelete": "Confirmer la suppression par Suppr/Retour arrière",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Réactivez ici toute fenêtre pour laquelle vous avez coché « Ne plus afficher ».",

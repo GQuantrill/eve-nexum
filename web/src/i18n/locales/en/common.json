@@ -2058,6 +2058,7 @@
     "connectionThickness": "Connection Thickness",
     "linkSigIds": "Sig IDs on links",
     "pushApart": "Push systems apart on drop",
+    "routeLinks": "Route links around systems",
     "confirmKeyDelete": "Confirm Delete/Backspace deletes",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Turn back on any popup you ticked \"Don't show this again\" on.",

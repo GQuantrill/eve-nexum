@@ -52,6 +52,7 @@ import { countPersonalMaps } from '../../utils/personalMaps';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from '../../utils/linkSigIds';
 import { PUSH_APART_KEY } from '../../utils/nodeCollisions';
+import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 import { RouteAvoidList } from './RouteAvoidList';
 import { CONFIRM_KEY_DELETE_KEY, CONFIRM_SIG_MISMATCH_KEY, SKIP_CONFIRM_KEY } from '../../utils/confirmPref';
 import {
@@ -1437,6 +1438,11 @@ export function MapSidebar() {
           <SettingToggle
             settingKey="nexum.map.invertZoom"
             label={t("mapSidebar.invertZoom")}
+            defaultOn={false}
+          />
+          <SettingToggle
+            settingKey={ROUTE_LINKS_KEY}
+            label={t("mapSidebar.routeLinks")}
             defaultOn={false}
           />
           {isCorpMap || isAllianceMap ? (

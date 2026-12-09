@@ -2058,6 +2058,7 @@
     "connectionThickness": "Verbindungsstärke",
     "linkSigIds": "Sig-IDs an Verbindungen",
     "pushApart": "Systeme beim Ablegen auseinanderschieben",
+    "routeLinks": "Verbindungen um Systeme herumführen",
     "confirmKeyDelete": "Löschen per Entf/Rücktaste bestätigen",
     "confirmations": "Bestätigungen",
     "confirmationsHelp": "Schalte hier jedes Popup wieder ein, bei dem du \"Nicht erneut anzeigen\" angehakt hast.",
