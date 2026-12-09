@@ -83,6 +83,28 @@ describe('scans from other client languages (#816)', () => {
     ]);
   });
 
+  it('reads the site kinds Spanish, Japanese and Korean clients show', () => {
+    const parsed = parseSigClipboard([
+      row('ENY-682', 'Señal cósmica', 'Zona de datos', 'Ctro. de mando central de los Ángeles', '100.0%', '26.52 AU'),
+      row('HOF-372', 'Señal cósmica', 'Zona de combate', 'Grieta de flujo profundo', '100.0%', '19.72 AU'),
+      row('WPQ-720', 'Señal cósmica', 'Zona de reliquias', 'x', '100.0%', '19.80 AU'),
+      row('TFE-963', 'Señal cósmica', 'Agujero de gusano', 'Agujero de gusano inestable', '100.0%', '15.52 AU'),
+      row('ALE-746', '宇宙のシグネチャ', 'データサイト', 'x', '100.0%', '86.31AU'),
+      row('CBA-604', '宇宙のシグネチャ', '遺物サイト', 'x', '100.0%', '21.66AU'),
+      row('SBK-200', '宇宙のシグネチャ', '戦闘サイト', 'エンジェル要塞', '100.0%', '89.11AU'),
+      row('TFE-964', '宇宙のシグネチャ', 'ワームホール', 'x', '100.0%', '15.52AU'),
+      row('ALE-747', '코즈믹 시그니처', '데이터 사이트', 'x', '100.0%', '86.31 AU'),
+      row('CBA-605', '코즈믹 시그니처', '유물 사이트', 'x', '100.0%', '21.66 AU'),
+      row('SBK-201', '코즈믹 시그니처', '전투 사이트', '엔젤 요새', '100.0%', '89.11 AU'),
+      row('TFE-965', '코즈믹 시그니처', '웜홀', 'x', '100.0%', '15.52 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigType)).toEqual([
+      'data', 'combat', 'relic', 'wormhole', 'data', 'relic', 'combat', 'wormhole',
+      'data', 'relic', 'combat', 'wormhole',
+    ]);
+    expect(parsed[6].name).toBe('エンジェル要塞');
+  });
+
   it('leaves Spanish, Japanese, Korean and Chinese anomalies to the anomaly list (#828)', () => {
     const parsed = parseSigClipboard([
       row('AAA-001', 'Cosmic Signature', 'Gas Site', '', '40.0%', '3 AU'),

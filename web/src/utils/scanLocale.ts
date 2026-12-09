@@ -7,8 +7,9 @@ import type { SigType } from '../types';
 // paste (Pathfinder, Tripwire, Wanderer), which agree on them, and the Chinese
 // from Pathfinder's table and the report itself.
 //
-// Japanese, Korean and Spanish site kinds aren't here yet: nobody has a sample,
-// and the SDE doesn't carry them. Those rows still come in, as "unknown".
+// Spanish, Japanese and Korean are from scans taken in those clients. Their
+// gas and ore names aren't here yet (no sample; the SDE doesn't carry them),
+// so those rows still come in, as "unknown".
 
 /** The scanner's type column (a signature's or anomaly's site kind). */
 export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
@@ -27,6 +28,13 @@ export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
   // Chinese
   '战斗地点': 'combat', '遗迹地点': 'relic', '数据地点': 'data',
   '气云地点': 'gas', '矿石地点': 'ore', '虫洞': 'wormhole',
+  // Spanish
+  'zona de combate': 'combat', 'zona de reliquias': 'relic', 'zona de datos': 'data',
+  'agujero de gusano': 'wormhole',
+  // Japanese
+  '戦闘サイト': 'combat', '遺物サイト': 'relic', 'データサイト': 'data', 'ワームホール': 'wormhole',
+  // Korean
+  '전투 사이트': 'combat', '유물 사이트': 'relic', '데이터 사이트': 'data', '웜홀': 'wormhole',
 };
 
 /** The scanner's group column for an anomaly ("Cosmic Anomaly"). Rows with
