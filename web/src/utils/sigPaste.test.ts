@@ -107,6 +107,21 @@ describe('scans from other client languages (#816)', () => {
     expect(parsed[8].name).toBe('エンジェル要塞');
   });
 
+  it('takes a site kind it has no name for as ore, or gas when it says gas', () => {
+    const parsed = parseSigClipboard([
+      row('AAA-001', 'Señal cósmica', 'Zona de mena', 'x', '100.0 %', '3 AU'),
+      row('AAA-002', '宇宙のシグネチャ', 'ガスサイト', 'x', '100.0%', '3AU'),
+      row('AAA-003', '코즈믹 시그니처', '가스 사이트', 'x', '100.0%', '3 AU'),
+      row('AAA-004', '宇宙のシグネチャ', '鉱石サイト', '', '40.0%', '3AU'),
+      row('AAA-005', 'Señal cósmica', '', '', '0.0 %', '3 AU'),
+      row('AAA-006', 'Señal cósmica', 'Zona de mena', '40.0 %', '3 AU', ''),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigType)).toEqual(['ore', 'gas', 'gas', 'ore', 'unknown', 'ore']);
+    expect(parsed[5].name).toBe('');
+    // A partial paste (no group column) isn't guessed at.
+    expect(parseSigClipboard('AAA-007\t\tSomething\t')[0].sigType).toBe('unknown');
+  });
+
   it('leaves Spanish, Japanese, Korean and Chinese anomalies to the anomaly list (#828)', () => {
     const parsed = parseSigClipboard([
       row('AAA-001', 'Cosmic Signature', 'Gas Site', '', '40.0%', '3 AU'),

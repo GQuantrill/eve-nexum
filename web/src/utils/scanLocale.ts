@@ -9,7 +9,7 @@ import type { SigType } from '../types';
 //
 // Spanish, Japanese and Korean are from scans taken in those clients. The
 // ones not here yet (Spanish ore, Japanese and Korean gas and ore: no sample,
-// and the SDE doesn't carry them) still come in, as "unknown".
+// and the SDE doesn't carry them) are worked out by siteKind below.
 
 /** The scanner's type column (a signature's or anomaly's site kind). */
 export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
@@ -44,6 +44,18 @@ export const ANOM_GROUPS: ReadonlySet<string> = new Set([
   'cosmic anomaly', 'kosmische anomalie', 'anomalie cosmique', 'космическая аномалия',
   'anomalía cósmica', '宇宙の特異点', '코즈믹 어노말리', '异常空间',
 ]);
+
+/** A signature row's site kind from its type column. A kind we don't know
+ *  the name of can only be one of the few we have no sample for -- every
+ *  client language's combat, relic, data and wormhole are above, and gas in
+ *  all but Japanese and Korean. So it's gas when it says so (ガス, 가스), and
+ *  otherwise ore. A blank type (not yet scanned far enough) is unknown. */
+export function siteKind(group: string): SigType {
+  if (!group) return 'unknown';
+  const known = SITE_GROUPS[group];
+  if (known) return known;
+  return /ガス|가스/.test(group) ? 'gas' : 'ore';
+}
 
 /** A scanner column, as the tables above key it. */
 export const scanKey = (cell: string | undefined): string => (cell ?? '').trim().toLowerCase();
