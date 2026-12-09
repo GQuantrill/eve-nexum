@@ -93,6 +93,8 @@ describe('scans from other client languages (#816)', () => {
       row('LEC-638', 'Señal cósmica', '', '', '0.0 %', '25.21 AU'),
       row('ALE-746', '宇宙のシグネチャ', 'データサイト', 'x', '100.0%', '86.31AU'),
       row('CBA-604', '宇宙のシグネチャ', '遺物サイト', 'x', '100.0%', '21.66AU'),
+      row('ZUE-193', '宇宙のシグネチャ', 'ガスサイト', 'かすみのような星雲', '100.0%', '38.24AU'),
+      row('FTM-876', '宇宙のシグネチャ', '', '', '0.0%', '23.59AU'),
       row('SBK-200', '宇宙のシグネチャ', '戦闘サイト', 'エンジェル要塞', '100.0%', '89.11AU'),
       row('TFE-964', '宇宙のシグネチャ', 'ワームホール', 'x', '100.0%', '15.52AU'),
       row('ALE-747', '코즈믹 시그니처', '데이터 사이트', 'x', '100.0%', '86.31 AU'),
@@ -101,10 +103,11 @@ describe('scans from other client languages (#816)', () => {
       row('TFE-965', '코즈믹 시그니처', '웜홀', 'x', '100.0%', '15.52 AU'),
     ].join('\n'));
     expect(parsed.map((p) => p.sigType)).toEqual([
-      'data', 'combat', 'relic', 'wormhole', 'gas', 'unknown', 'data', 'relic', 'combat', 'wormhole',
+      'data', 'combat', 'relic', 'wormhole', 'gas', 'unknown', 'data', 'relic', 'gas', 'unknown', 'combat', 'wormhole',
       'data', 'relic', 'combat', 'wormhole',
     ]);
-    expect(parsed[8].name).toBe('エンジェル要塞');
+    expect(parsed[10].name).toBe('エンジェル要塞');
+    expect(parsed[8].name).toBe('かすみのような星雲');
   });
 
   it('takes a site kind it has no name for as ore, or gas when it says gas', () => {
