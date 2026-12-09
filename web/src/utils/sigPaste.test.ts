@@ -82,4 +82,15 @@ describe('scans from other client languages (#816)', () => {
       ['AAA-001', 'gas'], ['AAA-002', 'data'], ['AAA-003', 'wormhole'],
     ]);
   });
+
+  it('leaves Spanish, Japanese, Korean and Chinese anomalies to the anomaly list (#828)', () => {
+    const parsed = parseSigClipboard([
+      row('AAA-001', 'Cosmic Signature', 'Gas Site', '', '40.0%', '3 AU'),
+      row('AAA-002', 'Anomalía cósmica', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-003', '宇宙の特異点', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-004', '코즈믹 어노말리', 'Combat Site', 'x', '100.0%', '3 AU'),
+      row('AAA-005', '异常空间', '战斗地点', 'x', '100.0%', '3 AU'),
+    ].join('\n'));
+    expect(parsed.map((p) => p.sigId)).toEqual(['AAA-001']);
+  });
 });

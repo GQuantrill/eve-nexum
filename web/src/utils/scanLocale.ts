@@ -7,8 +7,8 @@ import type { SigType } from '../types';
 // paste (Pathfinder, Tripwire, Wanderer), which agree on them, and the Chinese
 // from Pathfinder's table and the report itself.
 //
-// Japanese, Korean and Spanish clients aren't here yet: nobody has a sample.
-// Their rows still come in, as "unknown", as every language's did before.
+// Japanese, Korean and Spanish site kinds aren't here yet: nobody has a sample,
+// and the SDE doesn't carry them. Those rows still come in, as "unknown".
 
 /** The scanner's type column (a signature's or anomaly's site kind). */
 export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
@@ -30,9 +30,11 @@ export const SITE_GROUPS: Readonly<Record<string, SigType>> = {
 };
 
 /** The scanner's group column for an anomaly ("Cosmic Anomaly"). Rows with
- *  it go to the anomaly list, every other row to the signature list. */
+ *  it go to the anomaly list, every other row to the signature list. Every
+ *  client language's name, from the SDE (groups.yaml, group 885; #828). */
 export const ANOM_GROUPS: ReadonlySet<string> = new Set([
   'cosmic anomaly', 'kosmische anomalie', 'anomalie cosmique', 'космическая аномалия',
+  'anomalía cósmica', '宇宙の特異点', '코즈믹 어노말리', '异常空间',
 ]);
 
 /** A scanner column, as the tables above key it. */
