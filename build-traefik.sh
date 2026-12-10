@@ -83,8 +83,16 @@ main() {
   docker image prune -f || true
   # Build cache nothing has used for a week: old dependency installs from
   # earlier lockfiles, a GB or two each, that no build will reuse. Cache a
-  # recent build touched is kept, so the next build stays fast.
-  docker builder prune -f --filter until=168h || true
+  # recent build touched is kept, so the next build stays fast. BUILD_CACHE_KEEP
+  # (in the environment or .env, e.g. 24h) keeps it for that long instead.
+  local keep="${BUILD_CACHE_KEEP:-$(sed -n 's/^BUILD_CACHE_KEEP=//p' .env 2>/dev/null | tail -1 | tr -d "\"'\r")}"
+  if [[ -z "${keep}" ]]; then
+    keep=168h
+  elif [[ ! "${keep}" =~ ^([0-9]+[hms])+$ ]]; then
+    echo "==> BUILD_CACHE_KEEP=${keep} isn't a duration like 24h; keeping a week"
+    keep=168h
+  fi
+  docker builder prune -f --filter "until=${keep}" || true
 
   echo "==> done. Container status:"
   docker compose "${compose[@]}" ps

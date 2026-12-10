@@ -37,8 +37,20 @@ Write-Host '==> [4/4] prune dangling images and stale build cache' -ForegroundCo
 docker image prune -f
 # Build cache nothing has used for a week: old dependency installs from
 # earlier lockfiles, a GB or two each, that no build will reuse. Cache a
-# recent build touched is kept, so the next build stays fast.
-docker builder prune -f --filter until=168h
+# recent build touched is kept, so the next build stays fast. BUILD_CACHE_KEEP
+# (in the environment or .env, e.g. 24h) keeps it for that long instead.
+$keep = $env:BUILD_CACHE_KEEP
+if ([string]::IsNullOrEmpty($keep) -and (Test-Path .env)) {
+    $line = Get-Content .env | Where-Object { $_ -match '^BUILD_CACHE_KEEP=' } | Select-Object -Last 1
+    if ($line) { $keep = ($line -replace '^BUILD_CACHE_KEEP=', '').Trim().Trim('"', "'") }
+}
+if ([string]::IsNullOrEmpty($keep)) {
+    $keep = '168h'
+} elseif ($keep -notmatch '^([0-9]+[hms])+$') {
+    Write-Host "==> BUILD_CACHE_KEEP=$keep isn't a duration like 24h; keeping a week" -ForegroundColor Yellow
+    $keep = '168h'
+}
+docker builder prune -f --filter "until=$keep"
 
 Write-Host '==> done. Container status:' -ForegroundColor Green
 docker compose ps
