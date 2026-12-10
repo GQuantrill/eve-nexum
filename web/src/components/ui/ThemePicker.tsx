@@ -7,6 +7,7 @@ import {
   SEED_KEYS, type ThemeSeeds, type CustomTheme,
   parseCustomThemes, normaliseTheme, customThemeValue, newCustomThemeId, seedsOf, applySeeds, applyTheme, luminance,
 } from '../../utils/themes';
+import { useSeason } from '../../utils/seasonal';
 
 // Settings > Appearance: the presets, the pilot's own themes, and the editor
 // that makes them (four colours, previewed live on the whole app).
@@ -30,6 +31,14 @@ export function ThemePicker() {
   const customs = parseCustomThemes(stored);
   const chosen = normaliseTheme(theme, customs);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // Picked a theme while the seasonal theme is on: its festive colours sit on
+  // top (utils/seasonal.ts), so say why nothing changed.
+  const season = useSeason();
+  const [pickedInSeason, setPickedInSeason] = useState(false);
+  const pick = (value: string) => {
+    setTheme(value);
+    if (season) setPickedInSeason(true);
+  };
 
   // Preview the draft on the whole app while it's open; put the saved theme
   // back when it closes (saved or not).
@@ -57,7 +66,7 @@ export function ThemePicker() {
       ? customs.map((c) => (c.id === draft.id ? { id, name, seeds: draft.seeds } : c))
       : [...customs, { id, name, seeds: draft.seeds }];
     setStored(next);
-    setTheme(customThemeValue(id));
+    pick(customThemeValue(id));
     setDraft(null);
     applyTheme(customThemeValue(id), next, intensity);
   };
@@ -75,7 +84,7 @@ export function ThemePicker() {
         {THEMES.map((th) => (
           <button key={th.id} type="button" role="radio" aria-checked={chosen === th.id}
             className={`theme-picker__row${chosen === th.id ? ' theme-picker__row--on' : ''}`}
-            onClick={() => setTheme(th.id)}>
+            onClick={() => pick(th.id)}>
             <Swatches seeds={th.seeds} />
             {t(`mapSidebar.themes.${th.id}`)}
           </button>
@@ -84,7 +93,7 @@ export function ThemePicker() {
         {customs.map((c) => (
           <div key={c.id} className={`theme-picker__row theme-picker__row--custom${chosen === customThemeValue(c.id) ? ' theme-picker__row--on' : ''}`}>
             <button type="button" role="radio" aria-checked={chosen === customThemeValue(c.id)}
-              className="theme-picker__pick" onClick={() => setTheme(customThemeValue(c.id))}>
+              className="theme-picker__pick" onClick={() => pick(customThemeValue(c.id))}>
               <Swatches seeds={c.seeds} />
               {nameOf(c)}
             </button>
@@ -97,6 +106,11 @@ export function ThemePicker() {
           </div>
         ))}
       </div>
+      {season && pickedInSeason && (
+        <div className="map-sidebar__hint theme-picker__season-note" role="status">
+          {t('mapSidebar.seasonalThemeNote')}
+        </div>
+      )}
 
       <div className="map-sidebar__row">
         <label className="map-sidebar__label" htmlFor="theme-intensity">{t('mapSidebar.themeIntensity', { pct: intensity })}</label>

@@ -2061,6 +2061,7 @@
     "routeLinks": "Faire contourner les systèmes aux liens",
     "seasonal": "Thème saisonnier",
     "seasonalHint": "Pendant les fêtes : de la neige sur la carte et des couleurs festives à la place de votre thème de couleurs. Désactivé au départ si vous avez choisi votre propre thème.",
+    "seasonalThemeNote": "Le thème saisonnier est activé : ses couleurs festives s'affichent à la place de ce thème. Désactivez « Thème saisonnier » ci-dessous pour le voir.",
     "confirmKeyDelete": "Confirmer la suppression par Suppr/Retour arrière",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Réactivez ici toute fenêtre pour laquelle vous avez coché « Ne plus afficher ».",
