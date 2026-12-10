@@ -40,9 +40,10 @@ export function seasonAt(d: Date): Season | null {
   return null;
 }
 
-/** Christmas colours: pine green windows, berry red highlights, gold marks. */
+/** Christmas colours: pine green windows, holly red buttons, links and
+ *  selection, gold marks (seasonal.css adds the trim). */
 export const FESTIVE_SEEDS: ThemeSeeds = {
-  primary: '#3f7a5a', highlight: '#e0505a', bg: '#090d0b', accent: '#e8c060',
+  primary: '#3f7a5a', highlight: '#d8333f', bg: '#090d0b', accent: '#f2c14e',
 };
 
 /** A number from the system's id, so its snow is the same every time. */

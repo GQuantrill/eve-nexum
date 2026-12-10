@@ -17,6 +17,30 @@
   --surface-overlay: #183224;
   --border:          #1f3e2d;
   --border-strong:   #2a513b;
+  /* Gold for the strong accent borders (open menus, focused panels). */
+  --border-accent-strong: #b8923a;
+}
+
+/* Trim: a candy-cane stripe under the top toolbar, gold edges on the
+   sidebar, and the toolbar's active marks in gold. */
+:root[data-festive] .toolbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    #d8333f 0 6px,
+    #f4f1ea 6px 12px
+  );
+  opacity: 0.85;
+}
+
+:root[data-festive] .map-sidebar {
+  border-left-color: #8a6d2c;
 }
 
 /* The systems on the map: a little greener than the panels. */
