@@ -46,6 +46,16 @@ export function parseSigClipboard(text: string): ParsedSig[] {
 }
 
 /**
+ * Where a hole's mass and life start when a paste first shows it as a
+ * wormhole: more than half its mass left, less than a day to live -- what
+ * nearly every hole reads at show-info, so a scout only changes the odd one.
+ * Staged on the sig like any reading (utils/whState.ts), so on a jump it only
+ * fills what the connection hasn't got, and a sooner life from the other side
+ * still wins.
+ */
+export const PASTED_WH_STATE = { massStatus: 'moreThan50', timeStatus: 'lessThan24h' } as const;
+
+/**
  * What a pasted row changes on the signature already holding its scan id.
  *
  * A paste only ever ADDS what the scanner knows. Probe a sig down, mark it a
@@ -53,10 +63,15 @@ export function parseSigClipboard(text: string): ParsedSig[] {
  * shows it as a bare "Cosmic Signature": that row reads as type 'unknown' with
  * no name, so it changes nothing, overwrite mode or not. The hole's type,
  * mass and life are never touched, and where it leads is only filled if blank.
+ * A sig this paste first shows as a wormhole gets PASTED_WH_STATE, unless
+ * someone already noted its mass or life.
  */
 export function pasteUpdatesFor(match: Signature, p: ParsedSig): Partial<Signature> {
   const updates: Partial<Signature> = {};
   if (p.sigType !== 'unknown') updates.sigType = p.sigType;
+  if (p.sigType === 'wormhole' && match.sigType !== 'wormhole' && !match.massStatus && !match.timeStatus) {
+    Object.assign(updates, PASTED_WH_STATE);
+  }
   if (p.name) updates.name = p.name;
   // Fill a blank only — never overwrite a destination someone scouted.
   if (p.whLeadsTo && !match.whLeadsTo) updates.whLeadsTo = p.whLeadsTo;
