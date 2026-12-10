@@ -15,22 +15,68 @@
   pointer-events: none;
 }
 
-/* A layer of snow along the top of some systems (isSnowy). ::after, as the
-   heat glow has ::before. A soft drift, scalloped where it hangs over the
-   edge. */
-:root[data-season='christmas'] .system-node--snowy::after {
-  content: '';
+/* A layer of snow along the top of some systems (isSnowy), each its own shape
+   (snowShape, as --snow-* on the element): its thickness, two lumps on top,
+   scallops where it hangs over the edge, and on some, snow running down one
+   side or both. Hidden out of season. */
+.system-node__snow { display: none; }
+
+:root[data-season='christmas'] .system-node__snow {
+  --snow-hi: #fbfdff;
+  --snow-lo: #e3ebf4;
+  display: block;
   position: absolute;
-  left: -3px;
-  right: -3px;
-  top: -6px;
-  height: 13px;
   z-index: 1;
   pointer-events: none;
+  left: -3px;
+  right: -3px;
+  top: calc(2px - var(--snow-depth));
+  height: calc(var(--snow-depth) + 6px);
   border-radius: 10px 10px 3px 3px;
   background:
-    linear-gradient(#fbfdff, #e3ebf4) top / 100% 7px no-repeat,
-    radial-gradient(circle at 50% 0, #e3ebf4 4.5px, transparent 5px) 0 7px / 16px 6px repeat-x,
-    radial-gradient(circle at 50% 0, #e8eff7 3px, transparent 3.5px) 9px 7px / 23px 4px repeat-x;
+    linear-gradient(var(--snow-hi), var(--snow-lo)) top / 100% var(--snow-depth) no-repeat,
+    radial-gradient(circle at 50% 0, var(--snow-lo) 4.5px, transparent 5px)
+      var(--snow-scallop) var(--snow-depth) / 16px 6px repeat-x,
+    radial-gradient(circle at 50% 0, var(--snow-lo) 3px, transparent 3.5px)
+      calc(var(--snow-scallop) + 9px) var(--snow-depth) / 23px 4px repeat-x;
   filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
+
+  /* The two lumps on top. */
+  & > i {
+    position: absolute;
+    background: var(--snow-hi);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  & > i:nth-child(1) {
+    left: calc(var(--snow-l1) - var(--snow-l1r) * 2);
+    top: calc(var(--snow-l1r) * -0.45);
+    width: calc(var(--snow-l1r) * 4);
+    height: calc(var(--snow-l1r) * 1.3);
+  }
+  & > i:nth-child(2) {
+    left: calc(var(--snow-l2) - var(--snow-l2r) * 2);
+    top: calc(var(--snow-l2r) * -0.4);
+    width: calc(var(--snow-l2r) * 4.4);
+    height: calc(var(--snow-l2r) * 1.2);
+  }
+
+  /* Down the sides: over the node's edge, narrowing as it runs down. */
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--snow-depth) - 4px);
+    width: 6px;
+    background: linear-gradient(var(--snow-lo), var(--snow-hi) 80%);
+  }
+  &::before {
+    left: 0;
+    height: var(--snow-left);
+    border-radius: 2px 0 6px 3px / 2px 0 14px 6px;
+  }
+  &::after {
+    right: 0;
+    height: var(--snow-right);
+    border-radius: 0 2px 3px 6px / 0 2px 6px 14px;
+  }
 }

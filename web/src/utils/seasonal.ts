@@ -28,15 +28,47 @@ export const FESTIVE_SEEDS: ThemeSeeds = {
   primary: '#3f7a5a', highlight: '#e0505a', bg: '#090d0b', accent: '#e8c060',
 };
 
-/** Whether a system wears a layer of snow: about one in three, picked from
- *  its id so the same systems stay snowy. */
-export function isSnowy(id: string): boolean {
+/** A number from the system's id, so its snow is the same every time. */
+function hashId(id: string): number {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) {
     h ^= id.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return (h >>> 0) % 3 === 0;
+  return h >>> 0;
+}
+
+/** Whether a system wears a layer of snow: about one in three. */
+export function isSnowy(id: string): boolean {
+  return hashId(id) % 3 === 0;
+}
+
+/** The shape of a snowy system's cap, all in px: how thick it is, where the
+ *  two lumps on top sit (% across) and how big they are, where its scallops
+ *  start, and how far snow runs down each side (0: not at all). */
+export interface SnowShape { depth: number; lump1: number; lump1r: number; lump2: number; lump2r: number; scallop: number; left: number; right: number }
+
+export function snowShape(id: string): SnowShape {
+  // A small generator seeded from the id: each call is the next number.
+  let a = hashId(id) || 1;
+  const next = () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const between = (lo: number, hi: number) => Math.round(lo + next() * (hi - lo));
+  // Down the sides on about half of them: one side or both.
+  const sides = next();
+  const drip = () => between(14, 44);
+  return {
+    depth: between(5, 10),
+    lump1: between(8, 45), lump1r: between(4, 8),
+    lump2: between(55, 92), lump2r: between(3, 7),
+    scallop: between(0, 15),
+    left:  sides < 0.25 || sides > 0.75 ? drip() : 0,
+    right: sides >= 0.5 ? drip() : 0,
+  };
 }
 
 /** The season in force now: in season and switched on. Checked again every
