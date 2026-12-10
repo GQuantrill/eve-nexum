@@ -112,8 +112,8 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Military Outpost')).toBe(1);
   });
 
-  it('puts every digital chemical lab at level 4', () => {
-    expect(siteLevel('Digital Matrix', 'NS')).toBe(4);
+  it('puts every digital chemical lab at level 4, bar Digital Matrix at 3', () => {
+    expect(siteLevel('Digital Matrix', 'NS')).toBe(3);
     expect(siteLevel('Digital Tessellation')).toBe(4);
     expect(siteLevel('digital  plexus chemical lab')).toBe(4);
     expect(siteLevelLabel('Guristas Chemical Lab')).toBe('3');
@@ -148,6 +148,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
     expect(siteLevelLabel('Minecore Harvester Depot')).toBe('2');
     expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
+    expect(siteLevelLabel('Red Dragonfly Nebula')).toBe('4');
   });
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {
