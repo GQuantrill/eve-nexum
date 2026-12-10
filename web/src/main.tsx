@@ -18,6 +18,7 @@ import './styles/forms.css' // shared form controls
 import './styles/modals.css' // user stats modal
 import './styles/screens.css' // full-screen states + role badge
 import './styles/system-node.css' // map node card + label pills + tag badge
+import './styles/seasonal.css' // seasonal decorations (utils/seasonal.ts)
 import './styles/modal-family.css' // modal shell + modal-based dialogs (uses .field from forms.css)
 import './styles/cards.css' // draggable info cards + floating panel
 import './styles/panels.css' // side panel, mass tracker, chain-effect summary (uses .btn from buttons.css)

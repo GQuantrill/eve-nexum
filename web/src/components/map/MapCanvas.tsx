@@ -114,6 +114,8 @@ import { resolveIntelColor } from '../../utils/intelColors';
 import { resolveCollisions, PUSH_APART_KEY } from '../../utils/nodeCollisions';
 import { useLinkRouting } from '../../hooks/useLinkRouting';
 import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
+import { useSeason } from '../../utils/seasonal';
+import { Snowfall } from './Snowfall';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -244,6 +246,7 @@ export function MapCanvas() {
   const [snapGridStyle]      = useUserSetting<'lines' | 'dots'>('nexum.snapGridStyle', 'lines');
   // Routed links run beside systems, so their labels are lifted above them.
   const [routeLinksOn]       = useUserSetting<boolean>(ROUTE_LINKS_KEY, false);
+  const season = useSeason();
   const gridLines            = snapToGrid && snapGridStyle !== 'dots';
   const gridDots             = snapToGrid && !gridLines;
   // The pilot's background colour, grid colour and picture (utils/mapBackground.ts).
@@ -2222,6 +2225,8 @@ export function MapCanvas() {
         zoomOnPinch={!invertZoom}
         deleteKeyCode={null}
       >
+        {/* Snow behind the systems in the Christmas season (utils/seasonal.ts). */}
+        {season === 'christmas' && <Snowfall />}
         {showGrid && <Background
           variant={gridLines ? BackgroundVariant.Lines : BackgroundVariant.Dots}
           gap={snapToGrid ? 20 : 24}

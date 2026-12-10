@@ -6,6 +6,8 @@
 // picking one sets data-theme="custom" and puts its seeds on <html> inline,
 // and themes.css derives everything else exactly as for a preset.
 
+import { currentSeason, FESTIVE_SEEDS } from './seasonal';
+
 export const THEME_KEY = 'nexum.theme';
 export const THEME_DEFAULT = 'nexum';
 export const CUSTOM_THEMES_KEY = 'nexum.customThemes';
@@ -79,6 +81,7 @@ const SEED_VARS: Record<keyof ThemeSeeds, string> = {
 export function applySeeds(seeds: ThemeSeeds | null, presetId = THEME_DEFAULT): void {
   const root = document.documentElement;
   for (const k of SEED_KEYS) root.style.removeProperty(SEED_VARS[k]);
+  delete root.dataset.festive;
   if (seeds) {
     root.dataset.theme = 'custom';
     for (const k of SEED_KEYS) root.style.setProperty(SEED_VARS[k], seeds[k]);
@@ -112,7 +115,14 @@ export function applyIntensity(v: unknown): void {
 export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: unknown = THEME_INTENSITY_DEFAULT): void {
   const r = resolveTheme(v, customs);
   applyIntensity(intensity);
-  if (r.kind === 'custom') applySeeds(r.theme.seeds);
+  // In season, for a pilot with the seasonal theme on (utils/seasonal.ts),
+  // the colours are festive, whatever theme they have chosen.
+  if (currentSeason() === 'christmas') {
+    applySeeds(FESTIVE_SEEDS);
+    // Festive green toolbars, sidebars, menus and systems (seasonal.css).
+    document.documentElement.dataset.festive = '';
+  }
+  else if (r.kind === 'custom') applySeeds(r.theme.seeds);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }

@@ -1,4 +1,5 @@
 import type { Side } from './edgeUtils';
+import { SnowCap } from './SnowCap';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, useConnection } from '@xyflow/react';
@@ -366,6 +367,8 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
       }}
     >
       {showHome && <span className="system-node__home-shape" aria-hidden><span /></span>}
+      {/* Seasonal snow (utils/seasonal.ts); only shown in season (seasonal.css). */}
+      <SnowCap id={sys.id} />
       {/* Label pills, anchored just above the node's top-left (absolutely
           positioned so they sit outside the node body). Predefined coloured
           pills first, then custom text / icon pills. */}
