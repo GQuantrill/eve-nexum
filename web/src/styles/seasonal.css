@@ -4,6 +4,21 @@
    come through themes.ts, these are the decorations.
    ============================================================ */
 
+/* Festive colours (the default theme in season; themes.ts sets data-festive):
+   toolbars, sidebars and menus a clear pine green, panels and hovers a step
+   lighter. The map itself (--surface-sunken) stays dark, for the snow. Loaded
+   after themes.css, so these win over the derived ones. */
+:root[data-festive] {
+  --surface-base:    #0f2418;
+  --surface-well:    #12301f;
+  --surface-panel:   #153524;
+  --surface-raised:  #1a3d2a;
+  --surface-hover:   #204832;
+  --surface-overlay: #1d432e;
+  --border:          #2b5a3f;
+  --border-strong:   #3a7352;
+}
+
 /* Snow falling behind the map: above React Flow's background (-1), below its
    pane and the systems (renderer, 4). */
 .map-snowfall {

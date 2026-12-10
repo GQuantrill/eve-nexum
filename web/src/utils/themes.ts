@@ -81,6 +81,7 @@ const SEED_VARS: Record<keyof ThemeSeeds, string> = {
 export function applySeeds(seeds: ThemeSeeds | null, presetId = THEME_DEFAULT): void {
   const root = document.documentElement;
   for (const k of SEED_KEYS) root.style.removeProperty(SEED_VARS[k]);
+  delete root.dataset.festive;
   if (seeds) {
     root.dataset.theme = 'custom';
     for (const k of SEED_KEYS) root.style.setProperty(SEED_VARS[k], seeds[k]);
@@ -117,7 +118,11 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
   if (r.kind === 'custom') applySeeds(r.theme.seeds);
   // In season (utils/seasonal.ts), the default colours turn festive; a theme
   // the pilot chose stays as it is.
-  else if (r.id === THEME_DEFAULT && currentSeason() === 'christmas') applySeeds(FESTIVE_SEEDS);
+  else if (r.id === THEME_DEFAULT && currentSeason() === 'christmas') {
+    applySeeds(FESTIVE_SEEDS);
+    // Festive green toolbars, sidebars and menus (seasonal.css).
+    document.documentElement.dataset.festive = '';
+  }
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }
