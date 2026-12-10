@@ -35,13 +35,13 @@
   pointer-events: none;
 }
 
-/* A layer of snow along the top of some systems (isSnowy), each its own shape
-   (snowShape, as --snow-* on the element): its thickness, two lumps on top,
+/* A layer of snow along the top of some systems and homepage cards (SnowCap:
+   isSnowy), each its own shape (snowShape, as --snow-* on the element): its thickness, two lumps on top,
    scallops where it hangs over the edge, and on some, snow running down one
    side or both. Hidden out of season. */
-.system-node__snow { display: none; }
+.snow-cap { display: none; }
 
-:root[data-season='christmas'] .system-node__snow {
+:root[data-season='christmas'] .snow-cap {
   --snow-hi: #fbfdff;
   --snow-lo: #e3ebf4;
   display: block;
@@ -100,3 +100,10 @@
     border-radius: 0 2px 3px 6px / 0 2px 6px 14px;
   }
 }
+
+/* The homepage (LandingPage): snow over the whole window, under the page's
+   cards (content is z-index 1) and over the header's starfield. */
+.map-snowfall--page {
+  position: fixed;
+}
+.landing__feature { position: relative; }

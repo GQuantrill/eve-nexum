@@ -1,5 +1,5 @@
 import type { Side } from './edgeUtils';
-import { isSnowy, snowShape } from '../../utils/seasonal';
+import { SnowCap } from './SnowCap';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Handle, Position, useConnection } from '@xyflow/react';
@@ -338,18 +338,6 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
     return `system-handle${easyConnect ? ' system-handle--ghost' : ''}${locked ? ' system-handle--locked' : ''}${endLocked ? ' system-handle--end-locked' : ''}`;
   };
 
-  // A snowy system's cap, its shape picked from the id.
-  const snow = useMemo(() => {
-    if (!isSnowy(sys.id)) return null;
-    const c = snowShape(sys.id);
-    return {
-      '--snow-depth': `${c.depth}px`, '--snow-scallop': `${c.scallop}px`,
-      '--snow-l1': `${c.lump1}%`, '--snow-l1r': `${c.lump1r}px`,
-      '--snow-l2': `${c.lump2}%`, '--snow-l2r': `${c.lump2r}px`,
-      '--snow-left': `${c.left}px`, '--snow-right': `${c.right}px`,
-    } as React.CSSProperties;
-  }, [sys.id]);
-
   return (
     <div
       ref={nodeRef}
@@ -380,7 +368,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
     >
       {showHome && <span className="system-node__home-shape" aria-hidden><span /></span>}
       {/* Seasonal snow (utils/seasonal.ts); only shown in season (seasonal.css). */}
-      {snow && <span className="system-node__snow" aria-hidden style={snow}><i /><i /></span>}
+      <SnowCap id={sys.id} />
       {/* Label pills, anchored just above the node's top-left (absolutely
           positioned so they sit outside the node body). Predefined coloured
           pills first, then custom text / icon pills. */}

@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
-// Snow falling behind the map (utils/seasonal.ts). One canvas under the
-// systems and links, screen-fixed (it doesn't pan or zoom with the map), never
+// Snow falling behind the map, or over the homepage (`page`: fixed to the
+// window) (utils/seasonal.ts). One canvas under the systems and links (or the
+// page's cards), screen-fixed (it doesn't pan or zoom with the map), never
 // catching the pointer. Drawn only while the tab is visible, and not at all for
 // a pilot who asks for less motion.
 
@@ -25,7 +26,7 @@ function makeFlake(w: number, h: number, anywhere: boolean): Flake {
   };
 }
 
-export function Snowfall() {
+export function Snowfall({ page = false }: { page?: boolean }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -82,5 +83,5 @@ export function Snowfall() {
     };
   }, []);
 
-  return <canvas ref={ref} className="map-snowfall" aria-hidden="true" />;
+  return <canvas ref={ref} className={`map-snowfall${page ? ' map-snowfall--page' : ''}`} aria-hidden="true" />;
 }
