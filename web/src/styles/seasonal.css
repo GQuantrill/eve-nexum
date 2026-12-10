@@ -19,6 +19,11 @@
   --border-strong:   #3a7352;
 }
 
+/* The systems on the map: a little greener than the panels. */
+:root[data-festive] .system-node {
+  background: #1b4530;
+}
+
 /* Snow falling behind the map: above React Flow's background (-1), below its
    pane and the systems (renderer, 4). */
 .map-snowfall {

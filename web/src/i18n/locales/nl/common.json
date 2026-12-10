@@ -2060,7 +2060,7 @@
     "pushApart": "Systemen bij neerzetten uit elkaar duwen",
     "routeLinks": "Verbindingen om systemen heen leiden",
     "seasonal": "Seizoensthema",
-    "seasonalHint": "Tijdens de feestdagen: sneeuw op de kaart en feestelijke kleuren. De kleuren vervangen alleen het standaardthema; een thema dat je zelf koos blijft.",
+    "seasonalHint": "Tijdens de feestdagen: sneeuw op de kaart en feestelijke kleuren in plaats van je kleurthema. Staat eerst uit als je zelf een kleurthema hebt gekozen.",
     "confirmKeyDelete": "Verwijderen met Delete/Backspace bevestigen",
     "confirmations": "Bevestigingen",
     "confirmationsHelp": "Zet hier elke pop-up weer aan waarbij je \"Dit niet meer tonen\" hebt aangevinkt.",

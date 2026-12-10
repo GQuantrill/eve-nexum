@@ -2060,7 +2060,7 @@
     "pushApart": "放下时推开重叠星系",
     "routeLinks": "连线绕开星系",
     "seasonal": "节日主题",
-    "seasonalHint": "节日期间：地图上飘雪，并使用节日配色。配色只替换默认主题；你自己选择的主题保持不变。",
+    "seasonalHint": "节日期间：地图上飘雪，并用节日配色替换你的配色主题。如果你自己选择了配色主题，此项默认关闭。",
     "confirmKeyDelete": "按 Delete/Backspace 删除前确认",
     "confirmations": "确认提示",
     "confirmationsHelp": "在此重新开启你勾选过“不再显示”的弹窗。",

@@ -2060,7 +2060,7 @@
     "pushApart": "Push systems apart on drop",
     "routeLinks": "Route links around systems",
     "seasonal": "Seasonal theme",
-    "seasonalHint": "Over the holidays: snow on the map and festive colours. The colours only replace the default theme; a theme you picked stays.",
+    "seasonalHint": "Over the holidays: snow on the map and festive colours, in place of your colour theme. Starts off if you picked your own colour theme.",
     "confirmKeyDelete": "Confirm Delete/Backspace deletes",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Turn back on any popup you ticked \"Don't show this again\" on.",

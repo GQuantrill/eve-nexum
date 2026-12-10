@@ -2060,7 +2060,7 @@
     "pushApart": "Écarter les systèmes au dépôt",
     "routeLinks": "Faire contourner les systèmes aux liens",
     "seasonal": "Thème saisonnier",
-    "seasonalHint": "Pendant les fêtes : de la neige sur la carte et des couleurs festives. Les couleurs ne remplacent que le thème par défaut ; un thème que vous avez choisi reste.",
+    "seasonalHint": "Pendant les fêtes : de la neige sur la carte et des couleurs festives à la place de votre thème de couleurs. Désactivé au départ si vous avez choisi votre propre thème.",
     "confirmKeyDelete": "Confirmer la suppression par Suppr/Retour arrière",
     "confirmations": "Confirmations",
     "confirmationsHelp": "Réactivez ici toute fenêtre pour laquelle vous avez coché « Ne plus afficher ».",

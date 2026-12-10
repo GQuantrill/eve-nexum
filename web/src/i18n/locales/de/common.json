@@ -2060,7 +2060,7 @@
     "pushApart": "Systeme beim Ablegen auseinanderschieben",
     "routeLinks": "Verbindungen um Systeme herumführen",
     "seasonal": "Saisonales Design",
-    "seasonalHint": "Über die Feiertage: Schnee auf der Karte und festliche Farben. Die Farben ersetzen nur das Standarddesign; ein selbst gewähltes Design bleibt.",
+    "seasonalHint": "Über die Feiertage: Schnee auf der Karte und festliche Farben anstelle deines Farbdesigns. Ist zunächst aus, wenn du ein eigenes Farbdesign gewählt hast.",
     "confirmKeyDelete": "Löschen per Entf/Rücktaste bestätigen",
     "confirmations": "Bestätigungen",
     "confirmationsHelp": "Schalte hier jedes Popup wieder ein, bei dem du \"Nicht erneut anzeigen\" angehakt hast.",

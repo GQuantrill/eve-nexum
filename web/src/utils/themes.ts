@@ -115,14 +115,14 @@ export function applyIntensity(v: unknown): void {
 export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: unknown = THEME_INTENSITY_DEFAULT): void {
   const r = resolveTheme(v, customs);
   applyIntensity(intensity);
-  if (r.kind === 'custom') applySeeds(r.theme.seeds);
-  // In season (utils/seasonal.ts), the default colours turn festive; a theme
-  // the pilot chose stays as it is.
-  else if (r.id === THEME_DEFAULT && currentSeason() === 'christmas') {
+  // In season, for a pilot with the seasonal theme on (utils/seasonal.ts),
+  // the colours are festive, whatever theme they have chosen.
+  if (currentSeason() === 'christmas') {
     applySeeds(FESTIVE_SEEDS);
-    // Festive green toolbars, sidebars and menus (seasonal.css).
+    // Festive green toolbars, sidebars, menus and systems (seasonal.css).
     document.documentElement.dataset.festive = '';
   }
+  else if (r.kind === 'custom') applySeeds(r.theme.seeds);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }

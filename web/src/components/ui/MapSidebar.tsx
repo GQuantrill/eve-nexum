@@ -53,7 +53,7 @@ import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from '../../utils/linkSigIds';
 import { PUSH_APART_KEY } from '../../utils/nodeCollisions';
 import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
-import { SEASONAL_KEY, seasonAt } from '../../utils/seasonal';
+import { SEASONAL_KEY, seasonAt, useSeasonalOn } from '../../utils/seasonal';
 import { RouteAvoidList } from './RouteAvoidList';
 import { CONFIRM_KEY_DELETE_KEY, CONFIRM_SIG_MISMATCH_KEY, SKIP_CONFIRM_KEY } from '../../utils/confirmPref';
 import {
@@ -96,6 +96,24 @@ function SettingToggle({
         className="map-sidebar__toggle-input"
         checked={enabled}
         onChange={(e) => setStored(invert ? !e.target.checked : e.target.checked)}
+      />
+    </label>
+  );
+}
+
+// The seasonal theme's switch. Not a SettingToggle: where it starts depends on
+// the pilot's colour theme (utils/seasonal.ts), so it follows that until set.
+function SeasonalToggle({ label }: { label: string }) {
+  const on = useSeasonalOn();
+  const [, setOn] = useUserSetting<boolean | null>(SEASONAL_KEY, null);
+  return (
+    <label className="map-sidebar__row map-sidebar__toggle-row">
+      <span className="map-sidebar__label">{label}</span>
+      <input
+        type="checkbox"
+        className="map-sidebar__toggle-input"
+        checked={on}
+        onChange={(e) => setOn(e.target.checked)}
       />
     </label>
   );
@@ -2370,7 +2388,7 @@ export function MapSidebar() {
                   <ThemePicker />
                   {/* Only in season (utils/seasonal.ts); on by default. */}
                   {seasonAt(new Date()) && (<>
-                    <SettingToggle settingKey={SEASONAL_KEY} label={t("mapSidebar.seasonal")} defaultOn={true} />
+                    <SeasonalToggle label={t("mapSidebar.seasonal")} />
                     <div className="map-sidebar__hint">{t("mapSidebar.seasonalHint")}</div>
                   </>)}
                   <div className="map-sidebar__row">

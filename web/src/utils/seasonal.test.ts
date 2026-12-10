@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { seasonAt, isSnowy, snowShape, FESTIVE_SEEDS } from './seasonal';
+import { seasonAt, isSnowy, snowShape, seasonalDefault, FESTIVE_SEEDS } from './seasonal';
 import { applyTheme } from './themes';
 
 describe('seasonAt', () => {
@@ -41,22 +41,36 @@ describe('snowShape', () => {
   });
 });
 
+describe('seasonalDefault', () => {
+  it('starts on for the default colours, off for a theme the pilot picked', () => {
+    expect(seasonalDefault(undefined)).toBe(true);
+    expect(seasonalDefault('nexum')).toBe(true);
+    expect(seasonalDefault('amarr')).toBe(false);
+    expect(seasonalDefault('custom:abc123')).toBe(false);
+  });
+});
+
 describe('festive colours', () => {
   const root = document.documentElement;
   afterEach(() => { delete root.dataset.season; applyTheme('nexum'); });
 
-  it('replace the default theme in season', () => {
+  it('in season, take the place of any theme, with green toolbars and menus', () => {
     root.dataset.season = 'christmas';
-    applyTheme('nexum');
-    expect(root.dataset.theme).toBe('custom');
-    expect(root.style.getPropertyValue('--th-highlight')).toBe(FESTIVE_SEEDS.highlight);
+    for (const theme of ['nexum', 'amarr']) {
+      applyTheme(theme);
+      expect(root.dataset.theme).toBe('custom');
+      expect(root.style.getPropertyValue('--th-highlight')).toBe(FESTIVE_SEEDS.highlight);
+      expect(root.dataset.festive).toBe('');
+    }
   });
 
-  it("leave a theme the pilot chose alone, and are gone out of season", () => {
+  it('are gone out of season (or with it off), the chosen theme back', () => {
     root.dataset.season = 'christmas';
     applyTheme('amarr');
-    expect(root.dataset.theme).toBe('amarr');
     delete root.dataset.season;
+    applyTheme('amarr');
+    expect(root.dataset.theme).toBe('amarr');
+    expect(root.dataset.festive).toBeUndefined();
     applyTheme('nexum');
     expect(root.dataset.theme).toBeUndefined();
   });
