@@ -1,0 +1,36 @@
+/* ============================================================
+   Seasonal themes (utils/seasonal.ts). <html data-season="christmas">
+   is set in season unless the pilot turns it off; the festive colours
+   come through themes.ts, these are the decorations.
+   ============================================================ */
+
+/* Snow falling behind the map: above React Flow's background (-1), below its
+   pane and the systems (renderer, 4). */
+.map-snowfall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* A layer of snow along the top of some systems (isSnowy). ::after, as the
+   heat glow has ::before. A soft drift, scalloped where it hangs over the
+   edge. */
+:root[data-season='christmas'] .system-node--snowy::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: -6px;
+  height: 13px;
+  z-index: 1;
+  pointer-events: none;
+  border-radius: 10px 10px 3px 3px;
+  background:
+    linear-gradient(#fbfdff, #e3ebf4) top / 100% 7px no-repeat,
+    radial-gradient(circle at 50% 0, #e3ebf4 4.5px, transparent 5px) 0 7px / 16px 6px repeat-x,
+    radial-gradient(circle at 50% 0, #e8eff7 3px, transparent 3.5px) 9px 7px / 23px 4px repeat-x;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.45));
+}

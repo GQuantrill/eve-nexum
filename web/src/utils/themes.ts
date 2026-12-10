@@ -6,6 +6,8 @@
 // picking one sets data-theme="custom" and puts its seeds on <html> inline,
 // and themes.css derives everything else exactly as for a preset.
 
+import { currentSeason, FESTIVE_SEEDS } from './seasonal';
+
 export const THEME_KEY = 'nexum.theme';
 export const THEME_DEFAULT = 'nexum';
 export const CUSTOM_THEMES_KEY = 'nexum.customThemes';
@@ -113,6 +115,9 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
   const r = resolveTheme(v, customs);
   applyIntensity(intensity);
   if (r.kind === 'custom') applySeeds(r.theme.seeds);
+  // In season (utils/seasonal.ts), the default colours turn festive; a theme
+  // the pilot chose stays as it is.
+  else if (r.id === THEME_DEFAULT && currentSeason() === 'christmas') applySeeds(FESTIVE_SEEDS);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }

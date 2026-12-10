@@ -2059,6 +2059,8 @@
     "linkSigIds": "IDs de assinatura nas ligações",
     "pushApart": "Afastar sistemas ao largar",
     "routeLinks": "Contornar sistemas com as ligações",
+    "seasonal": "Tema sazonal",
+    "seasonalHint": "Durante as festas: neve no mapa e cores festivas. As cores só substituem o tema padrão; um tema que você escolheu continua.",
     "confirmKeyDelete": "Confirmar exclusão com Delete/Backspace",
     "confirmations": "Confirmações",
     "confirmationsHelp": "Reative aqui qualquer aviso em que você marcou \"Não mostrar novamente\".",

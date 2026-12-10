@@ -53,6 +53,7 @@ import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { LINK_SIG_IDS_KEY, CONN_INFO_KEY, type ConnInfoMode } from '../../utils/linkSigIds';
 import { PUSH_APART_KEY } from '../../utils/nodeCollisions';
 import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
+import { SEASONAL_KEY, seasonAt } from '../../utils/seasonal';
 import { RouteAvoidList } from './RouteAvoidList';
 import { CONFIRM_KEY_DELETE_KEY, CONFIRM_SIG_MISMATCH_KEY, SKIP_CONFIRM_KEY } from '../../utils/confirmPref';
 import {
@@ -2367,6 +2368,11 @@ export function MapSidebar() {
                     {t("mapSidebar.densityHint")}
                   </div>
                   <ThemePicker />
+                  {/* Only in season (utils/seasonal.ts); on by default. */}
+                  {seasonAt(new Date()) && (<>
+                    <SettingToggle settingKey={SEASONAL_KEY} label={t("mapSidebar.seasonal")} defaultOn={true} />
+                    <div className="map-sidebar__hint">{t("mapSidebar.seasonalHint")}</div>
+                  </>)}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="color-vision">{t("mapSidebar.colorVision")}</label>
                     <Select id="color-vision" value={colorVision} onChange={(v) => setColorVision(v)} options={[

@@ -4,6 +4,7 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { AuthProvider } from './context/AuthProvider';
 import { useAuth, isAdminRole } from './context/AuthContext';
 import { seedUserSettings, readUserSetting, useUserSetting } from './hooks/useUserSetting';
+import { useSeason } from './utils/seasonal';
 import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes } from './utils/themes';
 import { applyMapMarkers, HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, applyHomeShape } from './utils/mapMarkers';
 import { MapCanvas } from './components/map/MapCanvas';
@@ -125,8 +126,14 @@ function MapApp() {
   const [theme] = useUserSetting<string>(THEME_KEY, THEME_DEFAULT);
   const [customThemes] = useUserSetting<unknown>(CUSTOM_THEMES_KEY, []);
   const [themeIntensity] = useUserSetting<number>(THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT);
-  useEffect(() => { applyTheme(theme, parseCustomThemes(customThemes), themeIntensity); },
-    [theme, customThemes, themeIntensity]);
+  // The season (utils/seasonal.ts) → data-season on <html>, set first: the
+  // theme reads it (the default colours turn festive in season).
+  const season = useSeason();
+  useEffect(() => {
+    if (season) document.documentElement.dataset.season = season;
+    else delete document.documentElement.dataset.season;
+    applyTheme(theme, parseCustomThemes(customThemes), themeIntensity);
+  }, [season, theme, customThemes, themeIntensity]);
 
   // The home system's outline shape → data-home-shape on <html>.
   const [homeShape] = useUserSetting<string>(HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT);
