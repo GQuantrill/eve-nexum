@@ -2389,7 +2389,7 @@ export function MapSidebar() {
                   {/* Only in season (utils/seasonal.ts); on by default. */}
                   {seasonAt(new Date()) && (<>
                     <SeasonalToggle label={t("mapSidebar.seasonal")} />
-                    <div className="map-sidebar__hint">{t("mapSidebar.seasonalHint")}</div>
+                    <div className="map-sidebar__hint">{t(seasonAt(new Date()) === "halloween" ? "mapSidebar.seasonalHintHalloween" : "mapSidebar.seasonalHint")}</div>
                   </>)}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="color-vision">{t("mapSidebar.colorVision")}</label>
