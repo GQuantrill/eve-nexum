@@ -10,6 +10,7 @@ vi.mock('../config.js', async (importActual) => {
 
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { adminRouter } from './admin.js';
+import { authRouter } from './auth.js';
 import { readOrgTheme, parseOrgTheme } from '../services/orgTheme.js';
 
 const dbReady = await ensureIntegrationDb();
@@ -84,5 +85,19 @@ describe.skipIf(!dbReady)('org colour theme (integration)', () => {
     expect((await request(appFor(otherAdmin, OTHER_CORP)).get('/api/admin/org-theme').expect(200)).body.theme).toBeNull();
     await request(appFor(otherAdmin, OTHER_CORP)).delete('/api/admin/org-theme').expect(200);
     expect(await readOrgTheme({ kind: 'corp', id: CORP })).not.toBeNull();
+  });
+
+  it('gives the landing page the install theme, and nothing on an open install', async () => {
+    const pub = express().use('/auth', authRouter);
+    state.over = { corpMode: true, allianceMode: false, corpIds: [CORP], allianceIds: [] };
+    expect((await request(pub).get('/auth/org').expect(200)).body.theme).toBeNull();
+
+    await request(appFor(admin, CORP)).put('/api/admin/org-theme').send({ name: 'Red', seeds: SEEDS }).expect(200);
+    const { body } = await request(pub).get('/auth/org').expect(200);
+    expect(body.corpIds).toEqual([CORP]);
+    expect(body.theme).toEqual({ scope: 'corp', name: 'Red', seeds: { ...SEEDS, highlight: '#f0c040' } });
+
+    state.over = { corpMode: false, allianceMode: false, corpIds: [], allianceIds: [] };
+    expect((await request(pub).get('/auth/org').expect(200)).body.theme).toBeNull();
   });
 });

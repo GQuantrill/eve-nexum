@@ -18,6 +18,7 @@ import { settingsSiblings, shareableEntries, setShareSettings } from '../service
 import { publishToUsers } from '../services/userEvents.js';
 import { applyPrefsToNewUser, orgScopeFor, readDefaults, resolveReadScope } from '../services/uiDefaults.js';
 import { readOrgTheme, type OrgThemeSeeds } from '../services/orgTheme.js';
+import type { OrgScope } from '../services/flagPresets.js';
 
 const log = createLogger('auth');
 
@@ -611,9 +612,32 @@ authRouter.post('/remove-character', async (req, res) => {
 // they're public in EVE, and returning them grants nothing (login is still
 // checked against the character's live affiliation). Empty on an open
 // deployment, which shows no logos.
-authRouter.get('/org', (_req, res) => {
-  res.json({ corpIds: config.corpIds, allianceIds: config.allianceIds });
+//
+// Also the org's colour theme (services/orgTheme.ts) for the landing page to
+// wear: the first alliance's that has one on an alliance install, else the
+// first corp's. Four colours and a name, nothing private.
+authRouter.get('/org', async (_req, res) => {
+  let theme: { scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null = null;
+  try {
+    theme = await installTheme();
+  } catch (err) {
+    // The logos matter more than the colours: answer without a theme.
+    log.error('org theme read failed:', err);
+  }
+  res.json({ corpIds: config.corpIds, allianceIds: config.allianceIds, theme });
 });
+
+async function installTheme(): Promise<{ scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null> {
+  const scopes: OrgScope[] = [
+    ...(config.allianceMode ? config.allianceIds.map((id): OrgScope => ({ kind: 'alliance', id })) : []),
+    ...(config.corpMode ? config.corpIds.map((id): OrgScope => ({ kind: 'corp', id })) : []),
+  ];
+  for (const scope of scopes) {
+    const t = await readOrgTheme(scope);
+    if (t) return { scope: scope.kind, name: t.name, seeds: t.seeds };
+  }
+  return null;
+}
 
 // GET /auth/me
 /** The languages the app ships (web/src/i18n). */

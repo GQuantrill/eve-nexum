@@ -47,15 +47,20 @@ export interface OrgTheme { scope: 'corp' | 'alliance'; name: string; seeds: The
 let orgTheme: OrgTheme | null = null;
 const orgListeners = new Set<() => void>();
 
+/** An org theme from the server, or null when it isn't one. */
+export function parseOrgTheme(v: unknown): OrgTheme | null {
+  if (!v || typeof v !== 'object') return null;
+  const { scope, name, seeds } = v as Partial<OrgTheme>;
+  if ((scope !== 'corp' && scope !== 'alliance') || !seeds
+    || !SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k]))) return null;
+  return {
+    scope, name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '',
+    seeds: Object.fromEntries(SEED_KEYS.map((k) => [k, seeds[k]])) as unknown as ThemeSeeds,
+  };
+}
+
 export function setOrgTheme(v: unknown): void {
-  let next: OrgTheme | null = null;
-  if (v && typeof v === 'object') {
-    const { scope, name, seeds } = v as Partial<OrgTheme>;
-    if ((scope === 'corp' || scope === 'alliance') && seeds
-      && SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k]))) {
-      next = { scope, name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '', seeds: { ...seeds } };
-    }
-  }
+  const next = parseOrgTheme(v);
   if (JSON.stringify(next) === JSON.stringify(orgTheme)) return;
   orgTheme = next;
   orgListeners.forEach((fn) => fn());

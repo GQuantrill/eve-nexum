@@ -30,6 +30,8 @@ import { OrgLogos } from './OrgLogos';
 import { Snowfall } from '../map/Snowfall';
 import { SnowCap } from '../map/SnowCap';
 import { useSeason } from '../../utils/seasonal';
+import { applySeeds, parseOrgTheme } from '../../utils/themes';
+import { useOrgIds } from '../../hooks/useOrgLogos';
 import portraitImg from '../../assets/portrait.jpeg';
 interface LastCharacter { characterId: number; characterName: string; scopeGroups?: string[] }
 
@@ -337,6 +339,16 @@ export function LandingPage() {
     document.documentElement.dataset.season = season;
     return () => { delete document.documentElement.dataset.season; };
   }, [season]);
+  // An install run for a corp or alliance wears its colour theme here too
+  // (Admin > Org defaults), so the front page looks like theirs. Taken off
+  // again on the way into the app, which applies the pilot's own.
+  const orgSeeds = parseOrgTheme(useOrgIds().theme)?.seeds;
+  const orgSeedsKey = orgSeeds ? JSON.stringify(orgSeeds) : '';
+  useEffect(() => {
+    if (!orgSeedsKey) return;
+    applySeeds(JSON.parse(orgSeedsKey));
+    return () => applySeeds(null);
+  }, [orgSeedsKey]);
   // Read the stored last-login chip eagerly so it paints on first render (no
   // null -> value flash). Also reads the older colon-separated key so returning
   // users don't lose their chip; that legacy key is cleaned up in the effect below.
