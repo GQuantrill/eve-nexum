@@ -6,6 +6,7 @@
 // picking one sets data-theme="custom" and puts its seeds on <html> inline,
 // and themes.css derives everything else exactly as for a preset.
 
+import { useSyncExternalStore } from 'react';
 import { currentSeason, FESTIVE_SEEDS } from './seasonal';
 
 export const THEME_KEY = 'nexum.theme';
@@ -35,6 +36,40 @@ const CUSTOM_ID = /^[a-z0-9]{1,16}$/;
 /** The theme setting's value for a custom theme. */
 export const customThemeValue = (id: string): string => `custom:${id}`;
 
+/** The org's colour theme: set by a corp or alliance admin (Admin > Org
+ *  defaults), it comes with the signed-in user (/auth/me) and is the theme
+ *  for anyone who hasn't picked one: the server makes 'org' the theme
+ *  setting's org default. A member who picks another can come back to it in
+ *  the picker. */
+export const ORG_THEME_VALUE = 'org';
+export interface OrgTheme { scope: 'corp' | 'alliance'; name: string; seeds: ThemeSeeds }
+
+let orgTheme: OrgTheme | null = null;
+const orgListeners = new Set<() => void>();
+
+export function setOrgTheme(v: unknown): void {
+  let next: OrgTheme | null = null;
+  if (v && typeof v === 'object') {
+    const { scope, name, seeds } = v as Partial<OrgTheme>;
+    if ((scope === 'corp' || scope === 'alliance') && seeds
+      && SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k]))) {
+      next = { scope, name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '', seeds: { ...seeds } };
+    }
+  }
+  if (JSON.stringify(next) === JSON.stringify(orgTheme)) return;
+  orgTheme = next;
+  orgListeners.forEach((fn) => fn());
+}
+
+export const getOrgTheme = (): OrgTheme | null => orgTheme;
+
+export function useOrgTheme(): OrgTheme | null {
+  return useSyncExternalStore(
+    (fn) => { orgListeners.add(fn); return () => { orgListeners.delete(fn); }; },
+    getOrgTheme,
+  );
+}
+
 /** The stored list, keeping only well-formed entries (it is synced, so it may
  *  have been written by an older or newer client). */
 export function parseCustomThemes(v: unknown): CustomTheme[] {
@@ -55,10 +90,14 @@ export function newCustomThemeId(): string {
   return Math.random().toString(36).slice(2, 10) || 'theme';
 }
 
-/** What the theme setting points at: a preset id, a custom theme, or the
- *  default when it points at nothing (a deleted custom theme, say). */
+/** What the theme setting points at: a preset id, a custom theme, the org's
+ *  theme, or the default when it points at nothing (a deleted custom theme,
+ *  or the org's once it is cleared). */
 export function resolveTheme(v: unknown, customs: CustomTheme[]):
-  { kind: 'preset'; id: string } | { kind: 'custom'; theme: CustomTheme } {
+  { kind: 'preset'; id: string } | { kind: 'custom' | 'org'; theme: CustomTheme } {
+  if (v === ORG_THEME_VALUE && orgTheme) {
+    return { kind: 'org', theme: { id: ORG_THEME_VALUE, name: orgTheme.name, seeds: orgTheme.seeds } };
+  }
   if (typeof v === 'string' && v.startsWith('custom:')) {
     const theme = customs.find((c) => customThemeValue(c.id) === v);
     if (theme) return { kind: 'custom', theme };
@@ -69,7 +108,8 @@ export function resolveTheme(v: unknown, customs: CustomTheme[]):
 /** The setting value the picker should show as chosen. */
 export function normaliseTheme(v: unknown, customs: CustomTheme[] = []): string {
   const r = resolveTheme(v, customs);
-  return r.kind === 'custom' ? customThemeValue(r.theme.id) : r.id;
+  if (r.kind === 'preset') return r.id;
+  return r.kind === 'org' ? ORG_THEME_VALUE : customThemeValue(r.theme.id);
 }
 
 const SEED_VARS: Record<keyof ThemeSeeds, string> = {
@@ -122,7 +162,7 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
     // Festive green toolbars, sidebars, menus and systems (seasonal.css).
     document.documentElement.dataset.festive = '';
   }
-  else if (r.kind === 'custom') applySeeds(r.theme.seeds);
+  else if (r.kind !== 'preset') applySeeds(r.theme.seeds);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }
@@ -130,7 +170,7 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
 /** Seeds to start a new theme from: the current one's. */
 export function seedsOf(v: unknown, customs: CustomTheme[]): ThemeSeeds {
   const r = resolveTheme(v, customs);
-  return { ...(r.kind === 'custom' ? r.theme.seeds : THEMES.find((t) => t.id === r.id)!.seeds) };
+  return { ...(r.kind !== 'preset' ? r.theme.seeds : THEMES.find((t) => t.id === r.id)!.seeds) };
 }
 
 /** Relative luminance (WCAG), 0 black to 1 white. */

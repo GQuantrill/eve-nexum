@@ -74,7 +74,7 @@ export function currentLook(): Look {
   const r = resolveTheme(readUserSetting<string>(THEME_KEY, THEME_DEFAULT), customs);
   const { fit, dim } = readBgFitDim();
   return {
-    theme: r.kind === 'custom' ? { name: r.theme.name, seeds: { ...r.theme.seeds } } : { preset: r.id },
+    theme: r.kind !== 'preset' ? { name: r.theme.name, seeds: { ...r.theme.seeds } } : { preset: r.id },
     intensity: normaliseIntensity(readUserSetting<number>(THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT)),
     fontSize: useMapStore.getState().uiZoom,
     density: oneOf(readUserSetting<string>('nexum.ui.density', 'comfortable'), DENSITIES) ?? 'comfortable',

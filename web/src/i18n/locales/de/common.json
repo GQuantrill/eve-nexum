@@ -525,6 +525,18 @@
       "add": "Bild hinzufügen…",
       "working": "Wird bearbeitet…",
       "count": "{{n}} von {{max}}"
+    },
+    "orgTheme": {
+      "title": "Farbschema",
+      "hintCorp": "Das Farbschema, mit dem jedes Mitglied deiner Corporation startet. Sie können unter Einstellungen > Darstellung trotzdem ein anderes wählen und dort zu diesem zurückkehren. Über die Feiertage startet das saisonale Theme für sie ausgeschaltet, damit eure Farben bleiben.",
+      "hintAlliance": "Das Farbschema, mit dem jedes Mitglied deiner Allianz startet. Sie können unter Einstellungen > Darstellung trotzdem ein anderes wählen und dort zu diesem zurückkehren. Über die Feiertage startet das saisonale Theme für sie ausgeschaltet, damit eure Farben bleiben.",
+      "none": "Kein Org-Theme: Mitglieder starten mit den Standardfarben.",
+      "untitled": "Unbenanntes Theme",
+      "pickFirst": "Du nutzt die Standardfarben. Wähle zuerst unter Einstellungen > Darstellung ein Theme oder erstelle ein eigenes und übernimm es dann hier.",
+      "useMine": "Mein aktuelles Theme für alle verwenden",
+      "clear": "Theme entfernen",
+      "loadFailed": "Das Theme konnte nicht geladen werden.",
+      "saveFailed": "Das Theme konnte nicht gespeichert werden."
     }
   },
   "anomType": {
@@ -2438,7 +2450,13 @@
     "mapLayoutPilot": "Einstellung jedes Piloten",
     "mapLayoutHint": "Wie neue Systeme auf dieser Karte platziert werden, für alle darauf. Sonst gilt die Einstellung jedes Piloten.",
     "autoRedraw": "Nach jedem Sprung automatisch neu zeichnen",
-    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt."
+    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt.",
+    "orgTheme": {
+      "corp": "Corp-Theme",
+      "corpNamed": "Corp-Theme: {{name}}",
+      "alliance": "Allianz-Theme",
+      "allianceNamed": "Allianz-Theme: {{name}}"
+    }
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",

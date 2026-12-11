@@ -17,6 +17,7 @@ import { seedDemoMap } from '../services/demoMap.js';
 import { settingsSiblings, shareableEntries, setShareSettings } from '../services/sharedSettings.js';
 import { publishToUsers } from '../services/userEvents.js';
 import { applyPrefsToNewUser, orgScopeFor, readDefaults, resolveReadScope } from '../services/uiDefaults.js';
+import { readOrgTheme, type OrgThemeSeeds } from '../services/orgTheme.js';
 
 const log = createLogger('auth');
 
@@ -728,8 +729,18 @@ authRouter.get('/me', async (req, res) => {
   // cache has no invalidation, so a changed default would never reach anyone
   // already logged in.
   let orgDefaultSettings: Record<string, unknown> = {};
+  let orgTheme: { scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null = null;
   try {
-    orgDefaultSettings = (await readDefaults(resolveReadScope(req))).settings;
+    const scope = resolveReadScope(req);
+    const [defaults, theme] = await Promise.all([readDefaults(scope), readOrgTheme(scope)]);
+    orgDefaultSettings = defaults.settings;
+    // The org's colour theme is the starting theme for anyone who hasn't
+    // picked one, ahead of any theme in the captured layout: 'org' is the
+    // theme setting's value for it (web utils/themes.ts).
+    if (scope && theme) {
+      orgTheme = { scope: scope.kind, name: theme.name, seeds: theme.seeds };
+      orgDefaultSettings = { ...orgDefaultSettings, 'nexum.theme': 'org' };
+    }
   } catch (err) {
     // Never block sign-in on this: no defaults just means everyone starts from
     // the shipped ones.
@@ -779,6 +790,8 @@ authRouter.get('/me', async (req, res) => {
       // because an untouched NOT NULL column is indistinguishable from a chosen
       // one.
       orgDefaults: orgDefaultSettings,
+      // The org's colour theme, or null (services/orgTheme.ts).
+      orgTheme,
     },
   });
 });
@@ -992,6 +1005,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.theme',
   'nexum.customThemes',
   'nexum.themeIntensity',
+  'nexum.seasonal',
   'nexum.map.bgColor',
   'nexum.map.gridColor',
   'nexum.map.showGrid',

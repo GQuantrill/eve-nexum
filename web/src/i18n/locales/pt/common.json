@@ -525,6 +525,18 @@
       "add": "Adicionar imagem…",
       "working": "Processando…",
       "count": "{{n}} de {{max}}"
+    },
+    "orgTheme": {
+      "title": "Tema de cores",
+      "hintCorp": "O tema de cores com que cada membro da sua corporação começa. Eles ainda podem escolher outro em Configurações > Aparência e voltar a este por lá. Durante as festas, o tema sazonal começa desligado para eles, para manter as suas cores.",
+      "hintAlliance": "O tema de cores com que cada membro da sua aliança começa. Eles ainda podem escolher outro em Configurações > Aparência e voltar a este por lá. Durante as festas, o tema sazonal começa desligado para eles, para manter as suas cores.",
+      "none": "Sem tema da organização: os membros começam com as cores padrão.",
+      "untitled": "Tema sem nome",
+      "pickFirst": "Você está nas cores padrão. Escolha primeiro um tema, ou crie o seu, em Configurações > Aparência, e depois use-o aqui.",
+      "useMine": "Usar o meu tema atual para todos",
+      "clear": "Remover o tema",
+      "loadFailed": "Não foi possível carregar o tema.",
+      "saveFailed": "Não foi possível salvar o tema."
     }
   },
   "anomType": {
@@ -2438,7 +2450,13 @@
     "mapLayoutPilot": "Definição de cada piloto",
     "mapLayoutHint": "Como os novos sistemas são colocados neste mapa, para todos. Caso contrário, aplica-se a definição de cada piloto.",
     "autoRedraw": "Redesenhar após cada salto",
-    "placementOverridden": "Este mapa tem a sua própria disposição, que aí substitui a tua."
+    "placementOverridden": "Este mapa tem a sua própria disposição, que aí substitui a tua.",
+    "orgTheme": {
+      "corp": "Tema da corporação",
+      "corpNamed": "Tema da corporação: {{name}}",
+      "alliance": "Tema da aliança",
+      "allianceNamed": "Tema da aliança: {{name}}"
+    }
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",

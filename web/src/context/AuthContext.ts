@@ -79,6 +79,8 @@ export interface AuthUser {
    *  the account when it is created, because an untouched NOT NULL column can't
    *  be told from a chosen one. */
   orgDefaults?: Record<string, unknown>;
+  /** The org's colour theme, or null (utils/themes.ts setOrgTheme). */
+  orgTheme?: unknown;
   panelOrder: string[];
   canViewReports: boolean;
   /** External read API (/api/v1) is switched off — the UI disables API-key creation. */

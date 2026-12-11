@@ -4,7 +4,7 @@ import { useUserSetting, readUserSetting } from '../../hooks/useUserSetting';
 import {
   THEMES, THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT,
   THEME_INTENSITY_MIN, THEME_INTENSITY_MAX, normaliseIntensity, MAX_CUSTOM_THEMES, MAX_THEME_NAME, MAX_BG_LUMINANCE,
-  SEED_KEYS, type ThemeSeeds, type CustomTheme,
+  SEED_KEYS, ORG_THEME_VALUE, useOrgTheme, type ThemeSeeds, type CustomTheme,
   parseCustomThemes, normaliseTheme, customThemeValue, newCustomThemeId, seedsOf, applySeeds, applyTheme, luminance,
 } from '../../utils/themes';
 import { useSeason } from '../../utils/seasonal';
@@ -29,6 +29,8 @@ export function ThemePicker() {
   const [intensitySetting, setIntensity] = useUserSetting<number>(THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT);
   const intensity = normaliseIntensity(intensitySetting);
   const customs = parseCustomThemes(stored);
+  // Read so the picker follows a change to the org's theme.
+  const orgTheme = useOrgTheme();
   const chosen = normaliseTheme(theme, customs);
   const [draft, setDraft] = useState<Draft | null>(null);
   // Picked a theme while the seasonal theme is on: its festive colours sit on
@@ -81,6 +83,18 @@ export function ThemePicker() {
     <div className="map-sidebar__field">
       <span className="map-sidebar__label">{t('mapSidebar.theme')}</span>
       <div className="theme-picker" role="radiogroup" aria-label={t('mapSidebar.theme')}>
+        {/* The org's own theme, set by an admin: first, and where a member
+            who tried another comes back to. */}
+        {orgTheme && (
+          <button type="button" role="radio" aria-checked={chosen === ORG_THEME_VALUE}
+            className={`theme-picker__row${chosen === ORG_THEME_VALUE ? ' theme-picker__row--on' : ''}`}
+            onClick={() => pick(ORG_THEME_VALUE)}>
+            <Swatches seeds={orgTheme.seeds} />
+            {orgTheme.name
+              ? t(`mapSidebar.orgTheme.${orgTheme.scope}Named`, { name: orgTheme.name })
+              : t(`mapSidebar.orgTheme.${orgTheme.scope}`)}
+          </button>
+        )}
         {THEMES.map((th) => (
           <button key={th.id} type="button" role="radio" aria-checked={chosen === th.id}
             className={`theme-picker__row${chosen === th.id ? ' theme-picker__row--on' : ''}`}

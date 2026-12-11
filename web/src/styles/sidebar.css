@@ -2999,3 +2999,10 @@ select.sig-toolbar-btn option {
 .settings-transfer__confirm .map-sidebar__help { margin: 0; }
 .settings-transfer__actions { display: flex; justify-content: flex-end; gap: var(--sp-6); }
 
+
+/* The org's theme shown in Admin > Org defaults: a picker row, not a button. */
+.theme-picker__row--static {
+  display: inline-flex;
+  padding: 0;
+  cursor: default;
+}

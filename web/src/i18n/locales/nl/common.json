@@ -525,6 +525,18 @@
       "add": "Afbeelding toevoegen…",
       "working": "Bezig…",
       "count": "{{n}} van {{max}}"
+    },
+    "orgTheme": {
+      "title": "Kleurthema",
+      "hintCorp": "Het kleurthema waarmee elk lid van je corporation begint. Ze kunnen in Instellingen > Weergave nog steeds een ander kiezen, en daar naar dit thema terugkeren. Tijdens de feestdagen staat het seizoensthema voor hen eerst uit, zodat jullie kleuren blijven.",
+      "hintAlliance": "Het kleurthema waarmee elk lid van je alliantie begint. Ze kunnen in Instellingen > Weergave nog steeds een ander kiezen, en daar naar dit thema terugkeren. Tijdens de feestdagen staat het seizoensthema voor hen eerst uit, zodat jullie kleuren blijven.",
+      "none": "Geen org-thema: leden beginnen met de standaardkleuren.",
+      "untitled": "Naamloos thema",
+      "pickFirst": "Je gebruikt de standaardkleuren. Kies eerst een thema, of maak je eigen, in Instellingen > Weergave, en gebruik het dan hier.",
+      "useMine": "Mijn huidige thema voor iedereen gebruiken",
+      "clear": "Thema wissen",
+      "loadFailed": "Kon het thema niet laden.",
+      "saveFailed": "Kon het thema niet opslaan."
     }
   },
   "anomType": {
@@ -2438,7 +2450,13 @@
     "mapLayoutPilot": "Instelling van elke piloot",
     "mapLayoutHint": "Hoe nieuwe systemen op deze kaart worden geplaatst, voor iedereen erop. Anders geldt de instelling van elke piloot.",
     "autoRedraw": "Na elke sprong automatisch hertekenen",
-    "placementOverridden": "Deze kaart heeft een eigen indeling, die daar de jouwe vervangt."
+    "placementOverridden": "Deze kaart heeft een eigen indeling, die daar de jouwe vervangt.",
+    "orgTheme": {
+      "corp": "Corp-thema",
+      "corpNamed": "Corp-thema: {{name}}",
+      "alliance": "Alliantiethema",
+      "allianceNamed": "Alliantiethema: {{name}}"
+    }
   },
   "mass": {
     "billionKg": "{{value}} mld kg",

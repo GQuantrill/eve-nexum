@@ -525,6 +525,18 @@
       "add": "Ajouter une image…",
       "working": "En cours…",
       "count": "{{n}} sur {{max}}"
+    },
+    "orgTheme": {
+      "title": "Thème de couleurs",
+      "hintCorp": "Le thème de couleurs avec lequel chaque membre de votre corporation démarre. Ils peuvent toujours en choisir un autre dans Paramètres > Apparence, et y revenir à celui-ci. Pendant les fêtes, le thème saisonnier démarre désactivé pour eux, pour garder vos couleurs.",
+      "hintAlliance": "Le thème de couleurs avec lequel chaque membre de votre alliance démarre. Ils peuvent toujours en choisir un autre dans Paramètres > Apparence, et y revenir à celui-ci. Pendant les fêtes, le thème saisonnier démarre désactivé pour eux, pour garder vos couleurs.",
+      "none": "Aucun thème d'organisation : les membres démarrent avec les couleurs par défaut.",
+      "untitled": "Thème sans nom",
+      "pickFirst": "Vous utilisez les couleurs par défaut. Choisissez d'abord un thème, ou créez le vôtre, dans Paramètres > Apparence, puis utilisez-le ici.",
+      "useMine": "Utiliser mon thème actuel pour tout le monde",
+      "clear": "Retirer le thème",
+      "loadFailed": "Impossible de charger le thème.",
+      "saveFailed": "Impossible d'enregistrer le thème."
     }
   },
   "anomType": {
@@ -2438,7 +2450,13 @@
     "mapLayoutPilot": "Réglage de chaque pilote",
     "mapLayoutHint": "Comment les nouveaux systèmes sont placés sur cette carte, pour tous. Sinon, le réglage de chaque pilote s'applique.",
     "autoRedraw": "Redessiner après chaque saut",
-    "placementOverridden": "Cette carte a sa propre disposition, qui y remplace la vôtre."
+    "placementOverridden": "Cette carte a sa propre disposition, qui y remplace la vôtre.",
+    "orgTheme": {
+      "corp": "Thème de la corpo",
+      "corpNamed": "Thème de la corpo : {{name}}",
+      "alliance": "Thème de l'alliance",
+      "allianceNamed": "Thème de l'alliance : {{name}}"
+    }
   },
   "mass": {
     "billionKg": "{{value}} Md kg",

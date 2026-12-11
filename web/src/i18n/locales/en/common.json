@@ -525,6 +525,18 @@
       "add": "Add picture…",
       "working": "Working…",
       "count": "{{n}} of {{max}}"
+    },
+    "orgTheme": {
+      "title": "Colour theme",
+      "hintCorp": "The colour theme every member of your corporation starts on. They can still pick another in Settings > Appearance, and come back to this one there. Over the holidays the seasonal theme starts off for them, so your colours stay.",
+      "hintAlliance": "The colour theme every member of your alliance starts on. They can still pick another in Settings > Appearance, and come back to this one there. Over the holidays the seasonal theme starts off for them, so your colours stay.",
+      "none": "No org theme: members start on the default colours.",
+      "untitled": "Untitled theme",
+      "pickFirst": "You're on the default colours. Pick a theme, or make your own, in Settings > Appearance first, then use it here.",
+      "useMine": "Use my current theme for everyone",
+      "clear": "Clear the theme",
+      "loadFailed": "Couldn't load the theme.",
+      "saveFailed": "Couldn't save the theme."
     }
   },
   "anomType": {
@@ -2438,7 +2450,13 @@
     "mapLayoutPilot": "Each pilot's own setting",
     "mapLayoutHint": "How new systems are placed on this map, for everyone on it. Each pilot's own setting unless set here.",
     "autoRedraw": "Auto-redraw after each jump",
-    "placementOverridden": "This map sets its own layout, which overrides yours there."
+    "placementOverridden": "This map sets its own layout, which overrides yours there.",
+    "orgTheme": {
+      "corp": "Corp theme",
+      "corpNamed": "Corp theme: {{name}}",
+      "alliance": "Alliance theme",
+      "allianceNamed": "Alliance theme: {{name}}"
+    }
   },
   "mass": {
     "billionKg": "{{value}} B kg",
