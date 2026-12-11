@@ -33,7 +33,7 @@ import { LeadsToDropdown } from './LeadsToDropdown';
 import { loadStargateNeighbors, isKnownStargateAdjacent } from '../../utils/stargateAdjacency';
 import { toast } from '../../utils/toastStore';
 import { GHOST_TIERS, defaultGhostTier, ghostTier } from '../../utils/ghostSites';
-import { parseSigClipboard, pasteUpdatesFor, forScannedSystem, type ParsedSig } from '../../utils/sigPaste';
+import { parseSigClipboard, pasteUpdatesFor, forScannedSystem, PASTED_WH_STATE, type ParsedSig } from '../../utils/sigPaste';
 import { reevaluateConnectionsForSystem } from '../../utils/whAutoDetect';
 import {
   looksLikeOtherSystem, previousValues, pasteChanged, pushSigPasteUndo, undoStep, adoptRemovalSideEffects,
@@ -1356,7 +1356,10 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       toCreate.map((p) =>
         api<Signature>(
           `/api/maps/${activeMapId}/systems/${systemId}/signatures`,
-          { method: 'POST', body: JSON.stringify({ sigId: p.sigId, sigType: p.sigType, name: p.name, whLeadsTo: p.whLeadsTo }) },
+          { method: 'POST', body: JSON.stringify({
+            sigId: p.sigId, sigType: p.sigType, name: p.name, whLeadsTo: p.whLeadsTo,
+            ...(p.sigType === 'wormhole' ? PASTED_WH_STATE : {}),
+          }) },
         ).catch(() => null),
       ),
     );

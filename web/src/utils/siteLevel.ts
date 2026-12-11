@@ -97,8 +97,8 @@ const LEVELS: Record<string, Level> = {
   'snowy owl nebula': [3, 4], 'arctic fox nebula': [3, 4],
   'glistening nebula': [3, 4], 'murky nebula': [3, 4],
   'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
-  // Cardinal: level 4 in play.
-  'cardinal nebula': 4, 'red dragonfly nebula': [3, 4],
+  // Cardinal and Red Dragonfly: level 4 in play.
+  'cardinal nebula': 4, 'red dragonfly nebula': 4,
   'wispy nebula': [3, 4],
   // Barren, Token, Minor and Ordinary: level 1 in play.
   'barren perimeter reservoir': 1, 'token perimeter reservoir': 1,
@@ -122,8 +122,9 @@ const LEVELS: Record<string, Level> = {
   'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': 3,
   'provisional outpost': 2, 'outpost': 2,
   'minor annex': 2, 'annex': 2,
-  // Base (any faction): level 1 in play (listed at 3).
-  'base': 1, 'fortress': 3, 'military complex': 3,
+  // Base (any faction): level 1 in play (listed at 3). Military Complex (any
+  // faction): level 2 in play (listed at 3).
+  'base': 1, 'fortress': 3, 'military complex': 2,
   // Their rogue drone equivalents.
   'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
   'rogue trial yard': 2, 'dirty site': 2,
@@ -251,9 +252,11 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   const key = siteKey(name);
   // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
   if (key.endsWith('covert research facility')) return 3;
-  // Digital chemical labs (Digital Matrix, Network, Complex, Plexus,
-  // Convolution, Circuitry, Compound, Tessellation) are all level 4.
-  if (/^digital (?:matrix|network|complex|plexus|convolution|circuitry|compound|tessellation)\b/.test(key)) return 4;
+  // Digital chemical labs (Digital Network, Complex, Plexus, Convolution,
+  // Circuitry, Compound, Tessellation) are level 4; Digital Matrix is level 3
+  // in play.
+  if (/^digital matrix\b/.test(key)) return 3;
+  if (/^digital (?:network|complex|plexus|convolution|circuitry|compound|tessellation)\b/.test(key)) return 4;
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;

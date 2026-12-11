@@ -98,7 +98,8 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Base', 'NS')).toBe(1);
     expect(siteLevel("Blood Raider Base", 'NS')).toBe(1);
     expect(siteLevel("Sansha's Fortress", 'NS')).toBe(3);
-    expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(3);
+    expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(2);
+    expect(siteLevel('Angel Military Complex')).toBe(2);
     expect(siteLevel('Haunted Yard')).toBe(1);
     expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
@@ -111,8 +112,8 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Military Outpost')).toBe(1);
   });
 
-  it('puts every digital chemical lab at level 4', () => {
-    expect(siteLevel('Digital Matrix', 'NS')).toBe(4);
+  it('puts every digital chemical lab at level 4, bar Digital Matrix at 3', () => {
+    expect(siteLevel('Digital Matrix', 'NS')).toBe(3);
     expect(siteLevel('Digital Tessellation')).toBe(4);
     expect(siteLevel('digital  plexus chemical lab')).toBe(4);
     expect(siteLevelLabel('Guristas Chemical Lab')).toBe('3');
@@ -147,6 +148,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
     expect(siteLevelLabel('Minecore Harvester Depot')).toBe('2');
     expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
+    expect(siteLevelLabel('Red Dragonfly Nebula')).toBe('4');
   });
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {

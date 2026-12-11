@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSigClipboard, pasteUpdatesFor, forScannedSystem } from './sigPaste';
+import { parseSigClipboard, pasteUpdatesFor, forScannedSystem, PASTED_WH_STATE } from './sigPaste';
 import type { Signature } from '../types';
 
 // Asked by a pilot: they scanned 48 sigs, marked the holes as wormholes by hand,
@@ -137,5 +137,27 @@ describe('scans from other client languages (#816)', () => {
       row('AAA-005', '异常空间', '战斗地点', 'x', '100.0%', '3 AU'),
     ].join('\n'));
     expect(parsed.map((p) => p.sigId)).toEqual(['AAA-001']);
+  });
+});
+
+describe('a hole first pasted as a wormhole', () => {
+  const scanned = parseSigClipboard(row('ABC-123', 'Cosmic Signature', 'Wormhole', 'Unstable Wormhole', '100.0%', '4.2 AU'))[0];
+  const bare: Signature = { ...markedHole, sigType: 'unknown', whType: '', whLeadsTo: '', massStatus: '', timeStatus: '' };
+
+  it('starts at more than half its mass and less than a day', () => {
+    expect(PASTED_WH_STATE).toEqual({ massStatus: 'moreThan50', timeStatus: 'lessThan24h' });
+    expect(pasteUpdatesFor(bare, scanned)).toMatchObject(PASTED_WH_STATE);
+  });
+
+  it('keeps a mass or life someone noted before the scan named it', () => {
+    const noted: Signature = { ...bare, timeStatus: 'lessThan4h' };
+    const u = pasteUpdatesFor(noted, scanned);
+    expect(u.massStatus).toBeUndefined();
+    expect(u.timeStatus).toBeUndefined();
+  });
+
+  it('never resets a hole that was already a wormhole', () => {
+    const cleared: Signature = { ...markedHole, massStatus: '', timeStatus: '' };
+    expect(pasteUpdatesFor(cleared, scanned)).toEqual({ sigType: 'wormhole', name: 'Unstable Wormhole' });
   });
 });
