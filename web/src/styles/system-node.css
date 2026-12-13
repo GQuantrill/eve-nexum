@@ -45,6 +45,13 @@
   transition: opacity 0.15s ease, filter 0.15s ease;
 }
 
+/* The Linux desktop app (WebKitGTK) draws a filtered node at 100% and scales
+   that picture with the map's zoom, so a faded system turned to a pixelated
+   blur. There the fade is opacity alone. */
+:root[data-desktop-os='linux'] :is(.system-node--stale, .system-node--filtered-out, .system-node--dimmed) {
+  filter: none;
+}
+
 /* A system that IS on the hovered chain's route — lift it with a glow ring. */
 .system-node--route {
   box-shadow: 0 0 0 2px var(--cv-conn-highlight),
@@ -53,7 +60,7 @@
 }
 
 .system-node--content-match {
-  box-shadow: 0 0 0 2px var(--accent, #5b9bff), 0 0 12px 1px rgba(91,155,255,0.45);
+  box-shadow: 0 0 0 2px var(--accent, var(--accent)), 0 0 12px 1px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 /* Hostile / friendly sov halos. Box-shadow only — doesn't displace the
@@ -108,8 +115,37 @@
    watchlist, plus a glyph badge in the top-left corner. --watch-color is set
    inline by SystemNode from the marker definition. */
 .system-node--watched {
-  box-shadow: 0 0 0 2px var(--watch-color, #6ea0ff), 0 0 10px 1px var(--watch-color, #6ea0ff);
+  box-shadow: 0 0 0 2px var(--watch-color, var(--accent-bright)), 0 0 10px 1px var(--watch-color, var(--accent-bright));
 }
+
+/* Bottom-left: watched pilots (Intel panel) seen in this system. Dim when the
+   latest sighting is over a day old. */
+.system-node__pilot-corner {
+  position: absolute;
+  bottom: -9px;
+  left: -9px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  line-height: 1;
+  border-radius: 9px;
+  background: var(--surface-base);
+  color: var(--cv-stand-bad);
+  border: 1px solid var(--cv-stand-bad);
+  opacity: 0.55;
+  pointer-events: auto;
+  z-index: 3;
+}
+.system-node__pilot-corner[data-recent] {
+  opacity: 1;
+  box-shadow: 0 0 6px var(--cv-stand-bad);
+}
+.system-node__pilot-count { font-size: 9px; font-weight: 700; }
 
 .system-node__watch-corner {
   position: absolute;
@@ -123,9 +159,9 @@
   line-height: 1;
   border-radius: 50%;
   background: var(--surface-base);
-  color: var(--watch-color, #6ea0ff);
-  border: 1px solid var(--watch-color, #6ea0ff);
-  box-shadow: 0 0 6px var(--watch-color, #6ea0ff);
+  color: var(--watch-color, var(--accent-bright));
+  border: 1px solid var(--watch-color, var(--accent-bright));
+  box-shadow: 0 0 6px var(--watch-color, var(--accent-bright));
   pointer-events: auto;
   z-index: 3;
 }
@@ -1011,7 +1047,7 @@
 }
 
 .system-node__a0-icon {
-  color: #b8d4ff;
+  color: var(--accent-pale);
   font-size: calc(13px * var(--font-scale, 1));
   cursor: default;
   filter: drop-shadow(0 0 3px #b8d4ffaa);
@@ -1030,7 +1066,7 @@
   padding: 4px 10px;
   white-space: nowrap;
   font-size: calc(13px * var(--font-scale, 1));
-  color: #b8d4ff;
+  color: var(--accent-pale);
   font-weight: 600;
   pointer-events: none;
   z-index: 9999;
@@ -1148,6 +1184,7 @@
   border: 1px solid var(--border-strong);
   border-radius: 6px;
   padding: 4px 10px;
+  text-align: center;
   font-size: calc(13px * var(--font-scale, 1));
   color: #ff6060;
   font-weight: 600;
@@ -1156,7 +1193,9 @@
   text-align: center;
 }
 
+/* One line each: the 24h count, then (while there's fighting) this hour's. */
 .system-node__kill-tooltip-main {
+  display: block;
   white-space: nowrap;
 }
 
@@ -1167,6 +1206,8 @@
   display: block;
   margin-top: 2px;
   max-width: 210px;
+  margin-inline: auto;
+  text-align: center;
   white-space: normal;
   font-size: calc(11px * var(--font-scale, 1));
   font-weight: 500;
@@ -1340,7 +1381,7 @@ div.system-node__easy-handle {
   width: 8px !important;
   height: 8px !important;
   background: var(--border-strong) !important;
-  border-color: #4d6a9a !important;
+  border-color: var(--text-faintest) !important;
 
   &:hover { background: var(--accent-alt) !important; }
 
@@ -1348,7 +1389,32 @@ div.system-node__easy-handle {
     opacity: 0 !important;
     pointer-events: none !important;
   }
+
+  /* A locked side (red, ringed): its links stay on it. Shown even when Easy
+     Connect hides the plain dots. */
+  &.system-handle--locked {
+    opacity: 1 !important;
+    background: var(--danger) !important;
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 45%, transparent);
+  }
+
+  /* Some of this side's links are locked here, not the side itself
+     (orange): a selected link's end, or a link locked from its menu. */
+  &.system-handle--end-locked {
+    opacity: 1 !important;
+    background: var(--warning) !important;
+    border-color: var(--warning) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--warning) 40%, transparent);
+  }
 }
+
+/* Shift held: every side dot is live for moving and locking link ends. */
+.map-shift .system-handle.system-handle--ghost {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.map-shift .system-handle { cursor: grab; }
 
 
 /* ── System label pills (above the node) ─────────────────────────── */
@@ -1384,6 +1450,11 @@ div.system-node__easy-handle {
   background: var(--surface-raised);
   color: #fff;
   border: 1px solid var(--border-strong);
+}
+
+/* Chain number ("L+1"): monospaced digits so a column of them lines up. */
+.system-node__label--chain {
+  font-variant-numeric: tabular-nums;
 }
 
 
@@ -1460,6 +1531,100 @@ div.system-node__easy-handle {
   }
 }
 
+/* The pilot's choice of home outline (utils/mapMarkers.ts HOME_SHAPES), set as
+   data-home-shape on <html>; octagon is the default above. Shapes that need
+   more room than the node's box (the shield's point, the fortress's
+   battlements, the hexagon's sides) grow outward, so the content never sits
+   outside the fill. The inner polygon is the edge's fill, 2px in. */
+:root[data-home-shape='rounded'] .system-node__home-shape {
+  & > span        { clip-path: inset(0 round 9px); }
+  & > span::after { clip-path: inset(0 round 7px); }
+}
+
+:root[data-home-shape='shield'] .system-node__home-shape {
+  inset: -1.5px -1.5px -22px;
+  & > span {
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 24px),
+                       50% 100%, 0 calc(100% - 24px), 0 10px);
+  }
+  & > span::after {
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 23px),
+                       50% 100%, 0 calc(100% - 23px), 0 9px);
+  }
+}
+
+:root[data-home-shape='fortress'] .system-node__home-shape {
+  inset: -10px -1.5px -1.5px;
+  & > span::after { clip-path: polygon(0 0, calc(14.29% + -3.43px) 0, calc(14.29% + -3.43px) 8px, calc(28.57% + 1.14px) 8px, calc(28.57% + 1.14px) 0, calc(42.86% + -2.29px) 0, calc(42.86% + -2.29px) 8px, calc(57.14% + 2.29px) 8px, calc(57.14% + 2.29px) 0, calc(71.43% + -1.14px) 0, calc(71.43% + -1.14px) 8px, calc(85.71% + 3.43px) 8px, calc(85.71% + 3.43px) 0, 100% 0, 100% 100%, 0 100%); }
+  & > span {
+    clip-path: polygon(0 0, 14.28% 0, 14.28% 8px, 28.57% 8px, 28.57% 0, 42.86% 0, 42.86% 8px,
+                       57.14% 8px, 57.14% 0, 71.43% 0, 71.43% 8px, 85.71% 8px, 85.71% 0,
+                       100% 0, 100% 100%, 0 100%);
+  }
+}
+
+:root[data-home-shape='hexagon'] .system-node__home-shape {
+  inset: -1.5px -12px;
+  & > span {
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  }
+  & > span::after {
+    clip-path: polygon(13px 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 13px 100%, 0 50%);
+  }
+}
+
+/* Spiked: gold teeth all round a plain box, the box's edge 2px inside them. */
+:root[data-home-shape='spiked'] .system-node__home-shape {
+  inset: -9px;
+  & > span {
+    clip-path: polygon(0 0,
+                       calc(8px + 6.25% - 1.00px) 8px,
+                       calc(8px + 12.50% - 2.00px) 0,
+                       calc(8px + 18.75% - 3.00px) 8px,
+                       calc(8px + 25.00% - 4.00px) 0,
+                       calc(8px + 31.25% - 5.00px) 8px,
+                       calc(8px + 37.50% - 6.00px) 0,
+                       calc(8px + 43.75% - 7.00px) 8px,
+                       calc(8px + 50.00% - 8.00px) 0,
+                       calc(8px + 56.25% - 9.00px) 8px,
+                       calc(8px + 62.50% - 10.00px) 0,
+                       calc(8px + 68.75% - 11.00px) 8px,
+                       calc(8px + 75.00% - 12.00px) 0,
+                       calc(8px + 81.25% - 13.00px) 8px,
+                       calc(8px + 87.50% - 14.00px) 0,
+                       calc(8px + 93.75% - 15.00px) 8px,
+                       100% 0,
+                       calc(100% - 8px) calc(8px + 16.67% - 2.67px),
+                       100% calc(8px + 33.33% - 5.33px),
+                       calc(100% - 8px) calc(8px + 50.00% - 8.00px),
+                       100% calc(8px + 66.67% - 10.67px),
+                       calc(100% - 8px) calc(8px + 83.33% - 13.33px),
+                       100% 100%,
+                       calc(8px + 93.75% - 15.00px) calc(100% - 8px),
+                       calc(8px + 87.50% - 14.00px) 100%,
+                       calc(8px + 81.25% - 13.00px) calc(100% - 8px),
+                       calc(8px + 75.00% - 12.00px) 100%,
+                       calc(8px + 68.75% - 11.00px) calc(100% - 8px),
+                       calc(8px + 62.50% - 10.00px) 100%,
+                       calc(8px + 56.25% - 9.00px) calc(100% - 8px),
+                       calc(8px + 50.00% - 8.00px) 100%,
+                       calc(8px + 43.75% - 7.00px) calc(100% - 8px),
+                       calc(8px + 37.50% - 6.00px) 100%,
+                       calc(8px + 31.25% - 5.00px) calc(100% - 8px),
+                       calc(8px + 25.00% - 4.00px) 100%,
+                       calc(8px + 18.75% - 3.00px) calc(100% - 8px),
+                       calc(8px + 12.50% - 2.00px) 100%,
+                       calc(8px + 6.25% - 1.00px) calc(100% - 8px),
+                       0 100%,
+                       8px calc(8px + 83.33% - 13.33px),
+                       0 calc(8px + 66.67% - 10.67px),
+                       8px calc(8px + 50.00% - 8.00px),
+                       0 calc(8px + 33.33% - 5.33px),
+                       8px calc(8px + 16.67% - 2.67px));
+  }
+  & > span::after { clip-path: inset(8px round 2px); }
+}
+
 .system-node[data-home='true'][data-heat]::before { display: none; }
 .system-node--sov-hostile .system-node__home-shape {
   filter: drop-shadow(0 0 4px var(--cv-stand-hostile));
@@ -1491,5 +1656,42 @@ div.system-node__easy-handle {
   .system-node[data-home='true'][data-current='true'] .system-node__home-shape {
     animation: none;
     filter: drop-shadow(0 0 2px var(--here-color, #3ddc84)) drop-shadow(0 0 4px var(--here-color, #3ddc84));
+  }
+}
+
+/* Desktop app: an intel channel just named this system. A red ring pulses
+   for as long and as strongly as the pilot chose in the desktop settings
+   (desktop/intel.ts), in the colour-vision palette's hostile colour. The
+   strengths match the you-are-here pulse's (utils/mapMarkers.ts). */
+.system-node--intel-subtle { --intel-spread: 8px;  --intel-alpha: 45%; }
+.system-node--intel-normal { --intel-spread: 16px; --intel-alpha: 80%; }
+.system-node--intel-strong { --intel-spread: 26px; --intel-alpha: 100%; }
+@keyframes system-node-intel {
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--cv-stand-hostile) var(--intel-alpha, 80%), transparent); }
+  100% { box-shadow: 0 0 0 var(--intel-spread, 16px) color-mix(in srgb, var(--cv-stand-hostile) 0%, transparent); }
+}
+.system-node--intel {
+  animation: system-node-intel 1s ease-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .system-node--intel {
+    animation: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--cv-stand-hostile) var(--intel-alpha, 80%), transparent);
+  }
+}
+
+/* Shift + drag of a link end: a dashed line from the side dot to the cursor. */
+.link-end-drag {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1000;
+
+  & line {
+    stroke: var(--accent-alt);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
   }
 }

@@ -27,6 +27,13 @@ const SAFE_SITE_NAMES = new Set([
   'wightstorm comms relay',
   'wightstorm strategic node',
   'wightstorm crypto facility',
+  // Rogue drone caches: new, and named inconsistently -- these are all the
+  // same site.
+  'fabricated rogue cache',
+  'fabricated drone cache',
+  'rogue fabricated cache',
+  // Drifter
+  'collapsed drifter cache',
 ]);
 
 export function siteSafety(sig: Pick<Signature, 'sigType' | 'name'>): 'safe' | 'unsafe' | null {

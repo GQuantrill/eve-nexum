@@ -67,3 +67,55 @@ export function pickHandles(
     ? { sourceHandle: 'bottom', targetHandle: 'top' }
     : { sourceHandle: 'top',    targetHandle: 'bottom' };
 }
+
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+const SIDES = new Set<string>(['top', 'right', 'bottom', 'left']);
+
+/** The sides a link should attach to, for systems at `src` and `tgt`:
+ *  - an end locked to its side (Shift + double-click) stays there;
+ *  - on a flower map (`flowerDir`) a link to a system further along the
+ *    growth direction always leaves from the outward side and arrives on the
+ *    inward one, so all of a system's branches come off one side;
+ *  - otherwise whichever side faces the other system (pickHandles). */
+export function routeHandles(
+  conn: {
+    sourceId?: string; targetId?: string;
+    sourceHandle?: string | null; targetHandle?: string | null;
+    sourceHandleLocked?: boolean; targetHandleLocked?: boolean;
+  },
+  src: { x: number; y: number },
+  tgt: { x: number; y: number },
+  flowerDir: 'east' | 'south' | 'west' | 'north' | null = null,
+  sideLocks?: SideLocks,
+): { sourceHandle: Side; targetHandle: Side } {
+  let picked = pickHandles(src, tgt);
+  if (flowerDir) {
+    const horizontal = flowerDir === 'east' || flowerDir === 'west';
+    const d = horizontal ? tgt.x - src.x : tgt.y - src.y;
+    // A system in the same column (a cross-link, or one placed by hand) keeps
+    // the facing side.
+    if (Math.abs(d) >= FLOWER_MIN_STEP) {
+      picked = horizontal
+        ? (d > 0 ? { sourceHandle: 'right', targetHandle: 'left' } : { sourceHandle: 'left', targetHandle: 'right' })
+        : (d > 0 ? { sourceHandle: 'bottom', targetHandle: 'top' } : { sourceHandle: 'top', targetHandle: 'bottom' });
+    }
+  }
+  // An end stays where it is if the link is locked, or if it's on a locked
+  // side of its system.
+  const keep = (handle: string | null | undefined, linkLocked: boolean | undefined, sysId: string | undefined) =>
+    !!handle && SIDES.has(handle) && (!!linkLocked || (!!sysId && !!sideLocks?.get(sysId)?.includes(handle)));
+  return {
+    sourceHandle: keep(conn.sourceHandle, conn.sourceHandleLocked, conn.sourceId) ? conn.sourceHandle as Side : picked.sourceHandle,
+    targetHandle: keep(conn.targetHandle, conn.targetHandleLocked, conn.targetId) ? conn.targetHandle as Side : picked.targetHandle,
+  };
+}
+
+/** Each system's locked sides, for routeHandles. Only systems with some. */
+export type SideLocks = Map<string, readonly string[]>;
+export function sideLocksOf(systems: { id: string; lockedSides?: string[] }[]): SideLocks {
+  const m: SideLocks = new Map();
+  for (const s of systems) if (s.lockedSides?.length) m.set(s.id, s.lockedSides);
+  return m;
+}
+/** Closer than this along the growth axis counts as the same column. */
+const FLOWER_MIN_STEP = 60;

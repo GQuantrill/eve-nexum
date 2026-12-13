@@ -20,14 +20,37 @@ function q003(ageH: number, over: Partial<Parameters<typeof connLifetimeAction>[
 describe('connLifetimeAction', () => {
   const now = Date.now();
 
-  it('does nothing when the lifetime is unknown', () => {
-    const row = { timeStatus: null, whType: null, eolAt: null, lifetimeExpiresAt: null, createdAt: new Date(), lazyRemove: true };
+  it('does nothing to a young connection with no lifetime of its own', () => {
+    const row = { timeStatus: null, whType: null, eolAt: null, lifetimeExpiresAt: null, createdAt: new Date(now - 23 * H), lazyRemove: true };
     expect(connLifetimeAction(row, now, GRACE)).toEqual({ kind: 'none' });
+  });
+
+  it('an untyped connection is severed (never collapsed) at 24h plus grace', () => {
+    const row = (lazyRemove: boolean, ageH: number, whType: string | null = null) =>
+      ({ timeStatus: null, whType, eolAt: null, lifetimeExpiresAt: null, createdAt: new Date(now - ageH * H), lazyRemove });
+    expect(connLifetimeAction(row(true, 25), now, GRACE)).toEqual({ kind: 'none' });   // within grace
+    expect(connLifetimeAction(row(true, 27), now, GRACE)).toEqual({ kind: 'sever' });
+    expect(connLifetimeAction(row(false, 27), now, GRACE)).toEqual({ kind: 'sever' });
+    expect(connLifetimeAction(row(true, 60, 'ZZZ9'), now, GRACE)).toEqual({ kind: 'sever' }); // unknown code
+  });
+
+  it('a manual override past the ceiling keeps an untyped connection alive', () => {
+    const row = { timeStatus: null, whType: null, eolAt: null, lifetimeExpiresAt: new Date(now + 5 * H),
+      createdAt: new Date(now - 60 * H), lazyRemove: true };
+    expect(connLifetimeAction(row, now, GRACE).kind).not.toMatch(/collapse|sever/);
   });
 
   it('does nothing when the stored bucket already matches', () => {
     // 1h-old Q003 → ~3.5h left → lessThan4h; stored already lessThan4h.
     expect(connLifetimeAction(q003(1, { timeStatus: 'lessThan4h' }), now, GRACE)).toEqual({ kind: 'none' });
+  });
+
+  it('keeps a checked "more than a day" while the hole still has over a day', () => {
+    const row = { timeStatus: 'moreThan24h', whType: 'K162', eolAt: null,
+      lifetimeExpiresAt: new Date(now + 40 * H), createdAt: new Date(now - H), lazyRemove: false };
+    expect(connLifetimeAction(row, now, GRACE)).toEqual({ kind: 'none' });
+    expect(connLifetimeAction({ ...row, lifetimeExpiresAt: new Date(now + 20 * H) }, now, GRACE))
+      .toEqual({ kind: 'rebucket', bucket: 'lessThan24h' });
   });
 
   it('re-buckets when the stored status has drifted', () => {
@@ -51,6 +74,11 @@ describe('connLifetimeAction', () => {
   it('does nothing extra once expired and already stored expired, within grace', () => {
     expect(connLifetimeAction(q003(5, { lazyRemove: true, timeStatus: 'expired' }), now, GRACE))
       .toEqual({ kind: 'none' });
+  });
+
+  it('only severs an expired hole past grace when the map has not opted in', () => {
+    expect(connLifetimeAction(q003(7, { lazyRemove: false, timeStatus: 'expired' }), now, GRACE))
+      .toEqual({ kind: 'sever' });
   });
 
   it('collapses once expired past the grace period on an opt-in map', () => {

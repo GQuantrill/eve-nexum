@@ -1,5 +1,6 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import type { Request } from 'express';
+import { createHash } from 'node:crypto';
 
 /**
  * Limit authenticated traffic PER USER, falling back to IP for anonymous
@@ -92,6 +93,27 @@ export const appLimiter = rateLimit({
   keyGenerator: userOrIpKey,
   windowMs: 60_000,
   limit: 360,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please slow down.' },
+});
+
+// External API (/api/v1): one bucket per API key, so a busy or leaked key
+// can't use up the budget of everyone behind the same address, and a key
+// can't escape its limit by moving address. Keyed on a hash of the presented
+// key (the key itself never reaches the limiter's store); session callers
+// fall back to the usual user/IP key. Two a second sustained is far above
+// what an integration polling a map needs.
+export const apiKeyLimiter = rateLimit({
+  keyGenerator: (req: Request) => {
+    const h = req.get('authorization');
+    if (h && h.toLowerCase().startsWith('bearer ')) {
+      return `k:${createHash('sha256').update(h.slice(7).trim()).digest('hex').slice(0, 32)}`;
+    }
+    return userOrIpKey(req);
+  },
+  windowMs: 60_000,
+  limit: 120,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Too many requests, please slow down.' },

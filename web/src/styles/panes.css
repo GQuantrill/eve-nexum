@@ -13,6 +13,18 @@
   cursor: pointer;
 }
 
+/* "Route links around systems": links run alongside systems rather than over
+   them, so a label can sit beside a system or another link. Lift the labels
+   over both, on a solid backing so no line shows between the chips. */
+.map-flow--routed .react-flow__edgelabel-renderer {
+  z-index: 2000;
+}
+.map-flow--routed .connection-label {
+  background: var(--surface-base);
+  border-radius: 4px;
+  padding: 2px;
+}
+
 .connection-label__row {
   display: flex;
   gap: var(--sp-3);
@@ -28,6 +40,21 @@
   border-radius: 3px;
   padding: var(--sp-1) var(--sp-4);
 }
+
+/* Folded link info (map setting "Connection info"): a marker in the type
+   badge's colours, clicked to open the full label. */
+.connection-label__fold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--surface-panel);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  padding: var(--sp-2);
+  cursor: pointer;
+}
+.connection-label__fold:hover { color: var(--text-default); border-color: var(--border-strong); }
 
 /* Corp/alliance-shared flag badge — sits beside the type badge, amber-tinted
    to draw the eye. The note (if set) surfaces via the global [data-tooltip]. */
@@ -473,7 +500,7 @@
   padding: var(--sp-2) var(--sp-7);
   border: 1px solid;
   border-radius: 999px;
-  background: rgba(8, 9, 15, 0.4);
+  background: color-mix(in srgb, var(--surface-sunken) 40%, transparent);
   cursor: pointer;
   font-size: calc(11px * var(--font-scale, 1));
 }
@@ -483,7 +510,7 @@
   white-space: nowrap;
 }
 .conn-flag__preset:disabled { opacity: 0.5; cursor: default; }
-.conn-flag__preset:not(:disabled):hover { background: rgba(110, 160, 255, 0.12); }
+.conn-flag__preset:not(:disabled):hover { background: color-mix(in srgb, var(--accent-bright) 12%, transparent); }
 
 .conn-flag__row {
   display: flex;
@@ -638,7 +665,7 @@
 .sys-info__sov-standing--good     { color: var(--cv-stand-good);     background: color-mix(in srgb, var(--cv-stand-good) 10%, transparent);     border-color: color-mix(in srgb, var(--cv-stand-good) 30%, transparent); }      /* +5  */
 .sys-info__sov-standing--bad      { color: var(--cv-stand-bad);      background: color-mix(in srgb, var(--cv-stand-bad) 10%, transparent);      border-color: color-mix(in srgb, var(--cv-stand-bad) 35%, transparent); }       /* -5  */
 .sys-info__sov-standing--hostile  { color: var(--cv-stand-hostile);  background: color-mix(in srgb, var(--cv-stand-hostile) 12%, transparent);  border-color: color-mix(in srgb, var(--cv-stand-hostile) 40%, transparent); }   /* -10 */
-.sys-info__sov-standing--none     { color: #4a5670; }
+.sys-info__sov-standing--none     { color: var(--surface-muted); }
 .sys-info__sov-standing--none .sys-info__sov-standing-label { color: var(--border-strong); }
 
 .admin-page__sort-th {
@@ -703,7 +730,7 @@
 .admin-page__stat-card-pct {
   font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
-  color: #9aa8c0;
+  color: var(--text-subtle);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -713,6 +740,37 @@
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+/* Signature-type cards that open their site-tier breakdown. */
+.admin-page__stat-card--button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover { border-color: var(--border-accent); }
+}
+
+.admin-page__stat-card--active { border-color: var(--theme-accent); background: var(--surface-panel); }
+
+.admin-page__stat-hint {
+  color: var(--text-dim);
+  font-size: calc(11px * var(--font-scale, 1));
+  margin-bottom: 8px;
+}
+
+.admin-page__tier-card {
+  margin: 4px 0 16px;
+
+  & .admin-page__wh-table { max-width: 520px; }
+}
+
+.admin-page__tier-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  justify-content: space-between;
 }
 
 .admin-page__wh-table {
@@ -800,3 +858,13 @@
   color: var(--text-muted);
   margin: 0 var(--sp-1);
 }
+
+/* The selected link (ConnectionEdge): marching dashes over its line. */
+.connection-picked {
+  stroke: var(--text-bright);
+  stroke-dasharray: 6 6;
+  stroke-linecap: round;
+  animation: connection-picked-march 0.6s linear infinite;
+}
+@keyframes connection-picked-march { to { stroke-dashoffset: -12; } }
+@media (prefers-reduced-motion: reduce) { .connection-picked { animation: none; } }

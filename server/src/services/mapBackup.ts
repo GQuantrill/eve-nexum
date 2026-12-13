@@ -29,9 +29,10 @@ const SYSTEM_CLASSES = new Set(['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C13', 'HS',
 const EFFECTS        = new Set(['none', 'pulsar', 'black_hole', 'cataclysmic_variable', 'magnetar', 'red_giant', 'wolf_rayet']);
 const SYSTEM_STATUS  = new Set(['unknown', 'visited', 'cleared']);
 const CONN_TYPES     = new Set(['standard', 'gate', 'jumpgate', 'cyno']);
-const MASS_STATUS    = new Set(['stable', 'destabilized', 'critical']);
-const TIME_STATUS    = new Set(['fresh', 'eol', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired']);
+const MASS_STATUS    = new Set(['stable', 'moreThan50', 'destabilized', 'critical']);
+const TIME_STATUS    = new Set(['fresh', 'moreThan24h', 'eol', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired']);
 const SIZES          = new Set(['xl', 'large', 'medium', 'small']);
+const SCAN_LEVELS    = new Set(['1', '2', '3', '4', '5']);
 const SIG_TYPES      = new Set(['unknown', 'wormhole', 'data', 'relic', 'combat', 'gas', 'ore', 'ghost']);
 const ANOM_TYPES     = new Set(['unknown', 'combat', 'ore', 'homefront']);
 const LABELS         = new Set(['a', 'b', 'c', '1', '2', '3']);
@@ -56,7 +57,8 @@ export interface BackupConnection {
 
 export interface BackupSignature {
   id: string; systemId: string; sigId: string; sigType: string; name: string; notes: string;
-  whType: string; whLeadsTo: string; ghostType: string; massStatus: string; timeStatus: string;
+  whType: string; whLeadsTo: string; ghostType: string; massStatus: string; timeStatus: string; whSize?: string;
+  scanLevel?: string;
   scoutConnectionId: string | null; createdAt: string | null; updatedAt: string | null;
 }
 
@@ -125,7 +127,8 @@ export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
     db.query<Omit<BackupSignature, 'createdAt' | 'updatedAt'> & { createdAt: Date | null; updatedAt: Date | null }>(
       `SELECT g.id, g.system_id AS "systemId", g.sig_id AS "sigId", g.sig_type AS "sigType", g.name, g.notes,
               g.wh_type AS "whType", g.wh_leads_to AS "whLeadsTo", g.ghost_type AS "ghostType",
-              g.mass_status AS "massStatus", g.time_status AS "timeStatus",
+              g.mass_status AS "massStatus", g.time_status AS "timeStatus", g.wh_size AS "whSize",
+              g.scan_level AS "scanLevel",
               g.scout_connection_id AS "scoutConnectionId", g.created_at AS "createdAt", g.updated_at AS "updatedAt"
          FROM map_signatures g JOIN map_systems s ON s.id = g.system_id
         WHERE s.map_id = $1 ORDER BY g.created_at, g.id`, [mapId]),
@@ -320,6 +323,9 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
       ghostType: str(o.ghostType, 100),
       massStatus: oneOf(o.massStatus, MASS_STATUS, ''),
       timeStatus: oneOf(o.timeStatus, TIME_STATUS, ''),
+      // Older backups have none.
+      whSize: oneOf(o.whSize, SIZES, ''),
+      scanLevel: oneOf(o.scanLevel, SCAN_LEVELS, ''),
       scoutConnectionId: typeof o.scoutConnectionId === 'string' && SCOUT_RE.test(o.scoutConnectionId) ? o.scoutConnectionId : null,
       createdAt: time(o.createdAt, now),
       updatedAt: time(o.updatedAt, now),
@@ -372,7 +378,7 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
 
 // ── Restore ──────────────────────────────────────────────────────────────────
 
-async function insertBatch(client: PoolClient, table: string, cols: string[], rows: unknown[][], suffix = ''): Promise<number> {
+export async function insertBatch(client: PoolClient, table: string, cols: string[], rows: unknown[][], suffix = ''): Promise<number> {
   if (rows.length === 0) return 0;
   const chunkSize = Math.max(1, Math.floor(60_000 / cols.length));
   let n = 0;
@@ -390,6 +396,34 @@ async function insertBatch(client: PoolClient, table: string, cols: string[], ro
   return n;
 }
 
+export interface SdeSystem { id: number; name: string; cls: string | null; effect: string | null; statics: string[]; region: string | null }
+
+/**
+ * A system with an EVE id is that system: its name, class, effect, statics and
+ * region come from the SDE, not from the file. One without an id is a
+ * placeholder for an unmapped hole; a legacy row with only a name is looked up
+ * by name.
+ */
+export async function lookupSde(
+  client: PoolClient, systems: BackupSystem[],
+): Promise<{ sde: Map<number, SdeSystem>; byName: Map<string, number> }> {
+  const ids = [...new Set(systems.map((s) => s.eveSystemId).filter((x): x is number => x != null))];
+  const names = [...new Set(systems.filter((s) => s.eveSystemId == null).map((s) => s.name))];
+  const sde = new Map<number, SdeSystem>();
+  const byName = new Map<string, number>();
+  if (ids.length || names.length) {
+    const { rows } = await client.query<{ id: number; name: string; cls: string | null; effect: string | null; statics: string[] | null; region: string | null }>(
+      `SELECT s.id, s.name, s.class AS cls, s.effect, s.statics, r.name AS region
+         FROM solar_systems s LEFT JOIN map_regions r ON r.id = s.region_id
+        WHERE s.id = ANY($1::int[]) OR s.name = ANY($2::text[])`, [ids, names]);
+    for (const r of rows) {
+      sde.set(r.id, { ...r, statics: r.statics ?? [] });
+      byName.set(r.name, r.id);
+    }
+  }
+  return { sde, byName };
+}
+
 export interface RestoreCounts {
   systems: number; connections: number; signatures: number; anomalies: number; structures: number;
 }
@@ -402,24 +436,7 @@ export interface RestoreCounts {
 export async function restoreMapBackup(
   client: PoolClient, mapId: string, b: ReturnType<typeof parseMapBackup>, userId: number,
 ): Promise<RestoreCounts> {
-  // A system with an EVE id is that system: take its name, class, effect,
-  // statics and region from the SDE, not from the file. One without an id is a
-  // placeholder for an unmapped hole; a legacy row with only a name is looked
-  // up by name.
-  const ids = [...new Set(b.systems.map((s) => s.eveSystemId).filter((x): x is number => x != null))];
-  const names = [...new Set(b.systems.filter((s) => s.eveSystemId == null).map((s) => s.name))];
-  const sde = new Map<number, { id: number; name: string; cls: string | null; effect: string | null; statics: string[]; region: string | null }>();
-  const byName = new Map<string, number>();
-  if (ids.length || names.length) {
-    const { rows } = await client.query<{ id: number; name: string; cls: string | null; effect: string | null; statics: string[] | null; region: string | null }>(
-      `SELECT s.id, s.name, s.class AS cls, s.effect, s.statics, r.name AS region
-         FROM solar_systems s LEFT JOIN map_regions r ON r.id = s.region_id
-        WHERE s.id = ANY($1::int[]) OR s.name = ANY($2::text[])`, [ids, names]);
-    for (const r of rows) {
-      sde.set(r.id, { ...r, statics: r.statics ?? [] });
-      byName.set(r.name, r.id);
-    }
-  }
+  const { sde, byName } = await lookupSde(client, b.systems);
 
   // Old system id -> new id. One node per EVE system per map: a second row for
   // the same system becomes an alias of the first.
@@ -465,6 +482,7 @@ export async function restoreMapBackup(
     if (key) seenScan.set(key, id);
     sigRows.push([
       id, sys, g.sigId, g.sigType, g.name, g.notes, g.whType, g.whLeadsTo, g.ghostType, g.massStatus, g.timeStatus,
+      g.whSize ?? '', g.scanLevel ?? '',
       // Keeps its age: a wormhole signature's lifetime runs from when it was scanned.
       g.createdAt ?? new Date().toISOString(), g.updatedAt ?? g.createdAt ?? new Date().toISOString(),
       userId, true, g.scoutConnectionId,
@@ -472,7 +490,7 @@ export async function restoreMapBackup(
   }
   const signatures = await insertBatch(client, 'map_signatures',
     ['id', 'system_id', 'sig_id', 'sig_type', 'name', 'notes', 'wh_type', 'wh_leads_to', 'ghost_type', 'mass_status',
-     'time_status', 'created_at', 'updated_at', 'created_by_user_id', 'from_merge', 'scout_connection_id'],
+     'time_status', 'wh_size', 'scan_level', 'created_at', 'updated_at', 'created_by_user_id', 'from_merge', 'scout_connection_id'],
     sigRows);
 
   // One connection per pair of systems, no loops.

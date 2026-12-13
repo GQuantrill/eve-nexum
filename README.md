@@ -14,12 +14,7 @@
 
 - [Quick start](#quick-start)
 - [Features](#features)
-  - [Mapping](#mapping)
-  - [Personal, Corp & Alliance maps](#personal-corp--alliance-maps)
-  - [System intelligence](#system-intelligence)
-  - [Live ops](#live-ops)
-  - [Productivity & UX](#productivity--ux)
-  - [For corporations & alliances](#for-corporations--alliances)
+- [Admitting friends without editing `.env`](#admitting-friends-without-editing-env)
 - [Wormhole bookmarks](#wormhole-bookmarks)
 - [External API](#external-api)
 - [Installation](#installation)
@@ -101,95 +96,17 @@ Open <http://localhost> and click **Log in with EVE Online**. That's it.
 
 ## Features
 
-### Mapping
+The full, current feature list lives on the site rather than here:
 
-- **Interactive map** — drag systems, draw connections, set wormhole class/type/status per connection. Snap-to-grid, optional minimap.
-- **Seed a map from a region** — when creating a map you can optionally pick an EVE region (searchable). The new map is pre-populated with every system in that region, laid out from CCP's 2D star-map projection (a Dotlan-style layout where stargate-connected systems sit adjacent), with all in-region stargate connections pre-drawn. Leave the region blank for an empty map. Requires solar-system coordinates in the SDE tables — see [Installation](#installation).
-- **Wormhole intel** — per-connection mass status (stable / destabilized / critical), end-of-life flag with countdown, K162-aware static identification, frig-hole and gas-site auto-tagging from sig type.
-- **Rolling calculator** — plan and track collapsing a hole from its connection panel. It models the ±10% wormhole mass variance, so every call is made against the worst case: a hatched band marks the uncertain-collapse zone and each pass button is colour-forecast safe / may-collapse / will-collapse. Define a roller ship (cold + prop-on mass, or pull your currently-flown ship from ESI), then click each pass to step through — it tracks which side the roller is on, warns loudly when a risky pass would strand it on the far side, and asks to confirm a pass that would collapse the hole. Shows an "≈ N more passes" estimate with undo/reset, and the cumulative mass syncs live to everyone viewing the hole.
-- **Wormhole type picker** — searchable popover for assigning the exact wormhole type to a connection; statics quick-info on hover shows destination class, mass, lifetime.
-- **Multi-select bulk operations** — shift-click to select multiple systems/signatures, then bulk-assign type, delete, or rename.
-- **PNG export** — render the current map (with sig counts, connections, status) to a PNG for sharing.
-- **Map PNG / clipboard** — copy or download the current chain as an image for pings.
-- **Wormhole sig aging** — wormhole signatures tint by their position in the WH type's known lifetime (yellow ≥50%, orange ≥90%, red past expected close). K162s stay neutral since the lifetime isn't knowable from this side.
-- **Broken-chain detection** — deleting a wormhole signature severs the connection it backed instead of leaving two now-separate chains silently joined. Rather than removing the link (which loses the chain), it's *quarantined*: kept on the map but rendered severed — red dashed with a ✂ marker, stale labels dropped — and excluded from routing, so a collapsed chain is obvious instead of looking complete to a quick glance. The connection panel offers a one-click restore, and the link auto-un-breaks if a sig backs it again or a pilot jumps it.
-- **Orphan cleanup** — a right-click canvas action sweeps away orphaned systems (no live connection, or only broken ones) in one go, while always protecting your home system and any locked systems. Shows a live count and confirms before removing; every removal is undoable.
-- **Auto-remove aged wormholes** — opt-in per map (Connections section of the sidebar). A server-side sweep periodically removes wormhole signatures older than their type's maximum lifetime and quarantines any connection they backed. Because it runs server-side on a fixed cadence (`LAZY_WH_SWEEP_MINUTES`, default 15), it keeps synced and corp chains current even when nobody has the map open. K162s are aged against the 48h maximum WH lifetime; codes with no known lifetime are left alone.
+- [eve-nexum.com](https://eve-nexum.com): what Nexum does, with a live demo map.
+- [Compare](https://eve-nexum.com/compare/): Nexum next to Pathfinder, Tripwire and Wanderer.
+- [Guides](https://eve-nexum.com/guides/mapping/): mapping, scanning, rolling, statics and classes.
 
-### Personal, Corp & Alliance maps
+This README covers running your own instance.
 
-- **Personal / Corp / Alliance scopes** — every user has personal maps that are always private. In corp mode each corp also gets shared corp maps (cross-corp visibility is opt-in via `CORP_MAP_SHARED`). In alliance mode there's a third scope above corp: **alliance maps** every member of the alliance can see, managed by the `alliance_admin` role, with cross-alliance sharing opt-in via `ALLIANCE_MAP_SHARED`. A corp inside an alliance still keeps its own corp-private maps without listing every member corp in `CORP_ID`. See [Corp & alliance mode](#corp--alliance-mode).
-- **Multi-character accounts** — link several characters (alts) to a single account and switch the active character from the in-app switcher with no re-login, since each character's token is already stored. Linking merges that character's maps onto the account; the per-account map cap is enforced only at creation, so nothing is lost on link. You can also follow an alt's live (or last-known) location and route from it while flying your main, and unlink a character at any time — an unlinked character keeps its own data and becomes a standalone account again on its next login. The currently-active character can't be removed (switch away first).
-- **Share a personal map with a character, corp, or alliance** — owners can grant edit access to a specific EVE character, an entire corp, or an entire alliance from the map sidebar. Recipients can edit signatures, structures, notes, and topology like a corp member but can't rename, delete, or re-share the map. Grants target raw EVE IDs, so they take effect on the recipient's very first Nexum login — no pre-registration required. The map appears in their switcher under a distinct "Shared" badge. Personal maps only; corp maps are already shared via membership. On a restricted deployment you can only share with an entity your corp/alliance holds at **positive standing** (see [Admitting friends without editing `.env`](#admitting-friends-without-editing-env)), and a **"Also let them log in"** option can admit the recipient to the login allow-list in the same step — otherwise a shared-but-unlisted corp's members still couldn't sign in to see it.
-- **Multi-map support** — each character (or corp) can maintain multiple independent maps up to configured limits (`MAX_USER_MAPS` / `MAX_CORP_MAPS`).
-- **Real-time collaboration** — edits propagate live to everyone viewing the same map. Adding/moving/removing systems, drawing or retyping connections, renaming or locking the map, signature and structure changes, and merges all appear for other viewers within moments — no refresh. Delivered over a per-map Server-Sent Events stream (access-checked, so you only ever receive events for maps you can see), with your own changes echo-suppressed and an automatic resync on reconnect. Purely additive: if the stream drops, editing still works exactly as before.
-- **Merge maps** — fold one map's contents into another. The destination is the source of truth: existing systems are kept and only missing systems and connections are added, while signatures, structures, and notes are merged in (each toggleable in the merge dialog). New systems are aligned into the destination's existing layout near the systems they connect to, rather than dumped off to one side. Corp maps must be explicitly opted in — separately as a merge **source** and/or **destination** — and any merge touching a corp map is recorded in the audit log. See [Merging maps](#merging-maps) for the roles involved.
-- **Cross-map sync** — opt-in (Map Controls → *Sync system data across my maps*). When the same EVE system appears on several of your maps, adding or editing its signatures and anomalies on one map copies them to the same system on your others — personal maps sync with your other personal maps, corp maps with the corp's other maps. Non-destructive: missing entries are inserted and blank fields filled, but data you've already entered is never overwritten and nothing is ever deleted (deletes and overwrite-paste removals stay local). Matches by EVE system id, so custom systems are skipped.
-- **Map locking** — admins can freeze a corp map's topology. Systems, connections, and the map name lock for non-admins, but signatures, structures, and per-system notes stay editable so ops can continue while the layout is pinned. The toolbar shows an amber 🔒 chip while the lock is active, and passive location tracking won't auto-add new systems on a locked map.
-- **Role-based access** — `admin` / `full` / `edit` / `readonly`. Roles only restrict corp-map actions; every user owns their personal maps regardless of role. See [Roles](#roles) for the full matrix.
-- **External API** — generate a long-lived API key (🔑 in the toolbar) to read and drive your maps from your own tools and scripts: read maps, subscribe to a live event stream, and (with a write key) push signatures/anomalies/structures. Account-scoped, acts as a chosen character, role-gated, topology stays human-only, revocable. See [External API](#external-api).
+---
 
-### System intelligence
-
-- **System panel** — per-system cards for signatures, structures, NPC stations, notes, killboard, and activity charts; cards are reorderable via drag-and-drop and persist per-user.
-- **Signature management** — paste EVE scan results directly; tracks created/updated age per signature; auto-deletes sigs missing from a re-paste; bulk type assignment for multi-select.
-- **Structure import** — paste EVE overview data to import player-owned structures.
-- **Activity charts** — 24-hour rolling history of jumps, ship/pod kills, and NPC kills, polled hourly from ESI. The poller persists **every k-space system** (not just ones a Nexum user has opened), so chart data accumulates cluster-wide and survives server restarts.
-- **Sovereignty & station data** — live alliance/corp/faction sov info and NPC station services with in-game waypoint/destination actions.
-- **Killboard pane** — recent zKillboard activity per system; recent kills also bubble up as highlights on the map. NPC-only kills (CONCORD, rats, etc.) are hidden by default with a toggle to include them.
-- **Live kill feed** — a single server-side consumer reads zKillboard's live **R2Z2 ephemeral** feed and, for a kill at or above an ISK threshold in a system on a *currently-viewed* map, pulses that system's node and prepends a row to the **Kill Log** panel (top-bar skull icon). A rolling in-memory buffer backfills the log on open — filtered to the map's systems, with no extra zKillboard requests — so it scales to any map size. Corp/alliance maps can additionally push kills to a Discord webhook. Opt-in via `KILL_FEED`; see [Live kill feed](#live-kill-feed-opt-in).
-- **Standings overlay** — your EVE contact list (personal, corp, and alliance — fetched via ESI on login and re-pullable on demand from the sov header) drives a chain-wide visual layer. Sov holders show inline P/C/A pills with EVE-palette colour tiers; killboard rows tint red when a hostile actor is in the chain or a blue gets killed, blue when a friendly scores or a hostile dies; structures resolved via ESI tint by their owner corp's standing; sov-holder systems on the map gain a coloured halo. Nothing is sent off-instance — all logic runs against your own contacts.
-- **Chain effect summary** — at-a-glance view of all wormhole effects currently present in the chain.
-
-### Live ops
-
-- **Scout connections** — Thera and Turnur public Eve-Scout connections surfaced into the sidebar so you can jump straight to known holes.
-- **A0 sun detection** — auto-flags systems with A0 (yellow) suns visible via ESI for capital-friendly skirmish planning.
-- **Ice belt systems** — Empire-space systems that spawn ice anomalies get a ❄ icon. Static list in `server/data/ice-belt-systems.json` (sourced from the EVE University wiki), resolved to `eve_system_id` at startup against the SDE. Null-sec ice tracking will come later via the scraped respawn feed.
-- **Storm tracking** — active null-sec storms (Electric / Gamma / Exotic / Plasma) from the community-maintained [EveScout Rescue stormtrack](https://evescoutrescue.com/home/stormtrack.php) feed surface as a colour-coded ⚡ icon on matching system nodes, with a tooltip showing last report and reporter. Refreshed every 30 minutes. (ESI doesn't expose stellar phenomena yet; this scrapes the public community feed and will swap to ESI when CCP ships one.)
-- **Proximity alerts** — incursions, pirate insurgencies, **and hostile-sov-holder systems** (any sov-holding system where you've set the corp or alliance to a negative standing) appear as a toolbar chip showing the closest threat in jumps. Configurable threshold with browser notification + audio ping when you cross into the zone.
-- **Watchlist** — a personal, hand-edited list of holes you're hunting, in a dedicated left-side panel. Watch a specific system (name / J-code), a **wormhole type** (matched against statics, connections, and scanned signatures map-wide), or a **characteristic** (shattered, a system effect, frigate holes). Each entry has its own marker icon + colour and an optional note; matches are highlighted on the map and chime once when they appear. A "show on map" button pans/zooms to a match, expanding to a clickable list when an entry matches several. Stored per-user, so it follows you across devices and maps.
-- **Inbound K162 alert** — when a signature's wormhole type is set to K162 anywhere on the map, a toast + browser notification + distinct audio ping fire immediately. K162 means "the other side opened this hole", so it's a strong intel signal that something just connected into your chain.
-- **Configurable notifications** — a **Notifications** sidebar section lets you choose, per event (inbound K162, proximity threats, watchlist matches), whether it fires a desktop notification and/or a sound — each independently toggled. Defaults preserve the behaviour above (K162 and proximity on both channels; the watchlist keeps its chime and can opt into a desktop notification). Settings sync across your devices.
-- **Discord notifications** — push corp chain intel to a Discord channel so alerts land even when nobody's watching the tab. Fires server-side on an inbound K162 and on a new wormhole connection, scoped to corp maps and configured per corp via a webhook URL (`DISCORD_WEBHOOK_URL`). Admins can narrow which regions and maps notify from the **Discord** tab in the admin panel. Best-effort and rate-limit-aware; bulk operations like region seeding never spam the channel. See [Discord notifications](#discord-notifications).
-- **Voice announcements** *(experimental)* — an optional on-device announcer speaks live intel aloud so you don't have to watch the sidebar: a character or alt logging in / out, incursions or lawless (low/null-sec) systems entering your proximity threshold, recent kills in range, and a new chain saved by another viewer. The text-to-speech runs **entirely in your browser** — no server round-trip, nothing sent off-instance, works offline once the voice model is cached — and generation runs off the UI thread so it never janks the map. English-only, on by default with independent per-event toggles and a pick-and-preview voice (US/UK). Configured in the **Announcer** sidebar section.
-- **Chain exit summary** — sidebar widget that counts every K-space exit currently on the map by security class (HS / LS / NS) as coloured chips, and pinpoints the nearest gate route to Jita ("Nearest Jita: 7j via Amarr") so loot runs and logistics planning don't need a manual route check.
-- **Route planner** — server-side BFS over stargates + your live chain, so a route through a wormhole hop is a single click.
-- **Jump-drive range overlay** — pick a staging system (search any low/null system by name, or right-click one on the map) and Nexum highlights every low/null system within jump range of it, colour-banded by ship class (Black Ops, Carrier, Super, Jump Freighter) at your Jump Drive Calibration level; a sidebar list gives the full reachable set with light-year distances and the map dims everything out of range so the reachable cluster stands out. Connections can also be tagged **Cyno Jump** (purple dotted, "CJ") to record a bridged route, auto-annotated with the star-to-star distance and which classes can make it — especially handy for black-ops staging. Needs 3D system coordinates in the SDE tables (`solar_systems.pos_x/y/z`, populated by `setup-db` or `scripts/backfill-coords.ts` — see [Installation](#installation)).
-- **Location tracking** — opt-in live character location dot in the toolbar plus per-map "you are here" indicator.
-- **Pilot presence** — see where everyone *viewing the same map* is right now: a blue dot (pilot name on hover) marks each other viewer's current system, live as they jump. Unlike fleet dots it covers anyone with the map open, not just your fleet. Opt-in via location sharing, scoped to maps you can see, and ephemeral (nothing stored).
-- **Online status** — toolbar dot shows whether each user is currently logged into EVE Online.
-
-### Productivity & UX
-
-- **Command palette** — `Cmd/Ctrl + K` opens a fuzzy search across systems, sigs, and actions (jump to system, set waypoint, toggle panes).
-- **Home hotkey** — jump the viewport back to the home system from any panel.
-- **Recent-kill highlights** — systems with kills in the last hour get a coloured halo so you can see fresh activity at a glance.
-- **User stats modal** — per-character totals: jumps, signatures by type, broken down by day/week/month/year/forever, plus a 30-day daily sparkline of scanning activity with hover tooltips.
-- **Server status widget** — live Tranquility server status, player count, and ESI health in the toolbar.
-- **Demo map** — the landing page mounts a non-editable demo map so visitors can see what the tool does before logging in.
-- **Collapsible sidebar** — Map Options, Connections, Proximity Alerts, Stale System Fade, and Shortcuts each expand or collapse independently. Per-section open/closed state persists per browser via `localStorage`.
-- **European date format** — DD-MM-YYYY everywhere a date is displayed (chart axes, relative-time fallbacks for events older than a month). ISO timestamps are still used in CSV exports for spreadsheet sortability.
-- **Multi-lingual** — the entire UI is translated into ten languages: English, Deutsch, Nederlands, Français, Español, Português, 简体中文, 한국어, 日本語, and Русский. The language is auto-detected from the browser (regional locales like `es-MX` or `en-GB` map to the base language) and can be changed any time from the in-app language switcher; the choice persists per browser. The public landing and comparison pages are localised too.
-
-### For corporations & alliances
-
-These features only matter once `CORP_ID` or `ALLIANCE_ID` is set — see [Corp & alliance mode](#corp--alliance-mode) for the full configuration.
-
-- **Multi-corp deployments** — `CORP_ID` accepts a comma-separated list of corporation IDs. One Nexum instance can host several corps; each corp's maps stay scoped to its own members unless `CORP_MAP_SHARED=true`.
-- **Alliance-wide maps** — `ALLIANCE_ID` adds a third map scope above corp: **alliance maps** every member of the alliance can see. Login is admitted if a character's corp is in `CORP_ID` **or** their alliance is in `ALLIANCE_ID`, so a whole alliance is permitted without listing every member corp. Set `ALLIANCE_MAP_SHARED=true` to share alliance maps across a coalition of listed alliances. A corp inside the alliance still keeps its own corp-private maps (derived from the members' corp at login).
-- **Alliance admin role** — a dedicated `alliance_admin` tier sits above `admin`: it manages alliance maps and every member's role across the whole alliance (a superset of the corp admin), while corp admins stay scoped to their own corp. Only an alliance admin can create/delete/lock alliance maps or grant the `alliance_admin` role. The bootstrap `ADMIN_CHAR_ID` is pinned to `alliance_admin` when `ALLIANCE_ID` is set.
-- **User access control** — decide who can sign in beyond the immutable `.env` core: a database login allow-list managed in the admin area, optional auto-admit of friendly corps/alliances by in-game standing, and a standings viewer — all with live session re-validation. See [Admitting friends without editing `.env`](#admitting-friends-without-editing-env).
-- **Admin dashboard** — a dedicated `#/admin` page with five tabs: Users, Maps, Reports, Discord, Audit log. Admins reach it from the toolbar's Admin button. The Users tab has a member search and a **Roles?** explainer.
-- **User management** — change roles, block / unblock, and force an ESI corp-membership re-check on demand. Self-block / self-demote and changes to `ADMIN_CHAR_ID` are guarded against. Anyone who has left every listed corp is auto-blocked on the next login or recheck.
-- **Map management** — admins see every corp map (solo maps are excluded by design) with owner avatar, corp ticker, system / connection counts, lock state, and last-active time. Force-lock, force-unlock, and force-delete are one-click each.
-- **Users report** — per-character last-login, systems added / deleted, structures added, signatures broken down by type, and last-corp-activity timestamps. Every column sortable, filterable by activity (logins / signatures / structures) and time window (24h / week / month / year / all), exportable as CSV.
-- **Systems report** — aggregate corp-map signatures with a sig-type donut, daily / monthly activity line chart (bucketing adapts to the window), and a sortable wormhole-type breakdown.
-- **Audit log** — every admin action (role change, block, force-lock, force-unlock, force-delete, ESI corp change, auto-block on departure, corp-map merge as source/destination) is recorded with actor, target, old → new value, and timestamp. Exportable as CSV.
-- **Corp ticker resolution** — corp IDs in the Users and Maps reports are resolved to in-game tickers via ESI (`/v5/corporations/{id}/`), with a 1-hour in-memory cache to keep the report loads cheap.
-- **Per-character attribution** — sigs, structures, and system add / delete actions are recorded with the user who made them, so reports can answer "who has been scanning what" with no manual logging.
-
-### Admitting friends without editing `.env`
+## Admitting friends without editing `.env`
 
 Historically the only way to let someone log in was to add their corp/alliance to `CORP_ID` / `ALLIANCE_ID` and restart. Now those env lists **seed a database login allow-list** on boot, and admins manage the rest live:
 
@@ -342,29 +259,33 @@ Edit `.env` and fill in the required values:
 | `MAX_USER_MAPS` | Optional | Max number of personal maps per user. Default `5`. |
 | `MAX_CORP_MAPS` | Optional | Max number of corp maps per corp. Default `5`. |
 | `MAX_ALLIANCE_MAPS` | Optional | Max number of alliance maps per alliance. Default `5`. |
+| `IDLE_LOCK_MINUTES` | Optional | Minutes without interaction before the map pauses on the "Paused" screen (one click resumes; no re-login). The pause also stops an idle tab polling ESI for the pilot's location. Default `30`. Set to `0` to never pause: tabs left open keep tracking and polling for as long as they stay open. |
 | `INCLUDE_DEMO_MAP` | Optional | `1` / `true` (default) seeds a starter **Demo Map** on each user's first login so the canvas isn't blank. Set to `0` / `false` to give new users an empty map instead. |
 | `LAZY_WH_SWEEP_MINUTES` | Optional | Cadence (minutes) of the lazy wormhole-removal sweep, which removes aged-out WH sigs and quarantines the connections they backed on maps that have opted in. Default `15`. Set to `0` to disable the sweep entirely. |
 | `ACCESS_REVALIDATE_MINUTES` | Optional | Cadence (minutes) of the login-access re-validation sweep, which logs out any live session the access gate no longer permits — e.g. a pilot who dropped below the auto-admit standing or left an admitted corp. Restricted deployments only. Default `60`. Set to `0` to disable the periodic sweep (an admin settings change still evicts immediately). |
 | `DISCORD_WEBHOOK_URL` | Optional | Discord webhook(s) for corp-intel notifications (inbound K162, new connections). One URL fires for **every** corp map; for multi-corp deployments use `corpId=URL` pairs (comma-separated) to route each corp to its own channel — e.g. `98000001=https://discord.com/api/webhooks/…,98000002=https://discord.com/api/webhooks/…`. Personal maps never notify. Leave unset to disable. Which regions/maps actually notify is then filtered per corp in the admin **Discord** tab. See [Discord notifications](#discord-notifications). |
+| `SSO_SCOPES_MODE` | Optional | `all` (default): every login asks for every scope below, as it always has. `choice`: the login shows a picker explaining each group of scopes, and pilots untick the ones they don't want. **Location** is always required. Features whose scopes a pilot left off stay visible and offer to enable them. Pilots can change their choice later from the key button next to each character in the character menu. |
+| `SSO_OPTIONAL_GROUPS` | Optional | In `choice` mode, the groups pilots may untick, comma-separated: `ship`, `waypoints`, `standings`, `orgStandings`, `citadels`, `fleet`, `clones`, `director`. Unset = all of them. A group not listed is always asked for, e.g. leave `orgStandings` out if you rely on standings-based access. |
 
 #### EVE developer app scopes
 
 When registering your application at [developers.eveonline.com](https://developers.eveonline.com), enable the following scopes:
+
+Nexum no longer asks for `esi-corporations.read_corporation_membership.v1` (nothing ever used it). You can leave it enabled on your application or remove it; asking for fewer scopes than the application has never breaks a login.
 
 | Scope | Purpose |
 |---|---|
 | `esi-location.read_location.v1` | Read character's current solar system |
 | `esi-location.read_ship_type.v1` | Read character's active ship |
 | `esi-location.read_online.v1` | Read character online status |
-| `esi-ui.open_window.v1` | Open windows in the EVE client |
+| `esi-ui.open_window.v1` | Open windows in the EVE client: the admin invite mail. With `SSO_SCOPES_MODE=choice`, only admins are asked for it, from the access page, the first time they send an invite |
 | `esi-ui.write_waypoint.v1` | Set destinations and add waypoints |
 | `esi-universe.read_structures.v1` | Read player-owned structure info |
 | `esi-corporations.read_structures.v1` | List the **corporation's** Upwell structures for use as jump-planner endpoints. Only succeeds for a character with the in-game **Station Manager** or **Director** role; the sync no-ops for anyone else. Any corp member can then read the structures a role-holder pulled. |
-| `esi-corporations.read_corporation_membership.v1` | Read corporation member list |
 | `esi-characters.read_corporation_roles.v1` | Read character's corporation roles |
 | `esi-characters.read_contacts.v1` | Read the character's personal contact list (standings) — used to colour-tag hostile / friendly entities in the Standings card, Killboard, Sov holder, and map node halos. |
-| `esi-corporations.read_contacts.v1` | Read the **corporation's** shared contact list. Only succeeds for characters with the in-game **Contact Manager** role; the call is gracefully skipped for anyone else. When it does succeed, the entire corp benefits from the pulled standings until the next refresh. |
-| `esi-alliances.read_contacts.v1` | Read the **alliance's** shared contact list. Requires the character to be in the alliance executor corp with the right role; almost always denied for normal members, and that's fine — the call no-ops without breaking login. |
+| `esi-corporations.read_contacts.v1` | Read the **corporation's** shared contact list, so every member sees their corp's friendly / hostile tint. Any member can read it (ESI needs no in-game role for this), and one member's login keeps it up to date for the whole corp. It is fetched for each pilot's own corp; standings-based access only ever reads the deployment's configured corp. |
+| `esi-alliances.read_contacts.v1` | Read the **alliance's** shared contact list, on the same terms as the corp list above: any member can read it, it is fetched for each pilot's own alliance, and access control only reads the configured alliance. |
 | `esi-clones.read_clones.v1` | **Opt-in — off by default.** Read where the character's medical clone and jump clones are. Two uses: location tracking needs it to tell a **clone jump from a flown jump**, so a death clone or jump clone no longer draws a wormhole between the system you left and the one you woke up in; and it powers the **Clones** panel showing where your clones sit relative to the chain. Read-only, and never exposed to anyone but the character themselves. **Add it to your EVE application first, then set `ESI_CLONES_SCOPE=true`** — the app does not request it otherwise. Asking for a scope your application lacks makes SSO reject *every* login with `invalid_scope`, so this is never enabled for you automatically. While it's off, clone-jump detection and the Clones panel simply stay dormant and nothing else changes. |
 | `esi-wallet.read_corporation_wallets.v1` | **Opt-in — off by default, and never requested at login.** Reads the wallet journal of the corporation nominated by `ISK_MAPS_CORP_ID` so that ISK donations can raise a pilot's personal map limit (see **ISK for extra maps** below). Unlike every other scope here this one is NOT part of the login request: it is granted once, by an admin, through *Admin → Maps → Connect wallet reader*, and only for the single character in `ISK_MAPS_READER_CHAR_ID`. That character needs the in-game **Accountant** or **Junior Accountant** role in the recipient corporation or ESI answers 403. No ordinary user is ever asked for wallet access, and a deployment whose EVE application lacks the scope cannot have its logins broken by it. |
 | `esi-fleets.read_fleet.v1` | Read the character's current fleet composition (members + their solar systems) so fleet-mates show up as purple dots on the map with a hover tooltip listing names. Member-list reads require the character to be the **fleet boss**; wing/squad commanders see "in a fleet, no member visibility" and the UI degrades silently. |
@@ -929,7 +850,7 @@ Each tab is also reachable at its own hash route (`#/admin/maps`, `#/admin/audit
 
 ## Analytics & telemetry
 
-**By default a self-hosted Nexum reports to no one.** No analytics, no tracking, no phone-home. Both of the following are off until *you* turn them on, and neither sends any user, character, or map data.
+Frontend analytics are off unless you set them up. The server's anonymous deployment ping is **on by default** and one setting turns it off. Neither sends any character, corp or map data.
 
 ### Frontend analytics (Google Tag Manager) — off by default
 
@@ -944,26 +865,27 @@ docker compose build web && docker compose up -d
 
 Only ever use a container ID you own. The ID is inlined at build time, so a rebuild is required to change it.
 
-### Deployment telemetry (version ping) — opt-in
+### Keeping a private install out of search results
 
-So the project can gauge how many people self-host, which versions are live, and roughly how much they're used, the server can send a tiny **opt-in** ping. It is **off by default**, and when enabled it sends, once a day:
+A corp or alliance install doesn't need its landing page on Google. Set `NOINDEX=1` in `.env` and restart the web container (no rebuild): every response then carries `X-Robots-Tag: noindex, nofollow`, and search engines drop the site the next time they crawl it. Unset (the default), the site is indexed as before.
 
-- the app **version** (e.g. `0.1.0`)
+### Deployment telemetry (anonymous ping) — on by default
+
+So the project can see how many people use Nexum, self-hosted installs included, the server sends a small anonymous ping. It is **on by default**. Once a day it sends:
+
+- the app **version** (e.g. `6.4.0`)
 - a **random per-instance id** (generated once, stored locally), so repeat pings count as one install
-- two **aggregate counts**: the number of **maps** and the number of **users** on the install
+- **aggregate counts**: maps, users, users active in the last day / week / month, accounts active in the last month, maps used in the last month, users of the desktop app, whether the server runs solo / corp / alliance, how many maps use each optional feature, and how many users use each language
 
-That's the entire payload. The counts are plain totals — it contains **no** character names, corp IDs, map contents, per-user detail, or settings, and the receiver **does not store your IP**. There are two ways to opt in:
+That's the entire payload. Everything is a plain total: **no** character, corp or map names or ids, no map contents, no per-user detail, and the receiver **does not store your IP**.
+
+To turn it off:
 
 ```bash
-# 1. the flag — sends to the project's default collector
-NEXUM_TELEMETRY=1                                  # in .env
-
-# 2. …or just set a collector URL. Populating this is itself treated as opt-in,
-#    so you don't also need the flag. Point it at the project's or your own.
-NEXUM_TELEMETRY_URL=https://eve-nexum.com/api/telemetry
+NEXUM_TELEMETRY=0                                  # in .env
 ```
 
-Leave **both** unset (the default) and the server never makes the call. The receiving endpoint (`POST /api/telemetry`) exists on every deployment but stays empty unless instances are pointed at it.
+To send it to your own collector instead, set `NEXUM_TELEMETRY_URL`. The receiving endpoint (`POST /api/telemetry`) exists on every deployment.
 
 ---
 

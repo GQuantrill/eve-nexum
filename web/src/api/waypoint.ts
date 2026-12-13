@@ -2,6 +2,8 @@ import { api } from './client';
 import { toast } from '../utils/toastStore';
 import i18n from '../i18n';
 import { readUserSetting } from '../hooks/useUserSetting';
+import { useMapStore } from '../store/mapStore';
+import { isScopeMissing, promptForScope } from '../utils/scopePrompt';
 
 // Who a Set Destination / Add Waypoint goes to by default: just the character
 // you're signed in as, or every character on the account that's logged in.
@@ -47,9 +49,16 @@ export function describeWaypointResults(
 //
 // With targets (or the "all online characters" setting) it goes to several of
 // the account's characters at once and rejects only if none of them got it.
+//
+// "Just me" means the character this tab acts as: one pinned in the character
+// switcher, which the map's location, centring and routes all follow, else the
+// session's own. It used to always be the session's, so a destination set
+// while following an alt went to the main.
 function post(destinationId: number, clearOtherWaypoints: boolean, systemName: string, targets?: WaypointTargets) {
+  const pinned = useMapStore.getState().routeOrigin?.charId;
   const to = targets
-    ?? (readUserSetting<WaypointSendTo>(WAYPOINT_SEND_TO_KEY, 'me') === 'allOnline' ? 'allOnline' : undefined);
+    ?? (readUserSetting<WaypointSendTo>(WAYPOINT_SEND_TO_KEY, 'me') === 'allOnline' ? 'allOnline'
+      : pinned != null ? [pinned] : undefined);
 
   if (to === undefined) {
     return api('/api/character/waypoint', {
@@ -62,7 +71,10 @@ function post(destinationId: number, clearOtherWaypoints: boolean, systemName: s
           : i18n.t('routeToast.waypointAdded', { system: systemName }));
       })
       .catch((err) => {
-        toast.error(i18n.t('routeToast.failed'));
+        // This character hasn't allowed waypoints: say so and offer to enable
+        // it, rather than suggesting it might be offline.
+        if (isScopeMissing(err)) promptForScope('waypoints');
+        else toast.error(i18n.t('routeToast.failed'));
         throw err;
       });
   }
@@ -73,8 +85,20 @@ function post(destinationId: number, clearOtherWaypoints: boolean, systemName: s
   })
     .then(({ results }) => {
       const { ok, success, problems } = describeWaypointResults(results, clearOtherWaypoints, systemName);
-      if (success) toast.success(success);
+      // One character, the one this tab acts as: "Destination set to X", as
+      // for the session's own, rather than "... for 1 character".
+      const single = !targets && Array.isArray(to) && ok === 1;
+      if (single) {
+        toast.success(clearOtherWaypoints
+          ? i18n.t('routeToast.destinationSet', { system: systemName })
+          : i18n.t('routeToast.waypointAdded', { system: systemName }));
+      } else if (success) toast.success(success);
       if (problems) (ok === 0 ? toast.error : toast.info)(problems);
+      // Anyone it didn't reach because they haven't allowed waypoints gets the
+      // Enable prompt (one per character; the toasts stack).
+      for (const r of results) {
+        if (r.status === 'no_scope') promptForScope('waypoints', { charId: r.charId, characterName: r.characterName });
+      }
       if (ok === 0) throw new Error('No character received the waypoint');
     }, (err) => {
       toast.error(i18n.t('routeToast.failed'));

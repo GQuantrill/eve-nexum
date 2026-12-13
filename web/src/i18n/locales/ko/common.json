@@ -7,6 +7,7 @@
     "showRoute": "{{mode}} 경로 표시",
     "hideRoute": "{{mode}} 경로 숨기기",
     "modeShortest": "최단",
+    "modeSafer": "위험 회피",
     "modeSecure": "안전"
   },
   "account": {
@@ -73,6 +74,58 @@
     "zoneSearch": "시간대 검색",
     "zoneNoMatches": "일치하는 시간대가 없습니다"
   },
+  "intel": {
+    "open": "킬 정보",
+    "title": "킬 정보 - {{system}}",
+    "tabAnalysis": "분석",
+    "tabKills": "최근 킬 ({{n}})",
+    "tabTop": "상위 10",
+    "loading": "성계의 킬메일을 읽는 중...",
+    "failed": "zKillboard에 연결할 수 없습니다. 1분 후 다시 시도하세요.",
+    "noKills": "최근 90일간 이곳에서 킬이 없습니다.",
+    "profileTitle": "활동 프로필",
+    "profilePvp": "PVP",
+    "profilePve": "PVE",
+    "profileLine": "NPC 킬 {{npc}}% · 솔로 킬 {{solo}}% · 킬 {{n}}건 분석",
+    "zoneTitle": "활동 시간대",
+    "zone_eu": "EU",
+    "zone_us": "US",
+    "zone_au": "AU/CN",
+    "zoneLine": "시간대별 킬 (UTC): EU 14:00-22:59: {{eu}} · AU/CN 06:00-13:59: {{au}} · US 23:00-05:59: {{us}}",
+    "zoneNone": "판단하기에 킬이 부족합니다.",
+    "hoursTitle": "시간당 킬 (UTC)",
+    "hoursNote": "최근 {{days}}일간 하루 각 시간의 킬 수 (킬 {{n}}건). 가장 높은 막대가 성계가 가장 붐비는 시간입니다.",
+    "hoursNoteKills": "분석한 킬 {{n}}건의 하루 각 시간별 킬 수.",
+    "residentsTitle": "거주 추정 코퍼레이션",
+    "residentsHelp": "이곳에서 구조물을 잃었거나 서로 다른 이틀 이상 나타난 코퍼레이션",
+    "residentsNone": "하루 넘게 이곳에 나타난 코퍼레이션이 없습니다.",
+    "colCorp": "코퍼레이션",
+    "colStructures": "잃은 구조물",
+    "colShips": "잃은 함선",
+    "colKills": "킬",
+    "colDays": "일수",
+    "fleetTitle": "예상 함대 구성 (거주자)",
+    "fleetNone": "거주자의 함선이 보이지 않습니다.",
+    "colHull": "함선",
+    "colGroup": "그룹",
+    "colPilots": "파일럿",
+    "colDate": "날짜 (UTC)",
+    "colShip": "함선",
+    "colVictim": "피해자",
+    "colAttackers": "공격자",
+    "colFinalBlow": "최종 타격",
+    "colValue": "가치",
+    "tagSolo": "솔로",
+    "tagNpc": "NPC",
+    "viewKill": "zKillboard에서 보기",
+    "topCharacters": "상위 캐릭터",
+    "topCorporations": "상위 코퍼레이션",
+    "topAlliances": "상위 얼라이언스",
+    "topNone": "없음",
+    "colName": "이름",
+    "zkill": "zKillboard",
+    "basis": "최근 90일 중 가장 최근 킬 {{n}}건 기준; 매시간 갱신."
+  },
   "addSystem": {
     "title": "성계 추가",
     "systemName": "성계 이름",
@@ -102,7 +155,8 @@
       "discord": "Discord",
       "audit": "감사 로그",
       "flags": "플래그 프리셋",
-      "defaults": "기본 레이아웃"
+      "defaults": "기본 레이아웃",
+      "backgrounds": "배경"
     },
     "access": {
       "title": "로그인 접근",
@@ -153,8 +207,8 @@
       "syncing": "동기화 중…",
       "syncHint": "ESI에서 최신 콥/얼라이언스 연락처를 가져와 긍정적 스탠딩 확인이 최신 데이터를 사용하도록 합니다.",
       "syncOk": "스탠딩을 동기화했습니다 — 연락처 {{count}}개.",
-      "syncNotInOrg": "당신의 캐릭터가 이 배포의 군단/얼라이언스 소속이 아니어서 해당 연락처를 읽을 수 없습니다. 설정된 군단/얼라이언스의 구성원 중 게임 내 Contact Manager 역할을 가진 사람이 로그인하여 동기화해야 합니다.",
-      "syncNoRole": "동기화했지만 캐릭터가 콥/얼라이언스 연락처 목록을 읽지 못했습니다. 게임 내 Contact Manager(콥) 또는 얼라이언스 실행자 역할과 contacts 스코프가 필요합니다. 스탠딩 기반 접근에는 이를 가진 캐릭터가 필요합니다.",
+      "syncNotInOrg": "당신의 캐릭터가 이 배포의 군단/얼라이언스 소속이 아니어서 해당 연락처를 읽을 수 없습니다. 설정된 군단/얼라이언스의 구성원이라면 누구나 로그인하여 동기화할 수 있으며, 게임 내 역할은 필요하지 않습니다.",
+      "syncNoRole": "동기화했지만 캐릭터가 콥/얼라이언스 연락처 목록을 읽지 못했습니다. 다시 로그인하여 콥 및 얼라이언스 연락처를 허용하세요. 스탠딩 기반 접근에는 이를 허용한 구성원이 최소 한 명 필요합니다.",
       "syncFailed": "스탠딩 동기화에 실패했습니다.",
       "readonlyNote": "여기에 추가된 콥, 얼라이언스, 캐릭터는 처음에는 읽기 전용입니다. 역할을 부여하려면 먼저 한 번 로그인해야 합니다(사용자 탭에서).",
       "syncDelay": "참고: EVE가 연락처 변경 사항을 ESI에 게시하는 데 최대 ~15분이 걸릴 수 있으므로, 방금 게임 내에서 설정한 스탠딩은 동기화해도 아직 표시되지 않을 수 있습니다.",
@@ -177,7 +231,10 @@
       "inviteMailSubject": "Nexum 초대",
       "inviteMailBody": "Nexum에서 함께 매핑해요 — EVE를 위한 실시간 웜홀 매퍼입니다.\n\n접근 권한은 이미 설정되어 있습니다. EVE SSO로 로그인하면 맵이 준비되어 있습니다.\n\n%URL%",
       "inviteMailNoClient": "EVE가 게임 클라이언트에 연결하지 못했습니다. EVE를 실행하고 Nexum에 로그인한 것과 같은 캐릭터로 접속한 뒤 다시 시도하세요.",
-      "inviteMailScope": "EVE 세션이 창 열기 권한보다 먼저 발급되었습니다. Nexum에서 로그아웃한 뒤 다시 로그인하고 시도하세요."
+      "inviteMailScope": "EVE 메일을 열려면 권한이 하나 더 필요하며, Nexum은 이를 관리자에게만 요청합니다. 허용한 뒤 초대를 다시 보내세요.",
+      "inviteMailAllow": "초대 메일 허용",
+      "noOrgReadersCorp": "콥에서 아무도 Nexum이 콥 및 얼라이언스 스탠딩을 읽도록 허용하지 않아 콥의 연락처 목록을 최신으로 유지할 수 없으며, 스탠딩 기반 접근으로는 새로운 사람이 들어올 수 없습니다. 모든 멤버는 캐릭터 옆의 열쇠 버튼으로 허용할 수 있습니다.",
+      "noOrgReadersAlliance": "얼라이언스에서 아무도 Nexum이 콥 및 얼라이언스 스탠딩을 읽도록 허용하지 않아 얼라이언스의 연락처 목록을 최신으로 유지할 수 없으며, 스탠딩 기반 접근으로는 새로운 사람이 들어올 수 없습니다. 모든 멤버는 캐릭터 옆의 열쇠 버튼으로 허용할 수 있습니다."
     },
     "loading": "불러오는 중…",
     "exportCsv": "CSV로 내보내기",
@@ -242,7 +299,8 @@
       "tabs": {
         "users": "사용자",
         "systems": "성계",
-        "ghostSites": "고스트 사이트"
+        "ghostSites": "고스트 사이트",
+        "usage": "사용량"
       },
       "filter": "필터",
       "window": "기간",
@@ -272,6 +330,7 @@
         "gas": "가스",
         "ore": "광석",
         "combat": "전투",
+        "ghost": "고스트",
         "unknown": "알 수 없음"
       },
       "users": {
@@ -280,6 +339,10 @@
         "totalUsers": "전체 사용자",
         "uniqueCorps": "고유 군단 수",
         "uniqueAlliances": "고유 연합 수",
+        "activeInWindow": "활동",
+        "sigsInWindow": "스캔한 시그니처",
+        "addedInWindow": "추가한 성계",
+        "deletedInWindow": "삭제한 성계",
         "colCharacter": "캐릭터",
         "colCorp": "군단",
         "colAlliance": "연합",
@@ -309,7 +372,11 @@
         "whHeading": "웜홀 유형",
         "whEmpty": "아직 유형이 기록된 웜홀 시그니처가 없습니다.",
         "colType": "유형",
-        "colCount": "개수"
+        "colCount": "개수",
+        "tierHint": "사이트 유형을 클릭하면 등급별 사이트를 볼 수 있습니다.",
+        "tierHeading": "등급별 {{type}}",
+        "colSite": "사이트",
+        "noName": "(아직 이름 없음)"
       },
       "ghost": {
         "loadFailed": "고스트 사이트 보고서를 불러오지 못했습니다",
@@ -437,6 +504,27 @@
       "saved": "저장됨",
       "loadFailed": "기본값을 불러오지 못했습니다.",
       "saveFailed": "기본값을 저장하지 못했습니다."
+    },
+    "backgrounds": {
+      "title": "지도 배경",
+      "noOrg": "지도 배경은 코퍼레이션 및 얼라이언스 설치용입니다.",
+      "loadFailed": "배경을 불러오지 못했습니다.",
+      "saveFailed": "변경 사항을 저장하지 못했습니다.",
+      "tooBig": "이미지가 너무 큽니다(최대 20MB).",
+      "unreadable": "이미지를 사용할 수 없습니다. PNG, JPEG 또는 WebP를 사용해 보세요.",
+      "hintCorp": "코퍼레이션 멤버가 지도 뒤에 표시할 수 있는 이미지를 최대 {{max}}개까지 설정합니다. 멤버가 설정에서 다른 이미지나 없음을 고르지 않으면 기본 이미지가 보입니다.",
+      "hintAlliance": "얼라이언스 멤버가 지도 뒤에 표시할 수 있는 이미지를 최대 {{max}}개까지 설정합니다. 멤버가 설정에서 다른 이미지나 없음을 고르지 않으면 기본 이미지가 보입니다.",
+      "hintMembers": "이미지는 업로드 전에 축소됩니다. 파일럿이 자기 기기에 설정한 이미지가 우선합니다.",
+      "namePlaceholder": "이름(선택)",
+      "name": "이름",
+      "makeDefault": "기본으로 설정",
+      "unsetDefault": "기본 없음",
+      "remove": "제거",
+      "default": "기본",
+      "noDefault": "기본 없음: 멤버가 직접 고르지 않으면 이미지가 보이지 않습니다.",
+      "add": "이미지 추가…",
+      "working": "처리 중…",
+      "count": "{{n}} / {{max}}"
     }
   },
   "anomType": {
@@ -547,12 +635,14 @@
       "system": {
         "add": "{{subject}} 추가",
         "update": "{{subject}} 변경",
-        "remove": "{{subject}} 삭제"
+        "remove": "{{subject}} 삭제",
+        "restore": "{{subject}} 복원"
       },
       "connection": {
         "add": "{{subject}} 연결",
         "update": "{{subject}} 변경",
-        "remove": "{{subject}} 연결 해제"
+        "remove": "{{subject}} 연결 해제",
+        "restore": "{{subject}} 다시 연결"
       },
       "signature": {
         "add": "시그니처 {{subject}} 추가",
@@ -577,7 +667,8 @@
       "map": {
         "update": "맵 설정 변경",
         "merge": "{{subject}} 병합",
-        "scoutCleanup": "{{subject}} 홀 정리"
+        "scoutCleanup": "{{subject}} 홀 정리",
+        "paste": "{{subject}}에서 성계를 붙여 넣음"
       },
       "share": {
         "add": "{{subject}}와(과) 맵 공유",
@@ -690,7 +781,7 @@
     "title": "클론",
     "medical": "메디컬 클론",
     "jumpClone": "점프 클론",
-    "none": "클론을 찾을 수 없습니다. 계속 비어 있으면 로그아웃 후 다시 로그인하여 클론 권한을 허용하세요.",
+    "none": "클론을 찾을 수 없습니다.",
     "unknownLocation": "위치를 확인할 수 없음",
     "implants": "임플란트 {{count}}개",
     "implants_other": "임플란트 {{count}}개",
@@ -706,7 +797,52 @@
     "onList": "목록에 있음",
     "noMatch": "“{{query}}”와 일치하는 성계가 없습니다",
     "allMaps": "모든 지도에서 경로 계산",
-    "allMapsHint": "거리 계산에 열려 있는 지도뿐 아니라 볼 수 있는 모든 지도의 웜홀 체인을 사용할 수 있습니다. 끄면 화면에 있는 지도로만 경로를 계산합니다."
+    "allMapsHint": "거리 계산에 열려 있는 지도뿐 아니라 볼 수 있는 모든 지도의 웜홀 체인을 사용할 수 있습니다. 끄면 화면에 있는 지도로만 경로를 계산합니다.",
+    "suggest": {
+      "failed": "추천을 불러오지 못했습니다. 잠시 후 다시 시도하세요.",
+      "loading": "가장 가까운 성계를 찾는 중...",
+      "quietHint": "지난 1시간 동안 플레이어 킬이 없습니다.",
+      "concordHint": "이곳에서 DED 보안 태그를 팔아 보안 등급을 올리세요.",
+      "sections": {
+        "hub": "거래 허브",
+        "hub2": "보조 거래 허브",
+        "blueloot": "블루 루트 구매처",
+        "a0": "A0 성계",
+        "highsec": "하이시큐",
+        "lowsec": "로우시큐",
+        "nullsec": "널시큐",
+        "station": "NPC 정거장",
+        "service": "서비스가 있는 정거장",
+        "concord": "CONCORD LP 상점",
+        "clone": "내 점프 클론",
+        "thera": "Thera 입구",
+        "turnur": "Turnur 입구",
+        "incursion": "인커전",
+        "structure": "내 코퍼레이션 구조물",
+        "quiet": "조용한 성계",
+        "region": "가장 가까운 지역"
+      },
+      "services": {
+        "cloning": "클론 베이 (점프 클론)",
+        "repair": "수리",
+        "fitting": "피팅",
+        "market": "마켓",
+        "reprocessing": "재처리",
+        "insurance": "보험"
+      },
+      "none": {
+        "clone": "점프 클론이 없습니다.",
+        "clonesOff": "캐릭터가 nexum과 클론 정보를 공유하지 않았습니다.",
+        "blueloot": "블루 루트 구매처 목록이 아직 준비되지 않았습니다. 업데이트 후 몇 시간 안에 채워집니다.",
+        "scout": "여기서 갈 수 있는 열린 연결이 없습니다.",
+        "structure": "nexum이 아는 코퍼레이션 구조물이 없습니다.",
+        "incursion": "여기서 갈 수 있는 인커전이 없습니다.",
+        "generic": "여기서 갈 수 있는 곳이 없습니다."
+      }
+    },
+    "inWormhole": "웜홀 안에 있어 스타게이트가 없습니다. 경로 설정에서 \"웜홀 체인 포함\"을 켜면 매핑된 체인을 통해 점프 수를 계산합니다. 또는 지도에서 출구를 오른쪽 클릭하고 \"여기서 경로 계산\"을 선택하세요.",
+    "notOnMap": "현재 열린 지도에 내 성계가 없습니다. 체인이 있는 지도를 열거나 \"모든 지도에서 경로 계산\"을 켜세요.",
+    "holeNotMapped": "볼 수 있는 어떤 지도에도 내 성계가 없어 이곳에서 도달할 수 있는 곳이 없습니다. 체인을 매핑하거나 출구를 오른쪽 클릭하고 \"여기서 경로 계산\"을 선택하세요."
   },
   "commandPalette": {
     "placeholder": "성계와 지도 검색…",
@@ -806,7 +942,10 @@
     "restore": "복원",
     "restoreTitle": "끊김 플래그를 해제하고 다시 활성 연결로 처리합니다",
     "gateNote": "일반 스타게이트 — 추적할 웜홀 데이터 없음.",
-    "jumpgateNote": "Ansiblex 점프 브리지 — 추적할 웜홀 데이터 없음."
+    "gateProtected": "스타게이트 연결은 게임에 실제로 존재하므로 제거하거나 변경할 수 없습니다.",
+    "jumpgateNote": "Ansiblex 점프 브리지 — 추적할 웜홀 데이터 없음.",
+    "massUsedLabel": "사용됨",
+    "massUsedTitle": "이미 통과한 질량(백만 kg 단위). 알고 있다면 입력하세요(예: 점프 기록에서). 계산기가 그 값부터 계산합니다."
   },
   "contentFilter": {
     "hint": "스캔한 콘텐츠로 시스템을 강조합니다. 시그니처나 어노말리 유형을 선택하거나 사이트 이름을 검색하세요. 일치하는 시스템은 밝게 유지되고 나머지는 흐려집니다.",
@@ -901,6 +1040,8 @@
     "clearIntel": "인텔 지우기",
     "lockSystem": "성계 잠금",
     "unlockSystem": "성계 잠금 해제",
+    "keepSystem": "성계 보존",
+    "unkeepSystem": "성계 보존 해제",
     "removeSystem": "성계 제거",
     "connectTo": "시스템과 연결…",
     "connectToHint": "{{system}}과(와) 연결할 시스템을 클릭하세요 — Esc로 취소",
@@ -920,12 +1061,12 @@
     "optimizeConnections": "연결 최적화",
     "spreadNodes": "노드 펼치기",
     "removeOrphans": "고립 성계 제거 ({{count}})",
-    "removeOrphansConfirm": "{{count}}개의 고립 성계를 제거하시겠습니까? 이들은 유효한 연결이 없거나(없거나 끊긴 것만) 끊긴 연결로 홈과 단절되어 있습니다. 홈과 잠긴 성계는 유지됩니다. 실행 취소할 수 있습니다.",
+    "removeOrphansConfirm": "{{count}}개의 고립 성계를 제거하시겠습니까? 이들은 유효한 연결이 없거나(없거나 끊긴 것만) 끊긴 연결로 홈과 단절되어 있습니다. 홈, 잠긴 성계, 보존 표시한 성계, 그리고 내 관심 목록에 이름이 있는 성계는 그대로 둡니다. 실행 취소할 수 있습니다.",
     "keyDeleteConfirmOne": "{{name}}을(를) 삭제하시겠습니까? 실행 취소할 수 있습니다.",
     "keyDeleteConfirmMany": "{{count}}개 성계를 삭제하시겠습니까? 실행 취소할 수 있습니다.",
     "removeStranded": "홈과 끊긴 시스템 제거 ({{count}})",
     "removeStrandedNoHome": "홈과 끊긴 시스템 제거 (먼저 홈을 설정하세요)",
-    "removeStrandedConfirm": "{{home}}(으)로 돌아가는 경로가 없는 시스템 {{count}}개를 제거할까요? 홈과 잠긴 시스템은 유지됩니다. 일괄 삭제이므로 실행 취소는 하나씩 복원하며, 최근 50개의 삭제만 보관됩니다.",
+    "removeStrandedConfirm": "{{home}}(으)로 돌아가는 경로가 없는 시스템 {{count}}개를 제거할까요? 홈, 잠긴 성계, 보존 표시한 성계, 그리고 내 관심 목록에 이름이 있는 성계는 그대로 둡니다. 일괄 삭제이므로 실행 취소는 하나씩 복원하며, 최근 50개의 삭제만 보관됩니다.",
     "labels": "라벨",
     "customLabel": "사용자 라벨",
     "clearLabels": "지우기",
@@ -935,7 +1076,22 @@
     "jumpRangeFrom": "여기서부터 점프 범위",
     "jumpCyno": "사이노 점프",
     "jumpRangeClear": "점프 범위 지우기",
-    "copyName": "시스템 이름 복사"
+    "copyName": "시스템 이름 복사",
+    "copySystems": "성계 복사 ({{count}})",
+    "copiedSystems": "복사한 성계: {{count}}. 다른 지도에서 Ctrl+V로 붙여 넣으세요.",
+    "copySystemsFailed": "성계를 복사하지 못했습니다.",
+    "pasteSystems": "성계 붙여넣기",
+    "pastedSystems": "붙여 넣었습니다. 추가된 성계: {{systems}}, 연결: {{connections}}, 시그니처: {{signatures}}.",
+    "pastedNothing": "추가할 것이 없습니다: 이 지도에 붙여 넣은 내용이 이미 모두 있습니다.",
+    "pasteSystemsFailed": "성계를 붙여 넣지 못했습니다.",
+    "pasteSystemsNoRights": "현재 역할로는 이 지도에 성계를 추가할 수 없습니다.",
+    "pasteUseKeys": "브라우저가 nexum의 클립보드 읽기를 허용하지 않습니다. 대신 지도에서 Ctrl+V(Mac은 Cmd+V)를 누르세요.",
+    "pasteNoSystems": "클립보드에 복사한 성계가 없습니다. 먼저 성계를 우클릭하고 성계 복사를 선택하세요.",
+    "exportSystems": "성계 내보내기 ({{count}})…",
+    "importSystems": "성계 가져오기…",
+    "routeFromHere": "여기서 경로 계산",
+    "stopRouteFromHere": "여기서 경로 계산 중지",
+    "routeToHere": "여기까지 경로 계산"
   },
   "customIntel": {
     "title": "사용자 지정 인텔",
@@ -1207,9 +1363,8 @@
     "tagline": "EVE Online을 위한 웜홀 체인 지도 작성",
     "demoNote": "◈ 인터랙티브 데모 — 단순화된 미리보기. 로그인하면 시그니처, 킬 피드, 연결 추적, 활동 기록 등을 사용할 수 있습니다.",
     "cta": {
-      "continueAs": "다음 계정으로 계속",
+      "logBackIn": "다시 로그인",
       "sessionExpired": "세션이 만료되었습니다 — 초상화를 클릭하여 EVE SSO로 다시 로그인하세요.",
-      "switchChar": "다른 캐릭터로 로그인",
       "secureLogin": "안전한 EVE SSO 로그인 — 비밀번호를 저장하지 않습니다. 캐릭터 신원만 사용합니다.",
       "loginAlt": "EVE Online으로 로그인",
       "joinDiscord": "Nexum Discord 참여"
@@ -1232,7 +1387,8 @@
       "about": "Nexum 소개",
       "aboutMe": "개발자 소개",
       "techStack": "기술 스택",
-      "faqs": "자주 묻는 질문"
+      "faqs": "자주 묻는 질문",
+      "desktop": "데스크톱 앱 전용"
     },
     "features": {
       "interactiveMap": {
@@ -1513,7 +1669,7 @@
       },
       "announcer": {
         "title": "음성 알림",
-        "desc": "비행 중 당신의 기기에서 실행되는 음성이 알려 주는 경보: 로우섹과 널섹 진입 범위, 인커전, 근처의 최근 킬, 캐릭터 접속, 다른 사람이 추가한 새 체인. 실험적 기능이며 영어만 지원합니다."
+        "desc": "비행 중 당신의 기기에서 실행되는 음성이 알려 주는 경보: 로우섹과 널섹 진입 범위, 인커전, 근처의 최근 킬, 캐릭터 접속, 다른 사람이 추가한 새 체인. 실험적 기능이며 영어만 지원합니다. 직접 켜기 전까지는 꺼져 있습니다."
       },
       "desktopAlerts": {
         "title": "데스크톱 및 소리 알림",
@@ -1624,6 +1780,10 @@
         "q": "내 데이터는 안전한가요?",
         "a": "Nexum은 당신의 EVE 비밀번호를 절대 보지 않습니다 — 인증은 전적으로 CCP의 EVE SSO가 처리합니다. 저장되는 것은 당신의 캐릭터 신원과 당신이 만든 지도뿐입니다. 당신의 지도 데이터는 비공개 데이터베이스에 있으며 누구와도 공유되지 않습니다. 그렇긴 해도, 당신 연합의 극비 침공 경로에는 Nexum을 쓰지 마세요 — 인터넷의 어떤 도구도 좋은 작전 보안을 대신할 수 없습니다."
       },
+      "clipboard": {
+        "q": "데스크톱 앱이 제 클립보드를 읽나요?",
+        "a": "데스크톱 앱에서 \"클립보드에서 스캔 붙여넣기\"를 켠 경우에만 그렇습니다. 기본값은 꺼짐이며, 웹사이트는 직접 붙여넣은 내용만 볼 수 있습니다. 켜더라도 EVE에서 복사한 것만 사용됩니다. 앱은 EVE가 앞에 있는 창이었는지 확인하므로 브라우저, 채팅 앱, 암호화폐 지갑에서 복사한 내용은 절대 사용되지 않습니다(Windows에서는 읽지도 않습니다). EVE에서 복사한 내용 중에서도 프로브 스캐너 결과와 디스캔만 사용하며, 나머지는 즉시 버려지고 저장되거나 전송되지 않습니다. 앱은 클립보드를 절대 변경하지 않습니다. Nexum이 클립보드에 넣는 유일한 것은 점프 후 웜홀의 새 북마크 이름으로, 게임에 바로 붙여넣을 수 있습니다. 그러니 붙여넣은 지갑 주소가 달라졌다면 Nexum이 아니라 PC의 악성 코드입니다. PC를 점검하세요."
+      },
       "reportBugs": {
         "q": "버그를 보고하고, 피드백을 추가하고, 기능을 요청할 수 있나요?",
         "a": "물론입니다. 이 프로젝트는 <gh>GitHub</gh>에서 오픈 소스입니다 — 버그나 기능 요청은 이슈를 열거나, 용감하다면 풀 리퀘스트를 제출하세요. GitHub이 취향이 아니라면 이 계정에 연결된 캐릭터로 게임 내 메일을 통한 피드백도 됩니다."
@@ -1645,7 +1805,58 @@
         "a": "안 하시는 편이 좋겠어요, 정말로. 저는 ISK를 위해 이걸 하는 게 아니니, 가지고 계시다가 뭔가를 타고 터지거나 남을 터뜨리는 데 쓰세요!"
       }
     },
-    "footer": "EVE Online과 EVE 로고는 CCP hf.의 등록 상표입니다. 전 세계 모든 권리 보유. Nexum은 제3자 도구이며 CCP hf.와 제휴하거나 그로부터 보증받지 않았습니다. · <license>라이선스 및 EVE IP 고지</license>"
+    "footer": "EVE Online과 EVE 로고는 CCP hf.의 등록 상표입니다. 전 세계 모든 권리 보유. Nexum은 제3자 도구이며 CCP hf.와 제휴하거나 그로부터 보증받지 않았습니다. · <license>라이선스 및 EVE IP 고지</license>",
+    "desktopBody": "Nexum은 Windows, Linux용 데스크톱 앱으로도 실행됩니다. 로그인, 지도, 설정이 그대로인 같은 Nexum에 브라우저로는 할 수 없는 기능이 더해집니다. 앱은 컴퓨터에 있는 EVE의 로그 파일을 읽고 게임 위에 떠 있을 수 있습니다. 이 섹션의 기능은 모두 데스크톱 앱이 필요하며, 위의 기능은 둘 다에서 작동합니다.",
+    "desktopFeatures": {
+      "logJumps": {
+        "title": "즉시 점프 추적",
+        "desc": "EVE 로컬 채팅 로그를 읽어 점프하는 순간 지도 위치를 옮깁니다. ESI보다 몇 초 빠르며, 모든 이동은 여전히 ESI가 확인합니다. 로그인한 다른 캐릭터도 같은 방식으로 움직입니다."
+      },
+      "intelMap": {
+        "title": "지도 위의 정보",
+        "desc": "정보 채널을 따라갑니다. 보고에 지도 위 성계가 언급되면 소리와 함께 빨갛게 깜박입니다. 세기와 시간은 직접 고를 수 있습니다."
+      },
+      "intelFeed": {
+        "title": "정보 피드",
+        "desc": "모든 정보 채널을 사이드바의 피드 하나로 모아, 보고된 성계마다 몇 점프 거리인지 보여 줍니다. 채널을 켜고 끄고, 성계를 클릭해 지도에서 찾거나 우클릭해 목적지나 경유지로 설정하세요."
+      },
+      "threatReported": {
+        "title": "위협 보고됨",
+        "desc": "근접 범위 안의 정보는 경보를 띄우고, 소리로 읽어 줄 수 있으며, 게임 중에는 작업 표시줄에서 Nexum을 깜박이게 합니다. \"clr\"이 오면 해제됩니다."
+      },
+      "scanPaste": {
+        "title": "스캔 붙여넣기",
+        "desc": "EVE에서 프로브 스캐너 결과를 복사하면 선택한 성계에 들어가고, 디스캔을 복사하면 분석기에서 열립니다. Alt-Tab이 필요 없습니다. 직접 켜기 전까지는 꺼져 있습니다. EVE 클라이언트에서 복사한 것만 가져옵니다. 다른 앱(브라우저, 채팅, 비밀번호 관리자, 지갑)에서 복사한 것은 무시하고, 스캔이 아닌 것은 저장하거나 전송하지 않고 바로 버리며, 앱이 클립보드를 바꾸는 일은 없습니다."
+      },
+      "onTop": {
+        "title": "항상 위에",
+        "desc": "Nexum을 EVE 클라이언트 위에 두고, 어디서나 Alt+Shift+N으로 보이거나 숨기세요."
+      },
+      "native": {
+        "title": "시스템 알림과 트레이",
+        "desc": "Nexum의 경보가 시스템 알림으로 오고, 시스템 트레이에서 계속 실행됩니다."
+      },
+      "menuBar": {
+        "title": "메뉴 막대",
+        "desc": "설정, 확대/축소, 전체 화면과 모든 데스크톱 옵션을 제대로 된 메뉴 막대에서."
+      },
+      "anyServer": {
+        "title": "당신의 서버 또는 우리 서버",
+        "desc": "기본은 eve-nexum.com입니다. 직접 Nexum을 운영한다면 설정에서 지정하세요."
+      }
+    },
+    "desktopSoon": "출시 예정",
+    "desktopSoonBody": "Windows, Linux용 Nexum 데스크톱 앱: EVE 로그로 즉시 점프 추적, 지도 위의 정보 채널, 위협 경보 등.",
+    "desktopSoonLink": "무엇이 추가되는지 보기",
+    "desktopOut": "지금 이용 가능",
+    "desktopDownloadLink": "다운로드",
+    "desktopMacNote": "macOS: 앱이 아직 서명되지 않았으므로 설치 후 터미널에서 한 번 실행하세요:",
+    "desktopAllDownloads": "모든 다운로드(.deb, .rpm)와 릴리스 노트",
+    "desktopWinNote": "Windows: 버튼을 누르면 Microsoft Store에서 Nexum이 열리며, 경고 없이 설치되고 자동으로 최신 상태로 유지됩니다.",
+    "desktopHeroTitle": "Nexum이 이제 데스크톱 앱으로 나왔습니다",
+    "desktopHeroBody": "탐사의 큰 도약: EVE 자체 로그로 점프를 즉시 추적하고, 정보 채널을 지도에 표시하며, 소리와 음성으로 위협을 알리고, 게임 위에 오버레이를 띄우고, 스캔을 복사하는 즉시 붙여 넣습니다. Windows와 Linux용, 무료.",
+    "desktopHeroMore": "추가되는 기능 모두 보기",
+    "desktopWinInstaller": "또는 설치 프로그램 다운로드 (서명되지 않음: Windows가 PC를 보호했다고 표시할 수 있습니다. 추가 정보를 누른 다음 실행을 선택하세요)."
   },
   "language": {
     "label": "언어"
@@ -1656,13 +1867,26 @@
     "zoomOut": "축소",
     "fitView": "화면에 맞추기",
     "interactive": "상호작용 전환",
-    "centerOnMe": "내 위치를 중앙에"
+    "centerOnMe": "내 위치를 중앙에",
+    "redraw": "지도 다시 그리기",
+    "redrawUndo": "실행 취소",
+    "redrawTooltip": "체인 전체를 트리로 배치합니다. 홈이 먼저, 분기는 열로 정렬됩니다.",
+    "autoRedrawOn": "자동 다시 그리기: 켜짐",
+    "autoRedrawOff": "자동 다시 그리기: 꺼짐",
+    "autoRedrawTooltip": "점프할 때마다 이 지도의 모든 사람을 위해 체인을 다시 그립니다. {{direction}} 방향으로 뻗어 나갑니다.",
+    "dir_east": "오른쪽",
+    "dir_south": "아래쪽",
+    "dir_west": "왼쪽",
+    "dir_north": "위쪽",
+    "layoutSaveFailed": "지도 배치를 저장하지 못했습니다."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
     "lessThan4h": "< 4h",
     "lessThan1h": "< 1h",
-    "broken": "연결 끊김 — 웜홀 시그니처가 삭제되었습니다(홀 붕괴)"
+    "broken": "연결 끊김 — 웜홀 시그니처가 삭제되었습니다(홀 붕괴)",
+    "showInfo": "이 연결의 정보 보기",
+    "hideInfo": "클릭해서 접기"
   },
   "mapKey": {
     "title": "지도 범례",
@@ -1692,6 +1916,7 @@
     "highlight": "마우스를 올리거나 선택한 시스템의 연결."
   },
   "mapNode": {
+    "kept": "보존: 정리 작업이 이 성계를 건드리지 않습니다",
     "a0Sun": "A0 항성",
     "altLastKnown": "(마지막 확인)",
     "characterFallback": "캐릭터 {{id}}",
@@ -1707,7 +1932,11 @@
     "jumpsFrom_other": "{{origin}}에서 {{count}} 점프",
     "jumps_one": "{{count}} 점프",
     "jumps_other": "{{count}} 점프",
-    "killsTooltip": "이번 시간 {{ships}} 함선 · {{pods}} 캡슐 킬",
+    "killsTooltip": "이번 시간 {{ships}} · {{pods}} 킬",
+    "killShips_one": "함선 {{count}}척",
+    "killShips_other": "함선 {{count}}척",
+    "killPods_one": "캡슐 {{count}}개",
+    "killPods_other": "캡슐 {{count}}개",
     "kills24h_one": "지난 24시간 플레이어 킬 {{count}}건",
     "kills24h_other": "지난 24시간 플레이어 킬 {{count}}건",
     "killsTooltipHint": "실시간 킬 피드와 CCP의 시간별 집계 기준",
@@ -1800,7 +2029,13 @@
       "evNewChain": "다른 사용자가 추가한 새 체인",
       "threshold": "‘범위 내’는 근접 경보 임계값을 사용합니다.",
       "experimental": "실험적 기능",
-      "delayNote": "음성이 최대 5초 지연될 수 있습니다. 첫 실행은 더 오래 걸립니다."
+      "delayNote": "음성이 최대 5초 지연될 수 있습니다. 첫 실행은 더 오래 걸립니다.",
+      "downloadSize": "처음 사용할 때 음성을 내려받습니다. 약 {{mb}} MB(한 번만).",
+      "evIntel": "새 인텔",
+      "desktopAlwaysOn": "데스크톱 앱에서는 항상 켜져 있으며, 인텔도 이 목소리로 읽습니다. 여기서 음소거하세요.",
+      "voiceOn": "음성",
+      "voiceVolume": "음성 볼륨 — {{pct}}%",
+      "evWatchedAnyRange": "인텔의 감시 파일럿 (거리 무관)"
     },
     "bookmarkHelp": "웜홀 시그니처 행에서 복사 아이콘을 클릭하면 붙여넣기용 북마크 이름이 복사됩니다. 게임 내 북마크에 붙여넣으세요. 다음 토큰으로 이름을 구성합니다:",
     "browserNotifications": "브라우저 알림",
@@ -1822,7 +2057,16 @@
     "connectionStyle": "연결 스타일",
     "connectionThickness": "연결 두께",
     "linkSigIds": "연결에 시그니처 ID 표시",
+    "pushApart": "놓을 때 겹친 성계 밀어내기",
+    "routeLinks": "연결선이 성계를 피해 가기",
+    "seasonal": "시즌 테마",
+    "seasonalHint": "연휴 기간: 지도에 눈이 내리고, 색상 테마 대신 축제 색상이 적용됩니다. 직접 색상 테마를 고른 경우 처음에는 꺼져 있습니다.",
+    "seasonalThemeNote": "시즌 테마가 켜져 있어 이 테마 대신 축제 색상이 표시됩니다. 이 테마를 보려면 아래에서 시즌 테마를 끄세요.",
     "confirmKeyDelete": "Delete/Backspace 삭제 시 확인",
+    "confirmations": "확인 창",
+    "confirmationsHelp": "\"다시 표시하지 않기\"를 선택했던 팝업을 여기서 다시 켤 수 있습니다.",
+    "confirmDeletes": "시그니처, 어노멀리, 구조물, 고립된 성계 삭제 시 확인",
+    "confirmSigMismatch": "성계의 어떤 시그니처와도 맞지 않는 스캔을 붙여넣을 때 확인",
     "copyFailed": "복사 실패 — 직접 선택하여 복사하세요",
     "copyLink": "링크 복사",
     "corpSkipKspace": "K-스페이스 추적 안 함 (군단/얼라이언스)",
@@ -1861,7 +2105,8 @@
       "shipKills": "함선 격추",
       "podKills": "캡슐 격추",
       "npcKills": "NPC 격추",
-      "jumps": "점프"
+      "jumps": "점프",
+      "pilot": "주시 중인 파일럿"
     },
     "hidePresence": "내 위치 숨기기",
     "hidePresenceHint": "이 맵을 보고 있는 다른 사람에게 내 위치가 표시되지 않습니다. 본인의 현재 위치 표시는 그대로이며, 점프 추적과는 별개의 설정입니다.",
@@ -1897,7 +2142,7 @@
     "mapBookmarkWh": "웜홀",
     "mergeButton": "⇲ 지도 병합…",
     "mergeFlagHint": "켜면, 군단원이 이 군단 지도를 병합의 <em>원본</em> 또는 <em>대상</em>으로 사용할 수 있습니다.",
-    "mergeHint": "다른 지도를 내 지도 중 하나에 결합합니다. 대상은 기존 성계를 유지하며; 누락된 성계, 연결, 선택한 데이터가 추가되거나 업데이트됩니다. 이 작업은 취소할 수 없습니다.",
+    "mergeHint": "다른 지도, 또는 nexum, Wanderer, Pathfinder, Tripwire의 지도 파일을 내 지도 중 하나에 결합합니다. 대상은 기존 성계를 유지하며; 누락된 성계, 연결, 선택한 데이터가 추가되거나 업데이트됩니다. 이 작업은 취소할 수 없습니다.",
     "minimap": "미니맵",
     "minimapPos": {
       "bottomRight": "오른쪽 아래",
@@ -1936,7 +2181,7 @@
     "notifKillsBillion": "10억+ ISK",
     "notifKillsAll": "맵에 표시되는 모든 킬",
     "notifKillsHint": "특별 킬은 캐피탈 손실, 10억+ ISK, 또는 킬메일에 Dictor·HIC·스마트밤이 있는 경우입니다. 수명 말기 알림은 다른 사람이 이 맵의 홀을 4시간 미만 또는 1시간 미만으로 표시할 때 울립니다.",
-    "notifVolume": "알림 및 음성 안내 음량 — {{pct}}%",
+    "notifVolume": "소리 볼륨 — {{pct}}%",
     "openOptions": "지도 옵션",
     "optimizeConnections": "⟳ 연결 최적화",
     "panelBelow": "지도 아래",
@@ -1956,6 +2201,12 @@
       "west": "왼쪽 (서)",
       "north": "위 (북)"
     },
+    "placementPattern": "배치 패턴",
+    "placementPatternOptions": {
+      "clockwise": "시계 방향",
+      "flower": "꽃 모양 (실험적)"
+    },
+    "placementPatternFlowerHint": "실험적: 새 성계는 다음 열에 배치됩니다. 먼저 같은 높이, 그다음 위, 그다음 아래로 번갈아 바깥쪽으로 놓입니다. 방향은 위의 배치 방향을 따릅니다.",
     "position": "위치",
     "poweredBy": "제공:",
     "proximityHint": "인커전, 반란, 또는 적대 주권 성계가 현재 위치의 사정거리 내에 있을 때 알립니다.",
@@ -1973,12 +2224,15 @@
     "revoke": "취소",
     "revokeShareFailed": "공유 링크 취소 실패",
     "routeHint": "최단: 보안 등급과 무관하게 점프 수가 가장 적은 경로. 안전: 하이섹을 우선하고, 하이섹 경로가 없을 때만 로우/널로 우회합니다.",
+    "routeSaferHint": "위험 회피: 점프 수는 최소로 하되, 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다. 엄격도는 얼마나 돌아갈지를 정합니다.",
     "routeIncludeAnsiblex": "Ansiblex 점프 게이트 포함",
+    "routeAvoidEol": "수명이 다해가는 웜홀 피하기",
     "routeIncludeThera": "Thera 연결 포함",
     "routeIncludeTurnur": "Turnur 연결 포함",
     "routeIncludeWormholes": "웜홀 체인 포함",
     "routePreference": "경로 선호",
     "routeSecure": "안전",
+    "routeSafer": "위험 회피",
     "routeShortcutNote": "웜홀, Thera, Turnur 또는 점프 게이트를 사용하는 경로는 게임 내 목적지나 경유지로 설정할 수 없습니다 — 경로의 K-스페이스 시스템을 우클릭하여 그곳으로 이동하세요.",
     "routeAvoid": "회피 성계",
     "routeAvoidAdd": "회피할 성계 추가",
@@ -1991,6 +2245,7 @@
     "routeShortest": "최단",
     "sections": {
       "mapOptions": "지도 옵션",
+      "appearance": "모양",
       "wormholeBookmarks": "북마크",
       "bookmarks": "북마크",
       "mapControls": "지도 컨트롤",
@@ -2026,6 +2281,11 @@
       "undo": "실행 취소",
       "multiSelect": "성계 다중 선택",
       "rubberBand": "드래그로 성계 선택",
+      "moveLinks": "성계의 면 점에서: 그 연결들을 성계의 다른 면으로 옮깁니다(연결 하나를 먼저 선택하면 그것만 옮김)",
+      "moveOneLink": "성계의 면 점에서, 연결이 선택된 상태(움직이는 점선)일 때: 그 연결의 끝만 그쪽으로 옮기기",
+      "lockSide": "성계의 면 점에서: 그 면을 고정하거나 해제합니다. 빨간 점은 고정된 면으로, 이동·최적화·정리·풀기·다시 그리기에도 연결이 그대로 유지됩니다",
+      "lockEnd": "선택한 연결(움직이는 점선)이 쓰는 면 점에서: 그 연결의 끝만 잠그거나 풉니다. 주황색 점은 일부 연결을, 빨간색 점은 모든 연결을 고정합니다",
+      "lockLink": "연결에서: 그 연결 하나만 현재 위치에 고정하거나 해제합니다",
       "overwriteSigs": "덮어쓰기 모드로 시그니처 붙여넣기 (사라진 항목 제거)",
       "vivaldiNote": "Vivaldi(및 일부 다른 브라우저)는 Ctrl+Shift+V를 자체 명령에 할당하므로 Nexum까지 전달되지 않습니다. '붙여넣기 시 덮어쓰기'를 켜고 그냥 Ctrl+V를 사용하거나, 브라우저 키보드 설정에서 단축키를 다시 지정하세요."
     },
@@ -2066,17 +2326,20 @@
     "tidyLayoutBusy": "정리 중…",
     "tidyLayoutDone": "성계 {{n}}개를 재배치함",
     "tidyLayoutFailed": "배치 실패",
+    "tidyLayoutTooLarge": "이 지도는 너무 커서 배치를 정돈할 수 없습니다 ({{max}}개 이상의 성계)",
     "tidyLayoutTooltip": "알려진 성계를 게임 내 지도의 실제 위치로 되돌립니다",
     "uniformSize": "균일 크기",
     "untangleLayout": "✳ 정렬 풀기",
     "untangleLayoutBusy": "정리 중…",
     "untangleLayoutDone": "성계 {{n}}개를 정리함",
     "untangleLayoutFailed": "정렬 풀기 실패",
+    "untangleLayoutTooLarge": "이 지도는 너무 커서 정리할 수 없습니다 ({{max}}개 이상의 성계)",
     "untangleLayoutTooltip": "지리가 아닌 연결을 기준으로 재배치하여 연결된 성계를 모으고 교차하는 선을 줄입니다",
     "updateSettingFailed": "설정 업데이트 실패",
     "updateShareFailed": "공유 옵션 업데이트 실패",
     "version": "버전",
     "wandererImported": "Wanderer에서 가져옴: 성계 {{systems}}개, 연결 {{connections}}개 ({{skipped}}개 건너뜀).",
+    "wandererImportedSigs": "Wanderer에서 가져옴: 성계 {{systems}}개, 연결 {{connections}}개, 시그니처 {{signatures}}개 ({{skipped}}개 건너뜀).",
     "working": "처리 중…",
     "panelColumns": "패널 열 수",
     "panelColumnsTooltip": "패널의 창을 나란한 열로 나누어, 메모나 killboard가 시그니처 아래가 아니라 옆에 표시되도록 합니다.",
@@ -2089,7 +2352,93 @@
       "normal": "보통",
       "strong": "강하게"
     },
-    "resetColor": "초기화"
+    "resetColor": "초기화",
+    "connInfo": "연결 정보",
+    "connInfoFull": "항상 표시",
+    "connInfoFolded": "접기",
+    "importSystemsTitle": "CSV 또는 탭으로 구분된 행에서 이 지도에 성계 추가",
+    "importSystems": "↑ CSV / JSON에서 성계 가져오기",
+    "importAtLimit": "지도 한도에 도달했습니다({{max}}). 지도 가져오기는 새 지도를 만들므로 먼저 지도를 하나 삭제하세요. 열려 있는 지도에 성계를 추가하려면 아래의 CSV / JSON에서 성계 가져오기를 사용하세요.",
+    "mapBgColor": "지도 배경 색",
+    "gridColor": "격자 색",
+    "showGrid": "격자",
+    "bgImage": "배경 이미지",
+    "bgImageChoose": "선택…",
+    "bgImageChange": "변경…",
+    "bgImageRemove": "제거",
+    "bgImageHint": "지도 뒤에 나만의 이미지를 표시합니다. 이 기기에만 저장되고 업로드되지 않으므로, 데스크톱 앱이나 다른 브라우저에서는 다시 설정하세요. 성계가 잘 보이도록 어둡게 하세요.",
+    "bgImageFit": "이미지 맞춤",
+    "bgImageDim": "이미지 어둡게: {{pct}}%",
+    "bgImageTooBig": "이미지가 너무 큽니다(최대 20MB).",
+    "bgImageFailed": "이미지를 사용할 수 없습니다. PNG, JPEG 또는 WebP를 사용해 보세요.",
+    "bgFitOptions": {
+      "cover": "채우기",
+      "contain": "맞추기",
+      "tile": "바둑판"
+    },
+    "orgBg": "코프/얼라이언스 배경",
+    "orgBgDefaultNamed": "기본({{name}})",
+    "orgBgDefaultNone": "기본(없음)",
+    "orgBgNone": "없음",
+    "orgBgUnnamed": "이미지 {{n}}",
+    "orgBgOverridden": "아래의 내 이미지가 대신 표시됩니다. 이 배경을 보려면 내 이미지를 제거하세요.",
+    "theme": "테마",
+    "themes": {
+      "nexum": "Nexum(기본)",
+      "amarr": "Amarr",
+      "caldari": "Caldari",
+      "gallente": "Gallente",
+      "minmatar": "Minmatar",
+      "carbon": "Carbon",
+      "photon": "Photon"
+    },
+    "themeEditor": {
+      "create": "새 테마 만들기",
+      "edit": "편집",
+      "delete": "삭제",
+      "name": "이름",
+      "untitled": "내 테마",
+      "custom": "내 테마 목록",
+      "hint": "편집하는 동안 앱 전체에 색이 미리 적용됩니다. 지도 색, 아이콘, 알림은 바뀌지 않습니다.",
+      "tooLight": "더 어두운 배경을 고르세요. nexum의 글자는 밝은색이라 읽기 어려워집니다.",
+      "save": "저장",
+      "cancel": "취소",
+      "limit": "나만의 테마는 최대 {{max}}개입니다. 새로 만들려면 하나를 삭제하세요.",
+      "seeds": {
+        "primary": "창과 테두리",
+        "highlight": "강조",
+        "bg": "배경",
+        "accent": "포인트"
+      }
+    },
+    "themeIntensity": "테마 강도: {{pct}}%",
+    "homeShape": "홈 시스템 외곽선",
+    "homeShapes": {
+      "octagon": "팔각형",
+      "rounded": "둥근 모서리",
+      "shield": "방패",
+      "fortress": "요새",
+      "hexagon": "육각형",
+      "spiked": "가시"
+    },
+    "notifIntel": "인텔 보고",
+    "notifIntelSound": "인텔 소리",
+    "notifIntelPreview": "미리 듣기",
+    "intelSounds": {
+      "twoTone": "두 음",
+      "chime": "차임",
+      "ping": "핑",
+      "bell": "종소리",
+      "blip": "삑",
+      "alarm": "경보",
+      "low": "낮은 음"
+    },
+    "notifSounds": "소리",
+    "mapLayout": "지도 배치",
+    "mapLayoutPilot": "각 파일럿의 설정",
+    "mapLayoutHint": "이 지도의 모든 사람에게 적용되는 새 성계 배치 방식입니다. 설정하지 않으면 각 파일럿의 설정을 따릅니다.",
+    "autoRedraw": "점프할 때마다 자동 다시 그리기",
+    "placementOverridden": "이 지도는 자체 배치를 사용하며, 그 지도에서는 당신의 설정보다 우선합니다."
   },
   "mass": {
     "billionKg": "{{value}}십억 kg",
@@ -2101,6 +2450,15 @@
     "corp": "군단",
     "solo": "개인",
     "sourceMap": "원본 지도 (여기서 병합)",
+    "mergeFrom": "병합 원본",
+    "fromMap": "다른 지도",
+    "fromFile": "파일",
+    "sourceFile": "지도 파일 (nexum, Wanderer, Pathfinder 또는 Tripwire)",
+    "chooseFile": "파일 선택…",
+    "fileReady": "{{name}}: {{format}} 지도",
+    "fileUnknown": "{{name}}은(는) nexum이 읽을 수 있는 지도 파일이 아닙니다.",
+    "fileTooBig": "파일이 너무 큽니다 (최대 8 MB).",
+    "fileUnreadable": "파일을 읽을 수 없습니다.",
     "destMap": "대상 지도 (여기로 병합)",
     "selectSource": "원본 선택…",
     "selectDest": "대상 선택…",
@@ -2154,6 +2512,8 @@
     "activity": "활동",
     "undock": "플로팅 창으로 분리",
     "redock": "다시 도킹",
+    "pin": "고정: 선택된 성계가 없어도 열린 상태로 유지됩니다",
+    "unpin": "고정 해제",
     "pvp": "PvP 활동"
   },
   "panes": {
@@ -2186,7 +2546,18 @@
     "riskFrig": "프리깃 홀",
     "jspaceNoWaypoint": "웜홀 시스템은 자동 조종 목적지로 설정할 수 없습니다.",
     "viaAnsiblex": "Ansiblex 점프 게이트",
-    "viaMap": "{{map}}에서"
+    "viaMap": "{{map}}에서",
+    "fromPinned": "{{system}}에서의 점프 (지도에서 선택)",
+    "clearPinned": "내 위치 사용",
+    "originSkipped": "{{name}}에서는 경로를 계산할 수 없어 내 위치에서 점프 수를 계산합니다.",
+    "copyRoute": "경로를 텍스트로 복사",
+    "copied": "경로를 복사했습니다",
+    "copyFailed": "경로를 복사하지 못했습니다",
+    "copyWormhole": "웜홀",
+    "copyAnsiblex": "Ansiblex",
+    "copyEol": "EOL",
+    "copyCrit": "임계",
+    "copyFrig": "프리깃"
   },
   "routeToast": {
     "destinationSet": "목적지가 {{system}}(으)로 설정됨",
@@ -2198,7 +2569,7 @@
     "noneSent": "어떤 캐릭터에도 설정하지 못했습니다: {{list}}",
     "reason": {
       "offline": "접속 안 함",
-      "no_scope": "경유지 권한을 위해 다시 로그인하세요",
+      "no_scope": "경유지 허용 안 됨",
       "token_expired": "다시 로그인하세요",
       "esi_error": "EVE가 응답하지 않았습니다"
     }
@@ -2209,6 +2580,7 @@
     "sortLabel": "정렬",
     "sortAge": "웜홀 수명",
     "sortShortest": "최단 경로",
+    "sortSafer": "위험 회피",
     "sortSecure": "안전 경로",
     "inSig": "입구 시그",
     "outSig": "출구 시그",
@@ -2266,7 +2638,12 @@
     "panelsHint": "사이드바에 표시할 섹션을 선택하세요. 숨긴 섹션도 위치를 유지하므로 다시 켜면 원래 자리로 돌아옵니다.",
     "panelsAllHidden": "모든 섹션이 숨겨져 있습니다 — 사이드바가 비어 있게 됩니다.",
     "emptyTitle": "표시 중인 섹션이 없습니다. 여기에서 원하는 섹션을 선택하세요.",
-    "routePlanner": "경로 플래너"
+    "routePlanner": "경로 플래너",
+    "intel": "정보",
+    "popOut": "별도 창에서 열기",
+    "poppedOut": "별도 창에서 열려 있습니다.",
+    "bringBack": "다시 가져오기",
+    "useful": "유용한 성계"
   },
   "sigType": {
     "combat": "전투",
@@ -2281,6 +2658,14 @@
   "signatures": {
     "pasteHint": "EVE의 탐사 스캐너에서 직접 시그니처를 복사하여 붙여넣을 수 있습니다. 그러려면 탐사 스캐너를 여세요. Ctrl+A로 모두 선택한 다음 Ctrl+C로 복사하세요. Ctrl+V로 여기에 붙여넣으세요.",
     "pasteDifferentSystem": "당신의 캐릭터는 현재 {{current}}에 있지만, {{selected}}에 시그니처를 붙여넣고 있습니다. 계속할까요?",
+    "pasteMismatch": "이 시그니처 중 {{system}}의 목록에 있는 것이 없습니다. 다른 성계의 스캔입니까?",
+    "pasteAnyway": "그래도 붙여넣기",
+    "pasteMarked_one": "시그니처 {{count}}개가 제거 대상으로 표시되었습니다. Ctrl+Z로 이 붙여넣기를 취소할 수 있습니다.",
+    "pasteMarked_other": "시그니처 {{count}}개가 제거 대상으로 표시되었습니다. Ctrl+Z로 이 붙여넣기를 취소할 수 있습니다.",
+    "undoPaste": "실행 취소",
+    "pasteUndone": "붙여넣기를 취소했습니다",
+    "pasteUndoFailed": "붙여넣기의 일부를 취소하지 못했습니다",
+    "keepSig": "유지 (제거 안 함)",
     "loadFailed": "시그니처를 불러오지 못했습니다",
     "saveFailed": "시그니처를 저장하지 못했습니다",
     "duplicateId": "이 항성계에 시그니처 {{id}}이(가) 이미 있습니다",
@@ -2311,13 +2696,22 @@
     "copyBookmark": "북마크 이름 복사",
     "bookmarkCopied": "복사됨: {{name}}",
     "bookmarkCopyFailed": "클립보드에 복사하지 못했습니다",
+    "chainReserve": "이 웜홀에 다음 체인 번호를 주고 북마크를 복사",
+    "chainNumbered": "체인 번호 {{label}}: 클릭하면 북마크를 복사합니다",
+    "chainReservedClear": "체인 번호 {{label}} (예약됨): 클릭하면 북마크를 복사하고, 우클릭하면 번호를 반납합니다",
+    "chainNumberAll": "모두 번호 매기기",
+    "chainNumberAllHint": "번호가 없는 모든 웜홀에 체인 번호를 예약합니다: 스태틱 먼저, 그다음 시그니처 ID 순",
+    "chainNumberedAll": "예약된 체인 번호: {{count}}",
+    "chainCleared": "번호 {{label}} 반납됨",
+    "chainReserveFailed": "체인 번호를 예약하지 못했습니다",
+    "chainClearFailed": "체인 번호를 지우지 못했습니다",
     "colType": "그룹",
     "colWh": "유형",
     "colLeadsTo": "연결 대상",
     "colWhState": "상태",
-    "colWhStateHint": "웜홀의 질량과 남은 수명. 둘 다 우주에서 홀을 보면 알 수 있으므로 점프 전에 기록할 수 있습니다.",
-    "whStateMass": "질량: 클릭하여 가득 / 50% 미만 / 10% 미만",
-    "whStateLife": "수명: 클릭하여 알 수 없음 / 1일 미만 / 4시간 미만 / 1시간 미만 / 만료됨",
+    "colWhStateHint": "웜홀의 크기, 질량, 남은 수명입니다. 세 가지 모두 우주에서 웜홀을 보고 알 수 있어 점프 전에 기록할 수 있습니다.",
+    "whStateMass": "질량",
+    "whStateLife": "수명",
     "colName": "이름",
     "colNotes": "노트",
     "colAge": "경과",
@@ -2332,7 +2726,24 @@
     "countFiltered": "{{total}}개 중 {{shown}}개",
     "countTotal": "전체 시그니처: {{count}}",
     "countHint": "이 성계의 시그니처",
-    "countFilteredHint": "성계 전체 중 표시된 시그니처"
+    "countFilteredHint": "성계 전체 중 표시된 시그니처",
+    "whStateSize": "크기",
+    "whSizeFromType": "유형 기준",
+    "whSizeUnknown": "기록 안 됨",
+    "colLevel": "레벨",
+    "levelHint": "스캔 난이도(레벨). 사이트 이름을 알면 표시되며, 레벨을 모르면 비어 있습니다. 2-3 같은 범위는 둘 중 어느 레벨로든 생성된다는 뜻입니다.",
+    "levelTitle": "스캔 난이도: 레벨 {{n}}",
+    "levelStrength": "스캔 강도: {{min}}+ 필요, {{rec}}+ 여유.",
+    "levelShip_1": "T1 코어 프로브 런처를 단 보너스 없는 아무 함선.",
+    "levelShip_2": "기본 스캔 스킬(Astrometrics III+)을 갖춘 보너스 없는 함선.",
+    "levelShip_3": "보너스가 있는 탐사 함선, 또는 Sisters 런처/프로브와 괜찮은 스킬을 갖춘 보너스 없는 함선.",
+    "levelShip_4": "중간 수준 스킬과 리그를 갖춘 보너스 탐사 프리깃(코버트 옵스, Astero, T3C).",
+    "levelShip_5": "높은 Astrometric Rangefinding, 리그 및/또는 임플란트를 갖춘 전용 탐사 함선.",
+    "levelAuto": "자동(사이트 이름 기준)",
+    "levelOption": "레벨 {{n}}",
+    "levelManual": "직접 설정함. 사이트 이름 기준: {{auto}}",
+    "levelManualNoAuto": "직접 설정함.",
+    "lifeMoreThan1d": "하루 이상 남음"
   },
   "stats": {
     "title": "사용자 통계",
@@ -2425,8 +2836,8 @@
     "personal": "개인",
     "refreshStandings": "지금 ESI에서 스탠딩 새로 고침 (6시간 TTL 무시)",
     "standingsRefreshed": "스탠딩 새로 고침됨 — 개인 {{personal}} · 군단 {{corp}} · 연합 연락처 {{alliance}}",
-    "noContactsRefreshed": "연락처를 새로 고칠 수 없습니다. 토큰에 read_contacts 스코프가 없을 수 있습니다 — 로그아웃 후 다시 로그인하세요.",
-    "standingsNotLoaded": "스탠딩이 아직 로드되지 않았습니다. 계속 이 상태라면, 로그아웃 후 다시 로그인하여 read_contacts 스코프를 부여하세요.",
+    "noContactsRefreshed": "연락처를 새로 고칠 수 없습니다.",
+    "standingsNotLoaded": "스탠딩이 아직 로드되지 않았습니다.",
     "standingNotInBucket": "{{label}}: 어느 쪽에도 속하지 않음",
     "standingNotSet": "{{label}}: 스탠딩이 설정되지 않음",
     "standingValue": "{{label}}: {{value}}",
@@ -2495,7 +2906,16 @@
       "insurgency": "반란",
       "hostileSov": "적대 주권",
       "threat": "위협",
-      "closest": "가장 가까운 {{label}} 성계"
+      "closest": "가장 가까운 {{label}} 성계",
+      "intel": "위협 보고됨",
+      "intelHere": "현재 성계에 보고됨: {{system}}",
+      "intelNear_one": "{{system}}: {{count}}점프 거리",
+      "intelNear_other": "{{system}}: {{count}}점프 거리",
+      "intelSpeakReported": "{{system}}, 보고됨",
+      "intelSpeakHere": "{{system}}, 현재 성계",
+      "intelSpeak_one": "{{system}}, {{count}}점프",
+      "intelSpeak_other": "{{system}}, {{count}}점프",
+      "watchedSpeak": "감시 파일럿, {{pilots}}"
     },
     "resetLayout": "툴바 레이아웃 초기화",
     "role": "권한: {{role}}",
@@ -2656,6 +3076,7 @@
     "step1": "Tripwire 탭을 열고 평소처럼 로그인하세요.",
     "step2": "브라우저 콘솔(F12)을 열고 아래 스크립트를 붙여넣은 뒤 Enter를 누르세요. Tripwire 맵을 모아 클립보드에 복사합니다. 긴 체인이라면 몇 초 걸립니다. 어느 시스템에서든 한 번만 실행하면 됩니다.",
     "step3": "여기에 붙여넣고 가져오세요. Tripwire 비밀번호는 묻지 않습니다.",
+    "consoleWarning": "이 창에서 나온 스크립트만 붙여넣으세요. 다른 사람이 보낸 코드는 절대 브라우저 콘솔에 붙여넣지 마세요. 그 사이트에서 당신의 권한으로 실행됩니다.",
     "pasteLabel": "체인 데이터",
     "pastePlaceholder": "복사한 JSON을 여기에 붙여넣기",
     "extraLabel": "다른 시스템 (선택)",
@@ -2687,7 +3108,27 @@
     "nameToSave": "저장할 이름…",
     "save": "저장",
     "loadPlan": "이 경로 불러오기",
-    "deletePlan": "이 경로 삭제"
+    "deletePlan": "이 경로 삭제",
+    "setRoute": "경로 설정",
+    "setDestinationHint": "{{to}}을(를) 게임 내 자동 항법의 목적지로 보내고 경유지를 지웁니다. 게임은 현재 위치에서 스타게이트로 직접 경로를 계산하며, 이 경로의 웜홀이나 지름길은 사용하지 않습니다.",
+    "setRouteHint": "{{from}}을(를) 목적지로, 그 다음 {{to}}을(를) 경유지로 보내 자동 항법이 먼저 시작 지점으로 데려가게 합니다(이미 그곳에 있으면 생략). 게임은 각 구간을 스타게이트로 계산합니다.",
+    "setRouteJspace": "{{from}}은(는) K-스페이스가 아니어서 게임이 경유지로 받을 수 없습니다. 목적지 설정을 사용하세요.",
+    "highlight": "지도에 강조",
+    "highlightOff": "강조 해제",
+    "highlightHint": "열린 지도에서 이 경로의 성계와 연결을 강조하고 나머지는 흐리게 합니다.",
+    "highlightNone": "이 경로의 성계 중 열린 지도에 있는 것이 없습니다.",
+    "routing": "경로 방식",
+    "routingOptions": {
+      "global": "전역 설정",
+      "shortest": "최단",
+      "secure": "안전",
+      "safer": "위험 회피"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "wormholes": "매핑된 웜홀",
+    "strictness": "엄격도",
+    "strictnessHint_other": "높을수록 엄격합니다: 지난 1시간의 킬 1회는 {{count}}점프 돌아갈 만한 가치가 있습니다.",
+    "routingLocalHint": "이 플래너만 이 방식으로 경로를 계산합니다. 나머지 지도는 경로 설정을 그대로 사용하며, Ansiblex와 회피 목록은 계속 적용됩니다. 매핑된 웜홀은 이 지도의 체인입니다. 위험 회피는 지난 1시간 동안 플레이어 킬이 있었던 성계를 돌아갑니다."
   },
   "flagPresets": {
     "title": "플래그 프리셋",
@@ -2706,6 +3147,391 @@
   },
   "update": {
     "available": "Nexum의 새 버전을 사용할 수 있습니다.",
-    "reload": "새로고침"
+    "reload": "새로고침",
+    "saving": "먼저 변경 사항을 저장하는 중입니다. 저장되면 Nexum이 바로 새로고침됩니다."
+  },
+  "scopes": {
+    "titleLogin": "Nexum이 접근할 수 있는 항목 선택",
+    "titleAdd": "새 캐릭터에 대해 Nexum이 접근할 수 있는 항목 선택",
+    "titleChange": "{{name}}에 대해 Nexum이 접근할 수 있는 항목",
+    "introChoice": "Nexum은 EVE 공식 로그인을 통해 캐릭터 정보를 읽습니다. 위치는 필수이며, 나머지는 선택입니다. 끈 기능도 Nexum에 그대로 표시되며, 사용하려 하면 무엇이 필요한지 알려 줍니다.",
+    "introAll": "이 서버는 모든 권한을 요청하므로 선택할 것이 없습니다. Nexum이 읽는 항목과 각 항목의 용도는 다음과 같습니다. 다시 로그인하면 이 캐릭터의 접근 권한이 갱신됩니다.",
+    "loading": "불러오는 중…",
+    "required": "필수",
+    "usedFor": "용도:",
+    "changeLater": "캐릭터 메뉴에서 각 캐릭터 옆의 열쇠 버튼으로 언제든지 바꿀 수 있습니다.",
+    "continue": "EVE 로그인으로 계속",
+    "loginAgain": "다시 로그인",
+    "menuItem": "Nexum 접근 항목 변경",
+    "updated": "{{name}}의 접근 권한이 업데이트되었습니다.",
+    "needsSelf": "\"{{group}}\" 권한이 필요하지만 이 캐릭터가 허용하지 않았습니다.",
+    "needsChar": "\"{{group}}\" 권한이 필요하지만 {{name}}이(가) 허용하지 않았습니다.",
+    "enable": "사용",
+    "groups": {
+      "location": {
+        "title": "위치",
+        "desc": "캐릭터가 있는 성계와 EVE 접속 여부입니다. Nexum은 접속 중일 때만 확인합니다.",
+        "affects": "점프할 때 체인 그리기, 지도에 본인과 콥 동료 표시, 부캐릭터 위치."
+      },
+      "ship": {
+        "title": "함선",
+        "desc": "현재 조종 중인 함선입니다.",
+        "affects": "지도에서 이름 옆에 표시되는 함선, 질량 계산기의 현재 함선, 점프 기록의 점프별 질량, 그리고 포드 사망과 실제 점프 구분."
+      },
+      "waypoints": {
+        "title": "경유지",
+        "desc": "Nexum이 EVE 자동 조종에 경로를 넣을 수 있게 합니다. 경유지만 설정할 수 있으며 함선을 조종할 수는 없습니다.",
+        "affects": "이 캐릭터 또는 접속 중인 모든 캐릭터에 한 번에 목적지 설정과 경유지 추가."
+      },
+      "standings": {
+        "title": "개인 스탠딩",
+        "desc": "개인 연락처와 직접 설정한 스탠딩입니다. 본인만 볼 수 있습니다.",
+        "affects": "지도, Killboard, 소버린티 화면에서 파일럿, 콥, 성계, 구조물을 아군 또는 적으로 색칠."
+      },
+      "orgStandings": {
+        "title": "콥 및 얼라이언스 스탠딩",
+        "desc": "콥과 얼라이언스가 설정한 스탠딩으로, 모든 구성원이 게임에서 보는 것과 같은 목록입니다. 구성원 한 명의 로그인으로 콥 전체에 최신 상태가 유지됩니다.",
+        "affects": "아군 지역인지 적 지역인지 한눈에 확인, 그리고 관리자가 사용하는 경우 스탠딩 기반 접근."
+      },
+      "citadels": {
+        "title": "Upwell 구조물",
+        "desc": "플레이어 구조물이 어느 성계에 있고 어느 콥 소유인지 EVE에 묻습니다. EVE는 캐릭터가 도킹할 수 있는 구조물에 대해서만 답합니다.",
+        "affects": "추가한 시타델의 소유자(및 스탠딩 색상), 그리고 클론이 시타델에 있을 때의 위치."
+      },
+      "fleet": {
+        "title": "함대",
+        "desc": "함대원의 위치입니다. 함대장 또는 윙·스쿼드 지휘관일 때만 작동합니다.",
+        "affects": "지도에 함대원 표시."
+      },
+      "clones": {
+        "title": "클론",
+        "desc": "점프 클론과 메디컬 클론의 위치, 그리고 마지막 클론 점프 시점입니다.",
+        "affects": "클론 패널."
+      },
+      "director": {
+        "title": "디렉터 도구",
+        "desc": "캐릭터가 게임에서 Station Manager 또는 Director일 때만 작동합니다. 로그인하면 콥의 시타델이 콥 전체를 위해 지도에 표시됩니다.",
+        "affects": "점프 플래너와 구조물 목록의 콥 시타델."
+      }
+    }
+  },
+  "intelFeed": {
+    "all": "전체",
+    "settings": "정보 설정",
+    "noChannels": "정보 채널이 아직 없습니다. 데스크톱 앱 설정에서 추가하세요.",
+    "empty": "아직 보고된 내용이 없습니다.",
+    "show": "{{channel}} 보기",
+    "hide": "{{channel}} 숨기기",
+    "selectSystem": "지도에서 {{system}} 보기"
+  },
+  "announcerOptIn": {
+    "title": "음성 안내를 켤까요?",
+    "body": "Nexum은 비행 중에 경보를 소리로 알려 줄 수 있습니다: 위험 지역과 인커전의 범위 진입, 근처의 최근 킬, 캐릭터 접속, 다른 사람이 추가한 새 체인. 음성은 내 기기에서 실행됩니다. 영어만 지원, 실험적 기능입니다.",
+    "download": "켜면 음성을 한 번 내려받습니다. 약 {{mb}} MB이며 이후에는 캐시됩니다.",
+    "sub": "사이드바의 {{section}} 섹션에서 언제든지 바꾸고, 음성을 고르고, 어떤 이벤트를 읽을지 정할 수 있습니다.",
+    "noThanks": "괜찮습니다",
+    "enable": "켜기"
+  },
+  "offMap": {
+    "title": "{{system}}은(는) 이 지도에 없습니다",
+    "kspaceMap": "이 지도의 관리자가 비행 중 하이섹, 로우섹, 널섹 성계를 기록하지 않도록 설정했습니다.",
+    "kspaceYou": "\"K-스페이스 추적 안 함\" 설정이 켜져 있어 하이섹, 로우섹, 널섹 성계가 기록되지 않습니다.",
+    "trackingOff": "점프 추적이 꺼져 있어 이동한 성계가 추가되지 않습니다.",
+    "readOnly": "이 지도를 볼 수는 있지만 추가할 수는 없습니다.",
+    "locked": "이 지도는 잠겨 있어 아무것도 추가되지 않습니다.",
+    "add": "지도에 추가",
+    "hide": "숨기기"
+  },
+  "scanPaste": {
+    "otherCharacter": "스캔을 붙여넣지 않았습니다: {{name}}의 EVE 창에서 복사한 스캔만 사용합니다 (Nexum 앱 설정)."
+  },
+  "rollPlan": {
+    "title": "통과 계획",
+    "addShip": "함선 추가",
+    "myRoller": "내 롤러: {{name}} ({{cold}}/{{hot}})",
+    "removeShip": "{{name}} 제거",
+    "ship": "함선",
+    "toggleHeat": "콜드/핫 전환",
+    "out": "가기",
+    "back": "오기",
+    "flown": "완료",
+    "removePass": "이 통과 제거",
+    "outcome": {
+      "safe": "이 통과 후 사용된 질량. 이번에 구멍이 닫힐 수 없습니다.",
+      "risky": "이 통과 후 사용된 질량. 이번에 구멍이 닫힐 수 있습니다.",
+      "collapse": "이 통과 후 사용된 질량. 이번에 구멍이 닫힙니다."
+    },
+    "strands": "{{n}}번째 통과에서 {{ship}}이(가) 반대편에 있는 채로 구멍이 닫힐 수 있습니다.",
+    "addPass": "통과 추가",
+    "flyNext": "다음 통과",
+    "flyNextTitle": "{{ship}} 통과: 사용 질량에 {{mass}} 추가",
+    "undoFlown": "완료 취소",
+    "clear": "계획 비우기",
+    "tooHeavy": "이 구멍에는 너무 무겁습니다 (최대 점프 {{max}})"
+  },
+  "errorScreen": {
+    "title": "문제가 발생했습니다",
+    "hint": "Nexum에 오류가 발생해 멈췄습니다. 계속하려면 새로고침하세요. 신고하려면 세부 정보를 복사해 보내 주세요.",
+    "reload": "새로고침",
+    "copy": "오류 세부 정보 복사"
+  },
+  "exportSystems": {
+    "title": "성계 내보내기",
+    "format": "형식",
+    "formats": {
+      "csv": "CSV",
+      "tsv": "탭으로 구분",
+      "json": "JSON"
+    },
+    "skipLocked": "잠긴 성계 제외 ({{count}})",
+    "summary": "성계: {{systems}}. 행: {{rows}}, 시그니처마다 한 행.",
+    "loading": "성계를 불러오는 중…",
+    "loadFailed": "성계를 불러오지 못했습니다.",
+    "copy": "복사",
+    "save": "파일 저장",
+    "copied": "클립보드에 복사했습니다.",
+    "copyFailed": "클립보드에 복사하지 못했습니다."
+  },
+  "groupMeaning": {
+    "map": "지도",
+    "chain": "저장된 체인",
+    "title": "그룹의 의미",
+    "label": "라벨"
+  },
+  "importSystems": {
+    "title": "성계 가져오기",
+    "intro": "행을 붙여 넣거나, 머리글 행이 있는 CSV 또는 탭 구분 파일, 또는 성계 내보내기의 JSON 파일을 여세요. 열: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. system만 필수입니다. 이 지도에 이미 있는 성계는 그대로 두고, 없는 것만 추가합니다.",
+    "paste": "행",
+    "openFile": "파일 열기…",
+    "meaningHint": {
+      "map": "그룹은 메모일 뿐이며 아무것도 하지 않습니다.",
+      "chain": "웜홀이 하나의 경로를 이루는 그룹은 그룹 이름으로 체인에 저장됩니다.",
+      "label": "각 그룹은 해당 성계에 사용자 텍스트 라벨로 붙습니다(성계당 최대 3개)."
+    },
+    "noHeader": "\"system\" 열이 있는 머리글 행이 없습니다.",
+    "lookupFailed": "성계 이름을 조회하지 못했습니다. 다시 시도하세요.",
+    "checking": "성계 이름 확인 중…",
+    "summary": "준비: {{good}}행. 문제로 제외: {{bad}}.",
+    "col": {
+      "system": "성계",
+      "signature": "시그니처",
+      "toSystem": "도착 성계",
+      "check": "확인"
+    },
+    "rowOk": "정상",
+    "error": {
+      "noSystem": "성계가 없습니다.",
+      "unknownSystem": "EVE 성계가 아닙니다.",
+      "badSignature": "시그니처는 ABC-123 형식이어야 합니다.",
+      "badSigType": "알 수 없는 시그니처 유형입니다.",
+      "whOnly": "웜홀이 아닌 시그니처에 웜홀 정보가 있습니다.",
+      "unknownToSystem": "도착 성계가 EVE 성계가 아닙니다.",
+      "sameSystem": "웜홀은 자기 성계로 이어질 수 없습니다.",
+      "badType": "웜홀 유형이 아닙니다.",
+      "bothK162": "양쪽 끝이 모두 K162일 수는 없습니다.",
+      "badSize": "크기는 S, M, L 또는 XL이어야 합니다.",
+      "sizeMismatch": "그 크기는 웜홀 유형과 맞지 않습니다.",
+      "badMass": "질량은 100, 50 또는 10이어야 합니다.",
+      "badLife": "수명은 48, 24, 4, 1 또는 0이어야 합니다."
+    },
+    "notPaths": "웜홀이 하나의 경로를 이루지 않아 체인으로 저장하지 않음: {{groups}}",
+    "import": "가져오기 ({{count}})",
+    "importing": "가져오는 중…",
+    "done": "가져왔습니다. 추가된 성계: {{systems}}, 연결: {{connections}}, 시그니처: {{signatures}}, 라벨: {{labels}}, 체인: {{chains}}.",
+    "failed": "성계를 가져오지 못했습니다.",
+    "fileTooBig": "파일이 너무 큽니다(최대 2MB).",
+    "fileFailed": "파일을 읽지 못했습니다."
+  },
+  "chainNumber": {
+    "toggle": "홈부터 체인 번호 매기기 (L+1)",
+    "hint": "각 성계는 웜홀로 처음 점프해 들어갈 때 번호를 받습니다: 홈에서 1, 2, 3, 5에서 51, 52 등. 웜홀 북마크는 도착지 번호로 시작하므로 EVE에서 체인 순서대로 정렬됩니다. 번호는 그 성계가 지도에 있는 동안 그 성계의 것입니다. 성계가 사라지면 번호는 다음 홀에 쓸 수 있습니다.",
+    "set": "체인 번호 설정…",
+    "setTitle": "체인 번호",
+    "setMessage": "{{name}}의 체인 번호. 아래 번호도 함께 바뀝니다(7을 3으로 바꾸면 71은 31이 됩니다). 비워 두면 이 번호와 아래 번호가 지워집니다.",
+    "invalid": "체인 번호는 51처럼 숫자만 쓰며, 9보다 큰 부분 앞에는 5.10처럼 점을 붙입니다.",
+    "inUse": "{{label}}은(는) 이 지도에서 이미 사용 중이거나, 그 아래 번호가 사용 중입니다.",
+    "beneathOwn": "{{label}}(으)로 하면 {{from}}이(가) 자기 아래에 놓입니다. 숫자 하나가 home에서 한 홀 더 멀다는 뜻이므로 {{label}}은(는) {{from}}에서 나가는 홀입니다.",
+    "saveFailed": "체인 번호를 저장하지 못했습니다."
+  },
+  "usage": {
+    "title": "Nexum 사용량",
+    "subtitle": "eve-nexum.com과 자체 호스팅 Nexum 설치의 월간 활성 사용자.",
+    "updated": "업데이트: {{time}}",
+    "loading": "불러오는 중...",
+    "failed": "사용량 수치를 불러오지 못했습니다.",
+    "notFound": "이 링크는 꺼졌거나 존재하지 않습니다.",
+    "kpi": {
+      "total": "활성 사용자(최근 30일)",
+      "live": "eve-nexum.com",
+      "liveGaNote": "Google Analytics",
+      "liveSignedInNote": "로그인한 파일럿",
+      "selfHosted": "자체 호스팅",
+      "installs": "설치 수: {{count}}",
+      "desktop": "데스크톱 앱",
+      "desktopNote": "파일럿(최근 30일)"
+    },
+    "chart": {
+      "title": "월간 활성 사용자"
+    },
+    "table": {
+      "month": "월",
+      "live": "eve-nexum.com(Analytics)",
+      "signedIn": "eve-nexum.com(로그인)",
+      "selfHosted": "자체 호스팅",
+      "installs": "설치 수",
+      "total": "합계"
+    },
+    "breakdown": {
+      "title": "설치",
+      "modes": "서버 모드",
+      "versions": "버전",
+      "languages": "언어(활성 파일럿)",
+      "features": "사용 중인 기능"
+    },
+    "modes": {
+      "solo": "개인",
+      "corp": "코퍼레이션",
+      "alliance": "얼라이언스"
+    },
+    "features": {
+      "chainNumbering": "체인 번호(L+1)를 쓰는 맵",
+      "autoRemove": "자동 제거를 쓰는 맵",
+      "crossMapSync": "맵 간 동기화를 쓰는 맵",
+      "discord": "Discord 알림을 쓰는 조직"
+    },
+    "notes": {
+      "title": "집계 방법",
+      "live": "eve-nexum.com: Google Analytics가 집계한 활성 사용자입니다. 로그인한 파일럿은 최근 30일 동안 사이트를 사용한 캐릭터입니다.",
+      "selfHosted": "자체 호스팅: 각 설치가 최근 30일 활성 파일럿 수를 매일 익명으로 보내며, 월별 수치는 그 달 각 설치의 마지막 값입니다. 설치별 수치를 더하므로 두 설치를 쓰는 파일럿은 두 번 집계됩니다.",
+      "noGa": "Google Analytics가 연결되지 않아 eve-nexum.com은 로그인한 파일럿 수를 표시합니다.",
+      "old": "버전이 오래되어 수치를 보내지 않아 제외된 설치: {{count}}."
+    },
+    "share": {
+      "title": "공유 링크",
+      "hint": "링크가 있는 누구나 로그인 없이 이 페이지를 볼 수 있습니다. 새 링크를 만들면 이전 링크는 꺼집니다.",
+      "create": "링크 만들기",
+      "replace": "새 링크 만들기",
+      "remove": "링크 끄기",
+      "copy": "복사",
+      "copied": "링크를 복사했습니다",
+      "active": "링크가 켜져 있습니다({{time}}에 생성). 링크는 만들 때만 표시되므로 다시 필요하면 새로 만드세요.",
+      "none": "아직 링크가 없습니다."
+    }
+  },
+  "useful": {
+    "hint": "입력하면 일치하는 그룹, 성계, 구조물만 표시합니다. 거리는 경로 시작점 기준입니다.",
+    "chooseGroups": "그룹 선택",
+    "chooseGroupsHint": "이 패널에 표시할 그룹을 고르세요. 손잡이를 끌어 그룹 순서를 바꿀 수 있습니다.",
+    "allHidden": "모든 그룹이 숨겨져 있습니다. 톱니바퀴로 일부를 표시하세요.",
+    "addToClosest": "가장 가까운 성계에 추가",
+    "removeFromClosest": "가장 가까운 성계에서 제거",
+    "moreHere_other": "이곳에 {{count}}개 더",
+    "noStructureKind": "코퍼레이션 구조물 중 이 종류는 없습니다.",
+    "structureKinds": {
+      "all": "도킹 가능 전체",
+      "citadel": "시타델",
+      "engineering": "엔지니어링 콤플렉스",
+      "refinery": "정제소"
+    },
+    "filter": "필터...",
+    "noMatch": "일치하는 항목이 없습니다.",
+    "regionVia": "가장 가까운 성계: {{system}}"
+  },
+  "pilots": {
+    "feed": "인텔 채널",
+    "pasteLocal": "로컬 붙여넣기",
+    "mapFilter": "목격 기록 표시 범위",
+    "allMaps": "모든 지도",
+    "pastePlaceholder": "로컬 멤버 목록을 여기에 붙여넣으세요",
+    "recordsIn": "목록의 모든 파일럿이 {{system}}에서 목격된 것으로 기록됩니다.",
+    "pickSystem": "먼저 지도에서 성계를 선택하세요. 파일럿은 그곳에 기록됩니다.",
+    "cantRecord": "이 지도를 볼 수는 있지만 추가할 수 없어 붙여넣기를 기록할 수 없습니다.",
+    "check": "확인",
+    "notLocal": "로컬 멤버 목록이 아닙니다. 로컬 채팅의 멤버 목록에서 이름을 복사하세요.",
+    "inLocal": "{{system}} 로컬: {{count}}",
+    "seenElsewhere_other": "다른 성계 {{count}}곳에서 목격",
+    "lastSeen": "마지막 목격: {{system}}, {{ago}}",
+    "notSeen": "최근 30일간 목격되지 않음",
+    "sightings_other": "목격 {{count}}회",
+    "unknown_other": "이름 {{count}}개를 찾지 못했습니다(오타 또는 삭제된 캐릭터).",
+    "watched": "주시 중인 파일럿 ({{count}})",
+    "watchedEmpty": "로컬 붙여넣기에서 파일럿에 별표를 하거나 이름으로 추가하면 어디에 있었는지 볼 수 있습니다.",
+    "showHeat": "{{name}}이(가) 목격된 곳을 지도에 표시",
+    "hideHeat": "지도에서 {{name}} 숨기기",
+    "fromLocal": "로컬",
+    "fromIntel": "인텔",
+    "addPlaceholder": "이름으로 파일럿 추가",
+    "add": "추가",
+    "noSuchPilot": "{{name}}(이)라는 파일럿이 없습니다.",
+    "watch": "이 파일럿 주시",
+    "unwatch": "주시 해제",
+    "heatShowing": "{{name}} 표시 중",
+    "heatPick": "인텔 패널에서 파일럿을 선택하세요",
+    "markOnMap": "지도에 표시",
+    "markOnMapHint": "주시 중인 파일럿이 목격된 모든 성계에 표시",
+    "seenHere": "여기서 목격된 주시 파일럿: {{list}}",
+    "suggestions": "내 지도에서 목격된 파일럿"
+  },
+  "settingsTransfer": {
+    "title": "내 설정",
+    "hint": "모든 설정을 파일로 저장한 뒤 다른 nexum(코퍼레이션 전용 또는 자체 호스팅)에 가져와 이어서 사용하세요. 픽셀 크기와 업로드한 배경 이미지는 이 기기에 남습니다.",
+    "export": "설정 내보내기",
+    "import": "설정 가져오기",
+    "exported": "설정을 파일로 저장했습니다.",
+    "exportFailed": "설정을 내보내지 못했습니다.",
+    "bad": "nexum 설정 파일이 아닙니다.",
+    "confirm_one": "이 파일에는 설정 {{count}}개가 있습니다. 가져오면 파일에 있는 설정이 기존 설정을 대체합니다.",
+    "confirm_other": "이 파일에는 설정 {{count}}개가 있습니다. 가져오면 파일에 있는 설정이 기존 설정을 대체합니다.",
+    "confirmDated_one": "{{date}}에 만든 이 파일에는 설정 {{count}}개가 있습니다. 가져오면 파일에 있는 설정이 기존 설정을 대체합니다.",
+    "confirmDated_other": "{{date}}에 만든 이 파일에는 설정 {{count}}개가 있습니다. 가져오면 파일에 있는 설정이 기존 설정을 대체합니다.",
+    "apply": "가져오기",
+    "imported": "설정을 가져왔습니다.",
+    "importFailed": "설정을 가져오지 못했습니다.",
+    "tooLarge": "저장할 설정이 너무 많습니다: 이 nexum에는 한도가 있습니다."
+  },
+  "appearanceCode": {
+    "title": "외관 코드",
+    "hint": "이 클라이언트의 외관을 코드로 복사해 다른 클라이언트에 붙여 넣거나 코퍼레이션 동료에게 주면 똑같이 보이게 됩니다: 테마, 글자 크기, 밀도, 색상, 표시, 배경. 업로드한 배경 그림은 포함되지 않습니다. EVE 테마에서 복사한 색상 네 개도 붙여 넣을 수 있습니다.",
+    "paste": "코드나 EVE 테마 색상 붙여 넣기",
+    "copy": "코드 만들기",
+    "copied": "외관 코드를 만들어 클립보드에 복사했습니다.",
+    "copyFailed": "클립보드에 복사하지 못했습니다.",
+    "bad": "외관 코드도 아니고 EVE 테마 색상 네 개도 아닙니다.",
+    "same": "이 클라이언트는 이미 그렇게 보입니다.",
+    "changes": "바뀌는 항목: {{list}}.",
+    "apply": "적용",
+    "cancel": "취소",
+    "applied": "외관을 적용했습니다.",
+    "themeFull": "테마를 빼고 적용했습니다: 이미 나만의 테마가 {{max}}개 있습니다. 하나를 지우고 코드를 다시 붙여 넣으세요.",
+    "importedTheme": "가져온 테마",
+    "fields": {
+      "theme": "테마",
+      "intensity": "테마 강도",
+      "fontSize": "글꼴 크기",
+      "density": "인터페이스 밀도",
+      "colorVision": "색각",
+      "homeColor": "홈 시스템 색상",
+      "homeShape": "홈 시스템 외곽선",
+      "hereColor": "현재 위치 색상",
+      "herePulse": "현재 위치 펄스",
+      "mapBgColor": "지도 배경 색",
+      "gridColor": "격자 색",
+      "bgChoice": "코프/얼라이언스 배경",
+      "bgFit": "이미지 맞춤",
+      "bgDim": "이미지 어둡게"
+    }
+  },
+  "linkLocks": {
+    "sideLocked": "면 고정됨: 이 면의 연결은 이 면에 유지됩니다. 다시 Shift + 더블클릭하면 해제됩니다.",
+    "sideUnlocked": "면 고정 해제됨.",
+    "sideIsLocked": "그 면은 고정되어 있습니다. 먼저 Shift + 더블클릭으로 해제하세요.",
+    "nothingToMove": "그 면에 옮길 수 있는 고정되지 않은 연결이 없습니다.",
+    "selectLinkFirst": "먼저 연결을 클릭해 선택한 다음, 면 점을 Shift + 클릭하면 그 연결이 그쪽으로 옮겨집니다. Shift + 드래그는 한 면의 모든 연결을 옮깁니다.",
+    "linkEndLocked": "그 연결 끝은 고정되어 있습니다(연결 자체 또는 그 면).",
+    "lockLink": "연결 끝 고정",
+    "unlockLink": "연결 끝 고정 해제",
+    "hint": "성계를 옮기거나 지도를 다시 그려도 이 연결을 지금의 면에 유지합니다. 면의 점을 Shift + 드래그하면 그 연결들을 옮기고(연결 하나를 먼저 선택하면 그것만 옮김), 면의 점을 Shift + 더블클릭하면 그 면을 고정합니다.",
+    "endLocked": "연결 끝이 여기에 잠겼습니다(주황색 점): 이 연결은 이 면에 머뭅니다. 다시 Shift + 더블클릭하면 잠금이 풀립니다.",
+    "endUnlocked": "연결 끝 잠금이 해제되었습니다."
   }
 }

@@ -108,3 +108,22 @@ describe('twNotesBySystem', () => {
     expect(twNotesBySystem({ '30000142': rows }, null).get(30000142)).toHaveLength(8_000);
   });
 });
+
+describe('hostile notes', () => {
+  // Each of these made a regex retry from every position: ~24ms per note,
+  // and an import carries hundreds.
+  const hostile = ['<'.repeat(4000), '<li'.repeat(1333), ' '.repeat(3999) + 'x', '<a'.repeat(2000)];
+
+  it('converts each worst-case note quickly', () => {
+    const t = performance.now();
+    for (let i = 0; i < 50; i++) for (const h of hostile) twNoteText(h);
+    expect(performance.now() - t).toBeLessThan(200);
+  });
+
+  it('still strips tags, including spliced ones, and tidies line ends', () => {
+    expect(twNoteText('a<b<b>>c')).toBe('ac');
+    expect(twNoteText('<li class="x">one</li><li>two</li>')).toBe('- one\n- two');
+    expect(twNoteText('x   \n\n\n\ny')).toBe('x\n\ny');
+    expect(twNoteText('a < b')).toBe('a < b');
+  });
+});

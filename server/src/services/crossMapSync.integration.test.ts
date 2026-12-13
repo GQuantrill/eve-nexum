@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { db } from '../db.js';
 import { syncTargets } from './crossMapSync.js';
+import { removeUnscannedOnSyncedMaps } from './mapWrite.js';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -117,5 +118,68 @@ describe.skipIf(!dbReady)('cross-map sync scoping (integration)', () => {
     // Control: the owner's own edit does reach the alt's map.
     expect(mapIds(await syncTargets(src, srcSys, main))).toEqual([altMap]);
     expect(await syncTargets(src, srcSys, guest)).toEqual([]);
+  });
+});
+
+// An overwrite paste is a full scan: on the synced maps, the same system's sigs
+// that aren't in it go too (sync otherwise only ever adds).
+describe.skipIf(!dbReady)('overwrite paste clears the synced maps (integration)', () => {
+  let owner: number, main: number;
+
+  beforeEach(async () => {
+    await truncateAll();
+    owner = await newOwner();
+    main = await userOn(201, owner, true);
+  });
+
+  async function addSig(systemId: string, sigId: string, sigType = 'relic'): Promise<void> {
+    await db.query(`INSERT INTO map_signatures (system_id, sig_id, sig_type) VALUES ($1, $2, $3)`, [systemId, sigId, sigType]);
+  }
+  async function sigIds(systemId: string): Promise<string[]> {
+    const { rows } = await db.query<{ sig_id: string }>(
+      `SELECT sig_id FROM map_signatures WHERE system_id = $1 ORDER BY sig_id`, [systemId]);
+    return rows.map((r) => r.sig_id);
+  }
+
+  it('removes what the scan no longer has from the synced map, keeping the rest', async () => {
+    const [src, srcSys] = await mapWithJ123({ userId: main, ownerId: owner });
+    const [, sibSys]    = await mapWithJ123({ userId: main, ownerId: owner });
+    await addSig(sibSys, 'AAA-111');               // still there
+    await addSig(sibSys, 'OLD-222');               // despawned
+    await addSig(sibSys, 'OLD-333', 'wormhole');   // a dead hole
+    await addSig(sibSys, '');                      // an in-progress manual row
+
+    const removed = await removeUnscannedOnSyncedMaps(src, srcSys, ['aaa-111', 'NEW-444'], main);
+
+    expect(removed).toBe(2);
+    expect(await sigIds(sibSys)).toEqual(['', 'AAA-111']);
+  });
+
+  it('touches nothing when the maps do not sync', async () => {
+    const off = await newOwner();
+    const offUser = await userOn(202, off, false);
+    const [src, srcSys] = await mapWithJ123({ userId: offUser, ownerId: off });
+    const [, sibSys]    = await mapWithJ123({ userId: offUser, ownerId: off });
+    await addSig(sibSys, 'OLD-222');
+
+    expect(await removeUnscannedOnSyncedMaps(src, srcSys, ['AAA-111'], offUser)).toBe(0);
+    expect(await sigIds(sibSys)).toEqual(['OLD-222']);
+  });
+
+  it('removes nothing for an empty or unreadable scan', async () => {
+    const [src, srcSys] = await mapWithJ123({ userId: main, ownerId: owner });
+    const [, sibSys]    = await mapWithJ123({ userId: main, ownerId: owner });
+    await addSig(sibSys, 'OLD-222');
+
+    expect(await removeUnscannedOnSyncedMaps(src, srcSys, [], main)).toBe(0);
+    expect(await removeUnscannedOnSyncedMaps(src, srcSys, ['garbage', ''], main)).toBe(0);
+    expect(await sigIds(sibSys)).toEqual(['OLD-222']);
+  });
+
+  it('leaves the map the paste was on to the client', async () => {
+    const [src, srcSys] = await mapWithJ123({ userId: main, ownerId: owner });
+    await addSig(srcSys, 'OLD-222');
+    await removeUnscannedOnSyncedMaps(src, srcSys, ['AAA-111'], main);
+    expect(await sigIds(srcSys)).toEqual(['OLD-222']);
   });
 });

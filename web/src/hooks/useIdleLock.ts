@@ -5,7 +5,10 @@ import { useAuth } from '../context/AuthContext';
 // logout, the session stays valid — the lock screen's "Continue" resumes
 // instantly with no SSO round-trip. While locked the map unmounts, so its ESI
 // polling stops too (see useCharacterLocation's subscriber count).
-const IDLE_LOCK_MS   = 30 * 60 * 1000;
+//
+// How long is the instance's choice (IDLE_LOCK_MINUTES in the server's .env,
+// delivered on /auth/me); 0 = never lock.
+export const IDLE_LOCK_DEFAULT_MINUTES = 30;
 const CHECK_MS       = 30 * 1000;   // how often we test for idleness
 const WRITE_THROTTLE = 5 * 1000;    // min gap between activity timestamp writes
 
@@ -15,11 +18,13 @@ const WRITE_THROTTLE = 5 * 1000;    // min gap between activity timestamp writes
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'mousemove', 'touchstart', 'scroll'] as const;
 const KEY = 'nexum.lastActivity';
 
-export function useIdleLock(enabled: boolean): void {
+export function useIdleLock(enabled: boolean, minutes: number = IDLE_LOCK_DEFAULT_MINUTES): void {
   const { lock } = useAuth();
+  const mins = Number.isFinite(minutes) && minutes >= 0 ? minutes : IDLE_LOCK_DEFAULT_MINUTES;
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || mins === 0) return;
+    const idleMs = mins * 60 * 1000;
 
     const stamp = (t: number) => { try { localStorage.setItem(KEY, String(t)); } catch { /* private mode */ } };
     const read  = (): number => { try { return parseInt(localStorage.getItem(KEY) ?? '', 10) || 0; } catch { return 0; } };
@@ -37,7 +42,7 @@ export function useIdleLock(enabled: boolean): void {
 
     const id = window.setInterval(() => {
       const last = read() || Date.now();
-      if (Date.now() - last < IDLE_LOCK_MS) return;
+      if (Date.now() - last < idleMs) return;
       window.clearInterval(id);
       ACTIVITY_EVENTS.forEach((e) => window.removeEventListener(e, bump));
       lock();
@@ -47,5 +52,5 @@ export function useIdleLock(enabled: boolean): void {
       window.clearInterval(id);
       ACTIVITY_EVENTS.forEach((e) => window.removeEventListener(e, bump));
     };
-  }, [enabled, lock]);
+  }, [enabled, mins, lock]);
 }

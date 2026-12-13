@@ -214,6 +214,13 @@ export async function migrate() {
     -- max lifetime and quarantines (marks broken) any connection they backed.
     -- DEFAULT FALSE — purely opt-in, nothing auto-deletes until enabled.
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS lazy_remove_wormholes BOOLEAN NOT NULL DEFAULT FALSE;
+    -- The map's own layout for new systems, overriding each pilot's setting:
+    -- '' = each pilot's choice (the default), 'clockwise' or 'flower', in
+    -- placement_direction. auto_redraw (flower maps only) lays the chain out
+    -- as a tree after each jump.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_pattern TEXT NOT NULL DEFAULT '';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS placement_direction TEXT NOT NULL DEFAULT 'east';
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS auto_redraw BOOLEAN NOT NULL DEFAULT FALSE;
     -- Map-level "Don't track K-space" policy for corp/alliance maps. When TRUE, no
     -- one on this map records K-space jumps, fully overriding each member's personal
     -- nexum.tracking.skipKspace while they are on the map. Only ever set on corp or
@@ -397,6 +404,12 @@ export async function migrate() {
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_note TEXT;
     -- Opt-in: make the flag icon blink on the edge to grab attention.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_blink BOOLEAN NOT NULL DEFAULT FALSE;
+    -- A link end locked to its side of the system: layout tools leave it be.
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS source_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS target_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
+    -- Sides (top/right/bottom/left) of a system locked by the user (Shift +
+    -- double-click a side dot): every link on a locked side stays on it.
+    ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS locked_sides TEXT[] NOT NULL DEFAULT '{}';
     -- Optional flag colour (hex, e.g. #f0a030). NULL = the default amber.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_color TEXT;
     ALTER TABLE map_systems     ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
@@ -674,7 +687,7 @@ export async function migrate() {
     ALTER TABLE IF EXISTS solar_systems ADD COLUMN IF NOT EXISTS belt_count     INTEGER;
     ALTER TABLE IF EXISTS solar_systems ADD COLUMN IF NOT EXISTS stargate_count INTEGER;
 
-    -- Opt-in anonymous deployment pings (NEXUM_TELEMETRY). One row per install,
+    -- Anonymous deployment pings (NEXUM_TELEMETRY, on by default). One row per install,
     -- keyed by a random per-instance id; stores the app version, seen timestamps
     -- and two AGGREGATE counts (# maps, # users) for vague scale analytics —
     -- deliberately NO IP and no identifying user/map data. On most installs this
@@ -808,6 +821,12 @@ export async function migrate() {
 
     CREATE UNIQUE INDEX IF NOT EXISTS uq_map_systems_eve_system
       ON map_systems (map_id, eve_system_id)
+      WHERE eve_system_id IS NOT NULL;
+    -- By EVE system alone, for lookups across every map: the kill feed's
+    -- webhook check runs one per kill, and the cross-map sync per jump.
+    -- (map_id, eve_system_id) can't serve a query without the map_id.
+    CREATE INDEX IF NOT EXISTS idx_map_systems_eve_system
+      ON map_systems (eve_system_id)
       WHERE eve_system_id IS NOT NULL;
     CREATE INDEX IF NOT EXISTS idx_map_connections_map   ON map_connections (map_id);
     -- FK referencing columns on map_connections. Postgres does NOT auto-index a
@@ -1039,6 +1058,11 @@ export async function migrate() {
     -- from the most recently changed one.
     ALTER TABLE users ADD COLUMN IF NOT EXISTS settings_updated_at TIMESTAMPTZ;
 
+    -- The ESI scopes this character's token was granted, read from the token at
+    -- login and every refresh. NULL = not recorded yet (a token from before this
+    -- column), treated as holding every scope. See utils/esiScopes.ts.
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS esi_scopes TEXT[];
+
     -- Account-scoped API keys for the external read API. A key acts as one
     -- owner (account) with one bound character supplying role/corp context, so
     -- a key request resolves to exactly what that character sees in the app.
@@ -1164,6 +1188,26 @@ export async function migrate() {
       type_id         INTEGER
     );
     CREATE INDEX IF NOT EXISTS idx_npc_stations_system ON npc_stations (solar_system_id);
+    -- Who runs the station and what it offers (SDE ownerID, and the service ids
+    -- of its operation from stationOperations.jsonl), for the Closest Systems
+    -- suggestions: a station with a clone bay, CONCORD's LP store. NULL until
+    -- the importer fills them (setup-db tops up older deploys).
+    ALTER TABLE npc_stations ADD COLUMN IF NOT EXISTS owner_id INTEGER;
+    ALTER TABLE npc_stations ADD COLUMN IF NOT EXISTS services INTEGER[];
+
+    -- NPC buyers of blue loot (Sleeper salvage), from ESI market orders: buy
+    -- orders lasting 365 days are NPCs, a player's can't run past 90. Replaced
+    -- whole on each refresh (services/blueLoot.ts), about weekly.
+    CREATE TABLE IF NOT EXISTS blue_loot_buyers (
+      station_id      BIGINT    PRIMARY KEY,
+      solar_system_id INTEGER   NOT NULL,
+      type_ids        INTEGER[] NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_blue_loot_buyers_system ON blue_loot_buyers (solar_system_id);
+    CREATE TABLE IF NOT EXISTS blue_loot_refresh (
+      id          BOOLEAN     PRIMARY KEY DEFAULT TRUE CHECK (id),
+      finished_at TIMESTAMPTZ NOT NULL
+    );
 
     -- ── ISK for extra maps (config.iskMaps, services/iskDonations.ts) ─────────
     -- The operator token that reads the donation corp's wallet journal.
@@ -1254,6 +1298,13 @@ export async function migrate() {
     -- connection is the single copy both sides read), and these are cleared.
     ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS mass_status TEXT NOT NULL DEFAULT '';
     ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS time_status TEXT NOT NULL DEFAULT '';
+    -- The hole's size, seen on show-info before jumping it (xl/large/medium/
+    -- small, '' unknown). Staging like mass/life: the connection's size takes
+    -- over once a connection backs the sig.
+    ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS wh_size TEXT NOT NULL DEFAULT '';
+    -- A scout's correction to the site's scanning level ('1'-'5'); '' means
+    -- use the level worked out from the site name.
+    ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS scan_level TEXT NOT NULL DEFAULT '';
 
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS broken_at TIMESTAMPTZ;
     UPDATE map_connections SET broken_at = NOW() WHERE broken = TRUE AND broken_at IS NULL;
@@ -1459,6 +1510,105 @@ export async function migrate() {
     );
     CREATE INDEX IF NOT EXISTS idx_map_audit_map_time ON map_audit (map_id, created_at DESC);
     CREATE INDEX IF NOT EXISTS idx_map_audit_time ON map_audit (created_at);
+
+    -- Recently deleted systems and connections, so undo can put back what the
+    -- delete took with it (signatures, anomalies, structures, connections and
+    -- their jump logs), not just the box. services/mapTrash.ts; kept an hour.
+    CREATE TABLE IF NOT EXISTS map_trash (
+      id          BIGSERIAL   PRIMARY KEY,
+      map_id      UUID        NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      kind        TEXT        NOT NULL,          -- 'system' | 'connection'
+      target_id   UUID        NOT NULL,          -- the deleted system / connection id
+      deleted_by  INTEGER     REFERENCES users(id) ON DELETE CASCADE,
+      payload     JSONB       NOT NULL,
+      deleted_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_map_trash_target ON map_trash (map_id, kind, target_id);
+    CREATE INDEX IF NOT EXISTS idx_map_trash_time ON map_trash (deleted_at);
+
+    -- Chain numbers ("L+1", services/chainNumber.ts): off unless a map turns
+    -- them on. A system's number is its path from home (5162 = hole 5, then 1,
+    -- then 6, then 2), handed out on the first jump into it: the lowest number
+    -- nothing on the map holds, so one frees up once its system is gone. The
+    -- row per parent number in map_chain_counters is the lock that keeps two
+    -- pilots numbering at once apart (last_index is no longer used).
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS chain_numbering BOOLEAN NOT NULL DEFAULT FALSE;
+    ALTER TABLE map_systems ADD COLUMN IF NOT EXISTS chain_label TEXT;
+    -- Keep: any editor's "leave this alone" for the cleanup actions (Remove
+    -- orphans / stranded). Lighter than locked: it can still be moved and removed.
+    ALTER TABLE map_systems ADD COLUMN IF NOT EXISTS keep BOOLEAN NOT NULL DEFAULT FALSE;
+
+    -- Usage counts for the anonymous ping (services/telemetry.ts): when a pilot
+    -- last opened Nexum, last did so in the desktop app, and in which language.
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active_at  TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_desktop_at TIMESTAMPTZ;
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS ui_lang         TEXT;
+    -- The collector's daily history: one row per install per day, so monthly
+    -- active users can be summed across installs (telemetry_pings only keeps
+    -- each install's latest).
+    CREATE TABLE IF NOT EXISTS telemetry_daily (
+      instance_id TEXT  NOT NULL,
+      day         DATE  NOT NULL DEFAULT CURRENT_DATE,
+      version     TEXT,
+      stats       JSONB NOT NULL DEFAULT '{}'::jsonb,
+      PRIMARY KEY (instance_id, day)
+    );
+    -- The public usage page's link (#/usage/<token>); only a hash is kept.
+    CREATE TABLE IF NOT EXISTS usage_share (
+      id          BOOLEAN     PRIMARY KEY DEFAULT TRUE CHECK (id),
+      token_hash  TEXT        NOT NULL,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE TABLE IF NOT EXISTS map_chain_counters (
+      map_id     UUID    NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      parent     TEXT    NOT NULL,
+      last_index INTEGER NOT NULL,
+      PRIMARY KEY (map_id, parent)
+    );
+
+    -- A chain number reserved on a wormhole signature before anyone jumps it
+    -- (services/chainNumber.ts): the system it leads to takes this number when
+    -- it is jumped. Held like a system's number until it is taken or cleared.
+    -- Live for 48 hours; the full label, not just the index.
+    ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS chain_label       TEXT;
+    ALTER TABLE map_signatures ADD COLUMN IF NOT EXISTS chain_reserved_at TIMESTAMPTZ;
+
+    -- Map background pictures an admin offers their corp or alliance
+    -- (services/orgBackgrounds.ts): up to five per org, one of them the
+    -- default members see. Corp and alliance installs only. The picture is
+    -- scaled down by the admin's browser before upload, and kept small.
+    CREATE TABLE IF NOT EXISTS org_backgrounds (
+      id         UUID        PRIMARY KEY DEFAULT gen_random_uuid(),
+      scope_kind TEXT        NOT NULL CHECK (scope_kind IN ('corp', 'alliance')),
+      scope_id   INTEGER     NOT NULL,
+      name       TEXT        NOT NULL DEFAULT '',
+      mime       TEXT        NOT NULL,
+      data       BYTEA       NOT NULL,
+      is_default BOOLEAN     NOT NULL DEFAULT FALSE,
+      created_by INTEGER     REFERENCES users(id) ON DELETE SET NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_org_backgrounds_scope ON org_backgrounds (scope_kind, scope_id);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_org_backgrounds_default
+      ON org_backgrounds (scope_kind, scope_id) WHERE is_default;
+
+    -- Where a pilot has been seen (services/pilotSightings.ts): one row per
+    -- pilot per local paste pinned to a system, or per watched pilot named in
+    -- an intel line. Shared with everyone who can see the map, kept 30 days.
+    CREATE TABLE IF NOT EXISTS pilot_sightings (
+      id             BIGSERIAL   PRIMARY KEY,
+      map_id         UUID        NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      eve_system_id  INTEGER     NOT NULL,
+      character_id   INTEGER     NOT NULL,
+      character_name TEXT        NOT NULL,
+      corp_id        INTEGER,
+      alliance_id    INTEGER,
+      source         TEXT        NOT NULL CHECK (source IN ('local', 'intel')),
+      seen_by        INTEGER     REFERENCES users(id) ON DELETE SET NULL,
+      seen_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_pilot_sightings_char ON pilot_sightings (character_id, seen_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_pilot_sightings_seen ON pilot_sightings (seen_at);
   `);
 
   await encryptLegacyTokens();

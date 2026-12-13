@@ -4,7 +4,10 @@ import { lookupShareToken } from '../routes/share.js';
 /**
  * Allows a request through when *either* of:
  *   - The user has a valid session (req.session.userId is set), OR
- *   - The request carries ?shareToken=<uuid> matching a non-expired map.
+ *   - The request carries a share token matching a non-expired map, in the
+ *     X-Share-Token header (the web app) or ?shareToken= (older clients, and
+ *     EventSource, which can't set headers). The header keeps the token out
+ *     of proxy and access logs.
  *
  * Used on the public-data ESI proxy routes (/api/killboard, /api/activity,
  * /api/incursions, /api/insurgency, /api/stats, /api/systems/*) so that
@@ -23,7 +26,9 @@ import { lookupShareToken } from '../routes/share.js';
 export async function optionalAuth(req: Request, res: Response, next: NextFunction) {
   if (req.session.userId) { next(); return; }
 
-  const token = typeof req.query.shareToken === 'string' ? req.query.shareToken : '';
+  const header = req.get('x-share-token');
+  const token = header ? header.trim()
+    : typeof req.query.shareToken === 'string' ? req.query.shareToken : '';
   if (!token) {
     res.status(401).json({ error: 'Not authenticated' });
     return;

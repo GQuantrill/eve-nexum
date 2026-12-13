@@ -7,6 +7,7 @@
     "showRoute": "{{mode}}ルートを表示",
     "hideRoute": "{{mode}}ルートを非表示",
     "modeShortest": "最短",
+    "modeSafer": "危険を回避",
     "modeSecure": "安全"
   },
   "account": {
@@ -73,6 +74,58 @@
     "zoneSearch": "タイムゾーンを検索",
     "zoneNoMatches": "一致するタイムゾーンがありません"
   },
+  "intel": {
+    "open": "キルインテル",
+    "title": "キルインテル - {{system}}",
+    "tabAnalysis": "分析",
+    "tabKills": "最近のキル ({{n}})",
+    "tabTop": "トップ 10",
+    "loading": "星系のキルメールを読み込み中...",
+    "failed": "zKillboard に接続できません。1 分後にもう一度お試しください。",
+    "noKills": "過去 90 日間、ここでのキルはありません。",
+    "profileTitle": "活動プロファイル",
+    "profilePvp": "PVP",
+    "profilePve": "PVE",
+    "profileLine": "NPC キル {{npc}}% · ソロキル {{solo}}% · {{n}} 件のキルを分析",
+    "zoneTitle": "活動タイムゾーン",
+    "zone_eu": "EU",
+    "zone_us": "US",
+    "zone_au": "AU/CN",
+    "zoneLine": "時間帯ごとのキル (UTC): EU 14:00-22:59: {{eu}} · AU/CN 06:00-13:59: {{au}} · US 23:00-05:59: {{us}}",
+    "zoneNone": "判断するにはキルが足りません。",
+    "hoursTitle": "時間ごとのキル (UTC)",
+    "hoursNote": "過去 {{days}} 日間の各時刻のキル数 ({{n}} 件)。最も高いバーが星系の最も活発な時間です。",
+    "hoursNoteKills": "分析した {{n}} 件のキルの各時刻のキル数。",
+    "residentsTitle": "居住者と思われるコーポ",
+    "residentsHelp": "ここでストラクチャーを失ったか、異なる 2 日以上に現れたコーポ",
+    "residentsNone": "2 日以上ここに現れたコーポはありません。",
+    "colCorp": "コーポレーション",
+    "colStructures": "失ったストラクチャー",
+    "colShips": "失った艦船",
+    "colKills": "キル",
+    "colDays": "日数",
+    "fleetTitle": "想定される艦隊構成 (居住者)",
+    "fleetNone": "居住者の艦船は見つかりません。",
+    "colHull": "艦船",
+    "colGroup": "グループ",
+    "colPilots": "パイロット",
+    "colDate": "日時 (UTC)",
+    "colShip": "艦船",
+    "colVictim": "被害者",
+    "colAttackers": "攻撃者",
+    "colFinalBlow": "最後の一撃",
+    "colValue": "価値",
+    "tagSolo": "ソロ",
+    "tagNpc": "NPC",
+    "viewKill": "zKillboard で見る",
+    "topCharacters": "トップキャラクター",
+    "topCorporations": "トップコーポレーション",
+    "topAlliances": "トップアライアンス",
+    "topNone": "なし",
+    "colName": "名前",
+    "zkill": "zKillboard",
+    "basis": "過去 90 日間の最新 {{n}} 件のキルから。毎時更新。"
+  },
   "addSystem": {
     "title": "星系を追加",
     "systemName": "星系名",
@@ -102,7 +155,8 @@
       "discord": "Discord",
       "audit": "監査ログ",
       "flags": "フラグプリセット",
-      "defaults": "既定レイアウト"
+      "defaults": "既定レイアウト",
+      "backgrounds": "背景"
     },
     "access": {
       "title": "ログインアクセス",
@@ -153,8 +207,8 @@
       "syncing": "同期中…",
       "syncHint": "ESI から最新のコープ/アライアンスのコンタクトを取得し、ポジティブスタンディングのチェックが最新データを使うようにします。",
       "syncOk": "スタンディングを同期しました — {{count}} 件のコンタクト。",
-      "syncNotInOrg": "あなたのキャラクターはこのインスタンスのコーポ/アライアンスに所属していないため、そのコンタクトを読み取れません。設定されたコーポ/アライアンスに所属し、ゲーム内の Contact Manager ロールを持つメンバーがログインして同期する必要があります。",
-      "syncNoRole": "同期しましたが、キャラクターがコープ/アライアンスのコンタクトリストを読み取れませんでした。ゲーム内の Contact Manager（コープ）またはアライアンス実行者ロールと contacts スコープが必要です。スタンディングベースのアクセスにはそれらを持つキャラクターが必要です。",
+      "syncNotInOrg": "あなたのキャラクターはこのインスタンスのコーポ/アライアンスに所属していないため、そのコンタクトを読み取れません。設定されたコーポ/アライアンスのメンバーなら誰でもログインして同期できます。ゲーム内ロールは不要です。",
+      "syncNoRole": "同期しましたが、キャラクターがコープ/アライアンスのコンタクトリストを読み取れませんでした。再ログインしてコープとアライアンスのコンタクトを許可してください。スタンディングベースのアクセスには、許可したメンバーが少なくとも1人必要です。",
       "syncFailed": "スタンディングの同期に失敗しました。",
       "readonlyNote": "ここに追加されたコープ、アライアンス、キャラクターは最初は読み取り専用です。ロールを付与するには、まず一度ログインする必要があります（ユーザータブから）。",
       "syncDelay": "注意: EVE がコンタクトの変更を ESI に反映するまで最大 ~15 分かかることがあります。ゲーム内で設定したばかりのスタンディングは、同期してもまだ表示されない場合があります。",
@@ -177,7 +231,10 @@
       "inviteMailSubject": "Nexum への招待",
       "inviteMailBody": "Nexum で一緒にマッピングしませんか — EVE 向けのリアルタイム・ワームホールマッパーです。\n\nアクセス権は設定済みです。EVE SSO でサインインすればマップが表示されます。\n\n%URL%",
       "inviteMailNoClient": "EVE がゲームクライアントに接続できませんでした。EVE を起動し、Nexum にサインインしているのと同じキャラクターでログインしてから再試行してください。",
-      "inviteMailScope": "EVE のセッションが、ウィンドウを開く権限より前に発行されています。Nexum からサインアウトして再度サインインしてから、もう一度お試しください。"
+      "inviteMailScope": "EVE メールを開くにはもう一つ権限が必要で、Nexum は管理者にのみそれを求めます。許可してから、招待をもう一度送ってください。",
+      "inviteMailAllow": "招待メールを許可",
+      "noOrgReadersCorp": "コープの誰も Nexum にコープとアライアンスのスタンディングの読み取りを許可していないため、コープの連絡先リストを最新に保てず、スタンディングによるアクセスでは新しい人を入れられません。メンバーは誰でもキャラクターの横の鍵ボタンから許可できます。",
+      "noOrgReadersAlliance": "アライアンスの誰も Nexum にコープとアライアンスのスタンディングの読み取りを許可していないため、アライアンスの連絡先リストを最新に保てず、スタンディングによるアクセスでは新しい人を入れられません。メンバーは誰でもキャラクターの横の鍵ボタンから許可できます。"
     },
     "loading": "読み込み中…",
     "exportCsv": "CSV としてエクスポート",
@@ -242,7 +299,8 @@
       "tabs": {
         "users": "ユーザー",
         "systems": "星系",
-        "ghostSites": "ゴーストサイト"
+        "ghostSites": "ゴーストサイト",
+        "usage": "利用状況"
       },
       "filter": "フィルター",
       "window": "期間",
@@ -272,6 +330,7 @@
         "gas": "ガス",
         "ore": "鉱石",
         "combat": "コンバット",
+        "ghost": "ゴースト",
         "unknown": "不明"
       },
       "users": {
@@ -280,6 +339,10 @@
         "totalUsers": "総ユーザー数",
         "uniqueCorps": "ユニークコーポ数",
         "uniqueAlliances": "ユニークアライアンス数",
+        "activeInWindow": "アクティブ",
+        "sigsInWindow": "スキャンしたシグネチャ",
+        "addedInWindow": "追加した星系",
+        "deletedInWindow": "削除した星系",
         "colCharacter": "キャラクター",
         "colCorp": "コーポ",
         "colAlliance": "アライアンス",
@@ -309,7 +372,11 @@
         "whHeading": "ワームホールタイプ",
         "whEmpty": "タイプが記録されたワームホールシグネチャはまだありません。",
         "colType": "タイプ",
-        "colCount": "数"
+        "colCount": "数",
+        "tierHint": "サイトの種類をクリックすると、ティア別のサイトが表示されます。",
+        "tierHeading": "ティア別の{{type}}",
+        "colSite": "サイト",
+        "noName": "(名前未設定)"
       },
       "ghost": {
         "loadFailed": "ゴーストサイトレポートの読み込みに失敗しました",
@@ -437,6 +504,27 @@
       "saved": "保存しました",
       "loadFailed": "既定値を読み込めませんでした。",
       "saveFailed": "既定値を保存できませんでした。"
+    },
+    "backgrounds": {
+      "title": "マップ背景",
+      "noOrg": "マップ背景はコーポレーションとアライアンスの導入でのみ使えます。",
+      "loadFailed": "背景を読み込めませんでした。",
+      "saveFailed": "変更を保存できませんでした。",
+      "tooBig": "画像が大きすぎます（最大 20 MB）。",
+      "unreadable": "この画像は使えませんでした。PNG、JPEG、WebP をお試しください。",
+      "hintCorp": "コーポレーションのメンバーがマップの後ろに表示できる画像を最大 {{max}} 枚まで。メンバーが設定で別の画像かなしを選ばない限り、デフォルトが表示されます。",
+      "hintAlliance": "アライアンスのメンバーがマップの後ろに表示できる画像を最大 {{max}} 枚まで。メンバーが設定で別の画像かなしを選ばない限り、デフォルトが表示されます。",
+      "hintMembers": "画像はアップロード前に縮小されます。パイロットが自分の端末で設定した画像が優先されます。",
+      "namePlaceholder": "名前（任意）",
+      "name": "名前",
+      "makeDefault": "デフォルトにする",
+      "unsetDefault": "デフォルトなし",
+      "remove": "削除",
+      "default": "デフォルト",
+      "noDefault": "デフォルトなし：メンバーが選ばない限り画像は表示されません。",
+      "add": "画像を追加…",
+      "working": "処理中…",
+      "count": "{{n}} / {{max}}"
     }
   },
   "anomType": {
@@ -547,12 +635,14 @@
       "system": {
         "add": "{{subject}} を追加",
         "update": "{{subject}} を変更",
-        "remove": "{{subject}} を削除"
+        "remove": "{{subject}} を削除",
+        "restore": "{{subject}} を復元"
       },
       "connection": {
         "add": "{{subject}} を接続",
         "update": "{{subject}} を変更",
-        "remove": "{{subject}} を切断"
+        "remove": "{{subject}} を切断",
+        "restore": "{{subject}} を再接続"
       },
       "signature": {
         "add": "シグネチャ {{subject}} を追加",
@@ -577,7 +667,8 @@
       "map": {
         "update": "マップ設定を変更",
         "merge": "{{subject}} を統合",
-        "scoutCleanup": "{{subject}} のホールを整理"
+        "scoutCleanup": "{{subject}} のホールを整理",
+        "paste": "{{subject}} から星系を貼り付けました"
       },
       "share": {
         "add": "{{subject}} とマップを共有",
@@ -690,7 +781,7 @@
     "title": "クローン",
     "medical": "メディカルクローン",
     "jumpClone": "ジャンプクローン",
-    "none": "クローンが見つかりません。空のままの場合は、サインアウトして再度サインインし、クローンの権限を許可してください。",
+    "none": "クローンが見つかりません。",
     "unknownLocation": "場所を取得できません",
     "implants": "インプラント {{count}} 個",
     "implants_other": "インプラント {{count}} 個",
@@ -706,7 +797,52 @@
     "onList": "リスト内",
     "noMatch": "「{{query}}」に一致する星系はありません",
     "allMaps": "すべてのマップで経路を計算",
-    "allMapsHint": "距離の計算に、開いているマップだけでなく閲覧できるすべてのマップのワームホールチェーンを使用できます。オフにすると画面上のマップだけで経路を計算します。"
+    "allMapsHint": "距離の計算に、開いているマップだけでなく閲覧できるすべてのマップのワームホールチェーンを使用できます。オフにすると画面上のマップだけで経路を計算します。",
+    "suggest": {
+      "failed": "おすすめを読み込めませんでした。少ししてからもう一度お試しください。",
+      "loading": "最寄りの星系を探しています...",
+      "quietHint": "直近1時間にプレイヤーのキルはありません。",
+      "concordHint": "ここで DED セキュリティタグを売ってセキュリティステータスを上げられます。",
+      "sections": {
+        "hub": "トレードハブ",
+        "hub2": "サブのトレードハブ",
+        "blueloot": "ブルールート買取所",
+        "a0": "A0 星系",
+        "highsec": "ハイセク",
+        "lowsec": "ローセク",
+        "nullsec": "ヌルセク",
+        "station": "NPC ステーション",
+        "service": "サービスのあるステーション",
+        "concord": "CONCORD LP ストア",
+        "clone": "あなたのジャンプクローン",
+        "thera": "Thera の入口",
+        "turnur": "Turnur の入口",
+        "incursion": "インカージョン",
+        "structure": "コーポのストラクチャ",
+        "quiet": "静かな星系",
+        "region": "最寄りのリージョン"
+      },
+      "services": {
+        "cloning": "クローンベイ（ジャンプクローン）",
+        "repair": "修理",
+        "fitting": "装備",
+        "market": "マーケット",
+        "reprocessing": "再処理",
+        "insurance": "保険"
+      },
+      "none": {
+        "clone": "ジャンプクローンがありません。",
+        "clonesOff": "キャラクターがクローン情報を nexum に共有していません。",
+        "blueloot": "ブルールート買取所の一覧はまだ準備中です。更新後数時間以内に揃います。",
+        "scout": "ここから行ける開いた接続はありません。",
+        "structure": "nexum が把握しているコーポのストラクチャはありません。",
+        "incursion": "ここから行けるインカージョンはありません。",
+        "generic": "ここから行ける場所はありません。"
+      }
+    },
+    "inWormhole": "ワームホール内にいるため、スターゲートがありません。ルート設定で「ワームホールチェーンを含める」をオンにすると、マップ済みのチェーン経由でジャンプ数を計算します。または、マップ上の出口を右クリックして「ここからルート」を選んでください。",
+    "notOnMap": "あなたの星系は開いているマップにありません。チェーンのあるマップを開くか、「すべてのマップで経路を計算」をオンにしてください。",
+    "holeNotMapped": "あなたの星系は見られるどのマップにもないため、ここからはどこにも到達できません。チェーンをマップするか、出口を右クリックして「ここからルート」を選んでください。"
   },
   "commandPalette": {
     "placeholder": "星系とマップを検索…",
@@ -806,7 +942,10 @@
     "restore": "復元",
     "restoreTitle": "切断フラグを解除し、再び有効な接続として扱います",
     "gateNote": "通常のスターゲート — ワームホールデータはありません。",
-    "jumpgateNote": "Ansiblex ジャンプブリッジ — ワームホールデータはありません。"
+    "gateProtected": "スターゲート接続はゲーム内に実在するため、削除・変更できません。",
+    "jumpgateNote": "Ansiblex ジャンプブリッジ — ワームホールデータはありません。",
+    "massUsedLabel": "通過済み",
+    "massUsedTitle": "すでに通過した質量（百万 kg 単位）。分かっていれば入力してください（ジャンプログからなど）。計算機はそこから計算を続けます。"
   },
   "contentFilter": {
     "hint": "スキャンしたコンテンツでシステムを強調表示します。シグネチャやアノマリーのタイプを選ぶか、サイト名を検索します。一致するシステムは点灯したまま、それ以外は薄く表示されます。",
@@ -901,6 +1040,8 @@
     "clearIntel": "インテルをクリア",
     "lockSystem": "星系をロック",
     "unlockSystem": "星系をロック解除",
+    "keepSystem": "システムを保持",
+    "unkeepSystem": "システムの保持を解除",
     "removeSystem": "星系を削除",
     "connectTo": "システムと接続…",
     "connectToHint": "{{system}} の接続先システムをクリックしてください — Esc でキャンセル",
@@ -920,12 +1061,12 @@
     "optimizeConnections": "接続を最適化",
     "spreadNodes": "ノードを広げる",
     "removeOrphans": "孤立システムを削除 ({{count}})",
-    "removeOrphansConfirm": "{{count}} 個の孤立システムを削除しますか？これらには有効な接続がない（接続なし、または切断のみ）か、切断された接続でホームから切り離されています。ホームとロックされたシステムは保持されます。元に戻せます。",
+    "removeOrphansConfirm": "{{count}} 個の孤立システムを削除しますか？これらには有効な接続がない（接続なし、または切断のみ）か、切断された接続でホームから切り離されています。ホーム、ロック済み、保持指定のシステム、ウォッチリストで名前を指定したシステムは残ります。元に戻せます。",
     "keyDeleteConfirmOne": "{{name}} を削除しますか？元に戻せます。",
     "keyDeleteConfirmMany": "{{count}} 個の星系を削除しますか？元に戻せます。",
     "removeStranded": "ホームから切り離されたシステムを削除 ({{count}})",
     "removeStrandedNoHome": "ホームから切り離されたシステムを削除（先にホームを設定）",
-    "removeStrandedConfirm": "{{home}}へ戻る経路のないシステムを{{count}}件削除しますか？ホームとロック済みのシステムは残ります。一括削除のため、元に戻す操作は1件ずつ復元し、直近50件の削除のみ保持されます。",
+    "removeStrandedConfirm": "{{home}}へ戻る経路のないシステムを{{count}}件削除しますか？ホーム、ロック済み、保持指定のシステム、ウォッチリストで名前を指定したシステムは残ります。一括削除のため、元に戻す操作は1件ずつ復元し、直近50件の削除のみ保持されます。",
     "labels": "ラベル",
     "customLabel": "カスタムラベル",
     "clearLabels": "クリア",
@@ -935,7 +1076,22 @@
     "jumpRangeFrom": "ここからのジャンプ範囲",
     "jumpCyno": "サイノジャンプ",
     "jumpRangeClear": "ジャンプ範囲をクリア",
-    "copyName": "システム名をコピー"
+    "copyName": "システム名をコピー",
+    "copySystems": "星系をコピー（{{count}}）",
+    "copiedSystems": "コピーした星系：{{count}}。別のマップで Ctrl+V を押して貼り付けます。",
+    "copySystemsFailed": "星系をコピーできませんでした。",
+    "pasteSystems": "星系を貼り付け",
+    "pastedSystems": "貼り付けました。追加した星系：{{systems}}、接続：{{connections}}、シグネチャ：{{signatures}}。",
+    "pastedNothing": "追加するものはありません：貼り付けた内容はすべてこのマップにあります。",
+    "pasteSystemsFailed": "星系を貼り付けできませんでした。",
+    "pasteSystemsNoRights": "あなたのロールではこのマップに星系を追加できません。",
+    "pasteUseKeys": "ブラウザが nexum にクリップボードの読み取りを許可していません。代わりにマップ上で Ctrl+V（Mac では Cmd+V）を押してください。",
+    "pasteNoSystems": "クリップボードにコピーした星系がありません。先に星系を右クリックして「星系をコピー」を選んでください。",
+    "exportSystems": "星系をエクスポート（{{count}}）…",
+    "importSystems": "星系をインポート…",
+    "routeFromHere": "ここからルート",
+    "stopRouteFromHere": "ここからのルートをやめる",
+    "routeToHere": "ここまでのルート"
   },
   "customIntel": {
     "title": "カスタムインテル",
@@ -1207,9 +1363,8 @@
     "tagline": "EVE Online のためのワームホールチェーン・マッピング",
     "demoNote": "◈ インタラクティブデモ — 簡略化されたプレビュー。ログインすると、シグネチャ、キルフィード、接続追跡、アクティビティ履歴などにアクセスできます。",
     "cta": {
-      "continueAs": "次として続行",
+      "logBackIn": "再ログイン",
       "sessionExpired": "セッションが期限切れです — ポートレートをクリックして EVE SSO で再ログインしてください。",
-      "switchChar": "別のキャラクターでログイン",
       "secureLogin": "安全な EVE SSO ログイン — パスワードは保存されません。キャラクターの識別情報のみ。",
       "loginAlt": "EVE Online でログイン",
       "joinDiscord": "Nexum Discord に参加"
@@ -1232,7 +1387,8 @@
       "about": "Nexum について",
       "aboutMe": "開発者について",
       "techStack": "技術スタック",
-      "faqs": "よくある質問"
+      "faqs": "よくある質問",
+      "desktop": "デスクトップアプリ限定"
     },
     "features": {
       "interactiveMap": {
@@ -1513,7 +1669,7 @@
       },
       "announcer": {
         "title": "音声アナウンサー",
-        "desc": "飛行中、あなたのデバイス上で動作する音声が読み上げるアラート：ローセクやヌルセクが範囲内に入ったとき、インカージョン、近くの最近のキル、キャラクターの接続、他の人が追加した新しいチェーン。実験的機能で、英語のみです。"
+        "desc": "飛行中、あなたのデバイス上で動作する音声が読み上げるアラート：ローセクやヌルセクが範囲内に入ったとき、インカージョン、近くの最近のキル、キャラクターの接続、他の人が追加した新しいチェーン。実験的機能で、英語のみです。 オンにするまでは無効です。"
       },
       "desktopAlerts": {
         "title": "デスクトップ・サウンド通知",
@@ -1624,6 +1780,10 @@
         "q": "私のデータは安全ですか？",
         "a": "Nexum はあなたの EVE パスワードを決して見ません — 認証は完全に CCP の EVE SSO が処理します。保存されるのはあなたのキャラクターの識別情報と、あなたが作ったマップだけです。あなたのマップデータは非公開データベースにあり、誰とも共有されません。とはいえ、アライアンスの超機密の侵攻ルートに Nexum を使わないでください — インターネット上のどんなツールも、良い運用セキュリティの代わりにはなりません。"
       },
+      "clipboard": {
+        "q": "デスクトップアプリはクリップボードを読みますか？",
+        "a": "デスクトップアプリで「クリップボードからスキャンを貼り付け」をオンにした場合だけです。初期設定はオフで、ウェブサイトが見られるのはあなたが自分で貼り付けたものだけです。オンにしても、使われるのは EVE でコピーしたものだけです。アプリは EVE が最前面のウィンドウだったかを確認するので、ブラウザやチャットアプリ、暗号資産ウォレットでコピーしたものが使われることはありません（Windows では読み取りすらしません）。EVE でコピーしたものからも、使うのはプローブスキャナーの結果と D-Scan だけで、それ以外はすぐに破棄され、保存も送信もされません。アプリがクリップボードの内容を変えることはありません。Nexum がクリップボードに入れるのは、ジャンプ後のワームホールの新しいブックマーク名だけで、ゲーム内にそのまま貼り付けられます。もし貼り付けたウォレットアドレスが変わっていたら、それは Nexum ではなく PC のマルウェアです。PC を確認してください。"
+      },
       "reportBugs": {
         "q": "バグ報告、フィードバック、機能リクエストはできますか？",
         "a": "もちろんです。このプロジェクトは <gh>GitHub</gh> でオープンソースです — バグや機能リクエストには issue を開くか、勇気があればプルリクエストを送ってください。GitHub が苦手なら、このアカウントに紐づくキャラクターへのゲーム内メールでのフィードバックも有効です。"
@@ -1645,7 +1805,58 @@
         "a": "できればしないでほしいです、本当に。ISK のためにこれをやっているわけではないので、取っておいて、何かを吹き飛ばすか、誰かを吹き飛ばすものに使ってください！"
       }
     },
-    "footer": "EVE Online と EVE ロゴは CCP hf. の登録商標です。世界中で全権利を留保します。Nexum はサードパーティのツールであり、CCP hf. と提携しておらず、その承認も受けていません。· <license>ライセンスおよび EVE 知的財産に関する注意</license>"
+    "footer": "EVE Online と EVE ロゴは CCP hf. の登録商標です。世界中で全権利を留保します。Nexum はサードパーティのツールであり、CCP hf. と提携しておらず、その承認も受けていません。· <license>ライセンスおよび EVE 知的財産に関する注意</license>",
+    "desktopBody": "Nexum は Windows、Linux 向けのデスクトップアプリとしても動きます。ログイン、マップ、設定はそのままの同じ Nexum に、ブラウザではできない機能が加わります。アプリはお使いのコンピューターにある EVE のログファイルを読み取り、ゲームの手前に表示できます。この項目の機能はすべてデスクトップアプリが必要で、それより上の機能は両方で使えます。",
+    "desktopFeatures": {
+      "logJumps": {
+        "title": "即時ジャンプ追跡",
+        "desc": "EVE のローカルチャットログを読み取り、ジャンプした瞬間にマップ上の位置を移動します。ESI より数秒早く、移動はすべて引き続き ESI が確認します。ログイン中の他のキャラクターも同じように移動します。"
+      },
+      "intelMap": {
+        "title": "マップ上のインテル",
+        "desc": "インテルチャンネルを追跡します。報告にマップ上の星系名があると、音とともに赤く点滅します。強さと時間は自由に選べます。"
+      },
+      "intelFeed": {
+        "title": "インテルフィード",
+        "desc": "すべてのインテルチャンネルをサイドバーの 1 つのフィードにまとめ、報告された各星系までのジャンプ数を表示します。チャンネルのオン/オフ、クリックでマップ上の星系へ、右クリックで目的地やウェイポイントに設定できます。"
+      },
+      "threatReported": {
+        "title": "脅威の報告",
+        "desc": "接近アラート範囲内のインテルはアラートを出し、読み上げることもでき、ゲーム中はタスクバーで Nexum を点滅させます。「clr」で解除されます。"
+      },
+      "scanPaste": {
+        "title": "スキャンの貼り付け",
+        "desc": "EVE でプローブスキャナーの結果をコピーすると選択中の星系に入り、D-Scan をコピーすると分析で開きます。Alt+Tab は不要です。オンにするまでは無効です。使うのは EVE クライアントでのコピーだけです。ほかのアプリ（ブラウザ、チャット、パスワード管理、ウォレット）でのコピーは無視し、スキャン以外の内容は保存も送信もせずに破棄します。アプリがクリップボードを書き換えることはありません。"
+      },
+      "onTop": {
+        "title": "常に手前に表示",
+        "desc": "Nexum を EVE クライアントの手前に表示し、どこからでも Alt+Shift+N で表示/非表示を切り替えられます。"
+      },
+      "native": {
+        "title": "システム通知とトレイ",
+        "desc": "Nexum のアラートはシステム通知として届き、システムトレイから動作し続けます。"
+      },
+      "menuBar": {
+        "title": "メニューバー",
+        "desc": "設定、ズーム、フルスクリーン、デスクトップのすべてのオプションを本格的なメニューバーに。"
+      },
+      "anyServer": {
+        "title": "あなたのサーバーでも当方のサーバーでも",
+        "desc": "既定では eve-nexum.com を使います。独自の Nexum を運用しているなら、設定で指定してください。"
+      }
+    },
+    "desktopSoon": "近日公開",
+    "desktopSoonBody": "Windows、Linux 向けの Nexum デスクトップアプリ：EVE のログによる即時ジャンプ追跡、マップ上のインテルチャンネル、脅威アラートなど。",
+    "desktopSoonLink": "追加される機能を見る",
+    "desktopOut": "提供開始",
+    "desktopDownloadLink": "ダウンロード",
+    "desktopMacNote": "macOS：アプリはまだ署名されていないため、インストール後にターミナルで一度実行してください：",
+    "desktopAllDownloads": "すべてのダウンロード（.deb、.rpm）とリリースノート",
+    "desktopWinNote": "Windows：ボタンを押すと Microsoft Store で Nexum が開きます。警告なしでインストールでき、自動で最新に保たれます。",
+    "desktopHeroTitle": "Nexum がデスクトップアプリになりました",
+    "desktopHeroBody": "探索の大きな飛躍：EVE 自身のログからジャンプを即座に記録、インテルチャンネルをマップに表示、音と音声による脅威アラート、ゲーム上のオーバーレイ、スキャンはコピーした瞬間に貼り付け。Windows と Linux 向け、無料。",
+    "desktopHeroMore": "追加される機能をすべて見る",
+    "desktopWinInstaller": "またはインストーラーをダウンロード（未署名のため、Windows が PC を保護したと表示することがあります。「詳細情報」を選び、「実行」を選んでください）。"
   },
   "language": {
     "label": "言語"
@@ -1656,13 +1867,26 @@
     "zoomOut": "縮小",
     "fitView": "画面に合わせる",
     "interactive": "操作のオン/オフ",
-    "centerOnMe": "自分の位置を中央に"
+    "centerOnMe": "自分の位置を中央に",
+    "redraw": "マップを再描画",
+    "redrawUndo": "元に戻す",
+    "redrawTooltip": "チェーン全体をツリー状に並べ直します。ホームを先頭に、分岐は列に並びます。",
+    "autoRedrawOn": "自動再描画：オン",
+    "autoRedrawOff": "自動再描画：オフ",
+    "autoRedrawTooltip": "ジャンプのたびに、このマップの全員に向けてチェーンを再描画します。{{direction}}へ伸びます。",
+    "dir_east": "右",
+    "dir_south": "下",
+    "dir_west": "左",
+    "dir_north": "上",
+    "layoutSaveFailed": "マップの配置を保存できませんでした。"
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
     "lessThan4h": "< 4h",
     "lessThan1h": "< 1h",
-    "broken": "接続が切断されました — ワームホールシグが削除されました（ホール崩壊）"
+    "broken": "接続が切断されました — ワームホールシグが削除されました（ホール崩壊）",
+    "showInfo": "この接続の情報を表示",
+    "hideInfo": "クリックで折りたたむ"
   },
   "mapKey": {
     "title": "マップの凡例",
@@ -1692,6 +1916,7 @@
     "highlight": "ホバー中または選択中のシステムの接続。"
   },
   "mapNode": {
+    "kept": "保持：整理操作はこのシステムを削除しません",
     "a0Sun": "A0 恒星",
     "altLastKnown": "（最後の確認）",
     "characterFallback": "キャラクター {{id}}",
@@ -1707,7 +1932,11 @@
     "jumpsFrom_other": "{{origin}} から {{count}} ジャンプ",
     "jumps_one": "{{count}} ジャンプ",
     "jumps_other": "{{count}} ジャンプ",
-    "killsTooltip": "今時間 {{ships}} 艦船 · {{pods}} ポッドキル",
+    "killsTooltip": "今時間 {{ships}} · {{pods}} キル",
+    "killShips_one": "艦船 {{count}} 隻",
+    "killShips_other": "艦船 {{count}} 隻",
+    "killPods_one": "ポッド {{count}} 個",
+    "killPods_other": "ポッド {{count}} 個",
     "kills24h_one": "過去 24 時間のプレイヤーキル {{count}} 件",
     "kills24h_other": "過去 24 時間のプレイヤーキル {{count}} 件",
     "killsTooltipHint": "ライブキルフィードと CCP の毎時集計による",
@@ -1800,7 +2029,13 @@
       "evNewChain": "他ユーザーが追加した新しいチェーン",
       "threshold": "「範囲内」は近接アラートのしきい値を使用します。",
       "experimental": "実験的機能",
-      "delayNote": "音声が最大5秒遅れることがあります。初回は時間がかかります。"
+      "delayNote": "音声が最大5秒遅れることがあります。初回は時間がかかります。",
+      "downloadSize": "初回使用時に音声をダウンロードします（約 {{mb}} MB、一度だけ）。",
+      "evIntel": "新しいインテル",
+      "desktopAlwaysOn": "デスクトップアプリでは常にオンで、インテルもこの声で読み上げます。ここでミュートできます。",
+      "voiceOn": "音声",
+      "voiceVolume": "音声の音量 — {{pct}}%",
+      "evWatchedAnyRange": "インテルの監視パイロット（距離に関係なく）"
     },
     "bookmarkHelp": "ワームホールのシグネチャ行でコピーアイコンをクリックすると、貼り付け可能なブックマーク名がコピーされます。ゲーム内のブックマークに貼り付けてください。次のトークンで名前を作成します：",
     "browserNotifications": "ブラウザ通知",
@@ -1822,7 +2057,16 @@
     "connectionStyle": "接続スタイル",
     "connectionThickness": "接続の太さ",
     "linkSigIds": "接続にシグネチャIDを表示",
+    "pushApart": "ドロップ時に重なった星系を押し出す",
+    "routeLinks": "リンクを星系を避けて配置",
+    "seasonal": "季節のテーマ",
+    "seasonalHint": "ホリデー期間中：マップに雪が降り、カラーテーマの代わりにお祝いの配色になります。自分でカラーテーマを選んでいる場合は、最初はオフです。",
+    "seasonalThemeNote": "季節のテーマがオンのため、このテーマの代わりにお祝いの配色が表示されています。表示するには、下の「季節のテーマ」をオフにしてください。",
     "confirmKeyDelete": "Delete/Backspace での削除を確認する",
+    "confirmations": "確認ダイアログ",
+    "confirmationsHelp": "「今後表示しない」にチェックしたポップアップをここで再び有効にできます。",
+    "confirmDeletes": "シグネチャ、アノマリー、ストラクチャー、孤立した星系の削除時に確認",
+    "confirmSigMismatch": "星系のどのシグネチャとも一致しないスキャンを貼り付けるときに確認",
     "copyFailed": "コピーに失敗しました — 手動で選択してコピーしてください",
     "copyLink": "リンクをコピー",
     "corpSkipKspace": "K-スペースを追跡しない（コーポ/アライアンス）",
@@ -1861,7 +2105,8 @@
       "shipKills": "艦船キル",
       "podKills": "ポッドキル",
       "npcKills": "NPCキル",
-      "jumps": "ジャンプ"
+      "jumps": "ジャンプ",
+      "pilot": "監視中のパイロット"
     },
     "hidePresence": "自分の位置を隠す",
     "hidePresenceHint": "このマップを見ている他の人からは、あなたの居場所が見えなくなります。自分自身の現在地マーカーはそのままで、ジャンプ追跡とは別の設定です。",
@@ -1897,7 +2142,7 @@
     "mapBookmarkWh": "ワームホール",
     "mergeButton": "⇲ マップを統合…",
     "mergeFlagHint": "オンにすると、コーポメンバーがこのコーポマップを統合の<em>ソース</em>または<em>宛先</em>として使用できます。",
-    "mergeHint": "別のマップをあなたのマップの1つに結合します。宛先は既存の星系を保持し、不足している星系、接続、選択したデータが追加または更新されます。この操作は取り消せません。",
+    "mergeHint": "別のマップ、または nexum・Wanderer・Pathfinder・Tripwire のマップファイルを、あなたのマップの1つに結合します。宛先は既存の星系を保持し、不足している星系、接続、選択したデータが追加または更新されます。この操作は取り消せません。",
     "minimap": "ミニマップ",
     "minimapPos": {
       "bottomRight": "右下",
@@ -1936,7 +2181,7 @@
     "notifKillsBillion": "10億ISK以上",
     "notifKillsAll": "マップで表示されるすべてのキル",
     "notifKillsHint": "特別とは、キャピタルの撃沈、10億ISK以上、またはキルメールにDictor・HIC・スマートボムが含まれるものです。寿命末期の通知は、他の人がこのマップのホールを残り4時間未満または1時間未満にしたときに届きます。",
-    "notifVolume": "通知・アナウンス音量 — {{pct}}%",
+    "notifVolume": "サウンド音量 — {{pct}}%",
     "openOptions": "マップオプション",
     "optimizeConnections": "⟳ 接続を最適化",
     "panelBelow": "マップの下",
@@ -1956,6 +2201,12 @@
       "west": "左（西）",
       "north": "上（北）"
     },
+    "placementPattern": "配置パターン",
+    "placementPatternOptions": {
+      "clockwise": "時計回り",
+      "flower": "フラワー（実験的）"
+    },
+    "placementPatternFlowerHint": "実験的：新しい星系は次の列に置かれます。まず同じ高さ、次に上、次に下と、交互に外側へ広がります。向きは上の配置方向に従います。",
     "position": "位置",
     "poweredBy": "提供",
     "proximityHint": "インカージョン、反乱、または敵対主権の星系が現在地の範囲内にあるときに通知します。",
@@ -1973,12 +2224,15 @@
     "revoke": "取り消し",
     "revokeShareFailed": "共有リンクの取り消しに失敗しました",
     "routeHint": "最短: セキュリティに関係なく最少ジャンプ。安全: ハイセクを優先し、ハイセクの経路がない場合のみロー/ヌルを迂回します。",
+    "routeSaferHint": "危険を回避: ジャンプ数を最小にしつつ、過去1時間にプレイヤーのキルがあった星系を避けます。厳しさで遠回りの大きさを設定します。",
     "routeIncludeAnsiblex": "Ansiblex ジャンプゲートを含める",
+    "routeAvoidEol": "寿命間近のホールを避ける",
     "routeIncludeThera": "Thera 接続を含める",
     "routeIncludeTurnur": "Turnur 接続を含める",
     "routeIncludeWormholes": "ワームホールチェーンを含める",
     "routePreference": "ルート設定",
     "routeSecure": "安全",
+    "routeSafer": "危険を回避",
     "routeShortcutNote": "ワームホール、Thera、Turnur、ジャンプゲートを経由するルートはゲーム内の目的地や経由地に設定できません — ルート上のK-スペースシステムを右クリックしてそこへ向かってください。",
     "routeAvoid": "回避する星系",
     "routeAvoidAdd": "回避する星系を追加",
@@ -1991,6 +2245,7 @@
     "routeShortest": "最短",
     "sections": {
       "mapOptions": "マップオプション",
+      "appearance": "外観",
       "wormholeBookmarks": "ブックマーク",
       "bookmarks": "ブックマーク",
       "mapControls": "マップ操作",
@@ -2026,6 +2281,11 @@
       "undo": "元に戻す",
       "multiSelect": "星系を複数選択",
       "rubberBand": "ドラッグで星系を選択",
+      "moveLinks": "星系の辺の点で：その接続を星系の別の辺へ移動（先に接続を一つ選ぶとそれだけを移動）",
+      "moveOneLink": "星系の辺の点で、接続を選択中（動く点線）のとき：その接続の端だけをそこへ移動",
+      "lockSide": "星系の辺の点で：その辺を固定／解除。赤い点は固定済みで、移動・最適化・整理・ほどく・再描画でも接続はそのままです",
+      "lockEnd": "選択中の接続（動く破線）が使う辺の点で：その接続の端だけをロック／解除します。オレンジの点は一部の接続を、赤い点はすべてを固定しています",
+      "lockLink": "接続の上で：その接続だけを今の位置に固定／解除",
       "overwriteSigs": "上書きモードでシグネチャを貼り付け（消滅したものを削除）",
       "vivaldiNote": "Vivaldi（および一部のブラウザ）は Ctrl+Shift+V を独自のコマンドに割り当てるため、Nexum には届きません。「貼り付け時に上書き」をオンにして Ctrl+V を使うか、ブラウザのキーボード設定でショートカットを再設定してください。"
     },
@@ -2066,17 +2326,20 @@
     "tidyLayoutBusy": "整理中…",
     "tidyLayoutDone": "{{n}} 件のシステムを再配置しました",
     "tidyLayoutFailed": "レイアウトに失敗しました",
+    "tidyLayoutTooLarge": "このマップは大きすぎて配置を整えられません（{{max}} 星系超）",
     "tidyLayoutTooltip": "既知のシステムをゲーム内マップの実際の位置に戻します",
     "uniformSize": "均一サイズ",
     "untangleLayout": "✳ ほぐす",
     "untangleLayoutBusy": "整理中…",
     "untangleLayoutDone": "{{n}} 件のシステムを整理しました",
     "untangleLayoutFailed": "整理に失敗しました",
+    "untangleLayoutTooLarge": "このマップは大きすぎて整理できません（{{max}} 星系超）",
     "untangleLayoutTooltip": "地理ではなく接続に基づいて再配置し、つながったシステムを近づけて交差する線を短くします",
     "updateSettingFailed": "設定の更新に失敗しました",
     "updateShareFailed": "共有オプションの更新に失敗しました",
     "version": "バージョン",
     "wandererImported": "Wanderer からインポート：{{systems}} システム、{{connections}} 接続（{{skipped}} 件スキップ）。",
+    "wandererImportedSigs": "Wanderer からインポート：{{systems}} システム、{{connections}} 接続、{{signatures}} シグネチャ（{{skipped}} 件スキップ）。",
     "working": "処理中…",
     "panelColumns": "パネルの列数",
     "panelColumnsTooltip": "パネル内のペインを横並びの列に分割し、メモやキルボードをシグネチャの下ではなく横に表示します。",
@@ -2089,7 +2352,93 @@
       "normal": "標準",
       "strong": "強め"
     },
-    "resetColor": "リセット"
+    "resetColor": "リセット",
+    "connInfo": "接続の情報",
+    "connInfoFull": "常に表示",
+    "connInfoFolded": "折りたたむ",
+    "importSystemsTitle": "CSV またはタブ区切りの行からこのマップに星系を追加",
+    "importSystems": "↑ CSV / JSON から星系をインポート",
+    "importAtLimit": "マップ上限に到達しました（{{max}}）。マップのインポートは新しいマップを作るので、先にマップを 1 つ削除してください。開いているマップに星系を追加するには、下の「CSV / JSON から星系をインポート」を使ってください。",
+    "mapBgColor": "マップの背景色",
+    "gridColor": "グリッドの色",
+    "showGrid": "グリッド",
+    "bgImage": "背景画像",
+    "bgImageChoose": "選択…",
+    "bgImageChange": "変更…",
+    "bgImageRemove": "削除",
+    "bgImageHint": "マップの後ろに自分の画像を表示します。この端末にだけ保存され、アップロードされることはないので、デスクトップアプリや別のブラウザでは設定し直してください。星系が読みやすいよう暗くしてください。",
+    "bgImageFit": "画像の合わせ方",
+    "bgImageDim": "画像を暗く：{{pct}}%",
+    "bgImageTooBig": "画像が大きすぎます（最大 20 MB）。",
+    "bgImageFailed": "この画像は使えませんでした。PNG、JPEG、WebP をお試しください。",
+    "bgFitOptions": {
+      "cover": "塗りつぶし",
+      "contain": "全体を表示",
+      "tile": "タイル"
+    },
+    "orgBg": "コーポ/アライアンスの背景",
+    "orgBgDefaultNamed": "デフォルト（{{name}}）",
+    "orgBgDefaultNone": "デフォルト（なし）",
+    "orgBgNone": "なし",
+    "orgBgUnnamed": "画像 {{n}}",
+    "orgBgOverridden": "代わりに下の自分の画像が表示されています。これを表示するには自分の画像を削除してください。",
+    "theme": "テーマ",
+    "themes": {
+      "nexum": "Nexum（デフォルト）",
+      "amarr": "Amarr",
+      "caldari": "Caldari",
+      "gallente": "Gallente",
+      "minmatar": "Minmatar",
+      "carbon": "Carbon",
+      "photon": "Photon"
+    },
+    "themeEditor": {
+      "create": "新しいテーマを作成",
+      "edit": "編集",
+      "delete": "削除",
+      "name": "名前",
+      "untitled": "マイテーマ",
+      "custom": "あなたのテーマ",
+      "hint": "編集中はアプリ全体で色をプレビューします。マップの色、アイコン、アラートは変わりません。",
+      "tooLight": "もっと暗い背景を選んでください。nexum の文字は明るいので読みにくくなります。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "limit": "自分のテーマは最大 {{max}} 個まで。新しく作るには 1 つ削除してください。",
+      "seeds": {
+        "primary": "ウィンドウと枠",
+        "highlight": "ハイライト",
+        "bg": "背景",
+        "accent": "アクセント"
+      }
+    },
+    "themeIntensity": "テーマの強さ：{{pct}}%",
+    "homeShape": "ホーム星系の枠",
+    "homeShapes": {
+      "octagon": "八角形",
+      "rounded": "角丸",
+      "shield": "盾",
+      "fortress": "要塞",
+      "hexagon": "六角形",
+      "spiked": "トゲトゲ"
+    },
+    "notifIntel": "インテル報告",
+    "notifIntelSound": "インテルの通知音",
+    "notifIntelPreview": "試聴",
+    "intelSounds": {
+      "twoTone": "2音",
+      "chime": "チャイム",
+      "ping": "ピン",
+      "bell": "ベル",
+      "blip": "ブリップ",
+      "alarm": "アラーム",
+      "low": "低音"
+    },
+    "notifSounds": "サウンド",
+    "mapLayout": "マップ配置",
+    "mapLayoutPilot": "各パイロットの設定",
+    "mapLayoutHint": "このマップで新しい星系をどう配置するか（全員に適用）。未設定なら各パイロットの設定に従います。",
+    "autoRedraw": "ジャンプごとに自動再描画",
+    "placementOverridden": "このマップには独自の配置があり、そこではあなたの設定より優先されます。"
   },
   "mass": {
     "billionKg": "{{value}}十億 kg",
@@ -2101,6 +2450,15 @@
     "corp": "コーポ",
     "solo": "ソロ",
     "sourceMap": "ソースマップ（統合元）",
+    "mergeFrom": "統合元",
+    "fromMap": "別のマップ",
+    "fromFile": "ファイル",
+    "sourceFile": "マップファイル（nexum、Wanderer、Pathfinder、Tripwire）",
+    "chooseFile": "ファイルを選択…",
+    "fileReady": "{{name}}：{{format}} のマップ",
+    "fileUnknown": "{{name}} は nexum が読み込めるマップファイルではありません。",
+    "fileTooBig": "ファイルが大きすぎます（最大 8 MB）。",
+    "fileUnreadable": "ファイルを読み込めませんでした。",
     "destMap": "宛先マップ（統合先）",
     "selectSource": "ソースを選択…",
     "selectDest": "宛先を選択…",
@@ -2154,6 +2512,8 @@
     "activity": "アクティビティ",
     "undock": "フローティングウィンドウに切り離す",
     "redock": "元に戻す",
+    "pin": "ピン留め：星系が選択されていなくても開いたままにします",
+    "unpin": "ピン留めを外す",
     "pvp": "PvP アクティビティ"
   },
   "panes": {
@@ -2186,7 +2546,18 @@
     "riskFrig": "フリゲートホール",
     "jspaceNoWaypoint": "ワームホールシステムはオートパイロットの目的地に設定できません。",
     "viaAnsiblex": "Ansiblex ジャンプゲート",
-    "viaMap": "{{map}} より"
+    "viaMap": "{{map}} より",
+    "fromPinned": "{{system}} からのジャンプ数（マップで選択）",
+    "clearPinned": "自分の位置を使う",
+    "originSkipped": "{{name}} からはルートを計算できないため、自分の位置からのジャンプ数です。",
+    "copyRoute": "ルートをテキストでコピー",
+    "copied": "ルートをコピーしました",
+    "copyFailed": "ルートをコピーできませんでした",
+    "copyWormhole": "ワームホール",
+    "copyAnsiblex": "Ansiblex",
+    "copyEol": "EOL",
+    "copyCrit": "臨界",
+    "copyFrig": "フリゲート"
   },
   "routeToast": {
     "destinationSet": "目的地を {{system}} に設定しました",
@@ -2198,7 +2569,7 @@
     "noneSent": "どのキャラクターにも設定できませんでした: {{list}}",
     "reason": {
       "offline": "ログインしていません",
-      "no_scope": "ウェイポイントを許可するには再ログインしてください",
+      "no_scope": "ウェイポイント未許可",
       "token_expired": "再ログインしてください",
       "esi_error": "EVE が応答しませんでした"
     }
@@ -2209,6 +2580,7 @@
     "sortLabel": "並び替え",
     "sortAge": "ワームホール寿命",
     "sortShortest": "最短ルート",
+    "sortSafer": "危険を回避",
     "sortSecure": "安全ルート",
     "inSig": "入口シグ",
     "outSig": "出口シグ",
@@ -2266,7 +2638,12 @@
     "panelsHint": "サイドバーに表示するセクションを選びます。非表示にしたものも位置は保持され、再表示すると元の場所に戻ります。",
     "panelsAllHidden": "すべてのセクションが非表示です — サイドバーは空になります。",
     "emptyTitle": "表示中のセクションがありません。ここで表示するものを選べます。",
-    "routePlanner": "ルートプランナー"
+    "routePlanner": "ルートプランナー",
+    "intel": "インテル",
+    "popOut": "別ウィンドウで開く",
+    "poppedOut": "別ウィンドウで開いています。",
+    "bringBack": "元に戻す",
+    "useful": "便利な星系"
   },
   "sigType": {
     "combat": "コンバット",
@@ -2281,6 +2658,14 @@
   "signatures": {
     "pasteHint": "EVE のプローブスキャナーからシグネチャを直接コピー＆ペーストできます。それには、プローブスキャナーを開いてください。Ctrl+A ですべて選択し、Ctrl+C でコピー。Ctrl+V でここに貼り付けてください。",
     "pasteDifferentSystem": "あなたのキャラクターは現在 {{current}} にいますが、{{selected}} にシグネチャを貼り付けています。続行しますか？",
+    "pasteMismatch": "これらのシグネチャはどれも {{system}} のリストにありません。別の星系のスキャンですか？",
+    "pasteAnyway": "それでも貼り付ける",
+    "pasteMarked_one": "{{count}} 件のシグネチャが削除予定になりました。Ctrl+Z でこの貼り付けを元に戻せます。",
+    "pasteMarked_other": "{{count}} 件のシグネチャが削除予定になりました。Ctrl+Z でこの貼り付けを元に戻せます。",
+    "undoPaste": "元に戻す",
+    "pasteUndone": "貼り付けを元に戻しました",
+    "pasteUndoFailed": "貼り付けの一部を元に戻せませんでした",
+    "keepSig": "残す（削除しない）",
     "loadFailed": "シグネチャの読み込みに失敗しました",
     "saveFailed": "シグネチャの保存に失敗しました",
     "duplicateId": "シグネチャー {{id}} はこの星系にすでに存在します",
@@ -2311,13 +2696,22 @@
     "copyBookmark": "ブックマーク名をコピー",
     "bookmarkCopied": "コピーしました: {{name}}",
     "bookmarkCopyFailed": "クリップボードにコピーできませんでした",
+    "chainReserve": "このホールに次のチェーン番号を付けてブックマークをコピー",
+    "chainNumbered": "チェーン番号 {{label}}：クリックでブックマークをコピー",
+    "chainReservedClear": "チェーン番号 {{label}}（予約済み）：クリックでブックマークをコピー、右クリックで番号を返却",
+    "chainNumberAll": "すべて番号付け",
+    "chainNumberAllHint": "番号のないすべてのホールにチェーン番号を予約します：スタティックが先、次にシグネチャ ID 順",
+    "chainNumberedAll": "予約したチェーン番号：{{count}}",
+    "chainCleared": "番号 {{label}} を返却しました",
+    "chainReserveFailed": "チェーン番号を予約できませんでした",
+    "chainClearFailed": "チェーン番号を消去できませんでした",
     "colType": "グループ",
     "colWh": "タイプ",
     "colLeadsTo": "接続先",
     "colWhState": "状態",
-    "colWhStateHint": "ワームホールの質量と残り寿命。どちらも宇宙空間でホールを見れば分かるため、ジャンプ前に入力できます。",
-    "whStateMass": "質量: クリックで 満杯 / 50%未満 / 10%未満",
-    "whStateLife": "寿命: クリックで 不明 / 1日未満 / 4時間未満 / 1時間未満 / 期限切れ",
+    "colWhStateHint": "ワームホールのサイズ、質量、残り寿命。いずれも宇宙でホールから読み取れるので、ジャンプ前に記録できます。",
+    "whStateMass": "質量",
+    "whStateLife": "寿命",
     "colName": "名前",
     "colNotes": "メモ",
     "colAge": "経過",
@@ -2332,7 +2726,24 @@
     "countFiltered": "{{total}} 件中 {{shown}} 件",
     "countTotal": "シグネチャ合計: {{count}}",
     "countHint": "このシステムのシグネチャ",
-    "countFilteredHint": "システム全体のうち表示されているシグネチャ"
+    "countFilteredHint": "システム全体のうち表示されているシグネチャ",
+    "whStateSize": "サイズ",
+    "whSizeFromType": "タイプから",
+    "whSizeUnknown": "未記録",
+    "colLevel": "Lv",
+    "levelHint": "スキャン難易度（レベル）。サイト名が判明すると表示され、レベル不明の場合は空欄です。2-3 のような範囲は、どちらのレベルでも出現することを意味します。",
+    "levelTitle": "スキャン難易度: レベル {{n}}",
+    "levelStrength": "スキャン強度: {{min}}+ が必要、{{rec}}+ で余裕。",
+    "levelShip_1": "T1 コアプローブランチャーを積んだボーナスなしの艦なら何でも可。",
+    "levelShip_2": "基本的なスキャンスキル（Astrometrics III+）を持つボーナスなしの艦。",
+    "levelShip_3": "ボーナス付きの探索艦、またはSistersランチャー/プローブと十分なスキルを持つボーナスなしの艦。",
+    "levelShip_4": "中程度のスキルとリグを備えたボーナス付き探索フリゲート（コバートオプス、Astero、T3C）。",
+    "levelShip_5": "高いAstrometric Rangefinding、リグや/またはインプラントを備えた探索専用艦。",
+    "levelAuto": "自動（サイト名から）",
+    "levelOption": "レベル {{n}}",
+    "levelManual": "手動で設定。サイト名からは: {{auto}}",
+    "levelManualNoAuto": "手動で設定。",
+    "lifeMoreThan1d": "残り1日以上"
   },
   "stats": {
     "title": "ユーザー統計",
@@ -2425,8 +2836,8 @@
     "personal": "個人",
     "refreshStandings": "今すぐ ESI からスタンディングを更新（6時間 TTL を回避）",
     "standingsRefreshed": "スタンディングを更新しました — 個人 {{personal}} · コーポ {{corp}} · アライアンス連絡先 {{alliance}}",
-    "noContactsRefreshed": "連絡先を更新できませんでした。トークンに read_contacts スコープがない可能性があります — ログアウトして再ログインしてください。",
-    "standingsNotLoaded": "スタンディングがまだ読み込まれていません。これが続く場合は、ログアウトして再ログインし read_contacts スコープを付与してください。",
+    "noContactsRefreshed": "連絡先を更新できませんでした。",
+    "standingsNotLoaded": "スタンディングがまだ読み込まれていません。",
     "standingNotInBucket": "{{label}}: どれにも属していません",
     "standingNotSet": "{{label}}: スタンディング未設定",
     "standingValue": "{{label}}: {{value}}",
@@ -2495,7 +2906,16 @@
       "insurgency": "反乱",
       "hostileSov": "敵対主権",
       "threat": "脅威",
-      "closest": "最も近い{{label}}星系"
+      "closest": "最も近い{{label}}星系",
+      "intel": "脅威の報告",
+      "intelHere": "現在の星系で報告: {{system}}",
+      "intelNear_one": "{{system}}：{{count}} ジャンプ先",
+      "intelNear_other": "{{system}}：{{count}} ジャンプ先",
+      "intelSpeakReported": "{{system}}、報告あり",
+      "intelSpeakHere": "{{system}}、現在の星系",
+      "intelSpeak_one": "{{system}}、{{count}} ジャンプ",
+      "intelSpeak_other": "{{system}}、{{count}} ジャンプ",
+      "watchedSpeak": "監視パイロット、{{pilots}}"
     },
     "resetLayout": "ツールバーのレイアウトをリセット",
     "role": "権限: {{role}}",
@@ -2656,6 +3076,7 @@
     "step1": "Tripwire のタブを開き、いつも通りログインします。",
     "step2": "ブラウザのコンソール（F12）を開き、下のスクリプトを貼り付けて Enter を押します。Tripwire のマップを集めてクリップボードにコピーします。長いチェーンでは数秒かかります。どのシステムからでも、一度実行すれば十分です。",
     "step3": "ここに貼り付けてインポートします。Tripwire のパスワードを尋ねることはありません。",
+    "consoleWarning": "このウィンドウから取得したスクリプトだけを貼り付けてください。他人から送られたコードは絶対にブラウザのコンソールに貼り付けないでください。そのサイト上であなたとして実行されます。",
     "pasteLabel": "チェーンのデータ",
     "pastePlaceholder": "コピーした JSON をここに貼り付け",
     "extraLabel": "その他のシステム（任意）",
@@ -2687,7 +3108,27 @@
     "nameToSave": "保存する名前…",
     "save": "保存",
     "loadPlan": "このルートを読み込む",
-    "deletePlan": "このルートを削除"
+    "deletePlan": "このルートを削除",
+    "setRoute": "ルートを設定",
+    "setDestinationHint": "{{to}} をゲーム内オートパイロットの目的地として送り、ウェイポイントを消去します。ゲームは現在地からスターゲートで独自に経路を引くため、このルートのワームホールや近道は使いません。",
+    "setRouteHint": "{{from}} を目的地として送り、その後に {{to}} をウェイポイントとして追加するので、オートパイロットはまず出発地へ向かいます（すでにそこにいる場合は省略）。各区間はゲームがスターゲートで経路を引きます。",
+    "setRouteJspace": "{{from}} はKスペースではないため、ゲームはウェイポイントとして受け付けません。「目的地に設定」を使ってください。",
+    "highlight": "マップで強調",
+    "highlightOff": "強調をやめる",
+    "highlightHint": "開いているマップでこのルートの星系と接続を強調し、それ以外を暗くします。",
+    "highlightNone": "このルートの星系は開いているマップにありません。",
+    "routing": "ルート方式",
+    "routingOptions": {
+      "global": "全体設定",
+      "shortest": "最短",
+      "secure": "安全",
+      "safer": "危険を回避"
+    },
+    "theraTurnur": "TheraとTurnur",
+    "wormholes": "マップ済みワームホール",
+    "strictness": "厳しさ",
+    "strictnessHint_other": "高いほど厳しくなります：過去1時間のキル1件につき、{{count}}ジャンプの遠回りを許容します。",
+    "routingLocalHint": "このプランナーだけがこの方式で計算します。マップの他の部分はルート設定のままで、Ansiblexと回避リストは引き続き適用されます。マップ済みワームホールはこのマップのチェーンです。「危険を回避」は過去1時間にプレイヤーのキルがあった星系を避けます。"
   },
   "flagPresets": {
     "title": "フラグのプリセット",
@@ -2706,6 +3147,391 @@
   },
   "update": {
     "available": "Nexum の新しいバージョンがあります。",
-    "reload": "再読み込み"
+    "reload": "再読み込み",
+    "saving": "先に変更を保存しています。保存が完了するとすぐに Nexum が再読み込みされます。"
+  },
+  "scopes": {
+    "titleLogin": "Nexum がアクセスできる項目を選択",
+    "titleAdd": "新しいキャラクターで Nexum がアクセスできる項目を選択",
+    "titleChange": "{{name}} で Nexum がアクセスできる項目",
+    "introChoice": "Nexum は EVE の公式ログインを通じてキャラクター情報を読み取ります。位置情報は必須で、それ以外は自由に選べます。オフにした機能も Nexum に表示されたままで、使おうとすると何が必要かを案内します。",
+    "introAll": "このサーバーはすべての権限を要求するため、ここで選ぶものはありません。Nexum が読み取る内容と各項目の用途は以下のとおりです。再ログインするとこのキャラクターのアクセスが更新されます。",
+    "loading": "読み込み中…",
+    "required": "必須",
+    "usedFor": "用途：",
+    "changeLater": "キャラクターメニューの各キャラクター横にある鍵ボタンから、いつでも変更できます。",
+    "continue": "EVE ログインへ進む",
+    "loginAgain": "再ログイン",
+    "menuItem": "Nexum のアクセス項目を変更",
+    "updated": "{{name}} のアクセスを更新しました。",
+    "needsSelf": "「{{group}}」が必要ですが、このキャラクターは許可していません。",
+    "needsChar": "「{{group}}」が必要ですが、{{name}} は許可していません。",
+    "enable": "有効にする",
+    "groups": {
+      "location": {
+        "title": "位置情報",
+        "desc": "キャラクターがいる星系と、EVE にログインしているかどうか。Nexum はログイン中のみ確認します。",
+        "affects": "ジャンプに合わせたチェーンの描画、マップ上での自分とコープメンバーの表示、サブキャラの位置。"
+      },
+      "ship": {
+        "title": "艦船",
+        "desc": "操縦中の艦船。",
+        "affects": "マップ上で名前の横に表示される艦船、質量計算機の現在の艦船、ジャンプログの各ジャンプの質量、ポッド死と実際のジャンプの区別。"
+      },
+      "waypoints": {
+        "title": "ウェイポイント",
+        "desc": "Nexum が EVE のオートパイロットにルートを設定できるようにします。設定できるのはウェイポイントのみで、艦船を操縦することはできません。",
+        "affects": "このキャラクター、またはログイン中の全キャラクターへの「目的地に設定」と「ウェイポイントを追加」。"
+      },
+      "standings": {
+        "title": "個人スタンディング",
+        "desc": "個人のコンタクトと自分で設定したスタンディング。あなただけが見られます。",
+        "affects": "マップ、Killboard、ソブリンティ表示でのパイロット・コープ・星系・ストラクチャーの友好／敵対の色分け。"
+      },
+      "orgStandings": {
+        "title": "コープとアライアンスのスタンディング",
+        "desc": "コープとアライアンスが設定したスタンディングで、メンバー全員がゲーム内で見られるものと同じリストです。メンバー1人のログインでコープ全体の情報が最新に保たれます。",
+        "affects": "友好的な宙域か敵対的な宙域かの一目での確認、および管理者が使う場合のスタンディングによるアクセス。"
+      },
+      "citadels": {
+        "title": "Upwell ストラクチャー",
+        "desc": "プレイヤーストラクチャーがどの星系にあり、どのコープが所有しているかを EVE に問い合わせます。EVE はキャラクターがドックできるストラクチャーについてのみ回答します。",
+        "affects": "追加したシタデルの所有者（とそのスタンディングの色）、およびクローンがシタデルにある場合の位置。"
+      },
+      "fleet": {
+        "title": "フリート",
+        "desc": "フリートメンバーの位置。フリートボス、またはウィング／スクワッドコマンダーの場合のみ機能します。",
+        "affects": "マップ上のフリートメンバー表示。"
+      },
+      "clones": {
+        "title": "クローン",
+        "desc": "ジャンプクローンとメディカルクローンの場所、最後にクローンジャンプした日時。",
+        "affects": "クローンペイン。"
+      },
+      "director": {
+        "title": "ディレクター用ツール",
+        "desc": "キャラクターがゲーム内で Station Manager または Director の場合のみ機能します。ログインすると、コープのシタデルがコープ全員のマップに読み込まれます。",
+        "affects": "ジャンプ・プランナーとストラクチャー一覧でのコープのシタデル。"
+      }
+    }
+  },
+  "intelFeed": {
+    "all": "すべて",
+    "settings": "インテル設定",
+    "noChannels": "インテルチャンネルはまだありません。デスクトップアプリの設定で追加してください。",
+    "empty": "まだ報告はありません。",
+    "show": "{{channel}} を表示",
+    "hide": "{{channel}} を非表示",
+    "selectSystem": "マップで {{system}} を表示"
+  },
+  "announcerOptIn": {
+    "title": "音声アナウンスをオンにしますか？",
+    "body": "Nexum は飛行中にアラートを読み上げられます：危険な宙域やインカージョンの接近、近くの最近のキル、キャラクターの接続、他のユーザーが追加した新しいチェーン。音声はお使いのデバイス上で動作します。英語のみ、試験的な機能です。",
+    "download": "オンにすると音声を一度だけダウンロードします（約 {{mb}} MB）。以降はキャッシュされます。",
+    "sub": "サイドバーの {{section}} セクションで、いつでも変更、音声の選択、読み上げるイベントの設定ができます。",
+    "noThanks": "いいえ",
+    "enable": "オンにする"
+  },
+  "offMap": {
+    "title": "{{system}} はこのマップにありません",
+    "kspaceMap": "このマップの管理者は、移動中にハイセク・ローセク・ヌルセクの星系を記録しないよう設定しています。",
+    "kspaceYou": "「K-スペースを追跡しない」設定がオンのため、ハイセク・ローセク・ヌルセクの星系は記録されません。",
+    "trackingOff": "ジャンプ追跡がオフのため、移動先の星系は追加されません。",
+    "readOnly": "このマップは閲覧できますが、追加はできません。",
+    "locked": "このマップはロックされているため、何も追加されません。",
+    "add": "マップに追加",
+    "hide": "非表示"
+  },
+  "scanPaste": {
+    "otherCharacter": "スキャンは貼り付けられませんでした：{{name}} の EVE ウィンドウでコピーしたスキャンのみ使用します（Nexum アプリの設定）。"
+  },
+  "rollPlan": {
+    "title": "通過プラン",
+    "addShip": "艦船を追加",
+    "myRoller": "自分のローラー：{{name}}（{{cold}}/{{hot}}）",
+    "removeShip": "{{name}} を削除",
+    "ship": "艦船",
+    "toggleHeat": "コールドとホットを切り替え",
+    "out": "往路",
+    "back": "復路",
+    "flown": "通過済み",
+    "removePass": "この通過を削除",
+    "outcome": {
+      "safe": "この通過後の使用質量。この通過でホールは閉じません。",
+      "risky": "この通過後の使用質量。この通過でホールが閉じる可能性があります。",
+      "collapse": "この通過後の使用質量。この通過でホールが閉じます。"
+    },
+    "strands": "{{n}} 番目の通過で、{{ship}} が向こう側にいるままホールが閉じる可能性があります。",
+    "addPass": "通過を追加",
+    "flyNext": "次を通過",
+    "flyNextTitle": "{{ship}} が通過：使用質量に {{mass}} を加算",
+    "undoFlown": "通過済みを取り消す",
+    "clear": "プランを消去",
+    "tooHeavy": "このホールには重すぎます（最大ジャンプ質量 {{max}}）"
+  },
+  "errorScreen": {
+    "title": "問題が発生しました",
+    "hint": "Nexum でエラーが発生し、停止しました。再読み込みすると続行できます。報告するには、詳細をコピーして送ってください。",
+    "reload": "再読み込み",
+    "copy": "エラーの詳細をコピー"
+  },
+  "exportSystems": {
+    "title": "星系をエクスポート",
+    "format": "形式",
+    "formats": {
+      "csv": "CSV",
+      "tsv": "タブ区切り",
+      "json": "JSON"
+    },
+    "skipLocked": "ロックした星系を除く（{{count}}）",
+    "summary": "星系：{{systems}}。行：{{rows}}（シグネチャごとに 1 行）。",
+    "loading": "星系を読み込み中…",
+    "loadFailed": "星系を読み込めませんでした。",
+    "copy": "コピー",
+    "save": "ファイルを保存",
+    "copied": "クリップボードにコピーしました。",
+    "copyFailed": "クリップボードにコピーできませんでした。"
+  },
+  "groupMeaning": {
+    "map": "マップ",
+    "chain": "保存したチェーン",
+    "title": "グループの意味",
+    "label": "ラベル"
+  },
+  "importSystems": {
+    "title": "星系をインポート",
+    "intro": "行を貼り付けるか、ヘッダー行のある CSV またはタブ区切りファイル、または「星系をエクスポート」の JSON ファイルを開いてください。列：group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining。必須は system だけです。このマップにすでにある星系はそのままで、足りないものだけを追加します。",
+    "paste": "行",
+    "openFile": "ファイルを開く…",
+    "meaningHint": {
+      "map": "グループはメモにすぎず、何もしません。",
+      "chain": "ホールが 1 本の経路になるグループは、グループ名でチェーンとして保存します。",
+      "label": "各グループを、その星系にカスタムテキストラベルとして付けます（1 星系あたり最大 3 つ）。"
+    },
+    "noHeader": "\"system\" 列のあるヘッダー行がありません。",
+    "lookupFailed": "星系名を調べられませんでした。もう一度お試しください。",
+    "checking": "星系名を確認中…",
+    "summary": "準備完了：{{good}} 行。問題があり除外：{{bad}}。",
+    "col": {
+      "system": "星系",
+      "signature": "シグネチャ",
+      "toSystem": "行き先の星系",
+      "check": "チェック"
+    },
+    "rowOk": "OK",
+    "error": {
+      "noSystem": "星系がありません。",
+      "unknownSystem": "EVE の星系ではありません。",
+      "badSignature": "シグネチャは ABC-123 の形式にしてください。",
+      "badSigType": "不明なシグネチャの種類です。",
+      "whOnly": "ワームホールではないシグネチャにホールの情報があります。",
+      "unknownToSystem": "行き先の星系が EVE の星系ではありません。",
+      "sameSystem": "ホールは自分の星系にはつながりません。",
+      "badType": "ワームホールの種類ではありません。",
+      "bothK162": "両端とも K162 にはできません。",
+      "badSize": "サイズは S、M、L、XL のいずれかにしてください。",
+      "sizeMismatch": "そのサイズはホールの種類に合いません。",
+      "badMass": "質量は 100、50、10 のいずれかにしてください。",
+      "badLife": "寿命は 48、24、4、1、0 のいずれかにしてください。"
+    },
+    "notPaths": "ホールが 1 本の経路にならないため、チェーンとして保存しませんでした：{{groups}}",
+    "import": "インポート（{{count}}）",
+    "importing": "インポート中…",
+    "done": "インポートしました。追加した星系：{{systems}}、接続：{{connections}}、シグネチャ：{{signatures}}、ラベル：{{labels}}、チェーン：{{chains}}。",
+    "failed": "星系をインポートできませんでした。",
+    "fileTooBig": "ファイルが大きすぎます（最大 2 MB）。",
+    "fileFailed": "ファイルを読み込めませんでした。"
+  },
+  "chainNumber": {
+    "toggle": "ホームからチェーンに番号を付ける（L+1）",
+    "hint": "各星系は、ワームホールで最初にジャンプして入ったときに番号が付きます：ホームから 1、2、3、5 から 51、52 など。ホールのブックマークは行き先の番号で始まるので、EVE でチェーン順に並びます。番号は星系がマップ上にある間はその星系のものです。星系がなくなると、番号は次のホールに使えます。",
+    "set": "チェーン番号を設定…",
+    "setTitle": "チェーン番号",
+    "setMessage": "{{name}} のチェーン番号。下の番号も一緒に変わります（7 を 3 にすると 71 は 31 に）。空にすると、この番号と下の番号を消去します。",
+    "invalid": "チェーン番号は 51 のように数字だけで、9 を超える部分の前には 5.10 のように点を付けます。",
+    "inUse": "{{label}} はこのマップですでに使われているか、その下の番号が使われています。",
+    "beneathOwn": "{{label}} だと {{from}} が自分の下に入ってしまいます。数字1桁がホームから1ホール先を表すので、{{label}} は {{from}} から出るホールです。",
+    "saveFailed": "チェーン番号を保存できませんでした。"
+  },
+  "usage": {
+    "title": "Nexum 利用状況",
+    "subtitle": "eve-nexum.com とセルフホストの Nexum の月間アクティブユーザー。",
+    "updated": "更新：{{time}}",
+    "loading": "読み込み中...",
+    "failed": "利用状況を読み込めませんでした。",
+    "notFound": "このリンクは無効にされたか、存在しません。",
+    "kpi": {
+      "total": "アクティブユーザー（過去30日）",
+      "live": "eve-nexum.com",
+      "liveGaNote": "Google Analytics",
+      "liveSignedInNote": "ログイン中のパイロット",
+      "selfHosted": "セルフホスト",
+      "installs": "インストール数：{{count}}",
+      "desktop": "デスクトップアプリ",
+      "desktopNote": "パイロット（過去30日）"
+    },
+    "chart": {
+      "title": "月間アクティブユーザー"
+    },
+    "table": {
+      "month": "月",
+      "live": "eve-nexum.com（Analytics）",
+      "signedIn": "eve-nexum.com（ログイン）",
+      "selfHosted": "セルフホスト",
+      "installs": "インストール数",
+      "total": "合計"
+    },
+    "breakdown": {
+      "title": "インストール",
+      "modes": "サーバーモード",
+      "versions": "バージョン",
+      "languages": "言語（アクティブなパイロット）",
+      "features": "使用中の機能"
+    },
+    "modes": {
+      "solo": "個人",
+      "corp": "コーポレーション",
+      "alliance": "アライアンス"
+    },
+    "features": {
+      "chainNumbering": "チェーン番号（L+1）を使うマップ",
+      "autoRemove": "自動削除を使うマップ",
+      "crossMapSync": "マップ間同期を使うマップ",
+      "discord": "Discord通知を使う組織"
+    },
+    "notes": {
+      "title": "集計方法",
+      "live": "eve-nexum.com：Google Analytics によるアクティブユーザー数。ログイン中のパイロットは過去30日にサイトを使ったキャラクターです。",
+      "selfHosted": "セルフホスト：各インストールが過去30日のアクティブなパイロット数を毎日匿名で送信し、各月はその月の各インストールの最後の値を使います。インストールごとに合算するため、2つのインストールを使うパイロットは2回数えられます。",
+      "noGa": "Google Analytics が未接続のため、eve-nexum.com はログイン中のパイロット数を表示しています。",
+      "old": "バージョンが古く数値を送信しないため含まれないインストール：{{count}}。"
+    },
+    "share": {
+      "title": "共有リンク",
+      "hint": "リンクを知っている人は誰でもログインなしでこのページを見られます。新しいリンクを作ると古いリンクは無効になります。",
+      "create": "リンクを作成",
+      "replace": "新しいリンクを作成",
+      "remove": "リンクを無効にする",
+      "copy": "コピー",
+      "copied": "リンクをコピーしました",
+      "active": "リンクは有効です（{{time}} に作成）。リンクは作成時にしか表示されないため、再び必要なら新しく作成してください。",
+      "none": "リンクはまだありません。"
+    }
+  },
+  "useful": {
+    "hint": "入力すると、一致するグループ・星系・ストラクチャーだけを表示します。距離はルートの出発地からです。",
+    "chooseGroups": "グループを選択",
+    "chooseGroupsHint": "このパネルに表示するグループを選びます。ハンドルをドラッグして並べ替えます。",
+    "allHidden": "すべてのグループが非表示です。歯車から表示できます。",
+    "addToClosest": "最寄りの星系に追加",
+    "removeFromClosest": "最寄りの星系から削除",
+    "moreHere_other": "ここに他 {{count}} 件",
+    "noStructureKind": "コーポレーションのストラクチャーにこの種類はありません。",
+    "structureKinds": {
+      "all": "ドッキング可能すべて",
+      "citadel": "シタデル",
+      "engineering": "エンジニアリングコンプレックス",
+      "refinery": "精製所"
+    },
+    "filter": "絞り込み...",
+    "noMatch": "一致するものがありません。",
+    "regionVia": "最寄りの星系: {{system}}"
+  },
+  "pilots": {
+    "feed": "インテルチャンネル",
+    "pasteLocal": "ローカルを貼り付け",
+    "mapFilter": "目撃情報の表示元",
+    "allMaps": "すべてのマップ",
+    "pastePlaceholder": "ローカルのメンバーリストをここに貼り付け",
+    "recordsIn": "リスト内の全員が {{system}} で目撃されたとして記録されます。",
+    "pickSystem": "まずマップ上で星系を選択してください。パイロットはそこに記録されます。",
+    "cantRecord": "このマップは閲覧のみで追加できないため、貼り付けをここに記録できません。",
+    "check": "確認",
+    "notLocal": "ローカルのメンバーリストではありません。ローカルチャットのメンバーリストから名前をコピーしてください。",
+    "inLocal": "{{system}} のローカル：{{count}}",
+    "seenElsewhere_other": "他の {{count}} 星系で目撃",
+    "lastSeen": "最終目撃：{{system}}、{{ago}}",
+    "notSeen": "過去 30 日間は目撃なし",
+    "sightings_other": "目撃 {{count}} 件",
+    "unknown_other": "{{count}} 件の名前が見つかりませんでした（入力ミスまたは削除されたキャラクター）。",
+    "watched": "監視中のパイロット（{{count}}）",
+    "watchedEmpty": "ローカルの貼り付けでパイロットにスターを付けるか、名前で追加すると、どこにいたかを確認できます。",
+    "showHeat": "{{name}} が目撃された場所をマップに表示",
+    "hideHeat": "マップから {{name}} を非表示",
+    "fromLocal": "ローカル",
+    "fromIntel": "インテル",
+    "addPlaceholder": "名前でパイロットを追加",
+    "add": "追加",
+    "noSuchPilot": "{{name}} という名前のパイロットはいません。",
+    "watch": "このパイロットを監視",
+    "unwatch": "監視をやめる",
+    "heatShowing": "{{name}} を表示中",
+    "heatPick": "インテルパネルでパイロットを選択してください",
+    "markOnMap": "マップに表示",
+    "markOnMapHint": "監視中のパイロットが目撃されたすべての星系に印を付ける",
+    "seenHere": "ここで目撃された監視中のパイロット：{{list}}",
+    "suggestions": "マップで目撃されたパイロット"
+  },
+  "settingsTransfer": {
+    "title": "あなたの設定",
+    "hint": "すべての設定をファイルに保存し、別の nexum（コーポ専用やセルフホスト）にインポートすると、そのまま続きから使えます。ピクセルサイズとアップロードした背景画像はこの端末に残ります。",
+    "export": "設定をエクスポート",
+    "import": "設定をインポート",
+    "exported": "設定をファイルに保存しました。",
+    "exportFailed": "設定をエクスポートできませんでした。",
+    "bad": "nexum の設定ファイルではありません。",
+    "confirm_one": "このファイルには {{count}} 件の設定があります。インポートすると、ファイルにある設定で置き換えます。",
+    "confirm_other": "このファイルには {{count}} 件の設定があります。インポートすると、ファイルにある設定で置き換えます。",
+    "confirmDated_one": "このファイル（{{date}}）には {{count}} 件の設定があります。インポートすると、ファイルにある設定で置き換えます。",
+    "confirmDated_other": "このファイル（{{date}}）には {{count}} 件の設定があります。インポートすると、ファイルにある設定で置き換えます。",
+    "apply": "インポート",
+    "imported": "設定をインポートしました。",
+    "importFailed": "設定をインポートできませんでした。",
+    "tooLarge": "保存できる設定の数を超えています：この nexum には上限があります。"
+  },
+  "appearanceCode": {
+    "title": "外観コード",
+    "hint": "このクライアントの見た目をコードとしてコピーし、別のクライアントに貼り付ける（またはコーポの仲間に渡す）と同じ見た目になります：テーマ、文字サイズ、密度、色、マーカー、背景。アップロードした背景画像は含まれません。EVE のテーマからコピーした 4 色も貼り付けられます。",
+    "paste": "コードか EVE テーマの色を貼り付け",
+    "copy": "コードを作成",
+    "copied": "外観コードを作成してクリップボードにコピーしました。",
+    "copyFailed": "クリップボードにコピーできませんでした。",
+    "bad": "外観コードでも EVE テーマの 4 色でもありません。",
+    "same": "このクライアントはすでにその見た目です。",
+    "changes": "変更内容：{{list}}。",
+    "apply": "適用",
+    "cancel": "キャンセル",
+    "applied": "外観を適用しました。",
+    "themeFull": "テーマ以外を適用しました：自分のテーマがすでに {{max}} 個あります。1 つ削除してからもう一度コードを貼り付けてください。",
+    "importedTheme": "読み込んだテーマ",
+    "fields": {
+      "theme": "テーマ",
+      "intensity": "テーマの強さ",
+      "fontSize": "フォントサイズ",
+      "density": "インターフェースの密度",
+      "colorVision": "色覚",
+      "homeColor": "ホーム星系の色",
+      "homeShape": "ホーム星系の枠",
+      "hereColor": "現在地の色",
+      "herePulse": "現在地のパルス",
+      "mapBgColor": "マップの背景色",
+      "gridColor": "グリッドの色",
+      "bgChoice": "コーポ/アライアンスの背景",
+      "bgFit": "画像の合わせ方",
+      "bgDim": "画像を暗く"
+    }
+  },
+  "linkLocks": {
+    "sideLocked": "辺を固定しました：この辺の接続はこの辺に留まります。もう一度 Shift + ダブルクリックで解除します。",
+    "sideUnlocked": "辺の固定を解除しました。",
+    "sideIsLocked": "その辺は固定されています。先に Shift + ダブルクリックで解除してください。",
+    "nothingToMove": "その辺に移動できる未固定の接続がありません。",
+    "selectLinkFirst": "まず接続をクリックして選択し、辺の点を Shift + クリックするとその接続をそこへ移せます。Shift + ドラッグはその辺の接続をすべて移します。",
+    "linkEndLocked": "その接続の端は固定されています（接続自体、またはその辺）。",
+    "lockLink": "接続の端を固定",
+    "unlockLink": "接続の端の固定を解除",
+    "hint": "星系の移動やマップの再描画でも、この接続を今の辺に保ちます。辺の点を Shift + ドラッグでその接続を移動（先に接続を一つ選ぶとそれだけを移動）、辺の点を Shift + ダブルクリックでその辺を固定します。",
+    "endLocked": "接続の端をここでロックしました（オレンジの点）：この接続はこの辺に留まります。もう一度 Shift + ダブルクリックで解除します。",
+    "endUnlocked": "接続の端のロックを解除しました。"
   }
 }

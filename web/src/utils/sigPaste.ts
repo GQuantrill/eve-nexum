@@ -1,18 +1,10 @@
 import type { Signature, SigType } from '../types';
 import { GHOST_SUFFIX } from './ghostSites';
 import { leadsToFromSigName } from './whDest';
+import { SITE_GROUPS, siteKind, ANOM_GROUPS, scanKey } from './scanLocale';
 
 // Reading a probe-scanner paste, and what it may change on a signature that is
 // already on the map. Kept out of SignaturePane so the rules can be tested.
-
-const EVE_GROUP_TO_TYPE: Record<string, SigType> = {
-  'data site':   'data',
-  'gas site':    'gas',
-  'relic site':  'relic',
-  'combat site': 'combat',
-  'ore site':    'ore',
-  'wormhole':    'wormhole',
-};
 
 export interface ParsedSig { sigId: string; sigType: SigType; name: string; whLeadsTo: string; }
 
@@ -29,16 +21,21 @@ export function parseSigClipboard(text: string): ParsedSig[] {
       // group column ("Cosmic Anomaly" vs "Cosmic Signature") lets a single
       // Ctrl+A/Ctrl+C of the whole window route each row to the right pane.
       // Rows without a group column (partial/manual pastes) still pass through.
-      if ((parts[1]?.trim().toLowerCase() ?? '') === 'cosmic anomaly') return [];
-      const group = parts[2]?.trim() ?? '';
+      // In the client's language (scanLocale.ts).
+      if (ANOM_GROUPS.has(scanKey(parts[1]))) return [];
+      const group = scanKey(parts[2]);
       const col3 = parts[3]?.trim() ?? '';
-      const name = /^\d+\.?\d*%$/.test(col3) ? '' : col3;
+      // A Spanish client writes "40.0 %".
+      const name = /^\d+\.?\d*\s?%$/.test(col3) ? '' : col3;
+      // Working out a type we don't know the name of (siteKind) is only for a
+      // full scanner row; a partial paste can have anything in that column.
+      const full = parts.length >= 5 && !!scanKey(parts[1]);
       // Ghost sites report as an ordinary site in the scanner's type column —
       // the name is what gives them away ("Superior Blood Raider Covert
       // Research Facility"). Same string the server already uses to log them.
       const sigType: SigType = GHOST_SUFFIX.test(name)
         ? 'ghost'
-        : (EVE_GROUP_TO_TYPE[group.toLowerCase()] ?? 'unknown');
+        : full ? siteKind(group) : (SITE_GROUPS[group] ?? 'unknown');
       // "Unidentified Wormhole" is a Drifter hole and says so before anyone
       // identifies it. Only for a row we already know is a wormhole — the
       // leads-to cell isn't rendered for other types, so it would be storing a
@@ -49,6 +46,16 @@ export function parseSigClipboard(text: string): ParsedSig[] {
 }
 
 /**
+ * Where a hole's mass and life start when a paste first shows it as a
+ * wormhole: more than half its mass left, less than a day to live -- what
+ * nearly every hole reads at show-info, so a scout only changes the odd one.
+ * Staged on the sig like any reading (utils/whState.ts), so on a jump it only
+ * fills what the connection hasn't got, and a sooner life from the other side
+ * still wins.
+ */
+export const PASTED_WH_STATE = { massStatus: 'moreThan50', timeStatus: 'lessThan24h' } as const;
+
+/**
  * What a pasted row changes on the signature already holding its scan id.
  *
  * A paste only ever ADDS what the scanner knows. Probe a sig down, mark it a
@@ -56,10 +63,15 @@ export function parseSigClipboard(text: string): ParsedSig[] {
  * shows it as a bare "Cosmic Signature": that row reads as type 'unknown' with
  * no name, so it changes nothing, overwrite mode or not. The hole's type,
  * mass and life are never touched, and where it leads is only filled if blank.
+ * A sig this paste first shows as a wormhole gets PASTED_WH_STATE, unless
+ * someone already noted its mass or life.
  */
 export function pasteUpdatesFor(match: Signature, p: ParsedSig): Partial<Signature> {
   const updates: Partial<Signature> = {};
   if (p.sigType !== 'unknown') updates.sigType = p.sigType;
+  if (p.sigType === 'wormhole' && match.sigType !== 'wormhole' && !match.massStatus && !match.timeStatus) {
+    Object.assign(updates, PASTED_WH_STATE);
+  }
   if (p.name) updates.name = p.name;
   // Fill a blank only — never overwrite a destination someone scouted.
   if (p.whLeadsTo && !match.whLeadsTo) updates.whLeadsTo = p.whLeadsTo;

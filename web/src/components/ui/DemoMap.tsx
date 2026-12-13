@@ -1,4 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { SnowCap } from '../map/SnowCap';
 import { useTranslation } from 'react-i18next';
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, Panel,
@@ -141,8 +142,7 @@ function DemoSystemNode({ data, selected }: NodeProps) {
   const { t } = useTranslation();
   const sys = data as unknown as DemoSys;
   const color = CLASS_COLORS[sys.systemClass];
-  const connection = useConnection();
-  const isTarget = connection.inProgress && connection.fromNode?.id !== sys.id;
+  const isTarget = useConnection((c) => c.inProgress && c.fromNode?.id !== sys.id);
 
   return (
     <div
@@ -150,6 +150,7 @@ function DemoSystemNode({ data, selected }: NodeProps) {
       style={{ '--class-color': color } as React.CSSProperties}
       data-selected={selected}
     >
+      <SnowCap id={`demo-${sys.id}`} />
       <Handle type="source" position={Position.Top}    id="top"    className="system-handle" />
       <Handle type="source" position={Position.Right}  id="right"  className="system-handle" />
       <Handle type="source" position={Position.Bottom} id="bottom" className="system-handle" />

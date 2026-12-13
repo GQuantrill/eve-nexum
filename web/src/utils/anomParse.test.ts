@@ -82,3 +82,28 @@ describe('parseAnomClipboard', () => {
     expect(out[0].anomId).toBe('AAA-111');
   });
 });
+
+describe('anomalies from other client languages (#816)', () => {
+  it('takes German, French and Russian anomalies, with their kind', () => {
+    const parsed = parseAnomClipboard([
+      'AAA-001\tKosmische Anomalie\tKampfgebiet\tBlood Hideaway\t100.0%\t1 AU',
+      'AAA-002\tAnomalie cosmique\tSite de minerai\tx\t100.0%\t1 AU',
+      'AAA-003\tКосмическая аномалия\tБоевой район\tx\t100.0%\t1 AU',
+      'AAA-004\tKosmische Signatur\tGasgebiet\t\t40.0%\t1 AU',
+    ].join('\n'));
+    expect(parsed.map((p) => [p.anomId, p.anomType])).toEqual([
+      ['AAA-001', 'combat'], ['AAA-002', 'ore'], ['AAA-003', 'combat'],
+    ]);
+  });
+
+  it('takes Spanish, Japanese, Korean and Chinese anomalies (#828)', () => {
+    const parsed = parseAnomClipboard([
+      'AAA-005\tAnomalía cósmica\tCombat Site\tx\t100.0%\t1 AU',
+      'AAA-006\t宇宙の特異点\tCombat Site\tx\t100.0%\t1 AU',
+      'AAA-007\t코즈믹 어노말리\tCombat Site\tx\t100.0%\t1 AU',
+      'AAA-008\t异常空间\t战斗地点\tx\t100.0%\t1 AU',
+    ].join('\n'));
+    expect(parsed.map((p) => p.anomId)).toEqual(['AAA-005', 'AAA-006', 'AAA-007', 'AAA-008']);
+    expect(parsed[3].anomType).toBe('combat');
+  });
+});

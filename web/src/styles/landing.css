@@ -657,3 +657,125 @@
   text-align: center;
 }
 
+
+/* "Coming soon: desktop app" banner at the top of the page, and the same tag
+   on the Desktop section's heading. */
+.landing__soon {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 14px;
+  max-width: 760px;
+  margin-bottom: 32px;
+  padding: 12px 18px;
+  border: 1px solid var(--border-accent);
+  border-radius: 10px;
+  background: var(--surface-raised);
+  color: var(--text-default);
+  font-size: calc(14px * var(--font-scale, 1));
+  line-height: 1.45;
+}
+.landing__soon-icon { display: inline-flex; color: var(--accent-bright); font-size: calc(26px * var(--font-scale, 1)); }
+.landing__soon-text { flex: 1 1 320px; }
+.landing__soon-tag {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+.landing__soon-tag--title { margin: 0 0 0 10px; vertical-align: 4px; }
+.landing__soon-link {
+  color: var(--accent-bright);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.landing__soon-link:hover { text-decoration: underline; }
+
+/* The desktop app, out now: the top of the page. Wider and louder than the
+   "coming soon" note it replaces, with the downloads inside it. */
+.landing__desktop-hero {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  width: 100%;
+  max-width: 960px;
+  margin-bottom: 36px;
+  padding: 22px 26px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 28%, transparent), transparent 60%),
+    var(--surface-raised);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent), 0 14px 40px color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text-default);
+  text-align: left;
+}
+.landing__desktop-hero-icon {
+  display: inline-flex;
+  color: var(--accent-bright);
+  font-size: calc(54px * var(--font-scale, 1));
+}
+.landing__desktop-hero-text { flex: 1 1 340px; min-width: 0; }
+.landing__desktop-hero-title {
+  margin: 8px 0 6px;
+  color: var(--text-bright);
+  font-size: calc(24px * var(--font-scale, 1));
+  line-height: 1.25;
+}
+.landing__desktop-hero-body {
+  margin: 0;
+  color: var(--text-default);
+  font-size: calc(15px * var(--font-scale, 1));
+  line-height: 1.5;
+}
+.landing__desktop-hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+@media (max-width: 640px) {
+  .landing__desktop-hero { padding: 18px; text-align: center; justify-content: center; }
+  .landing__desktop-hero-actions { flex: 1 1 100%; }
+}
+
+/* Desktop app downloads (shown once DESKTOP_AVAILABLE is on). */
+.landing__downloads {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 24px;
+}
+.landing__download-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.landing__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.landing__download:hover { filter: brightness(1.1); }
+.landing__download--soon { background: var(--surface-raised); color: var(--text-muted); cursor: default; }
+.landing__download--soon:hover { filter: none; }
+.landing__download-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: calc(13px * var(--font-scale, 1));
+  text-align: center;
+}
+.landing__download-note code { user-select: all; }

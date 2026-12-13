@@ -1,14 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useRouteToRequests } from '../../utils/routePlannerTarget';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
-import { useEsiSearch, systemResultLabel, type SystemSearchResult } from '../../hooks/useEsiSearch';
-import { useRoute } from '../../hooks/useRoute';
+import { useSearchKeys } from '../../hooks/useSearchKeys';
+import { useEsiSearch, systemResultLabel } from '../../hooks/useEsiSearch';
+import { useRoute, cleanDangerWeight, DANGER_WEIGHT_DEFAULT, type LocalRouting, type LocalRouteMode } from '../../hooks/useRoute';
+import { useUserSetting } from '../../hooks/useUserSetting';
+import { Select } from './Select';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
 import { useMapStore } from '../../store/mapStore';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
 import { RouteSquares } from './routeUi';
 import { canSetAutopilot } from '../../utils/routeActions';
-import { setDestination } from '../../api/waypoint';
+import { setDestination, addWaypoint } from '../../api/waypoint';
+import { useCharacterLocation } from '../../hooks/useCharacterLocation';
+import { routeMapHighlight } from '../../utils/routeMapHighlight';
 import { jumps as jumpsLabel } from '../../i18n/format';
 import { XIcon, ArrowsLeftRightIcon, CrosshairIcon } from '../../icons';
 
@@ -99,7 +106,15 @@ function SystemSearchField({ label, value, onPick, extra }: {
 
   const open = query.trim().length >= 2 && (esiResults.length > 0 || aliasMatches.length > 0 || loading);
 
-  const pick = (r: SystemSearchResult) => { onPick({ id: r.id, name: r.name }); setQuery(''); };
+  const pick = (r: { id: number; name: string }) => { onPick({ id: r.id, name: r.name }); setQuery(''); };
+  // One list for the keys, in the order shown: alias matches, then ESI's. An
+  // alias row is matched on the alias, since that's what was typed.
+  const listed = [
+    ...aliasMatches.map((m) => ({ id: m.id, name: m.name, typed: m.alias })),
+    ...esiResults.map((r) => ({ id: r.id, name: r.name, typed: r.name })),
+  ];
+  const keys = useSearchKeys(listed, query, (r) => r.typed, pick);
+  const activeClass = (i: number) => `search-results__item${i === keys.active ? ' search-results__item--active' : ''}`;
 
   return (
     <div className="route-planner__field">
@@ -128,6 +143,7 @@ function SystemSearchField({ label, value, onPick, extra }: {
             value={query}
             placeholder={t('routePlanner.searchSystem')}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={keys.onKeyDown}
             role="combobox"
             aria-expanded={open}
             aria-autocomplete="list"
@@ -135,13 +151,14 @@ function SystemSearchField({ label, value, onPick, extra }: {
           {extra}
           {open && (
             <ul className="search-results">
-              {aliasMatches.map((m) => (
+              {aliasMatches.map((m, i) => (
                 <li
                   key={`alias-${m.id}`}
-                  className="search-results__item"
+                  className={activeClass(i)}
                   role="option"
-                  aria-selected={false}
-                  onClick={() => { onPick({ id: m.id, name: m.name }); setQuery(''); }}
+                  aria-selected={i === keys.active}
+                  onMouseEnter={() => keys.setActive(i)}
+                  onClick={() => pick(m)}
                 >
                   {m.alias}
                   <span className="search-results__class">{m.name}</span>
@@ -150,12 +167,13 @@ function SystemSearchField({ label, value, onPick, extra }: {
               {loading && esiResults.length === 0 && aliasMatches.length === 0 && (
                 <li className="search-results__item route-planner__status">{t('routePlanner.searching')}</li>
               )}
-              {esiResults.map((r) => (
+              {esiResults.map((r, j) => (
                 <li
                   key={r.id}
-                  className="search-results__item"
+                  className={activeClass(aliasMatches.length + j)}
                   role="option"
-                  aria-selected={false}
+                  aria-selected={aliasMatches.length + j === keys.active}
+                  onMouseEnter={() => keys.setActive(aliasMatches.length + j)}
                   onClick={() => pick(r)}
                 >
                   {r.name}
@@ -169,6 +187,15 @@ function SystemSearchField({ label, value, onPick, extra }: {
     </div>
   );
 }
+
+const ROUTING_KEY = 'nexum.routePlanner.routing';
+const THERA_TURNUR_KEY = 'nexum.routePlanner.theraTurnur';
+const WORMHOLES_KEY = 'nexum.routePlanner.wormholes';
+// Avoid danger's strictness, the planner's own (the global one is in Settings).
+const DANGER_WEIGHT_KEY = 'nexum.routePlanner.dangerWeight';
+const ROUTINGS = ['global', 'shortest', 'secure', 'safer'] as const;
+type Routing = (typeof ROUTINGS)[number];
+const isRouting = (v: unknown): v is Routing => (ROUTINGS as readonly unknown[]).includes(v);
 
 export function RoutePlannerPane() {
   const { t } = useTranslation();
@@ -188,18 +215,63 @@ export function RoutePlannerPane() {
   // the location poll.
   const [fromOverride, setFromOverride] = useState<Picked | null | undefined>(undefined);
   const [to, setTo] = useState<Picked | null>(null);
+  // "Route to here" / "Route from here" from the map's right-click menu.
+  useRouteToRequests((t) => {
+    const picked = { id: t.id, name: t.name };
+    if (t.end === 'to') setTo(picked); else setFromOverride(picked);
+  });
   const from: Picked | null = fromOverride !== undefined
     ? fromOverride
     : (origin.systemId != null ? { id: origin.systemId, name: origin.name ?? String(origin.systemId) } : null);
   const followingPilot = fromOverride === undefined && origin.systemId != null;
 
-  // Same source the other route panes read -- the store, not a settings key.
-  const routeMode = useMapStore((s) => s.routeMode);
+  // The planner's own routing: 'global' follows the route settings every
+  // other pane uses; anything else applies here only, for trying a route a
+  // few ways without changing how the rest of the map routes.
+  const globalMode = useMapStore((s) => s.routeMode);
+  const [routingRaw, setRouting] = useUserSetting<string>(ROUTING_KEY, 'global');
+  const [theraTurnur, setTheraTurnur] = useUserSetting<boolean>(THERA_TURNUR_KEY, false);
+  const [wormholes, setWormholes] = useUserSetting<boolean>(WORMHOLES_KEY, false);
+  const [dangerRaw, setDangerWeight] = useUserSetting<number>(DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
+  const dangerWeight = cleanDangerWeight(dangerRaw);
+  const routing: Routing = isRouting(routingRaw) ? routingRaw : 'global';
+  const local: LocalRouting | undefined = routing === 'global' ? undefined : { mode: routing, theraTurnur: !!theraTurnur, wormholes: !!wormholes, dangerWeight };
+  const routeMode: LocalRouteMode = local?.mode ?? globalMode;
 
   // Only ask for a route once both ends are known and distinct.
   const targets = from && to && from.id !== to.id ? [to.id] : [];
-  const routes = useRoute(from?.id ?? null, targets);
+  const routes = useRoute(from?.id ?? null, targets, 'active', { local });
   const route = to ? routes[String(to.id)] : undefined;
+
+  // Set Route: the autopilot goes to From first, then To. EVE's waypoint list
+  // runs in order and Set Destination clears it, so From goes as the
+  // destination and To is added after it. Skipped when the pilot is already
+  // in From, as the game would only treat it as reached.
+  const location = useCharacterLocation();
+  const setRoute = async () => {
+    if (!from || !to) return;
+    const here = location.online ? location.system?.eveSystemId : null;
+    try {
+      if (here === from.id) { await setDestination(to.id, to.name); return; }
+      await setDestination(from.id, from.name);
+      await addWaypoint(to.id, to.name);
+    } catch { /* toasted by the waypoint helpers */ }
+  };
+
+  // Highlight on map: the route's systems and links on the open map, until
+  // turned off, the route changes to nothing on this map, or the pane closes.
+  const [highlightOn, setHighlightOn] = useState(false);
+  const mapSystems     = useMapStore((s) => s.map.systems);
+  const mapConnections = useMapStore((s) => s.map.connections);
+  const setPinnedHighlight = useMapStore((s) => s.setPinnedRouteHighlight);
+  const onMap = useMemo(
+    () => (route ? routeMapHighlight(route, mapSystems, mapConnections) : null),
+    [route, mapSystems, mapConnections],
+  );
+  useEffect(() => {
+    setPinnedHighlight(highlightOn ? onMap : null);
+  }, [highlightOn, onMap, setPinnedHighlight]);
+  useEffect(() => () => setPinnedHighlight(null), [setPinnedHighlight]);
 
   const swap = () => {
     if (!from || !to) return;
@@ -282,6 +354,40 @@ export function RoutePlannerPane() {
 
       <SystemSearchField label={t('routePlanner.to')} value={to} onPick={setTo} />
 
+      <div className="route-planner__routing">
+        <span className="route-planner__label">{t('routePlanner.routing')}</span>
+        <Select
+          value={routing}
+          onChange={(v) => setRouting(v)}
+          ariaLabel={t('routePlanner.routing')}
+          options={ROUTINGS.map((r) => ({ value: r, label: t(`routePlanner.routingOptions.${r}`) }))}
+        />
+        {local && (
+          <label className="route-planner__check">
+            <input type="checkbox" checked={!!theraTurnur} onChange={(e) => setTheraTurnur(e.target.checked)} />
+            {t('routePlanner.theraTurnur')}
+          </label>
+        )}
+        {local && (
+          <label className="route-planner__check">
+            <input type="checkbox" checked={!!wormholes} onChange={(e) => setWormholes(e.target.checked)} />
+            {t('routePlanner.wormholes')}
+          </label>
+        )}
+      </div>
+      {routing === 'safer' && (
+        <label className="route-planner__strictness" data-tooltip={t('routePlanner.strictnessHint', { count: dangerWeight })}>
+          <span className="route-planner__label">{t('routePlanner.strictness')}</span>
+          <input
+            type="range" min={1} max={10} step={1} value={dangerWeight}
+            onChange={(e) => setDangerWeight(Number(e.target.value))}
+            aria-label={t('routePlanner.strictness')}
+          />
+          <span className="route-planner__strictness-value">{dangerWeight}</span>
+        </label>
+      )}
+      {local && <div className="scout-pane__note">{t('routePlanner.routingLocalHint')}</div>}
+
       {followingPilot && from && (
         <div className="scout-pane__note scout-pane__note--lastknown">
           {origin.fromLastKnown
@@ -302,23 +408,65 @@ export function RoutePlannerPane() {
           <div className="route-planner__jumps">
             {jumpsLabel(t, route.jumps)}
             <span className="route-planner__mode">
-              {t(routeMode === 'secure' ? 'a0.modeSecure' : 'a0.modeShortest')}
+              {routeMode === 'safer' ? t('routePlanner.routingOptions.safer') : routeModeLabel(t, routeMode)}
             </span>
           </div>
           <RouteSquares route={route} />
           {canSetAutopilot(route) && (
-            <button
-              type="button"
-              className="sys-btn"
-              onClick={() => { setDestination(to.id, to.name).catch(() => {}); }}
-            >
-              {t('waypoint.setDestination')}
-            </button>
+            <div className="route-planner__actions">
+              <button
+                type="button"
+                className="sys-btn"
+                onClick={() => { setDestination(to.id, to.name).catch(() => {}); }}
+                data-tooltip={t('routePlanner.setDestinationHint', { to: to.name })}
+              >
+                {t('waypoint.setDestination')}
+              </button>
+              <button
+                type="button"
+                className="sys-btn"
+                disabled={!route.path[0]?.kspace}
+                onClick={setRoute}
+                data-tooltip={route.path[0]?.kspace
+                  ? t('routePlanner.setRouteHint', { from: from.name, to: to.name })
+                  : t('routePlanner.setRouteJspace', { from: from.name })}
+              >
+                {t('routePlanner.setRoute')}
+              </button>
+            </div>
           )}
+          <button
+            type="button"
+            className={`sys-btn${highlightOn && onMap ? ' route-planner__highlight--on' : ''}`}
+            aria-pressed={highlightOn && !!onMap}
+            disabled={!onMap}
+            onClick={() => setHighlightOn((v) => !v)}
+            data-tooltip={onMap ? t('routePlanner.highlightHint') : t('routePlanner.highlightNone')}
+          >
+            {highlightOn && onMap ? t('routePlanner.highlightOff') : t('routePlanner.highlight')}
+          </button>
         </div>
       ) : (
         <div className="scout-pane__empty">{t('routePlanner.noRoute')}</div>
       )}
+
+      {/* Save this route: always right under the result. */}
+      <div className="route-planner__save">
+        <input
+          className="chains-new__name"
+          value={saveName}
+          placeholder={t('routePlanner.nameToSave')}
+          onChange={(e) => setSaveName(e.target.value)}
+        />
+        <button
+          type="button"
+          className="sys-btn"
+          disabled={!from || !to || from.id === to.id || !saveName.trim() || busy}
+          onClick={savePlan}
+        >
+          {t('routePlanner.save')}
+        </button>
+      </div>
 
       {/* ── Saved routes ── */}
       <div className="route-planner__saved">
@@ -348,22 +496,6 @@ export function RoutePlannerPane() {
             ))}
           </div>
         )}
-        <div className="route-planner__save">
-          <input
-            className="chains-new__name"
-            value={saveName}
-            placeholder={t('routePlanner.nameToSave')}
-            onChange={(e) => setSaveName(e.target.value)}
-          />
-          <button
-            type="button"
-            className="sys-btn"
-            disabled={!from || !to || from.id === to.id || !saveName.trim() || busy}
-            onClick={savePlan}
-          >
-            {t('routePlanner.save')}
-          </button>
-        </div>
       </div>
     </div>
   );

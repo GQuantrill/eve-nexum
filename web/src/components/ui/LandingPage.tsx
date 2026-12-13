@@ -15,16 +15,23 @@ import {
   LinkSimpleIcon, ScanIcon, DiamondsFourIcon, SlidersHorizontalIcon, ShieldStarIcon, FootprintsIcon, ArrowSquareInIcon,
   ArrowSquareOutIcon, ClockCountdownIcon, CheckIcon, FireIcon, CrosshairSimpleIcon, ArrowBendUpRightIcon, CrosshairIcon,
   MapPinSimpleIcon, ColumnsIcon,
+  MegaphoneIcon, PushPinIcon, HardDrivesIcon, AppWindowIcon, DesktopIcon,
+  WindowsLogoIcon, AppleLogoIcon, LinuxLogoIcon,
 } from '../../icons';
 import { apiUrl } from '../../api/client';
-import { DISCORD_INVITE_URL } from '../../data/links';
+import { loginUrl, useScopeOptions } from '../../api/scopeOptions';
+import { useScopePickerStore } from '../../store/scopePickerStore';
+import { DISCORD_INVITE_URL, DESKTOP_AVAILABLE, DESKTOP_MAC_AVAILABLE, DESKTOP_DOWNLOADS, DESKTOP_STORE_URL } from '../../data/links';
 import { SUPPORTED_LANGUAGES, LANGUAGE_NAMES } from '../../i18n';
 import { DemoMap } from './DemoMap';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { LangFlag } from './LangFlag';
 import { OrgLogos } from './OrgLogos';
+import { Snowfall } from '../map/Snowfall';
+import { SnowCap } from '../map/SnowCap';
+import { useSeason } from '../../utils/seasonal';
 import portraitImg from '../../assets/portrait.jpeg';
-interface LastCharacter { characterId: number; characterName: string; }
+interface LastCharacter { characterId: number; characterName: string; scopeGroups?: string[] }
 
 // Categorised feature sections that mirror the README's Key features tree.
 // Cards still render through the same `landing__feature` template; each
@@ -49,6 +56,10 @@ type CorpFeatureId =
   | 'multiCorp' | 'allianceMaps' | 'allianceRoles' | 'accessControl' | 'adminDash' | 'userMgmt' | 'mapMgmt' | 'usersReport'
   | 'systemsReport' | 'timeWindowed' | 'auditLog' | 'corpTicker' | 'perCharAttr'
   | 'invites' | 'orgDefaults' | 'orgBranding' | 'prebuiltImages';
+
+type DesktopFeatureId =
+  | 'logJumps' | 'intelMap' | 'intelFeed' | 'threatReported' | 'scanPaste'
+  | 'onTop' | 'native' | 'menuBar' | 'anyServer';
 
 interface FeatureItem { icon: Icon; id: FeatureId }
 interface FeatureSection { id: SectionId; items: FeatureItem[] }
@@ -152,6 +163,20 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: EyeglassesIcon, id: 'colorVision' },
     ],
   },
+];
+
+// Desktop app only: what the app adds because it can read EVE's own files
+// and sit above the game. Everything else is the same site as in a browser.
+const DESKTOP_FEATURES: { icon: Icon; id: DesktopFeatureId }[] = [
+  { icon: FootprintsIcon,   id: 'logJumps'       },
+  { icon: BroadcastIcon,    id: 'intelMap'       },
+  { icon: SidebarIcon,      id: 'intelFeed'      },
+  { icon: MegaphoneIcon,    id: 'threatReported' },
+  { icon: ScanIcon,         id: 'scanPaste'      },
+  { icon: PushPinIcon,      id: 'onTop'          },
+  { icon: BellRingingIcon,  id: 'native'         },
+  { icon: AppWindowIcon,    id: 'menuBar'        },
+  { icon: HardDrivesIcon,   id: 'anyServer'      },
 ];
 
 // "For corporations" section in the README mirrored here. Hidden behind
@@ -304,6 +329,14 @@ function loginErrorKey(param: string): 'landing.errors.not_in_corp' | 'landing.e
 
 export function LandingPage() {
   const { t } = useTranslation();
+  // The seasonal theme (utils/seasonal.ts): snow and snow caps here, not the
+  // festive colours (those are the map's, applied once signed in).
+  const season = useSeason();
+  useEffect(() => {
+    if (!season) return;
+    document.documentElement.dataset.season = season;
+    return () => { delete document.documentElement.dataset.season; };
+  }, [season]);
   // Read the stored last-login chip eagerly so it paints on first render (no
   // null -> value flash). Also reads the older colon-separated key so returning
   // users don't lose their chip; that legacy key is cleaned up in the effect below.
@@ -320,6 +353,27 @@ export function LandingPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useShaderCanvas(canvasRef);
+
+  // SSO_SCOPES_MODE=choice: the picker is asked once per browser. "Log back in"
+  // goes straight to EVE with the groups this browser's last login allowed;
+  // only a browser with nothing remembered (or the EVE button on a fresh
+  // landing page) shows the picker first. Changing them later is the key
+  // button next to each character. EVE's login can't be told which character
+  // to use, so a different character picked there gets the same choices: the
+  // same person's, from the same browser. In 'all' mode every link goes
+  // straight to EVE, as before.
+  const scopeOptions = useScopeOptions();
+  const openPicker = useScopePickerStore((s) => s.open);
+  const choice = scopeOptions?.mode === 'choice';
+  const pickFirst = (e: React.MouseEvent) => {
+    if (!choice) return;
+    e.preventDefault();
+    openPicker({ kind: 'login' });
+  };
+  const remembered = lastChar?.scopeGroups;
+  const returningHref = choice && remembered
+    ? loginUrl({ kind: 'login' }, scopeOptions, new Set(remembered))
+    : apiUrl('/auth/login');
 
   const errorParam = new URLSearchParams(window.location.search).get('error');
   const errorMessage = errorParam ? t(loginErrorKey(errorParam)) : null;
@@ -356,7 +410,63 @@ export function LandingPage() {
         <p className="landing__tagline">{t('landing.tagline')}</p>
       </header>
 
+      {season === 'christmas' && <Snowfall page />}
       <div className="landing__content">
+        {/* The desktop app, out now: the first thing on the page, with its
+            downloads right there. */}
+        {DESKTOP_AVAILABLE && (
+          <section className="landing__desktop-hero" aria-labelledby="desktop-hero-title">
+            <span className="landing__desktop-hero-icon"><DesktopIcon size="1em" weight="duotone" /></span>
+            <div className="landing__desktop-hero-text">
+              <span className="landing__soon-tag">{t('landing.desktopOut')}</span>
+              <h2 id="desktop-hero-title" className="landing__desktop-hero-title">{t('landing.desktopHeroTitle')}</h2>
+              <p className="landing__desktop-hero-body">{t('landing.desktopHeroBody')}</p>
+            </div>
+            <div className="landing__desktop-hero-actions">
+              <div className="landing__download-btns">
+                <a className="landing__download" href={DESKTOP_STORE_URL} target="_blank" rel="noopener noreferrer">
+                  <WindowsLogoIcon size="1.2em" weight="fill" /> Windows
+                </a>
+                <a className="landing__download" href={DESKTOP_DOWNLOADS.linux}>
+                  <LinuxLogoIcon size="1.2em" weight="fill" /> Linux
+                </a>
+              </div>
+              <a
+                href="#desktop-app"
+                className="landing__soon-link"
+                onClick={(e) => {
+                  // The app routes on the hash, so scroll instead of navigating.
+                  e.preventDefault();
+                  document.getElementById('desktop-app')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              >
+                {t('landing.desktopHeroMore')}
+              </a>
+            </div>
+          </section>
+        )}
+
+        {/* Before it's out: a small "coming soon" note pointing at the section
+            listing what it adds. */}
+        {!DESKTOP_AVAILABLE && <div className="landing__soon">
+          <span className="landing__soon-icon"><DesktopIcon size="1em" weight="duotone" /></span>
+          <span className="landing__soon-text">
+            <span className="landing__soon-tag">{t('landing.desktopSoon')}</span>
+            {t('landing.desktopSoonBody')}
+          </span>
+          <a
+            href="#desktop-app"
+            className="landing__soon-link"
+            onClick={(e) => {
+              // The app routes on the hash, so scroll instead of navigating.
+              e.preventDefault();
+              document.getElementById('desktop-app')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+          >
+            {t('landing.desktopSoonLink')}
+          </a>
+        </div>}
+
         <div className="landing__cta">
           {errorMessage && (
             <div className="landing__error">
@@ -367,27 +477,30 @@ export function LandingPage() {
           <OrgLogos className="landing__org-logos" size={64} />
           {lastChar ? (
             <>
-              <a href={apiUrl('/auth/login')} className="landing__returning">
+              <a
+                href={returningHref}
+                // Login redirects to EVE SSO: not a page for search engines.
+                rel="nofollow"
+                className="landing__returning"
+                onClick={remembered ? undefined : pickFirst}
+              >
                 <img
                   src={charPortrait(lastChar.characterId, 128)}
                   alt={lastChar.characterName}
                   className="landing__returning-avatar"
                 />
                 <div className="landing__returning-info">
-                  <span className="landing__returning-label">{t('landing.cta.continueAs')}</span>
+                  <span className="landing__returning-label">{t('landing.cta.logBackIn')}</span>
                   <span className="landing__returning-name">{lastChar.characterName}</span>
                 </div>
               </a>
               <p className="landing__note">
                 {t('landing.cta.sessionExpired')}
               </p>
-              <a href={apiUrl('/auth/login')} className="landing__switch-link">
-                {t('landing.cta.switchChar')}
-              </a>
             </>
           ) : (
             <>
-              <a href={apiUrl('/auth/login')} className="landing__login-wrap">
+              <a href={apiUrl('/auth/login')} rel="nofollow" className="landing__login-wrap" onClick={pickFirst}>
                 <img
                   src="/vendor/eve-sso-login-white-large.png"
                   alt={t('landing.cta.loginAlt')}
@@ -430,6 +543,7 @@ export function LandingPage() {
                 const Icon = f.icon;
                 return (
                   <div key={f.id} className="landing__feature">
+                    <SnowCap id={`features-${f.id}`} />
                     <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
                     <h3 className="landing__feature-title">{t(`landing.features.${f.id}.title`)}</h3>
                     <p className="landing__feature-desc">{t(`landing.features.${f.id}.desc`)}</p>
@@ -451,9 +565,72 @@ export function LandingPage() {
               const Icon = f.icon;
               return (
                 <div key={f.id} className="landing__feature">
+                  <SnowCap id={`corpFeatures-${f.id}`} />
                   <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
                   <h3 className="landing__feature-title">{t(`landing.corpFeatures.${f.id}.title`)}</h3>
                   <p className="landing__feature-desc">{t(`landing.corpFeatures.${f.id}.desc`)}</p>
+                </div>
+              );
+            })}
+          </section>
+        </section>
+
+        {/* ── Desktop app only ────────────────────────────────── */}
+        <section className="landing__section landing__section--features" id="desktop-app">
+          <h2 className="landing__section-title">
+            {t('landing.sections.desktop')}
+            {!DESKTOP_AVAILABLE && (
+              <span className="landing__soon-tag landing__soon-tag--title">{t('landing.desktopSoon')}</span>
+            )}
+          </h2>
+          <p className="landing__section-body">
+            {t('landing.desktopBody')}
+          </p>
+          {DESKTOP_AVAILABLE && (
+            <div className="landing__downloads">
+              <div className="landing__download-btns">
+                <a className="landing__download" href={DESKTOP_STORE_URL} target="_blank" rel="noopener noreferrer">
+                  <WindowsLogoIcon size="1.2em" weight="fill" /> Windows
+                </a>
+                {/* No macOS button at all until there is a macOS build. */}
+                {DESKTOP_MAC_AVAILABLE && (
+                  <a className="landing__download" href={DESKTOP_DOWNLOADS.macos}>
+                    <AppleLogoIcon size="1.2em" weight="fill" /> macOS
+                  </a>
+                )}
+                <a className="landing__download" href={DESKTOP_DOWNLOADS.linux}>
+                  <LinuxLogoIcon size="1.2em" weight="fill" /> Linux
+                </a>
+              </div>
+              {/* Windows goes to the Microsoft Store (signed, updated by the
+                  Store). The direct installer stays for those without the
+                  Store; it isn't code-signed, so SmartScreen warns on first run. */}
+              <p className="landing__download-note">
+                {t('landing.desktopWinNote')}{' '}
+                <a href={DESKTOP_DOWNLOADS.windows}>{t('landing.desktopWinInstaller')}</a>
+              </p>
+              {DESKTOP_MAC_AVAILABLE && (
+                <p className="landing__download-note">
+                  {t('landing.desktopMacNote')}{' '}
+                  <code>xattr -cr /Applications/Nexum.app</code>
+                </p>
+              )}
+              <p className="landing__download-note">
+                <a href={DESKTOP_DOWNLOADS.all} target="_blank" rel="noopener noreferrer">
+                  {t('landing.desktopAllDownloads')}
+                </a>
+              </p>
+            </div>
+          )}
+          <section className="landing__features">
+            {DESKTOP_FEATURES.map((f) => {
+              const Icon = f.icon;
+              return (
+                <div key={f.id} className="landing__feature">
+                  <SnowCap id={`desktopFeatures-${f.id}`} />
+                  <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
+                  <h3 className="landing__feature-title">{t(`landing.desktopFeatures.${f.id}.title`)}</h3>
+                  <p className="landing__feature-desc">{t(`landing.desktopFeatures.${f.id}.desc`)}</p>
                 </div>
               );
             })}
@@ -570,6 +747,13 @@ export function LandingPage() {
               <h3 className="landing__faq-q">{t('landing.faq.dataSafe.q')}</h3>
               <p className="landing__faq-a">
                 {t('landing.faq.dataSafe.a')}
+              </p>
+            </div>
+
+            <div className="landing__faq-item">
+              <h3 className="landing__faq-q">{t('landing.faq.clipboard.q')}</h3>
+              <p className="landing__faq-a">
+                {t('landing.faq.clipboard.a')}
               </p>
             </div>
 

@@ -159,7 +159,7 @@ export function TooltipLayer() {
   return createPortal(
     <div
       ref={chipRef}
-      className="floating-tooltip floating-tooltip--auto"
+      className={`floating-tooltip floating-tooltip--auto${trigger.text.includes('\n') ? ' floating-tooltip--lines' : ''}`}
       role="tooltip"
       style={{
         top: pos?.top ?? 0,

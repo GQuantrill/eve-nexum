@@ -1,8 +1,8 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getBezierPath, getStraightPath, getSmoothStepPath,
-  EdgeLabelRenderer, BaseEdge,
+  EdgeLabelRenderer, BaseEdge, useStore,
 } from '@xyflow/react';
 import type { EdgeProps } from '@xyflow/react';
 import type { MapConnection } from '../../types';
@@ -17,8 +17,11 @@ import { watchMarker } from '../../data/watchMarkers';
 import { effectiveExpiryMs, lifeBucket, type TimeBucket } from '../../utils/whLifetime';
 import { DynamicIcon } from '../DynamicIcon';
 import { hoursMins } from '../../i18n/format';
-import { shortSigId, type LinkEndSigs } from '../../utils/linkSigIds';
+import { shortSigId, CONN_INFO_KEY, type ConnInfoMode, type LinkEndSigs } from '../../utils/linkSigIds';
+import { useUserSetting } from '../../hooks/useUserSetting';
+import { InfoIcon } from '../../icons';
 import type { TFunction } from 'i18next';
+import { useLinkRoute, routeFits, routePath } from '../../utils/linkRouting';
 
 // CSS custom properties (resolved via the edge path's inline `style`) so the
 // colour-vision palettes (--cv-conn-* in styles/tokens.css) re-map connection colours.
@@ -47,6 +50,7 @@ const SIZE_LABELS: Record<string, string> = {
 
 const MASS_LABELS: Record<string, { text: string; cls: string }> = {
   stable:       { text: '> 50%', cls: 'connection-label__mass' },
+  moreThan50:   { text: '> 50%', cls: 'connection-label__mass' },
   destabilized: { text: '< 50%', cls: 'connection-label__mass connection-label__mass--warn' },
   critical:     { text: '< 10%', cls: 'connection-label__mass connection-label__mass--crit' },
 };
@@ -69,7 +73,7 @@ function bucketDisplay(
 }
 
 export const ConnectionEdge = memo(({
-  id, sourceX, sourceY, targetX, targetY,
+  id, source, target, sourceX, sourceY, targetX, targetY,
   sourcePosition, targetPosition, data, selected,
 }: EdgeProps) => {
   const { t } = useTranslation();
@@ -84,6 +88,10 @@ export const ConnectionEdge = memo(({
   };
   const selectConnection = useMapStore((s) => s.selectConnection);
   const whTypes = useWormholeTypes();
+  // Folded links show a marker until clicked open; click again to fold.
+  const [infoMode] = useUserSetting<ConnInfoMode>(CONN_INFO_KEY, 'full');
+  const [open, setOpen] = useState(false);
+  const folded = infoMode === 'folded' && !open;
   const now = useNow30s();
 
   // Lit because the hovered/selected system is one of its endpoints — these get
@@ -125,8 +133,17 @@ export const ConnectionEdge = memo(({
   // top of each other. Bow each one perpendicular to the straight source->
   // target line by an index-based offset, symmetric around the centre, so they
   // fan apart. Style-agnostic: a single edge (the common case) is untouched.
+  // Routed around the systems in its way ("Route links around systems"), when
+  // the route still matches where the link's ends are. libavoid already keeps
+  // parallel links apart, so the bow below is skipped for a routed one.
+  const route = useLinkRoute(id);
+  // Its ends are the router's own: links sharing a side are nudged apart
+  // there, a few pixels either side of the handle.
+  const routed = route && routeFits(route, sourceX, sourceY, targetX, targetY) ? routePath(route.pts) : null;
+  if (routed) [edgePath, labelX, labelY] = [routed.path, routed.labelX, routed.labelY];
+
   const parallelCount = conn?.parallelCount ?? 1;
-  if (parallelCount > 1) {
+  if (parallelCount > 1 && !routed) {
     const idx    = conn?.parallelIndex ?? 0;
     const spread = (idx - (parallelCount - 1) / 2) * PARALLEL_SEP;
     if (spread !== 0) {
@@ -210,10 +227,29 @@ export const ConnectionEdge = memo(({
 
   // The sig to warp to at each end: the top/left system's above the label,
   // the other's below. Short links leave no room either side, so a
-  // side-by-side link adds a chevron pointing at the system each sig is in.
+  // side-by-side link adds a chevron pointing the way each sig leads: the
+  // left system's sig points right, across the link, and vice versa.
   const endSigs = !noLifetime && !broken ? conn?.endSigs ?? null : null;
-  const sideBySide = Math.abs(targetX - sourceX) >= Math.abs(targetY - sourceY);
-  const sourceFirst = sideBySide ? sourceX <= targetX : sourceY <= targetY;
+  // Judged from the systems' centres, not the handle ends: two systems
+  // dragged close or overlapping cross their handles, which would swap the
+  // sigs' places and chevrons while the systems still sit side by side.
+  const layout = useStore((s) => {
+    const a = s.nodeLookup.get(source);
+    const b = s.nodeLookup.get(target);
+    if (!a || !b) return null;
+    const dx = (b.internals.positionAbsolute.x + (b.measured.width ?? 0) / 2)
+             - (a.internals.positionAbsolute.x + (a.measured.width ?? 0) / 2);
+    const dy = (b.internals.positionAbsolute.y + (b.measured.height ?? 0) / 2)
+             - (a.internals.positionAbsolute.y + (a.measured.height ?? 0) / 2);
+    const side = Math.abs(dx) >= Math.abs(dy);
+    return side ? (dx >= 0 ? 'side' : 'side-rev') : (dy >= 0 ? 'stack' : 'stack-rev');
+  });
+  const sideBySide = layout
+    ? layout.startsWith('side')
+    : Math.abs(targetX - sourceX) >= Math.abs(targetY - sourceY);
+  const sourceFirst = layout
+    ? !layout.endsWith('-rev')
+    : sideBySide ? sourceX <= targetX : sourceY <= targetY;
   const sigTag = (sigId: string | null, chevron: 'before' | 'after') => sigId
     ? (
       <span className="connection-sig" title={sigId}>
@@ -226,8 +262,8 @@ export const ConnectionEdge = memo(({
   const [firstId, lastId] = endSigs
     ? sourceFirst ? [endSigs.source, endSigs.target] : [endSigs.target, endSigs.source]
     : [null, null];
-  const firstSig = sigTag(firstId, 'before');
-  const lastSig = sigTag(lastId, 'after');
+  const firstSig = sigTag(firstId, 'after');
+  const lastSig = sigTag(lastId, 'before');
 
   // Prefer the live bucket label; fall back to the stored category label only
   // for a connection whose lifetime is unknown but which carries a legacy
@@ -279,6 +315,18 @@ export const ConnectionEdge = memo(({
           opacity={conn?.dimmed ? 0.1 : 0.95}
         />
       )}
+      {/* The selected link: marching dashes over it, so it stands out from
+          the other lit links of a hovered system -- it's the one Shift + drag
+          or Shift + click on a side dot will move. Non-interactive. */}
+      {selected && (
+        <path
+          d={edgePath}
+          className="connection-picked"
+          fill="none"
+          strokeWidth={Math.max(2, strokeWidth - 2)}
+          pointerEvents="none"
+        />
+      )}
       <EdgeLabelRenderer>
         {broken && (
           <div
@@ -315,8 +363,10 @@ export const ConnectionEdge = memo(({
                     {sizeText && <span className={`connection-label__size${sizeRestrictive ? ' connection-label__size--limit' : ''}`}>{sizeText}</span>}
                   </span>
                 // Typeless wormhole normally shows no badge; surface a "WH" one
-                // while hovered so every traced link reveals its jump type.
-                : highlighted
+                // while hovered so every traced link reveals its jump type. A
+                // size set on it keeps the badge up: the size lives in it, and
+                // hiding it on mouse-out made the size seem to vanish.
+                : highlighted || sizeText
                   ? <span className="connection-label__type">
                       WH
                       {sizeText && <span className={`connection-label__size${sizeRestrictive ? ' connection-label__size--limit' : ''}`}>{sizeText}</span>}
@@ -348,6 +398,34 @@ export const ConnectionEdge = memo(({
             )
             : null;
           const count = (typeNode ? 1 : 0) + (massNode ? 1 : 0) + (timeNode ? 1 : 0) + (flagNode ? 1 : 0);
+          const labelStyle: CSSProperties = {
+            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+            zIndex: highlighted ? 1001 : undefined,
+          };
+
+          // Folded: a marker in place of the label (nothing at all when there
+          // is nothing to show). A flag stays out: it was set to be seen.
+          if (folded && (count > 0 || firstSig || lastSig)) {
+            return (
+              <div className="connection-label" style={labelStyle}>
+                <div className="connection-label__row">
+                  <button
+                    type="button"
+                    className="connection-label__fold"
+                    aria-label={t('mapEdge.showInfo')}
+                    data-tooltip={t('mapEdge.showInfo')}
+                    onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+                  >
+                    <InfoIcon size={12} weight="bold" />
+                  </button>
+                  {flagNode}
+                </div>
+              </div>
+            );
+          }
+          const onLabelClick = infoMode === 'folded'
+            ? (e: MouseEvent) => { e.stopPropagation(); setOpen(false); }
+            : () => selectConnection(id);
 
           return (
             <div
@@ -355,8 +433,9 @@ export const ConnectionEdge = memo(({
               // Lift above a highlighted edge (zIndex 10) — the edge-label
               // layer has no stacking context, so the label's own z-index wins
               // against the hover-elevated line and the badge stays readable.
-              style={{ transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`, zIndex: highlighted ? 1001 : undefined }}
-              onClick={() => selectConnection(id)}
+              style={labelStyle}
+              onClick={onLabelClick}
+              title={infoMode === 'folded' ? t('mapEdge.hideInfo') : undefined}
             >
               {count > 0 || firstSig || lastSig ? (
                 <div className="connection-label__sigs">

@@ -6,10 +6,18 @@ import { useRoute } from './useRoute';
 import { useStandings } from './useStandings';
 import { ensureSovLoaded, getSovEntries } from './useSovData';
 import { useUserSetting, readUserSetting, writeUserSetting } from './useUserSetting';
-import { NOTIFY, notifyOn, alertGain } from '../utils/notificationPrefs';
+import { NOTIFY, notifyOn, alertGain, voiceMuted, voiceGain, INTEL_SOUND_NAME_KEY, soundsMuted } from '../utils/notificationPrefs';
 import { useDebugFlag } from '../utils/debugFlags';
+import { desktopNotify, desktopAttention, desktopInvoke, isDesktop } from '../desktop/bridge';
+import { useIntelReports } from '../desktop/intel';
+import { playIntelSound, DEFAULT_INTEL_SOUND } from '../desktop/intelSounds';
+import { useAnnouncer } from '../audio/announcer';
+import { ANN, announcerEnabled } from './useAnnouncerEvents';
+import { useAuth } from '../context/AuthContext';
+import i18n from '../i18n';
 
-export type ThreatKind = 'incursion' | 'insurgency' | 'hostile-sov';
+/** 'intel': a system named in one of the pilot's intel channels (desktop app). */
+export type ThreatKind = 'incursion' | 'insurgency' | 'hostile-sov' | 'intel';
 
 export interface NearestThreat {
   kind:        ThreatKind;
@@ -26,8 +34,11 @@ const DEFAULT_THRESHOLD = 2;
 // proximity chip; never used outside debug mode.
 const DEMO_THREAT: NearestThreat = { kind: 'incursion', jumps: 2, systemId: -1 };
 
+/** The farthest proximity alert range, in jumps. */
+export const MAX_THRESHOLD = 10;
+
 function clamp(n: number): number {
-  return Math.max(0, Math.min(5, Math.floor(n)));
+  return Math.max(0, Math.min(MAX_THRESHOLD, Math.floor(n)));
 }
 
 export function readThreshold(): number {
@@ -42,13 +53,14 @@ export function writeThreshold(n: number): void {
 export function useProximityThreshold(): [number, (n: number) => void] {
   const [threshold, setThreshold] = useUserSetting<number>(THRESHOLD_KEY, DEFAULT_THRESHOLD);
   return [
-    Number.isFinite(threshold) && threshold >= 0 && threshold <= 5 ? threshold : DEFAULT_THRESHOLD,
+    Number.isFinite(threshold) && threshold >= 0 && threshold <= MAX_THRESHOLD ? threshold : DEFAULT_THRESHOLD,
     (n: number) => setThreshold(clamp(n)),
   ];
 }
 
 let audioCtx: AudioContext | null = null;
 function playBeep() {
+  if (soundsMuted()) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
     const ctx = audioCtx;
@@ -67,14 +79,16 @@ function playBeep() {
 }
 
 function fireBrowserNotification(kind: ThreatKind, jumps: number, sysName: string) {
-  if (typeof Notification === 'undefined') return;
-  if (Notification.permission !== 'granted') return;
   const title =
     kind === 'incursion'   ? 'Incursion nearby' :
     kind === 'insurgency'  ? 'Insurgency nearby' :
     kind === 'hostile-sov' ? 'Hostile sov nearby' :
     'Threat nearby';
   const body  = jumps === 0 ? `You are in ${sysName}` : `${jumps} jump${jumps === 1 ? '' : 's'} from ${sysName}`;
+  // Inside the desktop app the system notification comes from the app itself.
+  if (desktopNotify(title, body)) return;
+  if (typeof Notification === 'undefined') return;
+  if (Notification.permission !== 'granted') return;
   try { new Notification(title, { body, tag: `nexum-${kind}-${sysName}` }); } catch { /* ignore */ }
 }
 
@@ -93,6 +107,7 @@ export function useProximityAlerts(): {
   const incursions = useIncursions();
   const insurgency = useInsurgency();
   const standings  = useStandings();
+  const intel      = useIntelReports();
   const [threshold] = useProximityThreshold();
   // nexumDebug.showThreats() flips this to surface the nearest threat in the
   // toolbar regardless of the alert threshold. Only affects what's DISPLAYED —
@@ -142,44 +157,93 @@ export function useProximityAlerts(): {
         }
       }
     }
+    // Intel reports (desktop app only; always empty on the web). The other
+    // kinds win a tie: they say more about what's there.
+    for (const r of intel.values()) {
+      if (ids.has(r.eveSystemId)) continue;
+      ids.add(r.eveSystemId);
+      kinds.set(r.eveSystemId, 'intel');
+      names.set(r.eveSystemId, r.name);
+    }
     return { targetIds: [...ids], kindMap: kinds, nameMap: names };
-  }, [incursions, insurgency, sovReady, standings]);
+  }, [incursions, insurgency, sovReady, standings, intel]);
 
   const routes = useRoute(location.system?.eveSystemId ?? null, targetIds);
 
-  const nearest = useMemo<NearestThreat | null>(() => {
-    let best: NearestThreat | null = null;
-    for (const [idStr, entry] of Object.entries(routes)) {
-      const id    = Number(idStr);
-      const kind  = kindMap.get(id);
-      if (!kind) continue;
-      if (!best || entry.jumps < best.jumps) {
-        best = { kind, jumps: entry.jumps, systemId: id };
-        // Capture name from the route path's last entry for the notification body
-        const last = entry.path[entry.path.length - 1];
-        if (last) nameMap.set(id, last.name);
-      }
-    }
-    return best;
-  }, [routes, kindMap, nameMap]);
+  // `nearest` (the toolbar chip) counts intel; `nearestFixed` (the alert on
+  // entering a threat's range) doesn't, because intel has its own alert below,
+  // per report, so a sighting nearby isn't announced twice.
+  const [nearest, nearestFixed] = useMemo(() => [
+    pickNearest(routes, kindMap, nameMap, false),
+    pickNearest(routes, kindMap, nameMap, true),
+  ], [routes, kindMap, nameMap]);
 
   // Fire-once-on-entry tracker
   const inZoneRef = useRef(false);
   useEffect(() => {
-    const inZone = !!nearest && nearest.jumps <= threshold;
-    if (inZone && !inZoneRef.current && nearest) {
-      const sysName = nameMap.get(nearest.systemId) ?? String(nearest.systemId);
-      if (notifyOn(NOTIFY.proximityDesktop)) fireBrowserNotification(nearest.kind, nearest.jumps, sysName);
+    const inZone = !!nearestFixed && nearestFixed.jumps <= threshold;
+    if (inZone && !inZoneRef.current && nearestFixed) {
+      const sysName = nameMap.get(nearestFixed.systemId) ?? String(nearestFixed.systemId);
+      if (notifyOn(NOTIFY.proximityDesktop)) fireBrowserNotification(nearestFixed.kind, nearestFixed.jumps, sysName);
       if (notifyOn(NOTIFY.proximitySound)) playBeep();
       inZoneRef.current = true;
-    } else if (!inZone && (nearest || targetIds.length === 0)) {
+    } else if (!inZone && (nearestFixed || targetIds.length === 0)) {
       // Only once we KNOW we're out of range: the nearest threat is beyond the
       // threshold, or there are none. No location yet, or a route lookup that
       // failed, says nothing either way — forgetting we'd alerted then would
       // re-alert the same threat the moment the next lookup succeeds.
       inZoneRef.current = false;
     }
-  }, [nearest, threshold, nameMap, targetIds.length]);
+  }, [nearestFixed, threshold, nameMap, targetIds.length]);
+
+  // Intel, once per report (a fresh sighting of the same system alerts again),
+  // within the proximity alert range, the one range for every alert: the
+  // notification and taskbar flash, the sound and the voice, each per the
+  // pilot's Notifications and Announcer settings. Distance needs the pilot's
+  // location; without it intel only pulses on the map.
+  const alertedRef = useRef(new Set<string>());
+  const located = location.system?.eveSystemId != null;
+  // The character active in the app. A report it typed is news to everyone
+  // else in the channel, not to the pilot, so it doesn't alert them.
+  const { user } = useAuth();
+  const activeName = (user?.characterName ?? '').trim().toLowerCase();
+  useEffect(() => {
+    for (const r of intel.values()) {
+      const key = `${r.eveSystemId}:${r.at}`;
+      if (alertedRef.current.has(key)) continue;
+      const route = routes[r.eveSystemId];
+      // Wait for the distance while it's being looked up.
+      if (!route && located) continue;
+      alertedRef.current.add(key);
+      if (activeName && r.sender.toLowerCase() === activeName) continue;
+      const jumps = route?.jumps ?? null;
+      if (jumps === null || jumps > threshold) {
+        // Out of range (or no location), but naming a watched pilot: read
+        // out anyway when the pilot asked for that. Voice only.
+        if (r.pilots.length > 0 && announcerEnabled() && readUserSetting<boolean>(ANN.intel, true)
+            && readUserSetting<boolean>(ANN.watchedAnyRange, true)) {
+          speakIntel(r.name, jumps, r.pilots);
+        }
+        continue;
+      }
+      if (notifyOn(NOTIFY.intelDesktop)) fireIntelNotification(r.name, jumps);
+      desktopAttention();
+      if (notifyOn(NOTIFY.intelSound)) playIntelSound(intelSoundName());
+      if (announcerEnabled() && readUserSetting<boolean>(ANN.intel, true)) speakIntel(r.name, jumps, r.pilots);
+    }
+  }, [intel, routes, threshold, located, activeName]);
+
+  // Desktop app: the intel overlay's list (overlay.rs), nearest first. An
+  // older app without the overlay just refuses the call.
+  const hereName = location.system?.name ?? null;
+  useEffect(() => {
+    if (!isDesktop()) return;
+    const reports = [...intel.values()]
+      .map((r) => ({ name: r.name, jumps: routes[r.eveSystemId]?.jumps ?? null, at: r.at }))
+      .sort((a, b) => (a.jumps ?? Infinity) - (b.jumps ?? Infinity) || b.at - a.at)
+      .slice(0, 12);
+    desktopInvoke('overlay_update', { data: { here: hereName, reports } }).catch(() => { /* older app */ });
+  }, [intel, routes, hereName]);
 
   // Debug: surface a threat regardless of the alert threshold. Show the real
   // nearest one if there is any (with real jumps), otherwise a demo stand-in so
@@ -189,4 +253,75 @@ export function useProximityAlerts(): {
     return { nearest: nearest ?? DEMO_THREAT, threshold: Number.MAX_SAFE_INTEGER };
   }
   return { nearest, threshold };
+}
+
+function fireIntelNotification(sysName: string, jumps: number) {
+  const title = i18n.t('toolbar.proximity.intel');
+  const body = jumps === 0
+    ? i18n.t('toolbar.proximity.intelHere', { system: sysName })
+    : i18n.t('toolbar.proximity.intelNear', { system: sysName, count: jumps });
+  if (desktopNotify(title, body)) return;
+  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+  try { new Notification(title, { body, tag: `nexum-intel-${sysName}` }); } catch { /* ignore */ }
+}
+
+/** The intel sound the pilot picked in Notifications. */
+export function intelSoundName(): string {
+  return readUserSetting<string>(INTEL_SOUND_NAME_KEY, DEFAULT_INTEL_SOUND);
+}
+
+// Read a report aloud in the announcer's voice, like every other spoken alert,
+// at the voice volume. Until the voice has downloaded (the desktop app fetches
+// it at start), the computer's own voice says it instead, in the site's
+// language, so a report is never silent. A newer report cuts off one still
+// being read by that fallback: the latest is what matters.
+function speakIntel(sysName: string, jumps: number | null, pilots: string[] = []) {
+  if (voiceMuted()) return;
+  const announcer = useAnnouncer.getState();
+  // Watched pilots named in the line lead: "Watched pilot, Name, ...".
+  const who = pilots.slice(0, 3).join(', ');
+  if (announcer.status === 'ready') {
+    // English: the announcer's voice only speaks English.
+    const where = jumps === null ? sysName
+      : jumps === 0 ? `${sysName}, your system`
+      : `${sysName}, ${jumps === 1 ? '1 jump' : `${jumps} jumps`}`;
+    void announcer.speak(who ? `Watched pilot, ${who}, ${where}` : `Intel, ${where}`);
+    return;
+  }
+  if (typeof speechSynthesis === 'undefined') return;
+  const base = jumps === null
+    ? i18n.t('toolbar.proximity.intelSpeakReported', { system: sysName })
+    : jumps === 0
+    ? i18n.t('toolbar.proximity.intelSpeakHere', { system: sysName })
+    : i18n.t('toolbar.proximity.intelSpeak', { system: sysName, count: jumps });
+  const text = who ? `${i18n.t('toolbar.proximity.watchedSpeak', { pilots: who })}, ${base}` : base;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = i18n.language;
+    // The voice's own volume, on the same curve as the announcer's.
+    u.volume = voiceGain();
+    speechSynthesis.speak(u);
+  } catch { /* no voices: stay silent */ }
+}
+
+function pickNearest(
+  routes: Record<string, { jumps: number; path: { name: string }[] }>,
+  kindMap: Map<number, ThreatKind>,
+  nameMap: Map<number, string>,
+  skipIntel: boolean,
+): NearestThreat | null {
+  let best: NearestThreat | null = null;
+  for (const [idStr, entry] of Object.entries(routes)) {
+    const id    = Number(idStr);
+    const kind  = kindMap.get(id);
+    if (!kind || (skipIntel && kind === 'intel')) continue;
+    if (!best || entry.jumps < best.jumps) {
+      best = { kind, jumps: entry.jumps, systemId: id };
+      // Capture name from the route path's last entry for the notification body
+      const last = entry.path[entry.path.length - 1];
+      if (last) nameMap.set(id, last.name);
+    }
+  }
+  return best;
 }

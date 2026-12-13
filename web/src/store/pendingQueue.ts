@@ -47,6 +47,20 @@ export function isPermanentRejection(err: unknown): boolean {
   return status >= 400 && status < 500;
 }
 
+/**
+ * A failure that says nothing about the write itself: the server couldn't be
+ * reached or couldn't answer (network down, a deploy restarting it -- 502/503
+ * from the proxy for half a minute or more -- or a session to log back into).
+ * These never use up an op's attempts: giving up after ~17s dropped edits made
+ * during a deploy while they still showed on screen, and the next reload
+ * revealed they'd never been saved.
+ */
+function isTransient(err: unknown): boolean {
+  const status = (err as { status?: unknown } | null)?.status;
+  if (typeof status !== 'number') return true;
+  return status >= 500 || status === 401 || status === 408 || status === 429;
+}
+
 export function enqueue(label: string, url: string, method: string, body: string) {
   queue.push({ id: opId(), label, url, method, body, attempts: 0 });
   console.warn(`[queue] Enqueued (${queue.length} pending): ${label}`);
@@ -59,12 +73,18 @@ export async function flushQueue(): Promise<void> {
 
   const snapshot = [...queue];
   queue.length = 0;
+  let transientPass = false;
 
   for (const op of snapshot) {
     try {
       await api(op.url, { method: op.method, body: op.body });
       console.log(`[queue] Flushed: ${op.label}`);
-    } catch {
+    } catch (err) {
+      if (isTransient(err)) {
+        queue.push(op);
+        transientPass = true;
+        continue;
+      }
       op.attempts += 1;
       if (op.attempts < MAX_ATTEMPTS) {
         queue.push(op);
@@ -82,8 +102,41 @@ export async function flushQueue(): Promise<void> {
   // time to land without the queue spinning.
   if (queue.length > 0) {
     const worst = Math.max(...queue.map((op) => op.attempts));
-    scheduleFlush(Math.min(8000, 600 * 2 ** worst));
+    scheduleFlush(transientPass ? 3000 : Math.min(8000, 600 * 2 ** worst));
   }
+  notify();
+}
+
+// ── Waiting for the queue ─────────────────────────────────────────────────────
+
+const listeners = new Set<() => void>();
+function notify(): void { for (const l of listeners) l(); }
+
+/** How many writes are still waiting for the server. */
+export function pendingCount(): number {
+  return queue.length + (flushing ? 1 : 0);
+}
+
+/** Resolves once every queued write has reached the server (or been refused). */
+export function whenQueueEmpty(): Promise<void> {
+  if (pendingCount() === 0) return Promise.resolve();
+  return new Promise((resolve) => {
+    const check = () => {
+      if (pendingCount() > 0) return;
+      listeners.delete(check);
+      resolve();
+    };
+    listeners.add(check);
+    void flushQueue();
+  });
+}
+
+// Leaving the page (reload, close) while edits are still waiting would lose
+// them: let the browser ask first.
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', (e) => {
+    if (pendingCount() > 0) e.preventDefault();
+  });
 }
 
 export function getQueue(): PendingOp[] {
@@ -92,4 +145,6 @@ export function getQueue(): PendingOp[] {
 
 export function clearQueue(): void {
   queue.length = 0;
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+  notify();
 }

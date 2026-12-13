@@ -16,6 +16,9 @@ export interface EdgeMeta {
    *  the user can see, so without this a hole from a corp map they aren't
    *  looking at is indistinguishable from one in the open chain. */
   mapName?:  string;
+  /** The signature to warp to in the system the hop LEAVES, when known
+   *  (e.g. 'ABC-123'): what a pilot following the route needs. */
+  sig?:      string;
 }
 
 // A per-request overlay of extra edges (+ their node info + edge metadata)
@@ -42,7 +45,28 @@ export interface RouteEntry {
   usesSpecial: boolean;  // path traverses at least one wormhole/Thera/Turnur hop
 }
 
-export type RouteMode = 'shortest' | 'secure';
+export type RouteMode = 'shortest' | 'secure' | 'safer';
+
+/** The 'safer' mode's inputs: recent player kills per system (ship + pod),
+ *  and how strictly to avoid them. */
+export interface DangerMap {
+  kills:   ReadonlyMap<number, number>;
+  /** Extra jumps one kill is worth, 1-10: the planner's strictness slider. */
+  perKill: number;
+}
+
+// The 'safer' mode: every jump costs 1, plus `perKill` for each recent kill in
+// the system it enters, capped so a bloodbath costs a long detour rather than
+// an impossible one. At the default 4, one kill makes a system cost 5 jumps (a
+// route goes up to 4 jumps out of its way to skip it) and a busy camp 49:
+// Jita to Amarr with 13 kills in Ahbazon takes 30 quiet jumps over the 11.
+export const DANGER_PER_KILL_DEFAULT = 4;
+export const DANGER_PER_KILL_MIN = 1;
+export const DANGER_PER_KILL_MAX = 10;
+const DANGER_MAX_KILLS = 12;
+export function dangerCost(kills: number | undefined, perKill = DANGER_PER_KILL_DEFAULT): number {
+  return 1 + perKill * Math.min(DANGER_MAX_KILLS, Math.max(0, kills ?? 0));
+}
 
 // Penalty weights for the secure mode. EVE's in-game route planner uses
 // similar tiering — high-sec hops are free, low-sec is expensive, null-sec
@@ -147,16 +171,55 @@ export async function shortestRoutes(
   mode: RouteMode = 'shortest',
   overlay?: RouteOverlay,
   avoid?: ReadonlySet<number>,
+  danger?: DangerMap,
 ): Promise<Record<number, RouteEntry>> {
+  return searchRoutes(source, targets, mode, overlay, avoid, Infinity, undefined, danger).result;
+}
+
+/**
+ * The `limit` targets closest to `source` (by the mode's cost, so fewest jumps
+ * or safest), nearest first. The source itself never counts: "closest
+ * high-sec system" from a high-sec system means the next one over. The search
+ * stops as soon as it has them, so a target set of every null-sec system
+ * costs no more than one route.
+ */
+export async function nearestRoutes(
+  source: number,
+  targets: Iterable<number>,
+  limit: number,
+  mode: RouteMode = 'shortest',
+  overlay?: RouteOverlay,
+  avoid?: ReadonlySet<number>,
+  /** One hit per group (e.g. per region): a target whose group was already
+   *  found, or that has none, doesn't count. */
+  groupOf?: (id: number) => number | undefined,
+  danger?: DangerMap,
+): Promise<Array<{ id: number } & RouteEntry>> {
+  const ids = [...targets].filter((t) => t !== source);
+  const { result, order } = searchRoutes(source, ids, mode, overlay, avoid, limit, groupOf, danger);
+  return order.map((id) => ({ id, ...result[id] }));
+}
+
+function searchRoutes(
+  source: number,
+  targets: number[],
+  mode: RouteMode,
+  overlay: RouteOverlay | undefined,
+  avoid: ReadonlySet<number> | undefined,
+  maxFound = Infinity,
+  groupOf?: (id: number) => number | undefined,
+  danger?: DangerMap,
+): { result: Record<number, RouteEntry>; order: number[] } {
   if (!adjacency || !systemInfo) throw new Error('Route graph not loaded');
   const baseAdj  = adjacency;
   const baseInfo = systemInfo;
 
   const hasNode = (n: number): boolean => baseAdj.has(n) || (overlay?.info.has(n) ?? false);
-  if (!hasNode(source)) return {};
+  if (!hasNode(source)) return { result: {}, order: [] };
 
   const targetSet = new Set(targets.filter(hasNode));
-  if (targetSet.size === 0) return {};
+  if (targetSet.size === 0) return { result: {}, order: [] };
+  const want = Math.min(targetSet.size, maxFound);
 
   // Neighbours come from the static stargate graph plus any per-request overlay
   // edges; the base graph is never copied or mutated.
@@ -174,18 +237,27 @@ export async function shortestRoutes(
   const dist = new Map<number, number>();
   const prev = new Map<number, number>();
   dist.set(source, 0);
-  const found = new Set<number>();
+  const found = new Set<number>();   // insertion order = nearest first
+  const groupsFound = new Set<number>();
+  /** Counts a target reached, unless its group already has one. */
+  const take = (node: number): void => {
+    if (!targetSet.has(node) || found.has(node)) return;
+    if (groupOf) {
+      const g = groupOf(node);
+      if (g === undefined || groupsFound.has(g)) return;
+      groupsFound.add(g);
+    }
+    found.add(node);
+  };
 
   if (mode === 'shortest') {
     // Plain BFS — cheaper than Dijkstra for uniform-weight graphs.
     const queue: number[] = [source];
     let head = 0;
-    while (head < queue.length && found.size < targetSet.size) {
+    while (head < queue.length && found.size < want) {
       const node = queue[head++];
-      if (targetSet.has(node)) {
-        found.add(node);
-        if (found.size === targetSet.size) break;
-      }
+      take(node);
+      if (found.size === want) break;
       const neighbors = neighborsOf(node);
       if (neighbors.length === 0) continue;
       const d = dist.get(node)!;
@@ -202,17 +274,17 @@ export async function shortestRoutes(
     // — runs in well under a millisecond per source.
     const heap = new MinHeap();
     heap.push(source, 0);
-    while (!heap.empty() && found.size < targetSet.size) {
+    while (!heap.empty() && found.size < want) {
       const { id: node, cost } = heap.pop()!;
       if (cost > (dist.get(node) ?? Infinity)) continue; // stale entry
-      if (targetSet.has(node)) {
-        found.add(node);
-        if (found.size === targetSet.size) break;
-      }
+      take(node);
+      if (found.size === want) break;
       const neighbors = neighborsOf(node);
       if (neighbors.length === 0) continue;
       for (const n of neighbors) {
-        const w = edgeCost(infoOf(n)?.security ?? 0, 'secure', specialKind(node, n), baseAdj.has(n));
+        const w = mode === 'safer'
+          ? dangerCost(danger?.kills.get(n), danger?.perKill)
+          : edgeCost(infoOf(n)?.security ?? 0, 'secure', specialKind(node, n), baseAdj.has(n));
         const newCost = cost + w;
         if (newCost < (dist.get(n) ?? Infinity)) {
           dist.set(n, newCost);
@@ -251,7 +323,7 @@ export async function shortestRoutes(
     result[t] = { jumps: ids.length - 1, path, usesSpecial };
   }
 
-  return result;
+  return { result, order: [...found] };
 }
 
 // Tiny binary heap keyed by cost. Sufficient for Dijkstra over the

@@ -50,6 +50,9 @@ export function TripwireImportModal({ onImport, onClose }: {
             <li>{t('tripwire.step2')}</li>
             <li>{t('tripwire.step3')}</li>
           </ol>
+          {/* Asking people to paste into a console is the shape of a session-theft
+              scam; say plainly which script is the right one. */}
+          <p className="tripwire-modal__note" role="note">{t('tripwire.consoleWarning')}</p>
 
           <label className="field">
             <span>{t('tripwire.extraLabel')}</span>

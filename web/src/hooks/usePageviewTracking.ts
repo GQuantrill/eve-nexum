@@ -24,7 +24,9 @@ export function usePageviewTracking(page: string | null): void {
       event:         'page_view',
       page_path:     page,
       page_location: window.location.origin + page,
-      page_title:    document.title,
+      // The logical page, never document.title: a title that ever named a
+      // map or system would send wormhole locations to Google.
+      page_title:    page,
     });
   }, [page]);
 }

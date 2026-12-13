@@ -1,17 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { LIFE_CYCLE, lifePatch } from './whState';
+import { LIFE_CYCLE, lifePatch, effectiveWhState } from './whState';
 import { lifeBucket } from './whLifetime';
-import type { MapConnection, TimeStatus } from '../types';
+import type { MapConnection, Signature, TimeStatus } from '../types';
 
 const conn = (type: string | null = null) => ({ type } as Pick<MapConnection, 'type'>);
 const cycle = <T,>(list: T[], current: T): T => list[(list.indexOf(current) + 1) % list.length];
 
 describe('LIFE_CYCLE', () => {
-  it('steps through unknown, the three warnings, then expired, then back', () => {
+  it('steps through unknown, more than a day, the three warnings, then expired, then back', () => {
     const seen: Array<TimeStatus | ''> = [];
     let at: TimeStatus | '' = '';
     for (let i = 0; i < LIFE_CYCLE.length; i++) { at = cycle(LIFE_CYCLE, at); seen.push(at); }
-    expect(seen).toEqual(['lessThan24h', 'lessThan4h', 'lessThan1h', 'expired', '']);
+    expect(seen).toEqual(['moreThan24h', 'lessThan24h', 'lessThan4h', 'lessThan1h', 'expired', '']);
   });
 });
 
@@ -70,3 +70,30 @@ describe('lifePatch', () => {
     expect(lifePatch('', conn(null))).toEqual({ timeStatus: 'fresh', eolAt: null, lifetimeExpiresAt: null });
   });
 });
+
+describe('checked healthy readings', () => {
+  const sig = { massStatus: '', timeStatus: '' } as unknown as Signature;
+  const link = (over: Partial<MapConnection>) =>
+    ({ type: null, massStatus: 'stable', timeStatus: 'fresh', eolAt: null, lifetimeExpiresAt: null, ...over } as unknown as MapConnection);
+
+  it('keeps "nothing noted" apart from a checked >50% / >24h', () => {
+    expect(effectiveWhState(sig, link({}))).toEqual({ massStatus: '', timeStatus: '' });
+    expect(effectiveWhState(sig, link({ massStatus: 'moreThan50', timeStatus: 'moreThan24h' })))
+      .toEqual({ massStatus: 'moreThan50', timeStatus: 'moreThan24h' });
+  });
+
+  it('lets the clock take a checked >24h below a day', () => {
+    const soon = new Date(Date.now() + 3 * 3_600_000).toISOString();
+    expect(effectiveWhState(sig, link({ timeStatus: 'moreThan24h', lifetimeExpiresAt: soon })).timeStatus)
+      .toBe('lessThan4h');
+  });
+
+  it('records >24h as the full life, marked as checked', () => {
+    const patch = lifePatch('moreThan24h', conn('D382'), { D382: { lifetimeHours: 48 } });
+    expect(patch.timeStatus).toBe('moreThan24h');
+    expect(bucketOfFull(patch)).toBe('fresh');
+  });
+});
+
+const bucketOfFull = (patch: Partial<MapConnection>) =>
+  lifeBucket(new Date(patch.lifetimeExpiresAt as string).getTime() - Date.now());

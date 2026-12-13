@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { alertGain } from '../utils/notificationPrefs';
+import { voiceGain } from '../utils/notificationPrefs';
+import { isDesktop } from '../desktop/bridge';
 
 // In-browser voice announcer (Kokoro-82M via kokoro-js + ONNX). The model and all
 // generation run in a Web Worker (ttsWorker.ts) so multi-second WASM/CPU inference
@@ -9,6 +10,18 @@ import { alertGain } from '../utils/notificationPrefs';
 // load()/speak(); playback is unlocked by the first user gesture.
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
+
+// What the first use downloads (then cached by the browser): the voice model,
+// whose size depends on the precision baked in at build time (see the web
+// Dockerfile's ANNOUNCER_DTYPE), plus the ~21 MB ONNX WebAssembly runtime.
+// Shown to the user before they turn the announcer on. null = unknown dtype.
+const MODEL_MB: Record<string, number> = { q8: 86, fp16: 163, fp32: 326 };
+const RUNTIME_MB = 21;
+const BUILD_DTYPE = (import.meta.env.VITE_ANNOUNCER_DTYPE as string | undefined)
+  || (import.meta.env.VITE_ANNOUNCER_SELF_HOSTED === 'true' ? 'q8' : 'fp32');
+export const ANNOUNCER_DOWNLOAD_MB: number | null = BUILD_DTYPE in MODEL_MB
+  ? Math.round((MODEL_MB[BUILD_DTYPE] + RUNTIME_MB) / 10) * 10
+  : null;
 
 interface AnnouncerState {
   status:   Status;
@@ -139,13 +152,11 @@ async function playSamples(samples: Float32Array, sampleRate: number): Promise<v
   buffer.getChannelData(0).set(samples);
   const source = ctx.createBufferSource();
   source.buffer = buffer;
-  // Speech goes through the same volume the alert beeps use. It used to connect
-  // straight to the destination with no gain stage at all, so the slider
-  // governed the pips and nothing else — turning it to zero silenced the beeps
-  // and left the voice at full blast, which is exactly how it was reported.
-  // Peak 1 so the setting maps to the voice's natural level.
+  // Speech goes through the voice's own volume (the Announcer section's
+  // slider; the alert sounds have theirs). Peak 1 so the setting maps to the
+  // voice's natural level.
   const gain = ctx.createGain();
-  gain.gain.value = alertGain(1);
+  gain.gain.value = voiceGain();
   source.connect(gain);
   gain.connect(ctx.destination);
   currentSource = source;
@@ -189,7 +200,10 @@ export const useAnnouncer = create<AnnouncerState>((set, get) => ({
     if (loadPromise) return loadPromise;
     set({ status: 'loading', progress: 0, error: null });
     loadPromise = new Promise<void>((resolve, reject) => { loadResolve = resolve; loadReject = reject; });
-    getWorker().postMessage({ type: 'load' });
+    // The Linux desktop app's web view (WebKitGTK) loads the voice but then
+    // never finishes the multi-threaded first run: use one thread there.
+    const singleThread = isDesktop() && /Linux/i.test(navigator.userAgent);
+    getWorker().postMessage({ type: 'load', singleThread });
     return loadPromise;
   },
 

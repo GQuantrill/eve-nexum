@@ -185,6 +185,17 @@
   padding: 0 var(--sp-2);
 }
 .floating-panel__redock:hover { color: var(--accent-light); }
+.floating-panel__pin {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 0 var(--sp-2);
+}
+.floating-panel__pin:hover,
+.floating-panel__pin--on { color: var(--accent-light); }
 .floating-panel__close {
   display: inline-flex;
   align-items: center;
@@ -270,7 +281,7 @@
 
     h1, h2, h3 { color: var(--text-bright); border-color: var(--border); }
     a { color: var(--accent); }
-    code { background: var(--surface-panel); color: #a8c0e8; }
+    code { background: var(--surface-panel); color: var(--text-primary); }
     pre { background: var(--surface-panel); }
     blockquote { border-color: var(--border-accent); color: var(--text-secondary); }
   }

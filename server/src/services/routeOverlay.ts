@@ -24,18 +24,20 @@ function emptyOverlay(): RouteOverlay {
 
 // A wormhole/scout link is one logical edge; add it in BOTH directions to match
 // the base stargate graph (which stores reverse twins as separate rows).
-function addEdge(o: RouteOverlay, a: number, b: number, meta: EdgeMeta): void {
-  for (const [x, y] of [[a, b], [b, a]] as const) {
+// `sigA` / `sigB` are the hole's signature in a and in b: each direction
+// carries the one in the system it leaves.
+function addEdge(o: RouteOverlay, a: number, b: number, meta: EdgeMeta, sigA?: string | null, sigB?: string | null): void {
+  for (const [x, y, sig] of [[a, b, sigA], [b, a, sigB]] as const) {
     let list = o.adj.get(x);
     if (!list) { list = []; o.adj.set(x, list); }
     list.push(y);
-    o.edgeMeta.set(edgeKey(x, y), meta);
+    o.edgeMeta.set(edgeKey(x, y), sig ? { ...meta, sig } : meta);
   }
 }
 
 // Thera/Turnur scout connections. Each connection touches its hub on one end and
 // a (usually k-space) exit on the other; add both if the hub is enabled.
-async function addScoutEdges(o: RouteOverlay, thera: boolean, turnur: boolean, expired: Set<string>): Promise<boolean> {
+async function addScoutEdges(o: RouteOverlay, thera: boolean, turnur: boolean, expired: Set<string>, skipEol: boolean): Promise<boolean> {
   const { thera: theraId, turnur: turnurId } = await getHubIds();
   const conns = await getScoutConnections();
   let added = false;
@@ -48,12 +50,13 @@ async function addScoutEdges(o: RouteOverlay, thera: boolean, turnur: boolean, e
     if (isThera  && !thera)  continue;
     if (isTurnur && !turnur) continue;
     if (!isThera && !isTurnur) continue;
+    if (skipEol && c.remainingHours <= 4) continue;
     addEdge(o, c.outSystemId, c.inSystemId, {
       kind:   isThera ? 'thera' : 'turnur',
       whType: c.whType || undefined,
       eol:    c.remainingHours <= 4,
       frig:   /frig/i.test(c.maxShipSize),
-    });
+    }, c.outSignature, c.inSignature);
     added = true;
   }
   return added;
@@ -66,11 +69,12 @@ async function addScoutEdges(o: RouteOverlay, thera: boolean, turnur: boolean, e
 // severs that chain path. Passing several map ids unions their chains (the
 // closest-systems pane routes across every map the user can see, so the chain
 // they're actually sitting in is used regardless of the active tab).
-async function addWormholeEdges(o: RouteOverlay, mapIds: string[]): Promise<boolean> {
+async function addWormholeEdges(o: RouteOverlay, mapIds: string[], skipEol: boolean): Promise<boolean> {
   if (mapIds.length === 0) return false;
   const { rows } = await db.query<{
     a: number; b: number; whType: string | null;
     critical: boolean; eol: boolean; frig: boolean; mapName: string;
+    sourceSig: string | null; targetSig: string | null;
     lifetimeExpiresAt: Date | null; eolAt: Date | null; createdAt: Date; graceHours: number;
   }>(
     `SELECT s.eve_system_id AS a, t.eve_system_id AS b,
@@ -79,6 +83,8 @@ async function addWormholeEdges(o: RouteOverlay, mapIds: string[]): Promise<bool
             (c.time_status = 'eol' OR (c.eol_at IS NOT NULL AND c.eol_at <= NOW())) AS eol,
             (c.size = 'small') AS frig,
             m.name AS "mapName",
+            NULLIF(ss.sig_id, '') AS "sourceSig",
+            NULLIF(ts.sig_id, '') AS "targetSig",
             c.lifetime_expires_at AS "lifetimeExpiresAt",
             c.eol_at              AS "eolAt",
             c.created_at          AS "createdAt",
@@ -87,6 +93,8 @@ async function addWormholeEdges(o: RouteOverlay, mapIds: string[]): Promise<bool
        JOIN map_systems s ON s.id = c.source_id
        JOIN map_systems t ON t.id = c.target_id
        JOIN maps m ON m.id = c.map_id
+       LEFT JOIN map_signatures ss ON ss.id = c.source_signature_id
+       LEFT JOIN map_signatures ts ON ts.id = c.target_signature_id
       WHERE c.map_id = ANY($1::uuid[])
         AND c.broken = FALSE
         AND c.connection_type = 'standard'
@@ -98,6 +106,7 @@ async function addWormholeEdges(o: RouteOverlay, mapIds: string[]): Promise<bool
   let added = 0;
   for (const r of rows) {
     if (isPastLife(r, now)) continue;
+    if (skipEol && r.eol) continue;
     added++;
     addEdge(o, r.a, r.b, {
       kind: 'wormhole',
@@ -106,7 +115,7 @@ async function addWormholeEdges(o: RouteOverlay, mapIds: string[]): Promise<bool
       eol: r.eol,
       frig: r.frig,
       mapName: r.mapName,
-    });
+    }, r.sourceSig, r.targetSig);
   }
   return added > 0;
 }
@@ -189,13 +198,16 @@ export async function buildRouteOverlay(opts: {
   thera: boolean; turnur: boolean; wormholes: boolean; ansiblex: boolean; mapIds?: string[];
   /** Scout connections the requester has flagged collapsed; never routed through. */
   expiredScout?: Set<string>;
+  /** Leave out holes at end of life (scout: 4h or less left; mapped: marked EOL). */
+  skipEol?: boolean;
 }): Promise<RouteOverlay | undefined> {
   const o = emptyOverlay();
   const mapIds = opts.mapIds ?? [];
   const expired = opts.expiredScout ?? new Set<string>();
+  const skipEol = opts.skipEol ?? false;
   let any = false;
-  if (opts.thera || opts.turnur) any = (await addScoutEdges(o, opts.thera, opts.turnur, expired)) || any;
-  if (opts.wormholes && mapIds.length) any = (await addWormholeEdges(o, mapIds)) || any;
+  if (opts.thera || opts.turnur) any = (await addScoutEdges(o, opts.thera, opts.turnur, expired, skipEol)) || any;
+  if (opts.wormholes && mapIds.length) any = (await addWormholeEdges(o, mapIds, skipEol)) || any;
   if (opts.ansiblex && mapIds.length)  any = (await addAnsiblexEdges(o, mapIds)) || any;
   if (!any) return undefined;
   await fillInfo(o);

@@ -75,6 +75,9 @@ services:
       - CONN_LIFETIME_SWEEP_MINUTES
       - LAZY_WH_SWEEP_MINUTES
       - LOCATION_POLL_MINUTES
+      - IDLE_LOCK_MINUTES
+      - SSO_SCOPES_MODE
+      - SSO_OPTIONAL_GROUPS
       - SDE_AUTO_UPDATE
       - SDE_CHECK_UTC
       - FORCE_SDE_IMPORT
@@ -131,6 +134,8 @@ services:
       # docker network. Must match the server's PORT — otherwise the
       # proxy returns 502 because nginx is asking a port nobody answers.
       API_PORT: ${PORT:-3001}
+      # NOINDEX=1 keeps a private install out of search results (see .env.example).
+      NOINDEX: ${NOINDEX:-}
     ports:
       # Host-side WEB_PORT (default 80). nginx inside always listens on 80.
       - "${WEB_PORT:-80}:80"

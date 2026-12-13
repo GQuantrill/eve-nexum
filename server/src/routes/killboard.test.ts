@@ -40,7 +40,8 @@ describe('liveKillToEntry', () => {
     const names = new Map([[1, { name: 'Victim' }], [3, { name: 'Victim Alliance' }], [4, { name: 'Shooter' }]]);
     const e = liveKillToEntry(buffered(10), names);
     expect(e.victim).toMatchObject({ character_name: 'Victim', alliance_id: 3, alliance_name: 'Victim Alliance' });
-    expect(e.attackers).toHaveLength(4);
+    expect(e.attackers).toHaveLength(1);
+    expect(e.attacker_count).toBe(4);
     expect(e.attackers.filter((a) => a.final_blow)).toEqual([expect.objectContaining({ character_name: 'Shooter', ship_type_id: 587 })]);
     expect(e.zkb).toEqual({ hash: '', totalValue: 12_000, solo: false, npc: false });
   });

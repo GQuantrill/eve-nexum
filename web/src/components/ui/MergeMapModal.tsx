@@ -9,11 +9,15 @@ import { useAuth, isAdminRole } from '../../context/AuthContext';
 import { toast } from '../../utils/toastStore';
 import { Select } from './Select';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
+import { mergeFilePayload, MERGE_FILE_FORMAT_NAMES, type MergeFilePayload } from '../../utils/mergeFile';
 
 interface MergeResult {
   added:   { systems: number; connections: number; signatures: number; structures: number };
   updated: { signatures: number; structures: number; systemNotes: number };
 }
+
+// The server reads a file up to 8 MB (a full nexum backup).
+const MAX_FILE = 8 * 1024 * 1024;
 
 // Roles that can write to a corp map (and therefore use one as a destination).
 const CORP_WRITE_ROLES = new Set(['edit', 'full', 'admin', 'alliance_admin']);
@@ -46,6 +50,11 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
     return m.isCorpMap ? (CORP_WRITE_ROLES.has(role) && m.allowAsMergeDestination === true) : true;
   });
 
+  // Merge from another map, or straight from a file (a map export from nexum,
+  // Wanderer, Pathfinder or Tripwire) -- what importing it and merging that
+  // map in would do, in one step. With no second map, a file is the only way.
+  const [sourceKind, setSourceKind] = useState<'map' | 'file'>(maps.length > 1 ? 'map' : 'file');
+  const [file, setFile] = useState<{ name: string; payload: MergeFilePayload | null } | null>(null);
   const [sourceId, setSourceId] = useState('');
   const [destId, setDestId] = useState(
     activeMapId && destOptions.some((m) => m.id === activeMapId) ? activeMapId : '',
@@ -56,25 +65,34 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
   const [busy, setBusy]   = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const sameMap  = !!sourceId && sourceId === destId;
-  const canMerge = !!sourceId && !!destId && !sameMap && !busy;
+  const sameMap  = sourceKind === 'map' && !!sourceId && sourceId === destId;
+  const hasSource = sourceKind === 'map' ? !!sourceId : !!file?.payload;
+  const canMerge = hasSource && !!destId && !sameMap && !busy;
+
+  function openFile(f: File | undefined) {
+    if (!f) return;
+    setError(null);
+    if (f.size > MAX_FILE) { setFile(null); setError(t('merge.fileTooBig')); return; }
+    f.text()
+      .then((raw) => setFile({ name: f.name, payload: mergeFilePayload(raw, f.name) }))
+      .catch(() => { setFile(null); setError(t('merge.fileUnreadable')); });
+  }
 
   async function doMerge() {
     if (!canMerge) return;
     setBusy(true);
     setError(null);
     try {
-      const r = await api<MergeResult>(`/api/maps/${destId}/merge`, {
-        method: 'POST',
-        body: JSON.stringify({
-          sourceId,
-          include: {
-            signatures: includeSignatures,
-            structures: includeStructures,
-            notes: includeNotes,
-          },
-        }),
-      });
+      const include = { signatures: includeSignatures, structures: includeStructures, notes: includeNotes };
+      const r = sourceKind === 'file' && file?.payload
+        ? await api<MergeResult>(`/api/maps/${destId}/merge-file`, {
+          method: 'POST',
+          body: JSON.stringify({ ...file.payload, include }),
+        })
+        : await api<MergeResult>(`/api/maps/${destId}/merge`, {
+          method: 'POST',
+          body: JSON.stringify({ sourceId, include }),
+        });
       const a = r.added;
       toast.success(
         t('merge.merged', { systems: a.systems, connections: a.connections, signatures: a.signatures, structures: a.structures }),
@@ -101,15 +119,47 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="modal__body">
-          <label className="field">
-            <span>{t('merge.sourceMap')}</span>
-            <Select
-              value={sourceId}
-              onChange={(v) => setSourceId(v)}
-              placeholder={t('merge.selectSource')}
-              options={sourceOptions.map((m) => ({ value: m.id, label: mapLabel(t, m) }))}
-            />
-          </label>
+          <div className="field">
+            <span>{t('merge.mergeFrom')}</span>
+            <div className="copymap__type-group">
+              {(['map', 'file'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className={`copymap__type-btn${sourceKind === k ? ' copymap__type-btn--active' : ''}`}
+                  onClick={() => { setSourceKind(k); setError(null); }}
+                >
+                  {k === 'map' ? t('merge.fromMap') : t('merge.fromFile')}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {sourceKind === 'map' ? (
+            <label className="field">
+              <span>{t('merge.sourceMap')}</span>
+              <Select
+                value={sourceId}
+                onChange={(v) => setSourceId(v)}
+                placeholder={t('merge.selectSource')}
+                options={sourceOptions.map((m) => ({ value: m.id, label: mapLabel(t, m) }))}
+              />
+            </label>
+          ) : (
+            <div className="field">
+              <span>{t('merge.sourceFile')}</span>
+              <label className="btn btn--ghost">
+                {t('merge.chooseFile')}
+                <input type="file" accept=".json,.txt,application/json,text/plain" hidden
+                  onChange={(e) => { openFile(e.target.files?.[0]); e.target.value = ''; }} />
+              </label>
+              {file && (file.payload
+                ? <div className="map-sidebar__hint">
+                  {t('merge.fileReady', { name: file.name, format: MERGE_FILE_FORMAT_NAMES[file.payload.format] })}
+                </div>
+                : <div className="map-sidebar__hint map-sidebar__hint--error">{t('merge.fileUnknown', { name: file.name })}</div>)}
+            </div>
+          )}
 
           <label className="field">
             <span>{t('merge.destMap')}</span>

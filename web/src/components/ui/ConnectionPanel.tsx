@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { mass, timeAgo } from '../../i18n/format';
+import { isProtectedGate } from '../../utils/gateProtection';
 import { useMapStore } from '../../store/mapStore';
 import { useConnectionJumps, useJumpLogStore, type JumpRow } from '../../store/jumpLogStore';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
@@ -10,6 +11,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import { useCharacterLocation } from '../../hooks/useCharacterLocation';
 import { WHTypeInfo } from './WHTypeInfo';
 import { Select } from './Select';
+import { RollPlanPanel } from './RollPlanPanel';
 import { inferredSize } from '../../utils/wormholeSize';
 import { SIDE_KEY, clampSide, readSideWidth } from '../../utils/panelSideWidth';
 import { effectiveExpiryMs, lifeBucket, knownMaxLifeHours } from '../../utils/whLifetime';
@@ -20,6 +22,8 @@ import { useUserSetting } from '../../hooks/useUserSetting';
 import { XIcon, TagIcon, ArrowSquareOutIcon } from '../../icons';
 import { DynamicIcon } from '../DynamicIcon';
 import { api } from '../../api/client';
+import { useScopeHeld } from '../../hooks/useScopeHeld';
+import { promptForScope } from '../../utils/scopePrompt';
 import { scheduleSigRemoval } from '../../store/sigRemovalQueue';
 import { useFlagPresets } from '../../hooks/useFlagPresets';
 import { useOrgFlagPresets } from '../../hooks/useOrgFlagPresets';
@@ -65,6 +69,7 @@ function deriveStatus(remainingFraction: number): MassStatus {
 // optimistic edge — of its band: destabilized = 50% left, critical = 10% left.
 const STATUS_REMAINING_FRACTION: Record<MassStatus, number> = {
   stable:       1.0,
+  moreThan50:   1.0,
   destabilized: 0.50,
   critical:     0.10,
 };
@@ -127,8 +132,38 @@ function MassInput({ valueM, onCommit }: { valueM: number; onCommit: (m: number)
   );
 }
 
+// Mass used so far, in millions of kg, typed in by the pilot. Unlike the roller
+// fields it's shared (it goes to the server), so it's only sent once they're
+// done: Enter or leaving the field, not on every keystroke.
+function UsedMassInput({ valueM, disabled, onCommit }: {
+  valueM: number; disabled: boolean; onCommit: (m: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = String(Math.round(valueM * 10) / 10);
+  const commit = () => {
+    if (draft === null) return;
+    const m = parseFloat(draft);
+    setDraft(null);
+    if (!isNaN(m) && m >= 0 && String(m) !== shown) onCommit(m);
+  };
+  return (
+    <input type="number" min={0} step={10} disabled={disabled}
+      value={draft ?? shown}
+      onFocus={(e) => e.currentTarget.select()}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') commit();
+        if (e.key === 'Escape') { e.stopPropagation(); setDraft(null); }
+      }} />
+  );
+}
+
 export function ConnectionPanel() {
   const { t } = useTranslation();
+  // Without the ship scope there is never a current ship: the button says so
+  // and offers to enable it, rather than looking like you're in no ship.
+  const shipHeld = useScopeHeld('ship');
   const fmtMass = (kg: number) => mass(t, kg);
   const collapseLabel: Record<string, string> = {
     open:      t('connPanel.collapse.open'),
@@ -336,9 +371,12 @@ export function ConnectionPanel() {
   const whSpec = rawSpec && rawSpec.totalMass > 0 ? rawSpec : undefined;
   const massUsed = conn.massUsed ?? 0;
 
-  const addMass = (kg: number) => {
+  const addMass = (kg: number) => setMassUsed(massUsed + kg);
+
+  // The mass that has gone through, from a pass or typed in by the pilot.
+  const setMassUsed = (kg: number) => {
     if (!whSpec) return;
-    const next = Math.max(0, massUsed + kg);
+    const next = Math.max(0, kg);
     // Derive the status from the WORST-case remaining — the same basis as the
     // calculator's fill bar and pass warnings — so a pass that pushes the hole
     // into the critical band flags Critical, not just Destabilized. Deriving
@@ -394,6 +432,17 @@ export function ConnectionPanel() {
     addMass(-last);
   };
 
+  // Typed in: what's known to have gone through (the jump log, the fleet's own
+  // count). The passes on the undo stack no longer add up to it, so they go.
+  const enterMassUsed = (kg: number) => {
+    if (!conn) return;
+    if (stack.length) {
+      setStack([]);
+      saveSession(conn.id, { side, stack: [] });
+    }
+    setMassUsed(kg);
+  };
+
   const resetRoll = () => {
     if (!conn) return;
     setStack([]);
@@ -418,6 +467,8 @@ export function ConnectionPanel() {
   // Wormhole-only fields (type, sig link, mass / time / size, rolling calc)
   // don't apply to stargates or Ansiblex jump bridges — only 'standard' links.
   const isWormhole = conn.connectionType === 'standard';
+  // A real stargate can never be removed, so don't offer to.
+  const lockedGate = isProtectedGate(conn, map);
 
   // The backing sigs each end links to, as loaded for this panel.
   const linkedSigs = ([
@@ -541,7 +592,7 @@ export function ConnectionPanel() {
       <label className="field">
         <span>{t('connPanel.massStatus')}</span>
         <Select
-          value={conn.massStatus ?? ''}
+          value={conn.massStatus === 'moreThan50' ? 'stable' : (conn.massStatus ?? '')}
           onChange={(v) => changeMassStatus(v as MassStatus)}
           options={[
             { value: 'stable', label: t('connPanel.stable') },
@@ -784,6 +835,14 @@ export function ConnectionPanel() {
               max: fmtMass(whSpec.maxJumpMass),
             })}
           </div>
+          {/* Known how much has been through? Say so, rather than picking a
+              mass status, which only puts it on that band's edge. */}
+          <label className="roller__mass" title={t('connPanel.massUsedTitle')}>
+            <span>{t('connPanel.massUsedLabel')}</span>
+            <UsedMassInput valueM={massUsed / 1_000_000} disabled={!canEdit}
+              onCommit={(m) => enterMassUsed(Math.round(m * 1_000_000))} />
+            <span className="roller__unit">M</span>
+          </label>
 
           {/* Roller ship config (per-pilot, persisted) */}
           <div className="roller">
@@ -803,9 +862,14 @@ export function ConnectionPanel() {
               <button
                 type="button"
                 className="sys-btn"
-                disabled={!canUseMyShip}
-                title={canUseMyShip ? t('connPanel.useMyShipTitle', { ship: myShip!.typeName, mass: fmtMass(myShip!.mass!) }) : t('connPanel.noCurrentShip')}
-                onClick={() => canUseMyShip && setRoller({ name: myShip!.typeName, coldKg: myShip!.mass!, hotKg: myShip!.mass! + PROP_MASS })}
+                disabled={shipHeld && !canUseMyShip}
+                title={!shipHeld
+                  ? t('scopes.needsSelf', { group: t('scopes.groups.ship.title') })
+                  : canUseMyShip ? t('connPanel.useMyShipTitle', { ship: myShip!.typeName, mass: fmtMass(myShip!.mass!) }) : t('connPanel.noCurrentShip')}
+                onClick={() => {
+                  if (!shipHeld) { promptForScope('ship'); return; }
+                  if (canUseMyShip) setRoller({ name: myShip!.typeName, coldKg: myShip!.mass!, hotKg: myShip!.mass! + PROP_MASS });
+                }}
               >
                 {t('connPanel.useMyShip')}
               </button>
@@ -888,6 +952,18 @@ export function ConnectionPanel() {
                 ))}
             </div>
           </details>
+
+          {/* Plan several ships' passes, in order, hot or cold. */}
+          <RollPlanPanel
+            connId={conn.id}
+            totalMass={whSpec.totalMass}
+            maxJumpMass={whSpec.maxJumpMass}
+            massUsed={massUsed}
+            roller={roller}
+            canEdit={canEdit}
+            addMass={addMass}
+            massShort={massShort}
+          />
         </div>
         );
       })() : conn.type ? (
@@ -998,6 +1074,9 @@ export function ConnectionPanel() {
       )}
       </>)}
 
+      {lockedGate ? (
+        <p className="conn-gate-note">{t('connPanel.gateProtected')}</p>
+      ) : (
       <div className="conn-remove">
         {/* Only offered when there is a linked sig to take with it. */}
         {linkedSigs.length > 0 && (
@@ -1025,6 +1104,7 @@ export function ConnectionPanel() {
           {t('connPanel.removeConnection')}
         </button>
       </div>
+      )}
     </aside>
   );
 

@@ -12,6 +12,10 @@ export interface TwComment { comment?: unknown; createdByName?: unknown }
 // system from filling the column.
 const MAX_TW_NOTE_LEN = 4_000;
 const MAX_SYS_NOTE_LEN = 8_000;
+// How many systems and comments per system one import may carry. A chain is
+// far smaller; these bound the work a single request can ask for.
+const MAX_TW_NOTE_SYSTEMS = 1_000;
+const MAX_TW_COMMENTS = 50;
 
 // The named entities a rich-text editor actually produces. Everything else is
 // numeric, which decodes on its own below; an unknown name is left as written
@@ -29,14 +33,40 @@ const HTML_ENTITIES: Record<string, string> = {
 // point is to terminate on hostile input, not to win a race with it: whatever
 // still looks like markup after a few passes loses its angle brackets outright.
 const MAX_STRIP_PASSES = 5;
+
+// One pass of what `s.replace(/<[^>]*>/g, '')` does, by scanning: drop each
+// `<` through the next `>`. The regex retried from every `<` of an
+// unterminated run and went quadratic (4,000 `<` took 24ms, per note).
+function stripTagsOnce(s: string): string {
+  let out = '';
+  let i = 0;
+  for (;;) {
+    const open = s.indexOf('<', i);
+    if (open < 0) return out + s.slice(i);
+    const close = s.indexOf('>', open + 1);
+    if (close < 0) return out + s.slice(i); // no tag can close: the rest stays
+    out += s.slice(i, open);
+    i = close + 1;
+  }
+}
+
 function stripTags(input: string): string {
   let out = input;
   for (let pass = 0; pass < MAX_STRIP_PASSES; pass++) {
-    const next = out.replace(/<[^>]*>/g, '');
+    const next = stripTagsOnce(out);
     if (next === out) return out;
     out = next;
   }
   return out.replace(/[<>]/g, '');
+}
+
+/** Drop spaces and tabs at the end of each line (`/[ \t]+\n/g`, linearly). */
+function trimLineEnds(s: string): string {
+  return s.split('\n').map((l) => {
+    let e = l.length;
+    while (e > 0 && (l.charCodeAt(e - 1) === 32 || l.charCodeAt(e - 1) === 9)) e--;
+    return l.slice(0, e);
+  }).join('\n');
 }
 
 /**
@@ -44,8 +74,10 @@ function stripTags(input: string): string {
  * editor — while ours are markdown rendered through a sanitiser. Convert the
  * few tags that carry meaning and drop the rest.
  *
- * Every pattern here is linear with no nested quantifier, so a hostile note
- * can't stall the request. Order matters twice: tags are stripped before
+ * Nothing here may backtrack: a pattern that can retry from every position
+ * of a long run (an unclosed `[^>]*`, a `[ \t]+` not followed by what it
+ * needs) is quadratic, and this text comes from strangers. Tags and line
+ * ends are handled by plain scans; the patterns left match fixed text. Order matters twice: tags are stripped before
  * entities are decoded, and entities are decoded in a single pass, so neither
  * an escaped `&lt;script&gt;` nor a doubly-escaped `&amp;lt;` can be
  * reassembled into markup.
@@ -58,21 +90,19 @@ export function twNoteText(raw: unknown): string {
   const converted = raw.slice(0, MAX_TW_NOTE_LEN)
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<\/(p|div|li|tr|h[1-6])>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
+    .replace(/<li(?:\s[^<>]{0,200})?>/gi, '- ')
     .replace(/<\/?(b|strong)>/gi, '**')
     .replace(/<\/?(i|em)>/gi, '*');
 
-  return stripTags(converted)
+  const decoded = stripTags(converted)
     .replace(/&(#\d{1,7}|#[xX][0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,31});/g, (whole, body: string) => {
       if (body[0] !== '#') return HTML_ENTITIES[body.toLowerCase()] ?? whole;
       const code = body[1] === 'x' || body[1] === 'X'
         ? parseInt(body.slice(2), 16)
         : parseInt(body.slice(1), 10);
       return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
-    })
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
+    });
+  return trimLineEnds(decoded).replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /**
@@ -86,6 +116,7 @@ export function twNoteText(raw: unknown): string {
 export function twNotesBySystem(raw: unknown, origin: number | null): Map<number, string> {
   const out = new Map<number, string>();
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  let systems = 0;
 
   const stack = (rows: TwComment[]): string => rows
     .map((c) => {
@@ -99,9 +130,10 @@ export function twNotesBySystem(raw: unknown, origin: number | null): Map<number
 
   for (const [key, rows] of Object.entries(raw as Record<string, unknown>)) {
     if (!Array.isArray(rows)) continue;
+    if (++systems > MAX_TW_NOTE_SYSTEMS) break;
     const sysId = key === '0' ? origin : Number(key);
     if (sysId == null || !Number.isInteger(sysId) || sysId <= 0) continue;
-    const body = stack(rows as TwComment[]);
+    const body = stack((rows as TwComment[]).slice(0, MAX_TW_COMMENTS));
     if (!body) continue;
     const text = key === '0' ? `--- map-wide note from Tripwire ---\n${body}` : body;
     const prev = out.get(sysId);

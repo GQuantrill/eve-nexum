@@ -31,9 +31,11 @@ import stormsRouter       from './routes/storms.js';
 import scoutRouter        from './routes/scout.js';
 import routeRouter        from './routes/route.js';
 import { flagPresetsRouter } from './routes/flagPresets.js';
+import { backgroundsRouter } from './routes/backgrounds.js';
 import wormholesRouter    from './routes/wormholes.js';
 import releasesRouter     from './routes/releases.js';
 import { loadRouteGraph } from './services/routeGraph.js';
+import { startBlueLootRefresher } from './services/blueLoot.js';
 import { seedDiscordWebhooksFromEnv } from './services/discordSeed.js';
 import { seedAccessGrantsFromEnv } from './services/accessGrantsSeed.js';
 import { expireIdleOrgMaps, expireOrphanPersonalMaps } from './services/mapCleanup.js';
@@ -46,6 +48,7 @@ import { startKillFeed } from './services/killFeed.js';
 import { startAccessRevalidation } from './services/accessRevalidate.js';
 import { startTelemetry } from './services/telemetry.js';
 import { telemetryRouter } from './routes/telemetry.js';
+import { usageRouter } from './routes/usage.js';
 import { adminRouter, adminReadRouter, reportsRouter } from './routes/admin.js';
 import { standingsRouter } from './routes/standings.js';
 import { keysRouter } from './routes/keys.js';
@@ -53,14 +56,17 @@ import { apiV1Router } from './routes/apiV1.js';
 import { shareRouter } from './routes/share.js';
 import searchRouter from './routes/search.js';
 import { dscanRouter } from './routes/dscan.js';
+import { pilotsRouter } from './routes/pilots.js';
 import { startDscanSweeper } from './services/dscan.js';
+import { startSightingSweeper } from './services/pilotSightings.js';
 import { startMapAuditPruner } from './services/mapAudit.js';
 import { startPvpHistory } from './services/pvpHistory.js';
 import { startKillStore } from './services/killStore.js';
-import { authLimiter, esiLimiter, publicLimiter, appLimiter } from './middleware/rateLimits.js';
+import { authLimiter, esiLimiter, publicLimiter, appLimiter, apiKeyLimiter } from './middleware/rateLimits.js';
 import { originGuard } from './middleware/originGuard.js';
 import { slowRequests } from './middleware/slowRequests.js';
 import { startFreezeDetector } from './services/freezeDetector.js';
+import { startHangWatchdog } from './services/hangWatchdog.js';
 import { createLogger } from './utils/logger.js';
 
 const rootLog = createLogger('http');
@@ -100,11 +106,13 @@ app.use(cors({
 // sends them, and body-parser < 1.20.9 can be stalled by trailing bytes after
 // a compressed body (GHSA, Dependabot #58) -- this closes that path outright.
 const jsonBody = express.json({ limit: '2mb', inflate: false });
-// Map import reads its own body, with a larger cap, once the router has
+// Merge-file (a file merged into a map) reads its own body the same way.
+const MERGE_FILE_PATH = /^\/api\/maps\/[0-9a-f-]{36}\/merge-file$/i;
+// Map import (and merge-file) reads its own body, with a larger cap, once the router has
 // checked the session (routes/maps.ts) -- so a big upload is never parsed for
 // someone who isn't signed in.
 app.use((req, res, next) => {
-  if (req.method === 'POST' && req.path === '/api/maps/import') { next(); return; }
+  if (req.method === 'POST' && (req.path === '/api/maps/import' || MERGE_FILE_PATH.test(req.path))) { next(); return; }
   jsonBody(req, res, next);
 });
 
@@ -146,6 +154,7 @@ app.use('/auth', appLimiter, authRouter);
 app.use('/api/systems', publicLimiter, systemsRouter);
 app.use('/api/sde', publicLimiter, sdeRouter);
 app.use('/api/telemetry', publicLimiter, telemetryRouter);
+app.use('/api/usage', publicLimiter, usageRouter);
 app.use('/api/regions', appLimiter, regionsRouter);
 app.use('/api/maps', appLimiter, mapsRouter);
 app.use('/api/jump-plans', appLimiter, jumpPlansRouter);
@@ -165,23 +174,25 @@ app.use('/api/storms',      esiLimiter, stormsRouter);
 app.use('/api/scout',       esiLimiter, scoutRouter);
 app.use('/api/route',       esiLimiter, routeRouter);
 app.use('/api/flag-presets', appLimiter, flagPresetsRouter);
+app.use('/api/backgrounds', appLimiter, backgroundsRouter);
 app.use('/api/wormholes',   esiLimiter, wormholesRouter);
 app.use('/api/admin/reports',     appLimiter, reportsRouter);
 app.use('/api/admin',             appLimiter, adminReadRouter);
 app.use('/api/admin',             appLimiter, adminRouter);
 app.use('/api/standings',         appLimiter, standingsRouter);
 app.use('/api/keys',              appLimiter, keysRouter);
-// External read API (Bearer key or session). Reuses the app limiter for now;
-// a per-key limiter (keyed on token id) is a planned safety follow-up.
+// External read API (Bearer key or session). The app limiter per user/IP,
+// plus a per-key one (rateLimits.ts apiKeyLimiter).
 // DISABLE_EXTERNAL_API turns the whole surface off (403) without revoking keys.
 app.use('/api/v1', (req, res, next) => {
   if (config.externalApiDisabled) return res.status(403).json({ error: 'External API is disabled' });
   next();
-}, appLimiter, apiV1Router);
+}, appLimiter, apiKeyLimiter, apiV1Router);
 app.use('/api/search',            esiLimiter, searchRouter);
 // D-scan analyser. Public: creating and viewing a scan needs no login (the
 // app limiter keys anonymous callers by IP; creation has its own tighter cap).
 app.use('/api/dscan',             appLimiter, dscanRouter);
+app.use('/api/pilots',            appLimiter, pilotsRouter);
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 
@@ -241,8 +252,11 @@ migrate()
     startPvpHistory();
     startKillStore();
     startDscanSweeper();
+    startSightingSweeper();
     startMapAuditPruner();
     startFreezeDetector();
+    startHangWatchdog();
+    startBlueLootRefresher();
     void startTelemetry();
   })
   .catch((err) => { console.error('Migration failed:', err); process.exit(1); });

@@ -11,6 +11,10 @@ import {
   formatBookmarkName, DEFAULT_BOOKMARK_FORMAT, K162_BOOKMARK_FORMAT_KEY, wormholeBookmarkFormat,
 } from '../utils/signatureBookmark';
 import { copyWhenFocused } from '../utils/copyWhenFocused';
+import { connectionForSig, effectiveWhSize } from '../utils/whState';
+import {
+  chainNumberSettled, forwardChainLabel, withChain, settleChainNumber, parentLabel, isChildLabel,
+} from '../utils/chainNumber';
 
 export const COPY_BOOKMARK_ON_JUMP = 'nexum.sig.copyBookmarkOnJump';
 
@@ -18,16 +22,27 @@ export const COPY_BOOKMARK_ON_JUMP = 'nexum.sig.copyBookmarkOnJump';
 // clipboard -- the same name its row's copy button gives (map format over the
 // pilot's own), so they can rename the in-game bookmark without opening the
 // pane.
-function copyJumpedBookmark(sig: Signature): void {
+async function copyJumpedBookmark(sig: Signature, fromMapSystemId: string): Promise<void> {
   if (!readUserSetting<boolean>(COPY_BOOKMARK_ON_JUMP, true)) return;
+  const byName = (n: string) => useMapStore.getState().map.systems
+    .find((s) => s.name?.trim().toUpperCase() === n.trim().toUpperCase());
+  // A number reserved on this hole before the jump is the arrival's number.
+  const from = useMapStore.getState().map.systems.find((s) => s.id === fromMapSystemId);
+  const parent = parentLabel(from);
+  const reserved = sig.chainLabel && parent != null && isChildLabel(parent, sig.chainLabel) ? sig.chainLabel : '';
+  // Otherwise a chain number for the system just reached may still be on its way.
+  const arrival = byName(sig.whLeadsTo ?? '');
+  if (!reserved && arrival && useMapStore.getState().map.chainNumbering) await chainNumberSettled(arrival.id);
   const map = useMapStore.getState().map;
-  const format = wormholeBookmarkFormat(sig, map.bookmarkFormat,
+  const format = withChain(wormholeBookmarkFormat(sig, map.bookmarkFormat,
     readUserSetting<string>('nexum.sig.bookmarkFormat', DEFAULT_BOOKMARK_FORMAT),
-    readUserSetting<string>(K162_BOOKMARK_FORMAT_KEY, ''));
-  const byName = (n: string) => map.systems.find((s) => s.name?.trim().toUpperCase() === n.trim().toUpperCase());
-  const name = formatBookmarkName(format, sig, wormholeTypesSnapshot(), Date.now(),
+    readUserSetting<string>(K162_BOOKMARK_FORMAT_KEY, '')), map.chainNumbering);
+  const chain = !map.chainNumbering ? ''
+    : reserved || forwardChainLabel(map.systems.find((s) => s.id === fromMapSystemId), byName(sig.whLeadsTo ?? ''));
+  const sized = { ...sig, whSize: effectiveWhSize(sig, connectionForSig(sig.id, map.connections)) };
+  const name = formatBookmarkName(format, sized, wormholeTypesSnapshot(), Date.now(),
     (n) => { const c = byName(n)?.systemClass; return c && c !== 'unknown' ? c : null; },
-    (n) => byName(n)?.alias?.trim() || null);
+    (n) => byName(n)?.alias?.trim() || null, chain);
   if (!name) return;
   void copyWhenFocused(name).then((ok) => {
     if (ok) toast.success(i18n.t('signatures.bookmarkCopied', { name }));
@@ -64,16 +79,41 @@ export interface WhJumpContext {
   toClass:         string;        // arrival system's class, e.g. 'C3'
   toName:          string;        // arrival system's name, e.g. 'J203753' — what we pin the hole to
   connId:          string | null; // the connection the jump traversed
+  /** The arrival's map system id: its chain number may wait for the hole
+   *  jumped to be known (utils/chainNumber.ts settleChainNumber). */
+  toMapSystemId?:  string;
+}
+
+// Whether the connection jumped is a wormhole: the server's gate classification
+// (the same check that draws the 'G' badge). A fresh connection awaits its
+// create POST's result; an existing one is already classified in the store.
+async function isWormholeLink(connId: string | null): Promise<boolean> {
+  if (!connId) return true;
+  const pending = awaitConnectionType(connId);
+  const ct = pending
+    ? await pending
+    : useMapStore.getState().map.connections.find((c) => c.id === connId)?.connectionType ?? 'standard';
+  return ct === 'standard';
 }
 
 export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
+  // Nothing filled or asked: the jumped hole won't be known, so a chain number
+  // waiting for it goes ahead now.
+  const settle = () => { if (ctx.toMapSystemId) settleChainNumber(ctx.toMapSystemId); };
+  const asked = await confirmWhJump(ctx, settle).catch(() => false);
+  if (!asked) settle();
+}
+
+// True when it filled a hole or asked the pilot which one; those settle the
+// chain number themselves, once the answer is written.
+async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<boolean> {
   const { mapId, fromMapSystemId, toEveSystemId, toClass, toName, connId } = ctx;
 
   let sigs: Signature[];
   try {
     sigs = await api<Signature[]>(`/api/maps/${mapId}/systems/${fromMapSystemId}/signatures`);
   } catch {
-    return;
+    return false;
   }
 
   // Already accounted for: a wormhole sig here is pinned to exactly where we
@@ -82,13 +122,30 @@ export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
   // is the "asked which sig on the way back even though one already leads home"
   // case.
   const arrived = toName.toUpperCase();
-  if (sigs.some((s) => s.sigType === 'wormhole' && (s.whLeadsTo || '').toUpperCase() === arrived)) return;
+  if (sigs.some((s) => s.sigType === 'wormhole' && (s.whLeadsTo || '').toUpperCase() === arrived)) {
+    // Tie it to the link now, though. The pane that would otherwise do it has
+    // just moved on to the arrival, so the hole stayed untied until someone
+    // reopened this system -- and a life or mass noted on the sig before the
+    // jump never reached the link (only the far end's sig, if saved, did).
+    if (await isWormholeLink(connId)) {
+      reevaluateConnectionsForSystem(fromMapSystemId, sigs, undefined, false, consumeStaged);
+    }
+    return false;
+  }
 
   // Eligible = known wormhole sigs not yet pinned to a system, whose class is
   // compatible with where we arrived. Unknowns (non-wormhole) are never touched.
   // Bail before the gate check when there's nothing to fill.
   const candidates = sigs.filter((s) => s.sigType === 'wormhole' && isCandidate(s.whLeadsTo, toClass));
-  if (candidates.length === 0) return;
+  // No scanned hole fits, but there are signatures nobody has identified yet
+  // (pasted before they were scanned down): one of them may be the hole just
+  // jumped. Ask, never guess -- they could as well be data or relic sites.
+  // Without this the hole was never tied to its link, so when it later
+  // vanished from a scan nothing was cut.
+  const unscanned = candidates.length === 0
+    ? sigs.filter((s) => s.sigType === 'unknown' && !s.whLeadsTo && !!s.sigId)
+    : [];
+  if (candidates.length === 0 && unscanned.length === 0) return false;
 
   // Wormhole jump only. Use the connection's server gate classification — the
   // same map_stargates check that draws the 'G' badge, reliable now that gates
@@ -96,12 +153,13 @@ export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
   // connection, await the create POST's result; an existing one is already
   // classified in the store. Proceed ONLY for a confirmed 'standard' (wormhole)
   // — a gate / jump-bridge / unknown is left alone, so no false fills on a gate.
-  if (connId) {
-    const pending = awaitConnectionType(connId);
-    const ct = pending
-      ? await pending
-      : useMapStore.getState().map.connections.find((c) => c.id === connId)?.connectionType ?? 'standard';
-    if (ct !== 'standard') return;
+  if (!(await isWormholeLink(connId))) return false;
+
+  function consumeStaged(sigRowId: string): void {
+    api(`/api/maps/${mapId}/systems/${fromMapSystemId}/signatures/${sigRowId}`, {
+      method: 'PATCH',
+      body:   JSON.stringify({ massStatus: '', timeStatus: '', whSize: '' }),
+    }).catch(() => { /* the connection holds the state now; a stale copy only shows until linked */ });
   }
 
   const t = i18n.t.bind(i18n);
@@ -115,12 +173,19 @@ export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
   // preferred backing signature -- otherwise the auto-detect's K162 tie-break
   // can attribute the jump to the other hole leading to the same system.
   const writeLeadsTo = (s: Signature, value: string, oldSig: Signature): void => {
+    // An unidentified sig the pilot says they jumped is a wormhole.
+    const patch: Partial<Signature> = s.sigType === 'unknown'
+      ? { whLeadsTo: value, sigType: 'wormhole' }
+      : { whLeadsTo: value };
     api(`/api/maps/${mapId}/systems/${fromMapSystemId}/signatures/${s.id}`, {
       method: 'PATCH',
-      body:   JSON.stringify({ whLeadsTo: value }),
-    }).catch(() => { /* best-effort; the user can still set it by hand */ });
-    const updated = sigs.map((x) => (x.id === s.id ? { ...x, whLeadsTo: value } : x));
-    reevaluateConnectionsForSystem(fromMapSystemId, updated, oldSig, false, undefined, s.id);
+      body:   JSON.stringify(patch),
+    }).catch(() => { /* best-effort; the user can still set it by hand */ })
+      // The hole jumped is known now: number the arrival (a reserved number
+      // is already taken by the write above).
+      .finally(() => { if (value === toName) settle(); });
+    const updated = sigs.map((x) => (x.id === s.id ? { ...x, ...patch } : x));
+    reevaluateConnectionsForSystem(fromMapSystemId, updated, oldSig, false, consumeStaged, s.id);
   };
 
   // One plausible hole → fill it directly (no prompt), with an undo. Several →
@@ -129,24 +194,28 @@ export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
     const sole = candidates[0];
     const prev = sole.whLeadsTo;
     writeLeadsTo(sole, toName, sole);
-    copyJumpedBookmark({ ...sole, whLeadsTo: toName });
+    void copyJumpedBookmark({ ...sole, whLeadsTo: toName }, fromMapSystemId);
     toast.show(t('whJump.filled', { sig: label(sole), system: toName }), {
       kind: 'success', dedupeKey, ttlMs: 8000,
       actions: [
         { label: t('whJump.undo'), onClick: () => writeLeadsTo(sole, prev, { ...sole, whLeadsTo: toName }) },
       ],
     });
-    return;
+    return true;
   }
 
   toast.show(t('whJump.confirmMany', { system: toName }), {
     kind: 'info', sticky: true, dedupeKey,
     actions: [
-      ...candidates.map((s) => ({ label: label(s), onClick: () => {
+      // Alphabetical, so the list matches the scan window; "unmapped" last.
+      ...[...(candidates.length ? candidates : unscanned)]
+        .sort((a, b) => label(a).localeCompare(label(b)))
+        .map((s) => ({ label: label(s), onClick: () => {
         writeLeadsTo(s, toName, s);
-        copyJumpedBookmark({ ...s, whLeadsTo: toName });
+        void copyJumpedBookmark({ ...s, whLeadsTo: toName }, fromMapSystemId);
       } })),
-      { label: t('whJump.unmapped'), onClick: () => { /* skip */ } },
+      { label: t('whJump.unmapped'), onClick: settle },
     ],
   });
+  return true;
 }

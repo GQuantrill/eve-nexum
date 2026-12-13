@@ -7,6 +7,7 @@
     "showRoute": "Mostrar rota {{mode}}",
     "hideRoute": "Ocultar rota {{mode}}",
     "modeShortest": "mais curta",
+    "modeSafer": "evitar perigo",
     "modeSecure": "segura"
   },
   "account": {
@@ -73,6 +74,58 @@
     "zoneSearch": "Pesquisar fusos horários",
     "zoneNoMatches": "Nenhum fuso horário corresponde"
   },
+  "intel": {
+    "open": "Inteligência de kills",
+    "title": "Inteligência de kills - {{system}}",
+    "tabAnalysis": "Análise",
+    "tabKills": "Kills recentes ({{n}})",
+    "tabTop": "Top 10",
+    "loading": "A ler os killmails do sistema...",
+    "failed": "Não foi possível contactar o zKillboard. Tenta de novo daqui a um minuto.",
+    "noKills": "Nenhum kill aqui nos últimos 90 dias.",
+    "profileTitle": "Perfil de atividade",
+    "profilePvp": "PVP",
+    "profilePve": "PVE",
+    "profileLine": "Kills de NPC {{npc}}% · Kills solo {{solo}}% · {{n}} kills analisados",
+    "zoneTitle": "Fuso horário ativo",
+    "zone_eu": "EU",
+    "zone_us": "US",
+    "zone_au": "AU/CN",
+    "zoneLine": "Kills por janela (UTC): EU 14:00-22:59: {{eu}} · AU/CN 06:00-13:59: {{au}} · US 23:00-05:59: {{us}}",
+    "zoneNone": "Kills insuficientes para dizer.",
+    "hoursTitle": "Kills por hora (UTC)",
+    "hoursNote": "Kills em cada hora do dia nos últimos {{days}} dias ({{n}} kills). As barras mais altas mostram quando o sistema está mais movimentado.",
+    "hoursNoteKills": "Kills em cada hora do dia, nos {{n}} kills analisados.",
+    "residentsTitle": "Residentes prováveis",
+    "residentsHelp": "Corps que perdem estruturas aqui, ou aparecem em dois ou mais dias diferentes",
+    "residentsNone": "Nenhuma corp aparece aqui em mais de um dia.",
+    "colCorp": "Corporação",
+    "colStructures": "Estruturas perdidas",
+    "colShips": "Naves perdidas",
+    "colKills": "Kills",
+    "colDays": "Dias",
+    "fleetTitle": "Composição de frota provável (residentes)",
+    "fleetNone": "Nenhum casco de residente visto.",
+    "colHull": "Casco",
+    "colGroup": "Grupo",
+    "colPilots": "Pilotos",
+    "colDate": "Data (UTC)",
+    "colShip": "Nave",
+    "colVictim": "Vítima",
+    "colAttackers": "Atacantes",
+    "colFinalBlow": "Golpe final",
+    "colValue": "Valor",
+    "tagSolo": "Solo",
+    "tagNpc": "NPC",
+    "viewKill": "Ver no zKillboard",
+    "topCharacters": "Melhores personagens",
+    "topCorporations": "Melhores corporações",
+    "topAlliances": "Melhores alianças",
+    "topNone": "Nenhum",
+    "colName": "Nome",
+    "zkill": "zKillboard",
+    "basis": "Dos {{n}} kills mais recentes dos últimos 90 dias; atualizado a cada hora."
+  },
   "addSystem": {
     "title": "Adicionar sistema",
     "systemName": "Nome do sistema",
@@ -102,7 +155,8 @@
       "discord": "Discord",
       "audit": "Registo de auditoria",
       "flags": "Predefinições",
-      "defaults": "Esquema predefinido"
+      "defaults": "Esquema predefinido",
+      "backgrounds": "Fundos"
     },
     "access": {
       "title": "Acesso de início de sessão",
@@ -153,8 +207,8 @@
       "syncing": "A sincronizar…",
       "syncHint": "Obtenha os contactos de corp/aliança mais recentes do ESI para que as verificações de standing positivo usem dados atuais.",
       "syncOk": "Standings sincronizados — {{count}} contactos.",
-      "syncNotInOrg": "A tua personagem não está na corp/aliança desta instância, por isso não consegue ler os contactos dela. Um membro da corp/aliança configurada com o cargo Contact Manager no jogo tem de iniciar sessão e sincronizar.",
-      "syncNoRole": "Sincronizado, mas o seu personagem não conseguiu ler a lista de contactos de corp/aliança. Precisa do cargo Contact Manager (corp) ou de executor de aliança no jogo, mais o scope de contactos — o acesso por standing requer um personagem que os tenha.",
+      "syncNotInOrg": "A tua personagem não está na corp/aliança desta instância, por isso não consegue ler os contactos dela. Qualquer membro da corp/aliança configurada pode iniciar sessão e sincronizar; não é preciso nenhum cargo no jogo.",
+      "syncNoRole": "Sincronizado, mas a tua personagem não conseguiu ler a lista de contactos de corp/aliança. Inicia sessão novamente e permite os contactos de corp e aliança: o acesso por standing precisa de pelo menos um membro que o tenha feito.",
       "syncFailed": "Falha ao sincronizar standings.",
       "readonlyNote": "Qualquer corp, aliança ou personagem adicionado aqui começa como só de leitura. Têm de iniciar sessão pelo menos uma vez antes de lhes poder atribuir um cargo (no separador Utilizadores).",
       "syncDelay": "Nota: o EVE pode demorar até ~15 minutos a publicar as alterações de contactos no ESI, por isso um standing que acabou de definir no jogo pode ainda não aparecer numa sincronização.",
@@ -177,7 +231,10 @@
       "inviteMailSubject": "Um convite para o Nexum",
       "inviteMailBody": "Vem mapear connosco no Nexum — um mapeador de wormholes em tempo real para EVE.\n\nO teu acesso já está preparado: inicia sessão com EVE SSO e os mapas estarão lá.\n\n%URL%",
       "inviteMailNoClient": "O EVE não conseguiu contactar o teu cliente. Abre o EVE e inicia sessão com a mesma personagem com que entraste no Nexum e tenta novamente.",
-      "inviteMailScope": "A tua sessão EVE é anterior à permissão necessária para abrir janelas. Termina sessão no Nexum, volta a entrar e tenta novamente."
+      "inviteMailScope": "Abrir um correio do EVE precisa de mais uma permissão, que o Nexum só pede aos admins. Permite-a e envia o convite de novo.",
+      "inviteMailAllow": "Permitir correio de convite",
+      "noOrgReadersCorp": "Ninguém na tua corp permitiu ao Nexum ler os standings de corp e aliança, por isso a lista de contactos da tua corp não pode ser atualizada e o acesso por standings não deixa entrar ninguém novo. Qualquer membro pode permiti-lo com o botão de chave ao lado da sua personagem.",
+      "noOrgReadersAlliance": "Ninguém na tua aliança permitiu ao Nexum ler os standings de corp e aliança, por isso a lista de contactos da tua aliança não pode ser atualizada e o acesso por standings não deixa entrar ninguém novo. Qualquer membro pode permiti-lo com o botão de chave ao lado da sua personagem."
     },
     "loading": "A carregar…",
     "exportCsv": "Exportar como CSV",
@@ -242,7 +299,8 @@
       "tabs": {
         "users": "Utilizadores",
         "systems": "Sistemas",
-        "ghostSites": "Sites fantasma"
+        "ghostSites": "Sites fantasma",
+        "usage": "Uso"
       },
       "filter": "Filtro",
       "window": "Período",
@@ -272,6 +330,7 @@
         "gas": "Gás",
         "ore": "Minério",
         "combat": "Combate",
+        "ghost": "Fantasma",
         "unknown": "Desconhecido"
       },
       "users": {
@@ -280,6 +339,10 @@
         "totalUsers": "Total de utilizadores",
         "uniqueCorps": "Corps distintas",
         "uniqueAlliances": "Alianças distintas",
+        "activeInWindow": "Ativos",
+        "sigsInWindow": "Assinaturas escaneadas",
+        "addedInWindow": "Sistemas adicionados",
+        "deletedInWindow": "Sistemas excluídos",
         "colCharacter": "Personagem",
         "colCorp": "Corp",
         "colAlliance": "Aliança",
@@ -309,7 +372,11 @@
         "whHeading": "Tipos de buraco de minhoca",
         "whEmpty": "Ainda não há assinaturas de buraco de minhoca com um tipo registado.",
         "colType": "Tipo",
-        "colCount": "Quantidade"
+        "colCount": "Quantidade",
+        "tierHint": "Clica num tipo de site para ver os seus sites por nível.",
+        "tierHeading": "{{type}} por nível",
+        "colSite": "Site",
+        "noName": "(ainda sem nome)"
       },
       "ghost": {
         "loadFailed": "Falha ao carregar o relatório de sites fantasma",
@@ -437,6 +504,27 @@
       "saved": "Guardado",
       "loadFailed": "Não foi possível carregar as predefinições.",
       "saveFailed": "Não foi possível guardar as predefinições."
+    },
+    "backgrounds": {
+      "title": "Fundos do mapa",
+      "noOrg": "Fundos do mapa são para instalações de corporação e aliança.",
+      "loadFailed": "Não foi possível carregar os fundos.",
+      "saveFailed": "Não foi possível salvar a alteração.",
+      "tooBig": "A imagem é grande demais (no máximo 20 MB).",
+      "unreadable": "Não foi possível usar a imagem. Tente PNG, JPEG ou WebP.",
+      "hintCorp": "Até {{max}} imagens que os membros da sua corporação podem mostrar atrás do mapa. Os membros veem a padrão, a menos que escolham outra, ou nenhuma, nas configurações.",
+      "hintAlliance": "Até {{max}} imagens que os membros da sua aliança podem mostrar atrás do mapa. Os membros veem a padrão, a menos que escolham outra, ou nenhuma, nas configurações.",
+      "hintMembers": "As imagens são reduzidas antes do envio. A imagem própria de um piloto no dispositivo dele tem prioridade.",
+      "namePlaceholder": "Nome (opcional)",
+      "name": "Nome",
+      "makeDefault": "Tornar padrão",
+      "unsetDefault": "Sem padrão",
+      "remove": "Remover",
+      "default": "Padrão",
+      "noDefault": "Sem padrão: os membros não veem imagem, a menos que escolham uma.",
+      "add": "Adicionar imagem…",
+      "working": "Processando…",
+      "count": "{{n}} de {{max}}"
     }
   },
   "anomType": {
@@ -547,12 +635,14 @@
       "system": {
         "add": "adicionou {{subject}}",
         "update": "alterou {{subject}}",
-        "remove": "removeu {{subject}}"
+        "remove": "removeu {{subject}}",
+        "restore": "restaurou {{subject}}"
       },
       "connection": {
         "add": "ligou {{subject}}",
         "update": "alterou {{subject}}",
-        "remove": "desligou {{subject}}"
+        "remove": "desligou {{subject}}",
+        "restore": "voltou a ligar {{subject}}"
       },
       "signature": {
         "add": "adicionou a assinatura {{subject}}",
@@ -577,7 +667,8 @@
       "map": {
         "update": "alterou as definições do mapa",
         "merge": "fundiu {{subject}}",
-        "scoutCleanup": "limpou os buracos de {{subject}}"
+        "scoutCleanup": "limpou os buracos de {{subject}}",
+        "paste": "colou sistemas de {{subject}}"
       },
       "share": {
         "add": "partilhou o mapa com {{subject}}",
@@ -690,7 +781,7 @@
     "title": "Clones",
     "medical": "Clone médico",
     "jumpClone": "Clone de salto",
-    "none": "Nenhum clone encontrado. Se continuar vazio, termina sessão e volta a entrar para conceder a permissão de clones.",
+    "none": "Nenhum clone encontrado.",
     "unknownLocation": "Localização indisponível",
     "implants": "{{count}} implante",
     "implants_other": "{{count}} implantes",
@@ -706,7 +797,52 @@
     "onList": "na lista",
     "noMatch": "Nenhum sistema corresponde a «{{query}}»",
     "allMaps": "Calcular em todos os meus mapas",
-    "allMapsHint": "As distâncias podem usar as cadeias de buracos de minhoca de qualquer mapa que consiga ver, não apenas o aberto. Desligue para traçar rotas só pelo mapa no ecrã."
+    "allMapsHint": "As distâncias podem usar as cadeias de buracos de minhoca de qualquer mapa que consiga ver, não apenas o aberto. Desligue para traçar rotas só pelo mapa no ecrã.",
+    "suggest": {
+      "failed": "Não foi possível carregar as sugestões. Tente novamente em instantes.",
+      "loading": "Procurando os sistemas mais próximos...",
+      "quietHint": "Nenhum abate de jogador na última hora.",
+      "concordHint": "Venda aqui tags de segurança da DED para aumentar seu status de segurança.",
+      "sections": {
+        "hub": "Centros comerciais",
+        "hub2": "Centros comerciais secundários",
+        "blueloot": "Compradores de blue loot",
+        "a0": "Sistemas A0",
+        "highsec": "Alta segurança",
+        "lowsec": "Baixa segurança",
+        "nullsec": "Segurança nula",
+        "station": "Estações NPC",
+        "service": "Estações com",
+        "concord": "Loja de LP da CONCORD",
+        "clone": "Seus clones de salto",
+        "thera": "Entradas de Thera",
+        "turnur": "Entradas de Turnur",
+        "incursion": "Incursões",
+        "structure": "Estruturas da sua corp",
+        "quiet": "Sistemas tranquilos",
+        "region": "Regiões mais próximas"
+      },
+      "services": {
+        "cloning": "Baia de clonagem (clones de salto)",
+        "repair": "Reparo",
+        "fitting": "Equipamento",
+        "market": "Mercado",
+        "reprocessing": "Reprocessamento",
+        "insurance": "Seguro"
+      },
+      "none": {
+        "clone": "Você não tem clones de salto.",
+        "clonesOff": "Seu personagem não compartilhou os clones com o nexum.",
+        "blueloot": "A lista de compradores de blue loot ainda não está pronta. Ela é preenchida algumas horas após uma atualização.",
+        "scout": "Nenhuma conexão aberta é alcançável daqui.",
+        "structure": "O nexum não conhece estruturas da sua corp.",
+        "incursion": "Nenhuma incursão alcançável daqui.",
+        "generic": "Nada alcançável daqui."
+      }
+    },
+    "inWormhole": "Estás num buraco de minhoca, que não tem portais estelares. Ativa «Incluir cadeia de buracos de minhoca» nas definições de rota para contar saltos pela tua cadeia mapeada, ou clica com o botão direito numa saída do mapa e escolhe «Rota a partir daqui».",
+    "notOnMap": "O teu sistema não está no mapa aberto. Abre o mapa com a tua cadeia ou ativa «Calcular em todos os meus mapas».",
+    "holeNotMapped": "O teu sistema não está em nenhum mapa que possas ver, por isso nada é alcançável a partir dele. Mapeia a tua cadeia ou clica com o botão direito numa saída e escolhe «Rota a partir daqui»."
   },
   "commandPalette": {
     "placeholder": "Procurar sistemas e mapas…",
@@ -806,7 +942,10 @@
     "restore": "Restaurar",
     "restoreTitle": "Limpar a marca de quebrada e tratar novamente como uma conexão ativa",
     "gateNote": "Stargate normal — sem dados de buraco de minhoca.",
-    "jumpgateNote": "Ponte Ansiblex — sem dados de buraco de minhoca."
+    "gateProtected": "As conexões por stargate existem no jogo e não podem ser removidas nem alteradas.",
+    "jumpgateNote": "Ponte Ansiblex — sem dados de buraco de minhoca.",
+    "massUsedLabel": "Usada",
+    "massUsedTitle": "Massa que já passou, em milhões de kg. Digite se souber (por exemplo, pelo registro de saltos); a calculadora segue a partir daí."
   },
   "contentFilter": {
     "hint": "Destaque sistemas pelo conteúdo escaneado. Escolha tipos de assinatura ou anomalia, ou pesquise o nome de um site; os sistemas correspondentes permanecem acesos e o resto desaparece.",
@@ -901,6 +1040,8 @@
     "clearIntel": "Limpar intel",
     "lockSystem": "Bloquear sistema",
     "unlockSystem": "Desbloquear sistema",
+    "keepSystem": "Manter sistema",
+    "unkeepSystem": "Deixar de manter sistema",
     "removeSystem": "Remover sistema",
     "connectTo": "Ligar a sistema…",
     "connectToHint": "Clique no sistema ao qual ligar {{system}} — Esc para cancelar",
@@ -920,12 +1061,12 @@
     "optimizeConnections": "Otimizar conexões",
     "spreadNodes": "Espalhar nós",
     "removeOrphans": "Remover sistemas órfãos ({{count}})",
-    "removeOrphansConfirm": "Remover {{count}} sistema(s) órfão(s)? Estes não têm conexão válida (nenhuma, ou apenas quebradas), ou estão isolados do sistema de origem por uma conexão quebrada. Os sistemas de origem e bloqueados são mantidos. Isso pode ser desfeito.",
+    "removeOrphansConfirm": "Remover {{count}} sistema(s) órfão(s)? Estes não têm conexão válida (nenhuma, ou apenas quebradas), ou estão isolados do sistema de origem por uma conexão quebrada. O sistema de origem, os bloqueados, os marcados para manter e os que a sua lista de observação nomeia são preservados. Isso pode ser desfeito.",
     "keyDeleteConfirmOne": "Excluir {{name}}? Isto pode ser desfeito.",
     "keyDeleteConfirmMany": "Excluir {{count}} sistemas? Isto pode ser desfeito.",
     "removeStranded": "Remover sistemas sem ligação à base ({{count}})",
     "removeStrandedNoHome": "Remover sistemas sem ligação à base (defina primeiro uma base)",
-    "removeStrandedConfirm": "Remover {{count}} sistema(s) sem rota de volta a {{home}}? A base e os sistemas bloqueados são mantidos. Isto é uma eliminação em massa — anular restaura-os um a um, e apenas as últimas 50 remoções são guardadas.",
+    "removeStrandedConfirm": "Remover {{count}} sistema(s) sem rota de volta a {{home}}? O sistema de origem, os bloqueados, os marcados para manter e os que a sua lista de observação nomeia são preservados. Isto é uma eliminação em massa — anular restaura-os um a um, e apenas as últimas 50 remoções são guardadas.",
     "labels": "Etiquetas",
     "customLabel": "Etiqueta personalizada",
     "clearLabels": "Limpar",
@@ -935,7 +1076,22 @@
     "jumpRangeFrom": "Alcance de salto a partir daqui",
     "jumpCyno": "Salto cyno",
     "jumpRangeClear": "Limpar alcance de salto",
-    "copyName": "Copiar nome do sistema"
+    "copyName": "Copiar nome do sistema",
+    "copySystems": "Copiar sistemas ({{count}})",
+    "copiedSystems": "Sistemas copiados: {{count}}. Cole-os noutro mapa com Ctrl+V.",
+    "copySystemsFailed": "Não foi possível copiar os sistemas.",
+    "pasteSystems": "Colar sistemas",
+    "pastedSystems": "Colado. Sistemas adicionados: {{systems}}, ligações: {{connections}}, assinaturas: {{signatures}}.",
+    "pastedNothing": "Nada a adicionar: este mapa já tem tudo o que colou.",
+    "pasteSystemsFailed": "Não foi possível colar os sistemas.",
+    "pasteSystemsNoRights": "A sua função não pode adicionar sistemas a este mapa.",
+    "pasteUseKeys": "O seu navegador não deixa o nexum ler a área de transferência. Prima Ctrl+V (Cmd+V no Mac) no mapa.",
+    "pasteNoSystems": "Não há sistemas copiados na área de transferência. Clique primeiro com o botão direito em sistemas e escolha Copiar sistemas.",
+    "exportSystems": "Exportar sistemas ({{count}})…",
+    "importSystems": "Importar sistemas…",
+    "routeFromHere": "Rota a partir daqui",
+    "stopRouteFromHere": "Deixar de calcular a partir daqui",
+    "routeToHere": "Rota até aqui"
   },
   "customIntel": {
     "title": "Intel personalizada",
@@ -1207,9 +1363,8 @@
     "tagline": "Cartografia de cadeias de buracos de minhoca para EVE Online",
     "demoNote": "◈ Demo interativa — uma pré-visualização simplificada. Inicia sessão para aceder a assinaturas, feeds de kills, seguimento de conexões, histórico de atividade e muito mais.",
     "cta": {
-      "continueAs": "Continuar como",
+      "logBackIn": "Iniciar sessão novamente",
       "sessionExpired": "Sessão expirada — clica no teu retrato para voltar a iniciar sessão via EVE SSO.",
-      "switchChar": "Iniciar sessão com outra personagem",
       "secureLogin": "Início de sessão seguro com EVE SSO — sem palavras-passe armazenadas. Apenas a identidade da personagem.",
       "loginAlt": "Iniciar sessão com EVE Online",
       "joinDiscord": "Junta-te ao Discord do Nexum"
@@ -1232,7 +1387,8 @@
       "about": "Sobre o Nexum",
       "aboutMe": "Sobre mim",
       "techStack": "Stack tecnológico",
-      "faqs": "Perguntas frequentes"
+      "faqs": "Perguntas frequentes",
+      "desktop": "Só no app para desktop"
     },
     "features": {
       "interactiveMap": {
@@ -1513,7 +1669,7 @@
       },
       "announcer": {
         "title": "Anunciador de voz",
-        "desc": "Alertas falados enquanto voas, com uma voz que corre no teu próprio dispositivo: low-sec e null-sec ao alcance, incursões, kills recentes nas proximidades, personagens a ligar-se e novas cadeias adicionadas por outros. Experimental, só em inglês."
+        "desc": "Alertas falados enquanto voas, com uma voz que corre no teu próprio dispositivo: low-sec e null-sec ao alcance, incursões, kills recentes nas proximidades, personagens a ligar-se e novas cadeias adicionadas por outros. Experimental, só em inglês. Desligado até você ativar."
       },
       "desktopAlerts": {
         "title": "Alertas de ambiente de trabalho e som",
@@ -1624,6 +1780,10 @@
         "q": "Os meus dados estão seguros?",
         "a": "O Nexum nunca vê a tua palavra-passe do EVE — a autenticação é gerida inteiramente pelo EVE SSO da CCP. A única coisa armazenada é a identidade da tua personagem e os mapas que constróis. Os dados dos teus mapas vivem numa base de dados privada e não são partilhados com ninguém. Dito isto, não uses o Nexum para a rota de invasão ultrassecreta da tua aliança — nenhuma ferramenta na internet substitui uma boa segurança operacional."
       },
+      "clipboard": {
+        "q": "O app de desktop lê minha área de transferência?",
+        "a": "Só se você ativar \"Colar scans da área de transferência\" no app de desktop. Vem desligado, e o site só vê o que você mesmo cola nele. Mesmo assim, só conta o que foi copiado no EVE: o app verifica se o EVE era a janela em primeiro plano, então nada que você copie num navegador, app de chat ou carteira de cripto é usado (no Windows nem chega a ser lido). De uma cópia feita no EVE ele pega só resultados do scanner de sondas e d-scans; o resto é descartado na hora, nunca guardado nem enviado. O app nunca altera sua área de transferência. A única coisa que o Nexum coloca lá é o novo nome do marcador de um wormhole depois de um salto, pronto para colar no jogo. Então, se um endereço de carteira que você cola sair diferente, é malware no seu PC, não o Nexum: mande verificar."
+      },
       "reportBugs": {
         "q": "Posso reportar bugs, dar comentários e pedir funcionalidades?",
         "a": "Sem dúvida. O projeto é de código aberto no <gh>GitHub</gh> — abre um issue para bugs ou pedidos de funcionalidades, ou envia um pull request se te sentires corajoso. Comentários por correio no jogo para a personagem associada a esta conta também funcionam se o GitHub não for a tua cena."
@@ -1645,7 +1805,58 @@
         "a": "Preferia que não, a sério. Não faço isto pelas ISK, por isso guarda-as e gasta-as em algo com que voar pelos ares ou fazer voar outra pessoa!"
       }
     },
-    "footer": "EVE Online e o logótipo EVE são marcas registadas da CCP hf. Todos os direitos reservados em todo o mundo. O Nexum é uma ferramenta de terceiros e não está afiliada à CCP hf nem conta com o seu apoio. · <license>Aviso de licença e de PI de EVE</license>"
+    "footer": "EVE Online e o logótipo EVE são marcas registadas da CCP hf. Todos os direitos reservados em todo o mundo. O Nexum é uma ferramenta de terceiros e não está afiliada à CCP hf nem conta com o seu apoio. · <license>Aviso de licença e de PI de EVE</license>",
+    "desktopBody": "O Nexum também roda como app para desktop no Windows e no Linux. É o mesmo Nexum, com seu login, mapas e configurações, mais recursos que um navegador não oferece: o app lê os arquivos de log do EVE no seu computador e fica acima do jogo. Tudo nesta seção precisa do app; tudo acima funciona nos dois.",
+    "desktopFeatures": {
+      "logJumps": {
+        "title": "Rastreio de saltos instantâneo",
+        "desc": "Lê o log do chat Local do EVE e move você no mapa no momento do salto, segundos antes do ESI. O ESI continua confirmando cada movimento. Seus outros personagens conectados se movem do mesmo jeito."
+      },
+      "intelMap": {
+        "title": "Intel no seu mapa",
+        "desc": "Acompanhe seus canais de intel. Quando um reporte cita um sistema do seu mapa, ele pulsa em vermelho, com som. Escolha a intensidade e a duração."
+      },
+      "intelFeed": {
+        "title": "Feed de intel",
+        "desc": "Todos os seus canais de intel num só feed na barra lateral, com a quantos saltos fica cada sistema reportado. Ligue e desligue canais, clique num sistema para achá-lo no mapa ou use o botão direito para definir destino ou waypoint."
+      },
+      "threatReported": {
+        "title": "Ameaça reportada",
+        "desc": "Intel dentro do seu alcance de proximidade gera um alerta, pode ser lida em voz alta e faz o Nexum piscar na barra de tarefas enquanto você joga. Um \"clr\" cancela."
+      },
+      "scanPaste": {
+        "title": "Colar scans",
+        "desc": "Copie resultados do scanner de sondas no EVE e eles vão para o sistema selecionado; copie um d-scan e ele abre no analisador. Sem alt-tab. Desligado até você ativar. Só usa cópias feitas no cliente do EVE: o que você copiar em outro app (navegador, chat, gerenciador de senhas, carteira) é ignorado, o que não for um scan é descartado sem ser guardado nem enviado, e o app nunca altera sua área de transferência."
+      },
+      "onTop": {
+        "title": "Sempre visível",
+        "desc": "Mantenha o Nexum acima do cliente do EVE e mostre ou oculte-o de qualquer lugar com Alt+Shift+N."
+      },
+      "native": {
+        "title": "Notificações do sistema e bandeja",
+        "desc": "Os alertas do Nexum chegam como notificações do sistema, e ele continua rodando pela bandeja do sistema."
+      },
+      "menuBar": {
+        "title": "Barra de menus",
+        "desc": "Configurações, zoom, tela cheia e todas as opções do desktop numa barra de menus de verdade."
+      },
+      "anyServer": {
+        "title": "Seu servidor ou o nosso",
+        "desc": "Usa eve-nexum.com por padrão. Tem seu próprio Nexum? Configure-o nas configurações."
+      }
+    },
+    "desktopSoon": "Em breve",
+    "desktopSoonBody": "O app para desktop do Nexum para Windows e Linux: rastreio de saltos instantâneo pelos logs do EVE, canais de intel no seu mapa, alertas de ameaça e mais.",
+    "desktopSoonLink": "Veja o que ele traz",
+    "desktopOut": "Já disponível",
+    "desktopDownloadLink": "Baixar",
+    "desktopMacNote": "macOS: o app ainda não é assinado; depois de instalar, rode isto uma vez no Terminal:",
+    "desktopAllDownloads": "Todos os downloads (.deb, .rpm) e notas da versão",
+    "desktopWinNote": "Windows: o botão abre o Nexum na Microsoft Store, que o instala sem avisos e o mantém atualizado.",
+    "desktopHeroTitle": "O Nexum agora é um app para desktop",
+    "desktopHeroBody": "Um enorme salto para a exploração: seus saltos registrados na hora pelos próprios logs do EVE, seus canais de intel no mapa, alertas de ameaça com som e voz, um overlay por cima do jogo e scans colados assim que você os copia. Grátis, para Windows e Linux.",
+    "desktopHeroMore": "Veja tudo o que ele traz",
+    "desktopWinInstaller": "Ou transfira o instalador (não assinado: o Windows pode dizer que protegeu o seu PC; escolha Mais informações e depois Executar mesmo assim)."
   },
   "language": {
     "label": "Idioma"
@@ -1656,13 +1867,26 @@
     "zoomOut": "Afastar",
     "fitView": "Ajustar a vista",
     "interactive": "Alternar interatividade",
-    "centerOnMe": "Centrar na minha localização"
+    "centerOnMe": "Centrar na minha localização",
+    "redraw": "Redesenhar mapa",
+    "redrawUndo": "Desfazer",
+    "redrawTooltip": "Dispor toda a cadeia em árvore: primeiro o home, os ramos em colunas.",
+    "autoRedrawOn": "Redesenho auto: ligado",
+    "autoRedrawOff": "Redesenho auto: desligado",
+    "autoRedrawTooltip": "Redesenhar a cadeia após cada salto, para todos neste mapa. Cresce {{direction}}.",
+    "dir_east": "para a direita",
+    "dir_south": "para baixo",
+    "dir_west": "para a esquerda",
+    "dir_north": "para cima",
+    "layoutSaveFailed": "Não foi possível guardar a disposição do mapa."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
     "lessThan4h": "< 4 h",
     "lessThan1h": "< 1 h",
-    "broken": "Conexão quebrada — a assinatura de buraco de minhoca foi eliminada (buraco colapsou)"
+    "broken": "Conexão quebrada — a assinatura de buraco de minhoca foi eliminada (buraco colapsou)",
+    "showInfo": "Mostrar a info desta conexão",
+    "hideInfo": "Clique para recolher"
   },
   "mapKey": {
     "title": "Legenda do mapa",
@@ -1692,6 +1916,7 @@
     "highlight": "Ligações do sistema sobre o qual passas o rato ou que selecionaste."
   },
   "mapNode": {
+    "kept": "Manter: as ações de limpeza não mexem neste sistema",
     "a0Sun": "Sol A0",
     "altLastKnown": "(última conhecida)",
     "characterFallback": "Personagem {{id}}",
@@ -1707,7 +1932,11 @@
     "jumpsFrom_other": "{{count}} saltos de {{origin}}",
     "jumps_one": "{{count}} salto",
     "jumps_other": "{{count}} saltos",
-    "killsTooltip": "{{ships}} nave · {{pods}} cápsula destruídas esta hora",
+    "killsTooltip": "{{ships}} · {{pods}} destruídas esta hora",
+    "killShips_one": "{{count}} nave",
+    "killShips_other": "{{count}} naves",
+    "killPods_one": "{{count}} cápsula",
+    "killPods_other": "{{count}} cápsulas",
     "kills24h_one": "{{count}} abate de jogador nas últimas 24 h",
     "kills24h_other": "{{count}} abates de jogadores nas últimas 24 h",
     "killsTooltipHint": "Do feed de abates ao vivo e das contagens horárias da CCP",
@@ -1800,7 +2029,13 @@
       "evNewChain": "Nova cadeia adicionada por outros",
       "threshold": "«No alcance» usa o limiar dos alertas de proximidade.",
       "experimental": "Funcionalidade experimental",
-      "delayNote": "A voz pode demorar até 5 segundos. A primeira execução demora mais."
+      "delayNote": "A voz pode demorar até 5 segundos. A primeira execução demora mais.",
+      "downloadSize": "O primeiro uso baixa a voz, cerca de {{mb}} MB (uma única vez).",
+      "evIntel": "Novo intel",
+      "desktopAlwaysOn": "Sempre ligada na app de desktop; o intel também é lido com esta voz. Silencie-a aqui.",
+      "voiceOn": "Voz",
+      "voiceVolume": "Volume da voz — {{pct}}%",
+      "evWatchedAnyRange": "Pilotos vigiados no intel, a qualquer distância"
     },
     "bookmarkHelp": "Na linha de uma assinatura de buraco de minhoca, clique no ícone de copiar para copiar um nome de marcador pronto e cole-o no marcador do jogo. Monte o nome com estes tokens:",
     "browserNotifications": "Notificações do navegador",
@@ -1822,7 +2057,16 @@
     "connectionStyle": "Estilo de conexão",
     "connectionThickness": "Espessura das conexões",
     "linkSigIds": "IDs de assinatura nas ligações",
+    "pushApart": "Afastar sistemas ao largar",
+    "routeLinks": "Contornar sistemas com as ligações",
+    "seasonal": "Tema sazonal",
+    "seasonalHint": "Durante as festas: neve no mapa e cores festivas no lugar do seu tema de cores. Começa desligado se você escolheu seu próprio tema de cores.",
+    "seasonalThemeNote": "O tema sazonal está ligado, então as cores festivas aparecem no lugar deste tema. Desligue “Tema sazonal” abaixo para vê-lo.",
     "confirmKeyDelete": "Confirmar exclusão com Delete/Backspace",
+    "confirmations": "Confirmações",
+    "confirmationsHelp": "Reative aqui qualquer aviso em que você marcou \"Não mostrar novamente\".",
+    "confirmDeletes": "Confirmar ao excluir assinaturas, anomalias, estruturas e sistemas órfãos",
+    "confirmSigMismatch": "Confirmar ao colar um scan que não corresponde a nenhuma assinatura do sistema",
     "copyFailed": "Falha ao copiar — seleciona e copia manualmente",
     "copyLink": "Copiar ligação",
     "corpSkipKspace": "Não rastrear o K-space (corp/aliança)",
@@ -1861,7 +2105,8 @@
       "shipKills": "Naves destruídas",
       "podKills": "Cápsulas destruídas",
       "npcKills": "PNJ destruídos",
-      "jumps": "Saltos"
+      "jumps": "Saltos",
+      "pilot": "Piloto vigiado"
     },
     "hidePresence": "Ocultar a minha presença",
     "hidePresenceHint": "As outras pessoas a ver este mapa não verão onde estás. O teu próprio marcador continua visível e isto é independente do registo de saltos.",
@@ -1897,7 +2142,7 @@
     "mapBookmarkWh": "Wormholes",
     "mergeButton": "⇲ Fundir mapas…",
     "mergeFlagHint": "Quando ativado, os membros da corp podem usar este mapa de corp como <em>origem</em> ou <em>destino</em> de uma fusão.",
-    "mergeHint": "Combina outro mapa com um dos teus. O destino mantém os seus sistemas existentes; os sistemas, ligações e dados que selecionares são adicionados ou atualizados. Isto não pode ser desfeito.",
+    "mergeHint": "Combina outro mapa, ou um ficheiro de mapa do nexum, Wanderer, Pathfinder ou Tripwire, com um dos teus. O destino mantém os seus sistemas existentes; os sistemas, ligações e dados que selecionares são adicionados ou atualizados. Isto não pode ser desfeito.",
     "minimap": "Minimapa",
     "minimapPos": {
       "bottomRight": "Inferior direito",
@@ -1936,7 +2181,7 @@
     "notifKillsBillion": "1B+ ISK",
     "notifKillsAll": "Todos os kills sinalizados no mapa",
     "notifKillsHint": "Especial significa uma capital perdida, 1B+ ISK, ou um dictor, HIC ou smartbomb no killmail. Os alertas de fim de vida disparam quando outra pessoa marca um buraco deste mapa com menos de 4 horas ou menos de 1 hora.",
-    "notifVolume": "Volume de alertas e anúncios — {{pct}} %",
+    "notifVolume": "Volume dos sons — {{pct}}%",
     "openOptions": "Opções de mapa",
     "optimizeConnections": "⟳ Otimizar conexões",
     "panelBelow": "Abaixo do mapa",
@@ -1956,6 +2201,12 @@
       "west": "Esquerda (oeste)",
       "north": "Acima (norte)"
     },
+    "placementPattern": "Padrão de posicionamento",
+    "placementPatternOptions": {
+      "clockwise": "Sentido horário",
+      "flower": "Flor (experimental)"
+    },
+    "placementPatternFlowerHint": "Experimental: os novos sistemas vão para a próxima coluna, primeiro no mesmo nível, depois acima, depois abaixo, alternando para fora. Abre-se na direção de posicionamento acima.",
     "position": "Posição",
     "poweredBy": "Desenvolvido por",
     "proximityHint": "Avisar quando um sistema de incursão, insurgência ou sov hostil estiver dentro do alcance da tua localização atual.",
@@ -1973,12 +2224,15 @@
     "revoke": "Revogar",
     "revokeShareFailed": "Falha ao revogar a ligação de partilha",
     "routeHint": "Mais curta: menos saltos independentemente da segurança. Segura: prioriza high-sec, desvia por low/null apenas quando não há rota por high-sec disponível.",
+    "routeSaferHint": "Evitar perigo: menos saltos, mas contorna sistemas com abates de jogadores na última hora. O rigor define o tamanho do desvio.",
     "routeIncludeAnsiblex": "Incluir portões Ansiblex",
+    "routeAvoidEol": "Evitar buracos em fim de vida",
     "routeIncludeThera": "Incluir conexões de Thera",
     "routeIncludeTurnur": "Incluir conexões de Turnur",
     "routeIncludeWormholes": "Incluir cadeia de buracos de minhoca",
     "routePreference": "Preferência de rota",
     "routeSecure": "Segura",
+    "routeSafer": "Evitar perigo",
     "routeShortcutNote": "Rotas que usam um buraco de minhoca, Thera, Turnur ou um portão de salto não podem ser definidas como destino ou ponto de rota no jogo — clique com o botão direito em um sistema k-space da rota para ir até ele.",
     "routeAvoid": "Evitar sistemas",
     "routeAvoidAdd": "Adicionar um sistema a evitar",
@@ -1991,6 +2245,7 @@
     "routeShortest": "Mais curta",
     "sections": {
       "mapOptions": "Opções de mapa",
+      "appearance": "Aparência",
       "wormholeBookmarks": "Marcadores",
       "bookmarks": "Marcadores",
       "mapControls": "Controlos do mapa",
@@ -2026,6 +2281,11 @@
       "undo": "Desfazer",
       "multiSelect": "Seleção múltipla de sistemas",
       "rubberBand": "Seleção por retângulo",
+      "moveLinks": "Num ponto lateral de um sistema: mover as suas ligações para outro lado do sistema (seleciona antes uma ligação para mover só essa)",
+      "moveOneLink": "Num ponto lateral de um sistema, com uma ligação selecionada (traços em movimento): mover para lá só a ponta dessa ligação",
+      "lockSide": "Num ponto lateral de um sistema: bloquear ou desbloquear esse lado. Um ponto vermelho está bloqueado: as suas ligações ficam no lugar ao mover, otimizar, arrumar, desembaraçar e redesenhar",
+      "lockEnd": "No ponto lateral usado por uma conexão selecionada (traços em movimento): travar ou destravar só a ponta dessa conexão. Um ponto laranja segura algumas das suas conexões, um vermelho todas",
+      "lockLink": "Numa ligação: bloquear ou desbloquear só essa ligação onde está",
       "overwriteSigs": "Colar assinaturas em modo de substituição (remover as desaparecidas)",
       "vivaldiNote": "O Vivaldi (e alguns outros navegadores) vinculam Ctrl+Shift+V a um comando próprio, então ele nunca chega ao Nexum. Ative 'Sobrescrever ao colar' e use apenas Ctrl+V, ou remapeie o atalho nas configurações de teclado do navegador."
     },
@@ -2066,17 +2326,20 @@
     "tidyLayoutBusy": "Organizando…",
     "tidyLayoutDone": "{{n}} sistema(s) reposicionado(s)",
     "tidyLayoutFailed": "Falha na disposição",
+    "tidyLayoutTooLarge": "Este mapa é grande demais para organizar (mais de {{max}} sistemas)",
     "tidyLayoutTooltip": "Recolocar os sistemas conhecidos na sua posição real no mapa do jogo",
     "uniformSize": "Tamanho uniforme",
     "untangleLayout": "✳ Desembaraçar",
     "untangleLayoutBusy": "Desembaraçando…",
     "untangleLayoutDone": "{{n}} sistema(s) desembaraçado(s)",
     "untangleLayoutFailed": "Falha ao desembaraçar",
+    "untangleLayoutTooLarge": "Este mapa é grande demais para desembaraçar (mais de {{max}} sistemas)",
     "untangleLayoutTooltip": "Reorganizar por ligações (não por geografia) para aproximar os sistemas ligados e encurtar as linhas que se cruzam",
     "updateSettingFailed": "Falha ao atualizar a definição",
     "updateShareFailed": "Falha ao atualizar as opções de partilha",
     "version": "Versão",
     "wandererImported": "Importado do Wanderer: {{systems}} sistemas, {{connections}} ligações ({{skipped}} ignorados).",
+    "wandererImportedSigs": "Importado do Wanderer: {{systems}} sistemas, {{connections}} ligações, {{signatures}} assinaturas ({{skipped}} ignorados).",
     "working": "A processar…",
     "panelColumns": "Colunas de painéis",
     "panelColumnsTooltip": "Divide os painéis em colunas lado a lado, para que as notas ou o killboard fiquem junto às assinaturas em vez de por baixo.",
@@ -2089,7 +2352,93 @@
       "normal": "Normal",
       "strong": "Forte"
     },
-    "resetColor": "Redefinir"
+    "resetColor": "Redefinir",
+    "connInfo": "Info das conexões",
+    "connInfoFull": "Sempre visível",
+    "connInfoFolded": "Recolhida",
+    "importSystemsTitle": "Adicionar sistemas a este mapa a partir de linhas CSV ou separadas por tabulações",
+    "importSystems": "↑ Importar sistemas de CSV / JSON",
+    "importAtLimit": "Limite de mapas atingido ({{max}}). Importar um mapa cria um novo, por isso apague um mapa primeiro. Para adicionar sistemas ao mapa aberto, use Importar sistemas de CSV / JSON, mais abaixo.",
+    "mapBgColor": "Cor de fundo do mapa",
+    "gridColor": "Cor da grade",
+    "showGrid": "Grade",
+    "bgImage": "Imagem de fundo",
+    "bgImageChoose": "Escolher…",
+    "bgImageChange": "Trocar…",
+    "bgImageRemove": "Remover",
+    "bgImageHint": "Sua própria imagem atrás do mapa. Ela fica só neste dispositivo e nunca é enviada, então configure de novo no app de desktop ou em outro navegador. Escureça para os sistemas continuarem fáceis de ler.",
+    "bgImageFit": "Ajuste da imagem",
+    "bgImageDim": "Escurecer imagem: {{pct}}%",
+    "bgImageTooBig": "A imagem é grande demais (no máximo 20 MB).",
+    "bgImageFailed": "Não foi possível usar a imagem. Tente PNG, JPEG ou WebP.",
+    "bgFitOptions": {
+      "cover": "Preencher",
+      "contain": "Ajustar",
+      "tile": "Lado a lado"
+    },
+    "orgBg": "Fundo da corp/aliança",
+    "orgBgDefaultNamed": "Padrão ({{name}})",
+    "orgBgDefaultNone": "Padrão (nenhum)",
+    "orgBgNone": "Nenhum",
+    "orgBgUnnamed": "Imagem {{n}}",
+    "orgBgOverridden": "Sua própria imagem abaixo é mostrada no lugar. Remova-a para ver esta.",
+    "theme": "Tema",
+    "themes": {
+      "nexum": "Nexum (padrão)",
+      "amarr": "Amarr",
+      "caldari": "Caldari",
+      "gallente": "Gallente",
+      "minmatar": "Minmatar",
+      "carbon": "Carbon",
+      "photon": "Photon"
+    },
+    "themeEditor": {
+      "create": "Criar tema",
+      "edit": "Editar",
+      "delete": "Excluir",
+      "name": "Nome",
+      "untitled": "Meu tema",
+      "custom": "Seus temas",
+      "hint": "O app inteiro mostra suas cores enquanto você edita. Cores do mapa, ícones e alertas não mudam.",
+      "tooLight": "Escolha um fundo mais escuro: o texto do nexum é claro e ficaria difícil de ler.",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "limit": "Até {{max}} temas próprios. Exclua um para criar outro.",
+      "seeds": {
+        "primary": "Janelas e bordas",
+        "highlight": "Destaque",
+        "bg": "Fundo",
+        "accent": "Acento"
+      }
+    },
+    "themeIntensity": "Intensidade do tema: {{pct}}%",
+    "homeShape": "Contorno do sistema base",
+    "homeShapes": {
+      "octagon": "Octógono",
+      "rounded": "Arredondado",
+      "shield": "Escudo",
+      "fortress": "Fortaleza",
+      "hexagon": "Hexágono",
+      "spiked": "Espinhoso"
+    },
+    "notifIntel": "Intel reportado",
+    "notifIntelSound": "Som de intel",
+    "notifIntelPreview": "Ouvir",
+    "intelSounds": {
+      "twoTone": "Dois tons",
+      "chime": "Carrilhão",
+      "ping": "Ping",
+      "bell": "Sino",
+      "blip": "Bip",
+      "alarm": "Alarme",
+      "low": "Tons graves"
+    },
+    "notifSounds": "Sons",
+    "mapLayout": "Disposição",
+    "mapLayoutPilot": "Definição de cada piloto",
+    "mapLayoutHint": "Como os novos sistemas são colocados neste mapa, para todos. Caso contrário, aplica-se a definição de cada piloto.",
+    "autoRedraw": "Redesenhar após cada salto",
+    "placementOverridden": "Este mapa tem a sua própria disposição, que aí substitui a tua."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -2101,6 +2450,15 @@
     "corp": "Corp",
     "solo": "Solo",
     "sourceMap": "Mapa de origem (fundir a partir de)",
+    "mergeFrom": "Fundir a partir de",
+    "fromMap": "Outro mapa",
+    "fromFile": "Um ficheiro",
+    "sourceFile": "Ficheiro de mapa (nexum, Wanderer, Pathfinder ou Tripwire)",
+    "chooseFile": "Escolher ficheiro…",
+    "fileReady": "{{name}}: mapa do {{format}}",
+    "fileUnknown": "{{name}} não é um ficheiro de mapa que o nexum consiga ler.",
+    "fileTooBig": "Esse ficheiro é demasiado grande (8 MB no máximo).",
+    "fileUnreadable": "Não foi possível ler esse ficheiro.",
     "destMap": "Mapa de destino (fundir em)",
     "selectSource": "Escolhe uma origem…",
     "selectDest": "Escolhe um destino…",
@@ -2154,6 +2512,8 @@
     "activity": "Atividade",
     "undock": "Desacoplar para uma janela flutuante",
     "redock": "Reacoplar",
+    "pin": "Fixar: fica aberto mesmo sem nenhum sistema selecionado",
+    "unpin": "Desafixar",
     "pvp": "Atividade PvP"
   },
   "panes": {
@@ -2186,7 +2546,18 @@
     "riskFrig": "Buraco de fragata",
     "jspaceNoWaypoint": "Sistemas de buraco de minhoca não podem ser definidos como destino do piloto automático.",
     "viaAnsiblex": "Portão de salto Ansiblex",
-    "viaMap": "em {{map}}"
+    "viaMap": "em {{map}}",
+    "fromPinned": "Saltos a partir de {{system}} (escolhido no mapa)",
+    "clearPinned": "Usar a minha localização",
+    "originSkipped": "Não é possível calcular rota a partir de {{name}}, por isso os saltos são a partir da tua localização.",
+    "copyRoute": "Copiar rota como texto",
+    "copied": "Rota copiada",
+    "copyFailed": "Não foi possível copiar a rota",
+    "copyWormhole": "buraco de minhoca",
+    "copyAnsiblex": "Ansiblex",
+    "copyEol": "EOL",
+    "copyCrit": "crítico",
+    "copyFrig": "fragata"
   },
   "routeToast": {
     "destinationSet": "Destino definido para {{system}}",
@@ -2200,7 +2571,7 @@
     "noneSent": "Não foi possível definir para nenhum personagem: {{list}}",
     "reason": {
       "offline": "sem sessão iniciada",
-      "no_scope": "inicie sessão de novo para permitir waypoints",
+      "no_scope": "pontos de rota não permitidos",
       "token_expired": "inicie sessão de novo",
       "esi_error": "o EVE não respondeu"
     }
@@ -2211,6 +2582,7 @@
     "sortLabel": "Ordenar",
     "sortAge": "Tempo de vida do wormhole",
     "sortShortest": "Rota mais curta",
+    "sortSafer": "Evitar perigo",
     "sortSecure": "Rota segura",
     "inSig": "inSig",
     "outSig": "outSig",
@@ -2268,7 +2640,12 @@
     "panelsHint": "Escolha que secções aparecem na barra lateral. As ocultas mantêm o seu lugar e regressam a ele quando as reativar.",
     "panelsAllHidden": "Todas as secções estão ocultas — a barra lateral ficará vazia.",
     "emptyTitle": "Não há secções visíveis. Escolha aqui as que pretende.",
-    "routePlanner": "Planeador de rotas"
+    "routePlanner": "Planeador de rotas",
+    "intel": "Intel",
+    "popOut": "Abrir em janela própria",
+    "poppedOut": "Aberto em janela própria.",
+    "bringBack": "Trazer de volta",
+    "useful": "Sistemas úteis"
   },
   "sigType": {
     "combat": "Combate",
@@ -2283,6 +2660,14 @@
   "signatures": {
     "pasteHint": "Podes copiar e colar assinaturas diretamente do scanner de sondas no EVE. Para isso, abre o teu scanner de sondas. Prime Ctrl+A para selecionar todas, depois Ctrl+C para copiar. Usa Ctrl+V para as colar aqui.",
     "pasteDifferentSystem": "A tua personagem está atualmente em {{current}}, mas estás a colar assinaturas em {{selected}}. Continuar?",
+    "pasteMismatch": "Nenhuma destas assinaturas está na lista de {{system}}. Este scan é de outro sistema?",
+    "pasteAnyway": "Colar mesmo assim",
+    "pasteMarked_one": "{{count}} assinatura marcada para remoção. Ctrl+Z desfaz esta colagem.",
+    "pasteMarked_other": "{{count}} assinaturas marcadas para remoção. Ctrl+Z desfaz esta colagem.",
+    "undoPaste": "Desfazer",
+    "pasteUndone": "Colagem desfeita",
+    "pasteUndoFailed": "Parte da colagem não pôde ser desfeita",
+    "keepSig": "Manter (não remover)",
     "loadFailed": "Falha ao carregar as assinaturas",
     "saveFailed": "Falha ao guardar a assinatura",
     "duplicateId": "A assinatura {{id}} já existe neste sistema",
@@ -2313,13 +2698,22 @@
     "copyBookmark": "Copiar nome do marcador",
     "bookmarkCopied": "Copiado: {{name}}",
     "bookmarkCopyFailed": "Falha ao copiar para a área de transferência",
+    "chainReserve": "Dar a este buraco o próximo número de cadeia e copiar o seu marcador",
+    "chainNumbered": "Número de cadeia {{label}}: clique para copiar o marcador",
+    "chainReservedClear": "Número de cadeia {{label}}, reservado: clique para copiar o marcador, clique direito para devolver o número",
+    "chainNumberAll": "Numerar tudo",
+    "chainNumberAllHint": "Reservar números de cadeia para cada buraco sem número: estáticos primeiro, depois por ID de assinatura",
+    "chainNumberedAll": "Números de cadeia reservados: {{count}}",
+    "chainCleared": "Número {{label}} devolvido",
+    "chainReserveFailed": "Não foi possível reservar um número de cadeia",
+    "chainClearFailed": "Não foi possível limpar o número de cadeia",
     "colType": "Grupo",
     "colWh": "Tipo",
     "colLeadsTo": "Leva a",
     "colWhState": "Estado",
-    "colWhStateHint": "Massa e vida restante do buraco. Ambas se leem no próprio buraco, por isso podem ser definidas antes de o saltar.",
-    "whStateMass": "Massa: clicar para completa / menos de 50 % / menos de 10 %",
-    "whStateLife": "Vida: clicar para desconhecida / menos de 1 dia / menos de 4 horas / menos de 1 hora / expirada",
+    "colWhStateHint": "O tamanho, a massa e a vida restante de um buraco de minhoca. Os três leem-se no buraco, por isso podem ser anotados antes de saltar.",
+    "whStateMass": "Massa",
+    "whStateLife": "Vida",
     "colName": "Nome",
     "colNotes": "Notas",
     "colAge": "Idade",
@@ -2334,7 +2728,24 @@
     "countFiltered": "{{shown}} de {{total}}",
     "countTotal": "Total de assinaturas: {{count}}",
     "countHint": "Assinaturas neste sistema",
-    "countFilteredHint": "Assinaturas mostradas do total do sistema"
+    "countFilteredHint": "Assinaturas mostradas do total do sistema",
+    "whStateSize": "Tamanho",
+    "whSizeFromType": "pelo tipo",
+    "whSizeUnknown": "Não anotado",
+    "colLevel": "Nív",
+    "levelHint": "Dificuldade de escaneamento (nível). Aparece quando o nome do site é conhecido; em branco se o nível não for conhecido. Um intervalo como 2-3 significa que surge em qualquer um dos dois.",
+    "levelTitle": "Dificuldade de scan: nível {{n}}",
+    "levelStrength": "Força de scan: {{min}}+ necessária, {{rec}}+ confortável.",
+    "levelShip_1": "Qualquer nave sem bônus com um Core Probe Launcher T1.",
+    "levelShip_2": "Uma nave sem bônus com habilidades básicas de scan (Astrometrics III+).",
+    "levelShip_3": "Um casco de exploração com bônus, ou um sem bônus com lançador ou sondas Sisters e boas habilidades.",
+    "levelShip_4": "Uma fragata de exploração com bônus (Covert Ops, Astero, T3C) com habilidades moderadas e rigs.",
+    "levelShip_5": "Um casco de exploração dedicado com Astrometric Rangefinding alto, rigs e/ou implantes.",
+    "levelAuto": "Auto (pelo nome do site)",
+    "levelOption": "Nível {{n}}",
+    "levelManual": "Definido à mão. Pelo nome do site: {{auto}}",
+    "levelManualNoAuto": "Definido à mão.",
+    "lifeMoreThan1d": "Mais de um dia restante"
   },
   "stats": {
     "title": "Estatísticas de utilizador",
@@ -2427,8 +2838,8 @@
     "personal": "Pessoal",
     "refreshStandings": "Atualizar standings da ESI agora (ignora o TTL de 6 h)",
     "standingsRefreshed": "Standings atualizados — {{personal}} pessoais · {{corp}} corp · {{alliance}} contactos de aliança",
-    "noContactsRefreshed": "Não foi possível atualizar nenhum contacto. O token pode não ter o scope read_contacts — termina a sessão e volta a entrar.",
-    "standingsNotLoaded": "Standings ainda não carregados. Se isto persistir, termina a sessão e volta a entrar para conceder os scopes read_contacts.",
+    "noContactsRefreshed": "Não foi possível atualizar nenhum contacto.",
+    "standingsNotLoaded": "Standings ainda não carregados.",
     "standingNotInBucket": "{{label}}: não estás em nenhum",
     "standingNotSet": "{{label}}: sem standing definido",
     "standingValue": "{{label}}: {{value}}",
@@ -2497,7 +2908,16 @@
       "insurgency": "Insurgência",
       "hostileSov": "Sov hostil",
       "threat": "Ameaça",
-      "closest": "Sistema {{label}} mais próximo"
+      "closest": "Sistema {{label}} mais próximo",
+      "intel": "Ameaça reportada",
+      "intelHere": "Reportada no seu sistema: {{system}}",
+      "intelNear_one": "{{system}}: a {{count}} salto de você",
+      "intelNear_other": "{{system}}: a {{count}} saltos de você",
+      "intelSpeakReported": "{{system}}, reportado",
+      "intelSpeakHere": "{{system}}, no seu sistema",
+      "intelSpeak_one": "{{system}}, {{count}} salto",
+      "intelSpeak_other": "{{system}}, {{count}} saltos",
+      "watchedSpeak": "Piloto vigiado, {{pilots}}"
     },
     "resetLayout": "Repor disposição da barra de ferramentas",
     "role": "Função: {{role}}",
@@ -2659,6 +3079,7 @@
     "step1": "Abra o seu separador do Tripwire e inicie sessão como habitualmente.",
     "step2": "Abra a consola do navegador (F12), cole o script abaixo e prima Enter. Recolhe o seu mapa do Tripwire e copia-o para a área de transferência — numa cadeia longa demora alguns segundos. Execute-o uma vez, a partir de qualquer sistema.",
     "step3": "Cole aqui e importe. A palavra-passe do Tripwire nunca é pedida.",
+    "consoleWarning": "Cole apenas um script que venha desta janela. Nunca cole na consola do navegador código que alguém lhe envie: corre como se fosse você, nesse site.",
     "pasteLabel": "Dados da cadeia",
     "pastePlaceholder": "Cole aqui o JSON copiado",
     "extraLabel": "Outros sistemas (opcional)",
@@ -2691,7 +3112,28 @@
     "nameToSave": "Nome para guardar…",
     "save": "Guardar",
     "loadPlan": "Carregar esta rota",
-    "deletePlan": "Eliminar esta rota"
+    "deletePlan": "Eliminar esta rota",
+    "setRoute": "Definir rota",
+    "setDestinationHint": "Envia {{to}} como destino para o piloto automático e limpa os teus waypoints. O jogo traça o seu próprio caminho por portais estelares a partir de onde estás: não usa os buracos de minhoca nem atalhos desta rota.",
+    "setRouteHint": "Envia {{from}} como destino e depois {{to}} como waypoint, para que o piloto automático te leve primeiro ao início (ignorado se já lá estiveres). O jogo traça cada troço por portais estelares.",
+    "setRouteJspace": "{{from}} não está em k-space, por isso o jogo não o aceita como waypoint. Usa Definir destino.",
+    "highlight": "Destacar no mapa",
+    "highlightOff": "Deixar de destacar",
+    "highlightHint": "Destaca os sistemas e ligações desta rota no mapa aberto e esbate o resto.",
+    "highlightNone": "Nenhum sistema desta rota está no mapa aberto.",
+    "routing": "Rota",
+    "routingOptions": {
+      "global": "Configurações globais",
+      "shortest": "Mais curta",
+      "secure": "Segura",
+      "safer": "Evitar perigo"
+    },
+    "theraTurnur": "Thera e Turnur",
+    "wormholes": "Buracos de minhoca mapeados",
+    "strictness": "Rigor",
+    "strictnessHint_one": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} salto.",
+    "strictnessHint_other": "Quanto mais alto, mais rigoroso: um abate na última hora vale um desvio de {{count}} saltos.",
+    "routingLocalHint": "Só este planejador calcula assim. O resto do mapa mantém suas configurações de rota; Ansiblex e sua lista de evitar continuam valendo. Buracos de minhoca mapeados são a cadeia deste mapa. Evitar perigo contorna sistemas com abates de jogadores na última hora."
   },
   "flagPresets": {
     "title": "Predefinições de marca",
@@ -2710,6 +3152,395 @@
   },
   "update": {
     "available": "Está disponível uma nova versão do Nexum.",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "saving": "Primeiro a guardar as tuas alterações. O Nexum recarrega assim que estiverem guardadas."
+  },
+  "scopes": {
+    "titleLogin": "Escolhe a que o Nexum pode aceder",
+    "titleAdd": "Escolhe a que o Nexum pode aceder na tua nova personagem",
+    "titleChange": "A que o Nexum pode aceder em {{name}}",
+    "introChoice": "O Nexum lê a tua personagem através do login oficial do EVE. A localização é obrigatória; o resto fica ao teu critério. O que desligares continua visível no Nexum e diz-te o que precisa quando o tentares usar.",
+    "introAll": "Este servidor pede tudo, por isso não há nada a escolher. Isto é o que o Nexum lê e para que serve cada parte. Iniciar sessão novamente renova o acesso desta personagem.",
+    "loading": "A carregar…",
+    "required": "Obrigatório",
+    "usedFor": "Usado para:",
+    "changeLater": "Podes mudar isto a qualquer momento com o botão da chave junto a cada personagem no menu de personagens.",
+    "continue": "Continuar para o login do EVE",
+    "loginAgain": "Iniciar sessão novamente",
+    "menuItem": "Mudar a que o Nexum pode aceder",
+    "updated": "Acesso atualizado para {{name}}.",
+    "needsSelf": "Isto precisa de \"{{group}}\", que esta personagem não permitiu.",
+    "needsChar": "Isto precisa de \"{{group}}\", que {{name}} não permitiu.",
+    "enable": "Ativar",
+    "groups": {
+      "location": {
+        "title": "Localização",
+        "desc": "Em que sistema está a tua personagem e se tens sessão iniciada no EVE. O Nexum só verifica enquanto tens sessão iniciada.",
+        "affects": "desenhar a tua cadeia enquanto saltas, mostrar-te a ti e aos teus colegas de corp no mapa, e a localização dos teus alts."
+      },
+      "ship": {
+        "title": "Nave",
+        "desc": "Que nave estás a pilotar.",
+        "affects": "a tua nave junto ao teu nome no mapa, a tua nave atual na calculadora de massa, a massa de cada salto no registo de saltos, e distinguir uma morte em cápsula de um salto real."
+      },
+      "waypoints": {
+        "title": "Pontos de rota",
+        "desc": "Permite ao Nexum colocar uma rota no teu piloto automático do EVE. Só pode definir pontos de rota; não pode pilotar a tua nave.",
+        "affects": "Definir destino e Adicionar ponto de rota, para esta personagem ou todas as tuas personagens ligadas de uma vez."
+      },
+      "standings": {
+        "title": "Standings pessoais",
+        "desc": "Os teus contactos pessoais e os standings que definiste. Só tu os vês.",
+        "affects": "colorir pilotos, corps, sistemas e estruturas como amigos ou hostis no mapa, no killboard e na vista de soberania."
+      },
+      "orgStandings": {
+        "title": "Standings de corp e aliança",
+        "desc": "Os standings definidos pela tua corp e aliança: as mesmas listas que qualquer membro vê no jogo. O login de um só membro mantém-nas atualizadas para toda a corp.",
+        "affects": "ver de relance se estás em espaço amigo ou hostil, e o acesso por standing onde os teus admins o usam."
+      },
+      "citadels": {
+        "title": "Estruturas Upwell",
+        "desc": "Pergunta ao EVE em que sistema está uma estrutura de jogador e que corp é a dona. O EVE só responde para estruturas onde a tua personagem pode atracar.",
+        "affects": "o dono das cidadelas que adicionares (e portanto a cor do standing), e onde estão os teus clones quando estão numa cidadela."
+      },
+      "fleet": {
+        "title": "Frota",
+        "desc": "Onde estão os membros da tua frota. Só funciona se fores o chefe de frota ou comandante de ala ou esquadrão.",
+        "affects": "os membros da frota no mapa."
+      },
+      "clones": {
+        "title": "Clones",
+        "desc": "Onde estão os teus clones de salto e o teu clone médico, e quando fizeste o último salto de clone.",
+        "affects": "o painel de Clones."
+      },
+      "director": {
+        "title": "Ferramentas de diretor",
+        "desc": "Só tem efeito se a tua personagem for Station Manager ou Director no jogo. O teu login carrega então as cidadelas da tua corp no mapa para toda a corp.",
+        "affects": "as cidadelas da tua corp no planeador de saltos e nas listas de estruturas."
+      }
+    }
+  },
+  "intelFeed": {
+    "all": "Todos",
+    "settings": "Configurações de intel",
+    "noChannels": "Ainda não há canais de intel. Adicione-os nas configurações do app para desktop.",
+    "empty": "Nada reportado ainda.",
+    "show": "Mostrar {{channel}}",
+    "hide": "Ocultar {{channel}}",
+    "selectSystem": "Mostrar {{system}} no mapa"
+  },
+  "announcerOptIn": {
+    "title": "Ativar o anunciador de voz?",
+    "body": "O Nexum pode falar alertas enquanto você voa: espaço perigoso e incursões ao alcance, kills recentes por perto, personagens se conectando e novas cadeias adicionadas por outros. A voz roda no seu próprio dispositivo. Só em inglês, experimental.",
+    "download": "Ativar baixa a voz uma única vez, cerca de {{mb}} MB; depois ela fica em cache.",
+    "sub": "Você pode mudar isso, escolher uma voz e definir quais eventos são falados a qualquer momento na seção {{section}} da barra lateral.",
+    "noThanks": "Não, obrigado",
+    "enable": "Ativar"
+  },
+  "offMap": {
+    "title": "{{system}} não está neste mapa",
+    "kspaceMap": "Os administradores deste mapa configuraram-no para não registar sistemas de high, low ou null-sec enquanto voa.",
+    "kspaceYou": "A sua definição \"Não rastrear o K-space\" está ligada, por isso os sistemas de high, low e null-sec não são registados.",
+    "trackingOff": "O rastreamento de saltos está desligado, por isso os sistemas para onde voa não são adicionados.",
+    "readOnly": "Pode ver este mapa, mas não adicionar nada.",
+    "locked": "Este mapa está bloqueado, por isso nada lhe é adicionado.",
+    "add": "Adicionar ao mapa",
+    "hide": "Ocultar"
+  },
+  "scanPaste": {
+    "otherCharacter": "Scan não colado: só são usados scans copiados na janela do EVE de {{name}} (configurações do app Nexum)."
+  },
+  "rollPlan": {
+    "title": "Plano de passagens",
+    "addShip": "Adicionar uma nave",
+    "myRoller": "Meu roller: {{name}} ({{cold}}/{{hot}})",
+    "removeShip": "Remover {{name}}",
+    "ship": "Nave",
+    "toggleHeat": "Alternar entre frio e quente",
+    "out": "ida",
+    "back": "volta",
+    "flown": "feita",
+    "removePass": "Remover esta passagem",
+    "outcome": {
+      "safe": "Massa usada após esta passagem. O buraco não pode fechar nela.",
+      "risky": "Massa usada após esta passagem. O buraco pode fechar nela.",
+      "collapse": "Massa usada após esta passagem. O buraco fecha nela."
+    },
+    "strands": "A passagem {{n}} pode fechar o buraco com {{ship}} do outro lado.",
+    "addPass": "Adicionar passagem",
+    "flyNext": "Fazer a próxima",
+    "flyNextTitle": "{{ship}} passa: soma {{mass}} à massa usada",
+    "undoFlown": "Desfazer a feita",
+    "clear": "Limpar o plano",
+    "tooHeavy": "Pesada demais para este buraco (salto máx. {{max}})"
+  },
+  "errorScreen": {
+    "title": "Algo deu errado",
+    "hint": "O Nexum encontrou um erro e parou. Recarregue para continuar. Para relatar, copie os detalhes e envie-os para nós.",
+    "reload": "Recarregar",
+    "copy": "Copiar detalhes do erro"
+  },
+  "exportSystems": {
+    "title": "Exportar sistemas",
+    "format": "Formato",
+    "formats": {
+      "csv": "CSV",
+      "tsv": "Separado por tabulações",
+      "json": "JSON"
+    },
+    "skipLocked": "Excluir sistemas bloqueados ({{count}})",
+    "summary": "Sistemas: {{systems}}. Linhas: {{rows}}, uma por assinatura.",
+    "loading": "A carregar os sistemas…",
+    "loadFailed": "Não foi possível carregar os sistemas.",
+    "copy": "Copiar",
+    "save": "Guardar ficheiro",
+    "copied": "Copiado para a área de transferência.",
+    "copyFailed": "Não foi possível copiar para a área de transferência."
+  },
+  "groupMeaning": {
+    "map": "O mapa",
+    "chain": "Uma cadeia guardada",
+    "title": "O grupo é",
+    "label": "Uma etiqueta"
+  },
+  "importSystems": {
+    "title": "Importar sistemas",
+    "intro": "Cole linhas ou abra um ficheiro CSV ou separado por tabulações, com uma linha de cabeçalho, ou um ficheiro JSON de Exportar sistemas. Colunas: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Só system é obrigatória. Os sistemas que este mapa já tem ficam como estão; só o que falta é adicionado.",
+    "paste": "Linhas",
+    "openFile": "Abrir um ficheiro…",
+    "meaningHint": {
+      "map": "O grupo é só uma nota: nada é feito com ele.",
+      "chain": "Cada grupo cujos buracos formam um só caminho é guardado como cadeia com o nome do grupo.",
+      "label": "Cada grupo é posto nos seus sistemas como etiqueta de texto personalizada (até três por sistema)."
+    },
+    "noHeader": "Não há linha de cabeçalho com uma coluna \"system\".",
+    "lookupFailed": "Não foi possível procurar os nomes dos sistemas. Tente novamente.",
+    "checking": "A verificar os nomes dos sistemas…",
+    "summary": "Pronto: {{good}} linhas. Excluídas com problemas: {{bad}}.",
+    "col": {
+      "system": "Sistema",
+      "signature": "Assinatura",
+      "toSystem": "Para sistema",
+      "check": "Verificação"
+    },
+    "rowOk": "OK",
+    "error": {
+      "noSystem": "Sem sistema.",
+      "unknownSystem": "Não é um sistema do EVE.",
+      "badSignature": "A assinatura deve ter a forma ABC-123.",
+      "badSigType": "Tipo de assinatura desconhecido.",
+      "whOnly": "Dados de buraco numa assinatura que não é um buraco de minhoca.",
+      "unknownToSystem": "O sistema de destino não é um sistema do EVE.",
+      "sameSystem": "Um buraco não pode levar ao seu próprio sistema.",
+      "badType": "Não é um tipo de buraco de minhoca.",
+      "bothK162": "As duas pontas não podem ser K162.",
+      "badSize": "O tamanho deve ser S, M, L ou XL.",
+      "sizeMismatch": "Esse tamanho não condiz com o tipo de buraco.",
+      "badMass": "A massa deve ser 100, 50 ou 10.",
+      "badLife": "A vida deve ser 48, 24, 4, 1 ou 0."
+    },
+    "notPaths": "Não guardados como cadeias, porque os seus buracos não formam um só caminho: {{groups}}",
+    "import": "Importar ({{count}})",
+    "importing": "A importar…",
+    "done": "Importado. Sistemas adicionados: {{systems}}, ligações: {{connections}}, assinaturas: {{signatures}}, etiquetas: {{labels}}, cadeias: {{chains}}.",
+    "failed": "Não foi possível importar os sistemas.",
+    "fileTooBig": "Esse ficheiro é demasiado grande (2 MB no máximo).",
+    "fileFailed": "Não foi possível ler esse ficheiro."
+  },
+  "chainNumber": {
+    "toggle": "Numerar a cadeia a partir de home (L+1)",
+    "hint": "Cada sistema recebe um número no primeiro salto por buraco de minhoca para ele: 1, 2, 3 a partir de home, 51, 52 a partir de 5, etc. Os marcadores de buracos começam pelo número do destino, ficando pela ordem da cadeia no EVE. Um número pertence ao seu sistema enquanto ele está no mapa; quando o sistema sai, o número fica livre para o próximo buraco.",
+    "set": "Definir número da cadeia…",
+    "setTitle": "Número da cadeia",
+    "setMessage": "Número de cadeia para {{name}}. Os números abaixo mudam junto (de 7 para 3, o 71 vira 31). Deixe vazio para apagá-lo junto com os números abaixo.",
+    "invalid": "Um número da cadeia só tem algarismos, como 51, com um ponto antes de qualquer parte acima de 9, como 5.10.",
+    "inUse": "{{label}} já está em uso neste mapa, ou algum número abaixo dele.",
+    "beneathOwn": "{{label}} colocaria {{from}} abaixo de si mesmo: cada dígito é um buraco mais longe de home, então {{label}} é um buraco saindo de {{from}}.",
+    "saveFailed": "Não foi possível salvar o número de cadeia."
+  },
+  "usage": {
+    "title": "Uso do Nexum",
+    "subtitle": "Utilizadores ativos mensais em eve-nexum.com e em instalações Nexum auto-hospedadas.",
+    "updated": "Atualizado {{time}}",
+    "loading": "A carregar...",
+    "failed": "Não foi possível carregar os números de uso.",
+    "notFound": "Este link foi desativado ou não existe.",
+    "kpi": {
+      "total": "Utilizadores ativos, últimos 30 dias",
+      "live": "eve-nexum.com",
+      "liveGaNote": "Google Analytics",
+      "liveSignedInNote": "Pilotos com sessão iniciada",
+      "selfHosted": "Auto-hospedado",
+      "installs": "Instalações: {{count}}",
+      "desktop": "App de desktop",
+      "desktopNote": "Pilotos, últimos 30 dias"
+    },
+    "chart": {
+      "title": "Utilizadores ativos mensais"
+    },
+    "table": {
+      "month": "Mês",
+      "live": "eve-nexum.com (Analytics)",
+      "signedIn": "eve-nexum.com (com sessão)",
+      "selfHosted": "Auto-hospedado",
+      "installs": "Instalações",
+      "total": "Total"
+    },
+    "breakdown": {
+      "title": "Instalações",
+      "modes": "Modo do servidor",
+      "versions": "Versões",
+      "languages": "Idiomas (pilotos ativos)",
+      "features": "Funcionalidades em uso"
+    },
+    "modes": {
+      "solo": "Solo",
+      "corp": "Corp",
+      "alliance": "Aliança"
+    },
+    "features": {
+      "chainNumbering": "Mapas com números de cadeia (L+1)",
+      "autoRemove": "Mapas com remoção automática",
+      "crossMapSync": "Mapas com sincronização entre mapas",
+      "discord": "Organizações com alertas do Discord"
+    },
+    "notes": {
+      "title": "Como é contado",
+      "live": "eve-nexum.com: utilizadores ativos segundo o Google Analytics. Pilotos com sessão são personagens que usaram o site nos últimos 30 dias.",
+      "selfHosted": "Auto-hospedado: cada instalação envia diariamente, de forma anónima, o número de pilotos ativos nos últimos 30 dias; um mês usa o último valor de cada instalação nesse mês. As instalações são somadas, por isso um piloto em duas instalações conta duas vezes.",
+      "noGa": "O Google Analytics não está ligado, por isso eve-nexum.com mostra pilotos com sessão iniciada.",
+      "old": "Instalações numa versão demasiado antiga para enviar números, por isso não incluídas: {{count}}."
+    },
+    "share": {
+      "title": "Link partilhável",
+      "hint": "Qualquer pessoa com o link pode ver esta página sem iniciar sessão. Criar um link novo desativa o antigo.",
+      "create": "Criar link",
+      "replace": "Criar um link novo",
+      "remove": "Desativar link",
+      "copy": "Copiar",
+      "copied": "Link copiado",
+      "active": "Há um link ativo (criado {{time}}). Só é mostrado ao ser criado; crie um novo se voltar a precisar dele.",
+      "none": "Ainda não há link."
+    }
+  },
+  "useful": {
+    "hint": "Escreve para mostrar só os grupos, sistemas ou estruturas que correspondem. As distâncias contam a partir do início da rota.",
+    "chooseGroups": "Escolher grupos",
+    "chooseGroupsHint": "Escolhe que grupos este painel mostra. Arrasta um grupo pela pega para o reordenar.",
+    "allHidden": "Todos os grupos estão ocultos. Usa a engrenagem para mostrar alguns.",
+    "addToClosest": "Adicionar a Sistemas mais próximos",
+    "removeFromClosest": "Remover de Sistemas mais próximos",
+    "moreHere_one": "+{{count}} mais aqui",
+    "moreHere_other": "+{{count}} mais aqui",
+    "noStructureKind": "Nenhuma estrutura da tua corporação é deste tipo.",
+    "structureKinds": {
+      "all": "Qualquer com atracagem",
+      "citadel": "Cidadelas",
+      "engineering": "Complexos de engenharia",
+      "refinery": "Refinarias"
+    },
+    "filter": "Filtrar...",
+    "noMatch": "Nada corresponde.",
+    "regionVia": "Sistema mais próximo: {{system}}"
+  },
+  "pilots": {
+    "feed": "Canais de intel",
+    "pasteLocal": "Colar local",
+    "mapFilter": "Mostrar avistamentos de",
+    "allMaps": "Todos os mapas",
+    "pastePlaceholder": "Cole aqui a lista de membros do local",
+    "recordsIn": "Todos nela são registados como vistos em {{system}}.",
+    "pickSystem": "Selecione primeiro um sistema no mapa: é aí que os pilotos são registados.",
+    "cantRecord": "Pode ver este mapa mas não adicionar nada, por isso uma colagem não pode ser registada aqui.",
+    "check": "Verificar",
+    "notLocal": "Isso não é uma lista de membros do local. Copie os nomes da lista de membros do chat local.",
+    "inLocal": "Local em {{system}}: {{count}}",
+    "seenElsewhere_one": "Visto em mais {{count}} sistema",
+    "seenElsewhere_other": "Visto em mais {{count}} sistemas",
+    "lastSeen": "Visto pela última vez em {{system}}, {{ago}}",
+    "notSeen": "Não visto nos últimos 30 dias",
+    "sightings_one": "{{count}} avistamento",
+    "sightings_other": "{{count}} avistamentos",
+    "unknown_one": "{{count}} nome não encontrado (um erro de escrita ou uma personagem apagada).",
+    "unknown_other": "{{count}} nomes não encontrados (erros de escrita ou personagens apagadas).",
+    "watched": "Pilotos vigiados ({{count}})",
+    "watchedEmpty": "Marque com estrela um piloto numa colagem do local, ou adicione-o pelo nome, para ver por onde andou.",
+    "showHeat": "Mostrar no mapa onde {{name}} foi visto",
+    "hideHeat": "Ocultar {{name}} do mapa",
+    "fromLocal": "local",
+    "fromIntel": "intel",
+    "addPlaceholder": "Adicionar um piloto pelo nome",
+    "add": "Adicionar",
+    "noSuchPilot": "Nenhum piloto se chama {{name}}.",
+    "watch": "Vigiar este piloto",
+    "unwatch": "Deixar de vigiar",
+    "heatShowing": "A mostrar {{name}}",
+    "heatPick": "Escolha um piloto no painel Intel",
+    "markOnMap": "Marcar no mapa",
+    "markOnMapHint": "Marcar cada sistema onde um piloto vigiado foi visto",
+    "seenHere": "Pilotos vigiados vistos aqui: {{list}}",
+    "suggestions": "Pilotos vistos nos seus mapas"
+  },
+  "settingsTransfer": {
+    "title": "Suas configurações",
+    "hint": "Salve todas as suas configurações em um arquivo e importe-o em outro nexum (o da sua corp ou um auto-hospedado) para continuar de onde parou. Tamanhos em pixels e uma imagem de fundo enviada ficam neste dispositivo.",
+    "export": "Exportar configurações",
+    "import": "Importar configurações",
+    "exported": "Configurações salvas em um arquivo.",
+    "exportFailed": "Não foi possível exportar suas configurações.",
+    "bad": "Isso não é um arquivo de configurações do nexum.",
+    "confirm_one": "Este arquivo tem {{count}} configuração. Importar substitui a sua onde o arquivo tiver uma.",
+    "confirm_other": "Este arquivo tem {{count}} configurações. Importar substitui as suas onde o arquivo tiver uma.",
+    "confirmDated_one": "Este arquivo, de {{date}}, tem {{count}} configuração. Importar substitui a sua onde o arquivo tiver uma.",
+    "confirmDated_other": "Este arquivo, de {{date}}, tem {{count}} configurações. Importar substitui as suas onde o arquivo tiver uma.",
+    "apply": "Importar",
+    "imported": "Configurações importadas.",
+    "importFailed": "Não foi possível importar as configurações.",
+    "tooLarge": "Configurações demais para salvar: este nexum tem um limite."
+  },
+  "appearanceCode": {
+    "title": "Código de aparência",
+    "hint": "Copia o aspeto deste cliente como código e cola-o noutro cliente, ou dá-o a um colega de corp, para que fique igual: tema, tamanho da letra, densidade, cores, marcadores e fundo. Uma imagem de fundo carregada não está incluída. Também podes colar quatro cores copiadas de um tema do EVE.",
+    "paste": "Cola um código ou cores de um tema do EVE",
+    "copy": "Criar código",
+    "copied": "Código de aparência criado e copiado para a área de transferência.",
+    "copyFailed": "Não foi possível copiar para a área de transferência.",
+    "bad": "Isso não é um código de aparência nem quatro cores de um tema do EVE.",
+    "same": "Este cliente já tem esse aspeto.",
+    "changes": "Isto muda: {{list}}.",
+    "apply": "Aplicar",
+    "cancel": "Cancelar",
+    "applied": "Aparência aplicada.",
+    "themeFull": "Aplicado, exceto o tema: já tens {{max}} temas teus. Apaga um e cola o código outra vez.",
+    "importedTheme": "Tema importado",
+    "fields": {
+      "theme": "Tema",
+      "intensity": "Intensidade do tema",
+      "fontSize": "Tamanho da letra",
+      "density": "Densidade da interface",
+      "colorVision": "Visão de cores",
+      "homeColor": "Cor do sistema base",
+      "homeShape": "Contorno do sistema base",
+      "hereColor": "Cor de “Você está aqui”",
+      "herePulse": "Pulsação de “Você está aqui”",
+      "mapBgColor": "Cor de fundo do mapa",
+      "gridColor": "Cor da grade",
+      "bgChoice": "Fundo da corp/aliança",
+      "bgFit": "Ajuste da imagem",
+      "bgDim": "Escurecer imagem"
+    }
+  },
+  "linkLocks": {
+    "sideLocked": "Lado bloqueado: as suas ligações ficam neste lado. Shift + duplo clique de novo para desbloquear.",
+    "sideUnlocked": "Lado desbloqueado.",
+    "sideIsLocked": "Esse lado está bloqueado. Desbloqueia-o primeiro com Shift + duplo clique.",
+    "nothingToMove": "Não há ligação desbloqueada nesse lado para mover.",
+    "selectLinkFirst": "Clica primeiro numa ligação para a selecionar e depois Shift + clique num ponto lateral para a mover para lá. Shift + arrastar move todas as ligações de um lado.",
+    "linkEndLocked": "Essa ponta da ligação está bloqueada (a ligação, ou o lado onde está).",
+    "lockLink": "Bloquear pontas da ligação",
+    "unlockLink": "Desbloquear pontas da ligação",
+    "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move as suas ligações (seleciona antes uma ligação para mover só essa); Shift + duplo clique num ponto lateral bloqueia esse lado.",
+    "endLocked": "Ponta da conexão travada aqui (ponto laranja): esta conexão fica deste lado. Shift + duplo clique de novo para destravar.",
+    "endUnlocked": "Ponta da conexão destravada."
   }
 }

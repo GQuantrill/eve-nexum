@@ -1,5 +1,6 @@
 import { db } from '../db.js';
 import { config } from '../config.js';
+import { RESERVATION_HOURS } from './chainNumber.js';
 
 // Shared map READ queries — the single source of truth behind both the
 // cookie-authed map routes and the external /api/v1 key-authed routes. Pure
@@ -16,6 +17,7 @@ const UUID_RE = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0
 export const CONNECTION_COLS = `
   id, source_id AS "sourceId", target_id AS "targetId",
   source_handle AS "sourceHandle", target_handle AS "targetHandle",
+  source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked",
   connection_type AS "connectionType", mass_status AS "massStatus",
   time_status AS "timeStatus", size, wh_type AS "type",
   COALESCE(mass_used, 0)::float8 AS "massUsed",
@@ -119,6 +121,10 @@ export async function loadFullMap(mapId: string) {
               collapse_grace_hours        AS "collapseGraceHours",
               bookmark_format             AS "bookmarkFormat",
               site_bookmark_format        AS "siteBookmarkFormat",
+              chain_numbering             AS "chainNumbering",
+              auto_redraw                 AS "autoRedraw",
+              placement_pattern           AS "placementPattern",
+              placement_direction         AS "placementDirection",
               share_token              AS "shareToken",
               share_expires_at         AS "shareExpiresAt",
               share_include_sigs       AS "shareIncludeSigs",
@@ -133,8 +139,9 @@ export async function loadFullMap(mapId: string) {
       `SELECT ms.id, ms.eve_system_id AS "eveSystemId", ms.name, ms.system_class AS "systemClass",
               ms.effect, ms.statics, ms.region_name AS "regionName", ms.npc_type AS "npcType",
               ms.position_x AS x, ms.position_y AS y,
-              ms.status, ms.intel, ms.is_home AS "isHome", ms.locked, ms.notes,
-              ms.labels, ms.custom_labels AS "customLabels", ms.tag, ms.alias,
+              ms.status, ms.intel, ms.is_home AS "isHome", ms.locked, ms.keep, ms.notes,
+              ms.labels, ms.custom_labels AS "customLabels", ms.locked_sides AS "lockedSides", ms.tag, ms.alias,
+              ms.chain_label AS "chainLabel",
               ss.security::float8 AS "security",
               ms.last_activity_at AS "lastActivityAt"
        FROM map_systems ms
@@ -182,7 +189,10 @@ export async function loadSystemSignatures(systemId: string) {
     // those rows, which is a far worse bug than an unattributed one.
     `SELECT s.id, s.sig_id AS "sigId", s.sig_type AS "sigType", s.name, s.notes,
             s.wh_type AS "whType", s.wh_leads_to AS "whLeadsTo", s.ghost_type AS "ghostType",
-            s.mass_status AS "massStatus", s.time_status AS "timeStatus",
+            s.mass_status AS "massStatus", s.time_status AS "timeStatus", s.wh_size AS "whSize",
+            s.scan_level AS "scanLevel",
+            CASE WHEN s.chain_reserved_at > NOW() - interval '${RESERVATION_HOURS} hours'
+                 THEN s.chain_label END AS "chainLabel",
             s.created_at AS "createdAt", s.updated_at AS "updatedAt",
             u.character_name AS "createdByName", u.character_id AS "createdByCharId"
        FROM map_signatures s

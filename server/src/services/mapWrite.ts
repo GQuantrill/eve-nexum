@@ -1,8 +1,9 @@
 import { db } from '../db.js';
 import { publishToMap } from './mapEvents.js';
-import { syncSignature, syncAnomaly } from './crossMapSync.js';
+import { syncSignature, syncAnomaly, syncTargets } from './crossMapSync.js';
 import { recordGhostSiteIfMatch } from './ghostSites.js';
 import { createLogger } from '../utils/logger.js';
+import { claimReservedNumber } from './chainNumber.js';
 import { recordMapAudit, inSystemLabel, type AuditActor, type AuditEntry } from './mapAudit.js';
 
 const log = createLogger('map-write');
@@ -103,7 +104,8 @@ export async function createSignature(mapId: string, systemId: string, d: Signat
      SELECT ins.inserted, ins.id, ins.sig_id AS "sigId", ins.sig_type AS "sigType", ins.name, ins.notes,
             ins.wh_type AS "whType", ins.wh_leads_to AS "whLeadsTo",
             ins.ghost_type AS "ghostType", ins.mass_status AS "massStatus",
-            ins.time_status AS "timeStatus", ins.created_at AS "createdAt",
+            ins.time_status AS "timeStatus", ins.wh_size AS "whSize", ins.scan_level AS "scanLevel",
+            ins.created_at AS "createdAt",
             u.character_name AS "createdByName", u.character_id AS "createdByCharId"
        FROM ins LEFT JOIN users u ON u.id = ins.created_by_user_id`,
     [systemId, d.sigId, d.sigType, d.name, d.notes, d.whType, d.whLeadsTo, d.ghostType,
@@ -149,11 +151,18 @@ function resolveScanType(sigRowId: string, sigType: unknown): void {
 
 // Signature fields whose new value goes in the audit entry (short codes);
 // names and notes are listed by name only.
-const AUDITED_SIG_VALUES = new Set(['sigId', 'sigType', 'whType', 'whLeadsTo', 'massStatus', 'timeStatus']);
+const AUDITED_SIG_VALUES = new Set(['sigId', 'sigType', 'whType', 'whLeadsTo', 'massStatus', 'timeStatus', 'whSize', 'scanLevel']);
+
+/** A signature's staged hole size: one of the connection sizes, or '' for unknown. */
+const WH_SIZES = new Set(['', 'xl', 'large', 'medium', 'small']);
+
+/** A scout's scanning-level correction: '1'-'5', or '' for the worked-out one. */
+const SCAN_LEVELS = new Set(['', '1', '2', '3', '4', '5']);
 
 const SIG_COLS: Record<string, string> = {
   sigId: 'sig_id', sigType: 'sig_type', name: 'name', notes: 'notes', whType: 'wh_type', whLeadsTo: 'wh_leads_to',
-  ghostType: 'ghost_type', massStatus: 'mass_status', timeStatus: 'time_status',
+  ghostType: 'ghost_type', massStatus: 'mass_status', timeStatus: 'time_status', whSize: 'wh_size',
+  scanLevel: 'scan_level',
   // Re-copying a hole that is still listed refreshes both, which is what keeps
   // the grace period meaningful: scout_last_seen is "the feed still had it".
   scoutConnectionId: 'scout_connection_id',
@@ -184,6 +193,19 @@ export async function updateSignature(
     }));
   }
 
+  // Anything but a known size is dropped rather than stored.
+  if ('whSize' in updates && !WH_SIZES.has(updates.whSize as string)) {
+    updates = { ...updates };
+    delete updates.whSize;
+  }
+  if ('scanLevel' in updates) {
+    const v = updates.scanLevel;
+    const lvl = typeof v === 'number' ? String(v) : v;
+    updates = { ...updates };
+    if (typeof lvl === 'string' && SCAN_LEVELS.has(lvl)) updates.scanLevel = lvl;
+    else delete updates.scanLevel;
+  }
+
   const sets: string[] = ['updated_at = NOW()'];
   const vals: unknown[] = [];
   for (const [key, col] of Object.entries(SIG_COLS)) {
@@ -212,6 +234,15 @@ export async function updateSignature(
   if (typeof updates.name === 'string') recordGhostSiteIfMatch(systemId, updates.name);
   publishToMap(mapId, { type: 'sig.changed', actor: actor.clientId, systemId });
   syncSignature(mapId, systemId, sigId, actor.userId);
+  // A hole with a reserved chain number now says where it leads: that system
+  // takes the number, if it has none yet.
+  if (updated.length && typeof updates.whLeadsTo === 'string' && updates.whLeadsTo.trim()) {
+    claimReservedNumber(mapId, systemId, sigId)
+      .then((got) => {
+        if (got) publishToMap(mapId, { type: 'system.update', actor: null, id: got.id, updates: { chainLabel: got.label } });
+      })
+      .catch((err) => log.warn(`chain number claim failed: ${(err as Error).message}`));
+  }
   const changed = Object.keys(updates).filter((k) => k in SIG_COLS && k !== 'scoutConnectionId');
   if (updated.length && changed.length) {
     const values: Record<string, unknown> = {};
@@ -344,6 +375,42 @@ export async function deleteSignature(mapId: string, systemId: string, sigId: st
     publishToMap(mapId, { type: 'connection.update', actor: null, id, updates: { broken: true } });
   }
   if (deleted) audit(actor, mapId, systemId, scanLabel(deleted.sigId, deleted.name), { action: 'signature.remove', targetId: sigId });
+}
+
+/** An EVE scan id: three letters, a dash, three digits. */
+const SCAN_ID_RE = /^[A-Z]{3}-\d{3}$/;
+
+/**
+ * An overwrite paste is a full scan of the system, so on the maps that sync
+ * with this one (crossMapSync's scope rules), the same system's sigs whose
+ * ids aren't in it have despawned too. Sync otherwise only ever adds, which
+ * left scans long gone on the other maps (despawned sites, dead holes).
+ *
+ * Removes them through deleteSignature, so a hole that backed a connection
+ * quarantines it there just as on this map. Sigs with no scan id (in-progress
+ * manual rows) are left alone, and an empty or unreadable scan removes
+ * nothing. Not audited: nobody made it by hand on those maps. Returns how
+ * many were removed.
+ */
+export async function removeUnscannedOnSyncedMaps(
+  mapId: string, systemId: string, scannedIds: string[], userId: number,
+): Promise<number> {
+  const ids = [...new Set(scannedIds.map((s) => s.trim().toUpperCase()).filter((s) => SCAN_ID_RE.test(s)))];
+  if (ids.length === 0) return 0;
+  const sibs = await syncTargets(mapId, systemId, userId);
+  let removed = 0;
+  for (const sib of sibs) {
+    const { rows } = await db.query<{ id: string }>(
+      `SELECT id FROM map_signatures
+        WHERE system_id = $1 AND sig_id <> '' AND UPPER(sig_id) <> ALL($2::text[])`,
+      [sib.systemId, ids],
+    );
+    for (const r of rows) {
+      await deleteSignature(sib.mapId, sib.systemId, r.id, { userId, clientId: null });
+      removed++;
+    }
+  }
+  return removed;
 }
 
 // ── Anomalies ─────────────────────────────────────────────────────────────────

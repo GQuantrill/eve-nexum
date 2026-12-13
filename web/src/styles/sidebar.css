@@ -57,7 +57,7 @@
   transition: opacity 0.12s, color 0.12s;
 }
 .toolbar__item:hover .toolbar__item-grip { opacity: 0.9; color: var(--text-subtle); }
-.toolbar__item--dragging .toolbar__item-grip { opacity: 1; color: #a9b8dc; }
+.toolbar__item--dragging .toolbar__item-grip { opacity: 1; color: var(--text-primary); }
 
 /* Groups several related controls inside a single movable item (e.g. the map
    switcher + name field), keeping them together as one draggable unit. */
@@ -162,7 +162,7 @@
   &:hover { background: var(--surface-overlay); color: var(--text-default); }
 
   &.toolbar__toggle--on {
-    background: #1a3a6a;
+    background: var(--accent-fill);
     border-color: var(--border-accent-strong);
     color: var(--accent-light);
   }
@@ -184,7 +184,7 @@
    * against the dark toolbar (e.g. Sign out). */
   &.toolbar__toggle--prominent {
     background: var(--border-strong);
-    border-color: #3a5a8a;
+    border-color: var(--border-accent-strong);
     color: var(--text-primary);
 
     &:hover { background: var(--surface-muted); color: #ffffff; }
@@ -286,6 +286,16 @@
     box-shadow: 0 0 0 2px rgba(224, 90, 90, 0.45);
     background: rgba(224, 90, 90, 0.22);
   }
+}
+
+/* On the map: a button that centres on the threat's system. */
+.toolbar__proximity--clickable {
+  font-family: inherit;
+  cursor: pointer;
+}
+.toolbar__proximity--clickable:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
 }
 
 .toolbar__proximity-icon {
@@ -637,7 +647,7 @@
   padding: var(--sp-2) var(--sp-8);
   border: 1px solid;
   border-radius: 999px;
-  background: rgba(8, 9, 15, 0.4);
+  background: color-mix(in srgb, var(--surface-sunken) 40%, transparent);
 }
 .chain-exits-menu__chip strong { font-weight: 700; margin-right: 3px; }
 
@@ -733,6 +743,11 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+/* Which pilot the "Watched pilot" heatmap shows. */
+.heatmap-menu__note {
+  color: var(--text-muted);
+  font-size: calc(11px * var(--font-scale, 1));
 }
 .heatmap-menu__select {
   background: var(--surface-base);
@@ -845,7 +860,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-.map-sidebar__content::-webkit-scrollbar-thumb:hover { background: #3d5f86; }
+.map-sidebar__content::-webkit-scrollbar-thumb:hover { background: var(--text-faintest); }
 
 .map-sidebar__section-title {
   font-size: calc(13px * var(--font-scale, 1));
@@ -922,6 +937,18 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   gap: var(--sp-8);
 }
 
+/* Avoid danger's strictness: the slider takes what the label leaves, so the
+   number stays in view however narrow the sidebar is. */
+.map-sidebar__danger { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-4); }
+.map-sidebar__danger > input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.map-sidebar__danger-value {
+  flex: none;
+  min-width: 2ch;
+  text-align: right;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .map-sidebar__zoom-slider {
   flex: 1;
   min-width: 80px;
@@ -966,7 +993,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   padding: var(--sp-2) var(--sp-8);
   border: 1px solid;
   border-radius: 999px;
-  background: rgba(8, 9, 15, 0.4);
+  background: color-mix(in srgb, var(--surface-sunken) 40%, transparent);
 }
 
 .chain-exits__chip strong {
@@ -978,7 +1005,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   font-size: calc(12px * var(--font-scale, 1));
   color: var(--text-primary);
   padding: var(--sp-4) var(--sp-8);
-  background: rgba(110, 160, 255, 0.06);
+  background: color-mix(in srgb, var(--accent-bright) 6%, transparent);
   border-left: 2px solid var(--accent-bright);
   border-radius: 0 3px 3px 0;
 }
@@ -1067,8 +1094,8 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   background: var(--surface-overlay); border: 1px solid var(--border-accent-strong); border-radius: 4px;
   color: var(--accent-light); cursor: pointer;
 }
-.map-shares__add-btn:hover:not(:disabled) { background: #1a3a6a; }
-.map-shares__add-btn:disabled { opacity: 0.4; cursor: default; border-color: var(--border); color: #4a5670; }
+.map-shares__add-btn:hover:not(:disabled) { background: var(--accent-fill); }
+.map-shares__add-btn:disabled { opacity: 0.4; cursor: default; border-color: var(--border); color: var(--surface-muted); }
 
 /* Staged targets queued for the batch share. */
 .map-shares__staged { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
@@ -1076,7 +1103,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .map-shares__chip {
   display: inline-flex; align-items: center; gap: 5px;
   padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-3);
-  background: var(--surface-panel); border: 1px solid #263352; border-radius: 12px;
+  background: var(--surface-panel); border: 1px solid var(--border-strong); border-radius: 12px;
   font-size: calc(11px * var(--font-scale, 1)); color: var(--text-primary);
   max-width: 100%;
 }
@@ -1093,7 +1120,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   align-items: center;
   gap: var(--sp-6);
   font-size: calc(12px * var(--font-scale, 1));
-  color: #a8b6cc;
+  color: var(--text-secondary);
   cursor: pointer;
   margin: 2px 0;
 }
@@ -1140,9 +1167,9 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 }
 
 .map-shares__kind--corp {
-  background: rgba(100,160,255,0.15);
+  background: color-mix(in srgb, var(--accent) 15%, transparent);
   color: var(--accent-light);
-  border: 1px solid rgba(100,160,255,0.3);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
 }
 
 .map-shares__name {
@@ -1184,7 +1211,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
 .map-shares__access-label {
   font-size: calc(12px * var(--font-scale, 1));
-  color: #a8b6cc;
+  color: var(--text-secondary);
 }
 
 /* Per-row badge showing whether a grant is view-only or editable. */
@@ -1221,7 +1248,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   align-items: center;
   gap: var(--sp-6);
   font-size: calc(12px * var(--font-scale, 1));
-  color: #aeb9d6;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -1244,7 +1271,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   border-radius: 12px;
   padding: var(--sp-2) 9px;
   font-size: calc(11px * var(--font-scale, 1));
-  color: #9aa6c4;
+  color: var(--text-subtle);
   cursor: pointer;
   transition: color 0.12s, border-color 0.12s, background 0.12s;
 }
@@ -1252,9 +1279,9 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .watchlist__chip:hover { color: var(--text-primary); }
 
 .watchlist__chip--active {
-  color: #cfe0ff;
+  color: var(--text-primary);
   border-color: var(--border-accent-strong);
-  background: rgba(110,160,255,0.14);
+  background: color-mix(in srgb, var(--accent-bright) 14%, transparent);
 }
 
 .watchlist__list {
@@ -1267,9 +1294,9 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 /* Drag-and-drop: a container (ungrouped list or a group) tints while a row
    hovers over it, so the drop target is obvious. */
 .watchlist__drop-over {
-  outline: 1px dashed var(--accent, #5b9bff);
+  outline: 1px dashed var(--accent, var(--accent));
   outline-offset: 2px;
-  background: color-mix(in srgb, var(--accent, #5b9bff) 8%, transparent);
+  background: color-mix(in srgb, var(--accent, var(--accent)) 8%, transparent);
   border-radius: 6px;
 }
 
@@ -1279,8 +1306,8 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   padding: var(--sp-10);
   text-align: center;
   font-size: calc(12px * var(--font-scale, 1));
-  color: var(--muted, #8a98b8);
-  border: 1px dashed #2a3650;
+  color: var(--muted, var(--text-subtle));
+  border: 1px dashed var(--border-strong);
   border-radius: 6px;
 }
 
@@ -1328,7 +1355,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 }
 .watchlist__group-count {
   flex-shrink: 0;
-  color: #6a8ab0;
+  color: var(--text-dim);
   font-weight: 400;
   font-size: calc(12px * var(--font-scale, 1));
 }
@@ -1355,7 +1382,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   cursor: pointer;
   padding: var(--sp-2) var(--sp-4);
 }
-.watchlist__group-btn:hover:not(:disabled) { color: #a0ccf8; }
+.watchlist__group-btn:hover:not(:disabled) { color: var(--accent-pale); }
 .watchlist__group-btn:disabled { opacity: 0.4; cursor: default; }
 /* The group-delete trash is always red (matches the closest-systems remove). */
 .watchlist__group-btn--del { color: var(--danger); }
@@ -1412,7 +1439,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   align-items: center;
   gap: var(--sp-8);
 }
-.watchlist__import-room { flex: 1; color: #6a8ab0; font-size: calc(12px * var(--font-scale, 1)); }
+.watchlist__import-room { flex: 1; color: var(--text-dim); font-size: calc(12px * var(--font-scale, 1)); }
 
 /* Each entry is a small card: a top line (marker | what | delete) and a
    bottom line (value + note). The left-docked panel is wide enough for this
@@ -1486,7 +1513,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   align-items: center;
   gap: var(--sp-4);
   background: none;
-  border: 1px dashed #2a3550;
+  border: 1px dashed var(--border-strong);
   border-radius: 4px;
   /* Same height/type size as the criteria dropdowns above it. */
   padding: var(--sp-4) var(--sp-8);
@@ -1495,7 +1522,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   cursor: pointer;
 }
 .watchlist__add-criteria:hover {
-  color: #9fb0d0;
+  color: var(--text-subtle);
   border-color: var(--surface-muted);
 }
 
@@ -1562,7 +1589,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   outline: none;
 }
 
-.watchlist__note { color: #9aa6c4; }
+.watchlist__note { color: var(--text-subtle); }
 
 .watchlist__value:focus,
 .watchlist__note:focus {
@@ -1649,13 +1676,13 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   border-radius: 4px;
   padding: var(--sp-3) var(--sp-6);
   font-size: calc(12px * var(--font-scale, 1));
-  color: #aeb9d6;
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
 .watchlist__match:hover {
-  background: rgba(110,160,255,0.12);
-  color: #cfe0ff;
+  background: color-mix(in srgb, var(--accent-bright) 12%, transparent);
+  color: var(--text-primary);
 }
 
 .watchlist__remove {
@@ -1756,8 +1783,8 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 }
 
 .settings-modal__tab--active {
-  color: #a0ccf8;
-  border-bottom-color: var(--accent);
+  color: var(--accent-pale);
+  border-bottom-color: var(--theme-accent);
 }
 
 .settings-modal__body {
@@ -1890,7 +1917,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
 .copymap__type-btn:hover { background: var(--surface-overlay); color: var(--text-default); }
-.copymap__type-btn--active { background: #1a3060; border-color: #3a6abf; color: var(--text-primary); }
+.copymap__type-btn--active { background: var(--accent-fill); border-color: var(--border-accent-strong); color: var(--text-primary); }
 
 .map-sidebar__btn-group-item {
   width: 100%;
@@ -1911,8 +1938,8 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 }
 
 .map-sidebar__btn-group-item--active {
-  background: #1a3060;
-  border-color: #3a6abf;
+  background: var(--accent-fill);
+  border-color: var(--border-accent-strong);
   color: var(--text-primary);
 }
 
@@ -1920,6 +1947,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   position: relative;
 }
 
+/* At the map limit: why, and what to use instead, is its data-tooltip. */
 .map-sidebar__import-wrap--disabled {
   cursor: not-allowed;
 
@@ -1927,26 +1955,6 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
     color: var(--text-dim);
     pointer-events: none;
   }
-
-  &::after {
-    content: 'Maximum maps reached';
-    position: absolute;
-    right: calc(100% + 8px);
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--surface-well);
-    border: 1px solid var(--border-accent);
-    border-radius: 5px;
-    color: var(--text-secondary);
-    font-size: calc(16px * var(--font-scale, 1));
-    padding: var(--sp-4) var(--sp-10);
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.1s;
-  }
-
-  &:hover::after { opacity: 1; }
 }
 
 /* ── Content filter sidebar panel ────────────────────────────────────────── */
@@ -2020,20 +2028,20 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .sig-filter-chip:hover { border-color: var(--accent-alt); color: var(--text-default); }
 .sig-filter-chip--active {
   border-color: var(--accent);
-  background: rgba(90, 154, 248, 0.18);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
   color: var(--text-bright);
 }
 .sig-filter-clear {
   background: transparent;
   border: none;
-  color: #6a8ab0;
+  color: var(--text-dim);
   font-family: inherit;
   font-size: calc(12px * var(--font-scale, 1));
   padding: var(--sp-2) var(--sp-6);
   cursor: pointer;
   text-decoration: underline;
 }
-.sig-filter-clear:hover { color: #9ec0e8; }
+.sig-filter-clear:hover { color: var(--accent-pale); }
 
 /* Column picker — icon button in the filter row that opens a checkbox popover
    to hide/show optional columns (slims the pane when undocked). Pushed to the
@@ -2056,7 +2064,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   font-size: calc(11px * var(--font-scale, 1));
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #6a8ab0;
+  color: var(--text-dim);
   padding: var(--sp-2) var(--sp-6) var(--sp-6);
 }
 .sig-col-menu__item {
@@ -2069,7 +2077,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   color: var(--text-default);
   cursor: pointer;
 }
-.sig-col-menu__item:hover { background: rgba(90, 154, 248, 0.12); }
+.sig-col-menu__item:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .sig-col-menu__item input { cursor: pointer; }
 .sig-col-menu__sep { height: 1px; margin: var(--sp-4) var(--sp-2); background: var(--border-strong); }
 
@@ -2122,7 +2130,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .sig-col--scout   { width: 26px; }
 .sig-col--check   { width: 24px; }
 .sig-col--whtype  { overflow: visible; }
-.sig-col--bookmark { width: 28px; }
+.sig-col--bookmark { width: 32px; }
 .sig-col--actions { width: 28px; }
 
 /* When the resizable columns sum wider than the pane, let the table scroll
@@ -2178,11 +2186,27 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
 .sig-th__resize:hover,
 .sig-th__resize:active {
-  background: rgba(77, 157, 224, 0.4);
+  background: color-mix(in srgb, var(--accent-alt) 40%, transparent);
+}
+
+/* A visible divider on each draggable column edge, so it's clear the columns
+   can be resized. Brighter while hovered. */
+.sig-th__resize::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 25%;
+  height: 50%;
+  width: 1px;
+  background: var(--border-strong);
+}
+.sig-th__resize:hover::after,
+.sig-th__resize:active::after {
+  background: var(--accent-alt);
 }
 
 .sig-checkbox {
-  accent-color: #3a7ad8;
+  accent-color: var(--accent);
   cursor: pointer;
   width: 12px;
   height: 12px;
@@ -2236,7 +2260,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .structure-row--hostile  td { background: rgba(231,76,60,0.14); }
 .structure-row--bad      td { background: rgba(245,166,35,0.08); }
 .structure-row--good     td { background: rgba(143,200,255,0.08); }
-.structure-row--friendly td { background: rgba(91,155,255,0.12); }
+.structure-row--friendly td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 
 /* Auto-discovered structures section below the user-managed table.
    Treats the rows as inert intel — no edit controls. */
@@ -2251,7 +2275,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   align-items: baseline;
   gap: var(--sp-10);
 }
-.known-structures__hint     { font-size: calc(11px * var(--font-scale, 1)); text-transform: none; letter-spacing: 0; color: #4a5670; }
+.known-structures__hint     { font-size: calc(11px * var(--font-scale, 1)); text-transform: none; letter-spacing: 0; color: var(--surface-muted); }
 .known-structures__table    { width: 100%; }
 .known-structures__source   { width: 60px; }
 .known-structures__badge {
@@ -2263,7 +2287,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   padding: var(--sp-1) var(--sp-6);
   border-radius: 3px;
 }
-.known-structures__badge--corp-esi       { background: rgba(91,155,255,0.15);  color: var(--accent-pale); border: 1px solid rgba(91,155,255,0.4); }
+.known-structures__badge--corp-esi       { background: color-mix(in srgb, var(--accent) 15%, transparent);  color: var(--accent-pale); border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
 .known-structures__badge--public-dataset { background: rgba(122,138,168,0.15); color: var(--text-default); border: 1px solid rgba(122,138,168,0.4); }
 
 /* Read-only twin of .sig-input, used in share mode where the row cells
@@ -2306,21 +2330,24 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
   &::placeholder { color: var(--border-strong); }
   &:focus { color: var(--text-bright); }
+}
 
-  &--id {
-    font-family: 'Courier New', monospace;
-    font-size: calc(13px * var(--font-scale, 1));
-    color: #7a9ac8;
-    font-weight: 600;
-    letter-spacing: 0.03em;
-  }
+/* Flat, not nested: `&--x` is Sass, not CSS nesting, so the browser dropped
+   these and they never applied. */
+/* The nested original also set 13px, left out to keep the size it has
+   always shown at. */
+.sig-input--id {
+  font-family: 'Courier New', monospace;
+  color: var(--text-subtle);
+  font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .sig-select {
   background: var(--surface-panel);
   border: 1px solid transparent;
   border-radius: 3px;
-  color: #a0b0c8;
+  color: var(--text-subtle);
   font-size: calc(13px * var(--font-scale, 1));
   font-family: inherit;
   padding: var(--sp-2) var(--sp-2);
@@ -2329,23 +2356,25 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   outline: none;
 
   &:hover { border-color: var(--border-strong); }
-  &:focus { border-color: #3a6aaa; color: var(--text-primary); }
-
-  &--type { font-size: calc(13px * var(--font-scale, 1)); }
-
-  &--type-unknown  { color: #c89a30; font-style: italic; }
-  &--type-wormhole { color: var(--accent); }
-  &--type-data     { color: #58b8e8; }
-  &--type-relic    { color: #c87840; }
-  &--type-combat   { color: var(--danger); }
-  &--type-gas      { color: #60c060; }
-  &--type-ore      { color: #b08040; }
-  /* Violet: the one unused hue here, and ghost sites are rare enough to
-     deserve a colour nothing else claims. */
-  &--type-ghost    { color: #b17df0; }
-
-  &--leadsto { color: #78a0c0; font-size: calc(13px * var(--font-scale, 1)); }
+  &:focus { border-color: var(--border-accent-strong); color: var(--text-primary); }
 }
+
+/* Flat, not nested: `&--x` is Sass, not CSS nesting, so the browser dropped
+   these and they never applied. */
+.sig-select--type { font-size: calc(13px * var(--font-scale, 1)); }
+
+.sig-select--type-unknown  { color: #c89a30; font-style: italic; }
+.sig-select--type-wormhole { color: var(--accent); }
+.sig-select--type-data     { color: #58b8e8; }
+.sig-select--type-relic    { color: #c87840; }
+.sig-select--type-combat   { color: var(--danger); }
+.sig-select--type-gas      { color: #60c060; }
+.sig-select--type-ore      { color: #b08040; }
+/* Violet: the one unused hue here, and ghost sites are rare enough to
+   deserve a colour nothing else claims. */
+.sig-select--type-ghost    { color: #b17df0; }
+
+.sig-select--leadsto { color: var(--text-subtle); font-size: calc(13px * var(--font-scale, 1)); }
 
 /* Ghost-site tier chip, shown beside the type. Muted and small: it qualifies
    the type rather than competing with it. */
@@ -2376,12 +2405,14 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   font-family: inherit;
 
   &:hover { border-color: var(--accent); color: var(--text-default); }
+}
 
-  &--danger {
-    border-color: #5a2a2a;
-    color: var(--danger);
-    &:hover { border-color: var(--danger); color: var(--danger-soft); }
-  }
+/* Flat, not nested: `&--x` is Sass, not CSS nesting, so the browser dropped
+   these and they never applied. */
+.sig-toolbar-btn--danger {
+  border-color: #5a2a2a;
+  color: var(--danger);
+  &:hover { border-color: var(--danger); color: var(--danger-soft); }
 }
 
 /* Overwrite-on-paste toggle: a labelled checkbox styled to sit inline with
@@ -2403,7 +2434,7 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .sig-overwrite-toggle:hover { border-color: var(--accent); }
 .sig-overwrite-toggle--active {
   border-color: var(--accent);
-  background: rgba(90, 154, 248, 0.16);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--text-bright);
 }
 .sig-overwrite-toggle .map-sidebar__toggle-input { cursor: pointer; }
@@ -2444,7 +2475,7 @@ select.sig-toolbar-btn option {
 .lang-switcher__trigger:focus-visible {
   outline: none;
   border-color: var(--accent-alt);
-  box-shadow: 0 0 0 2px rgba(77, 157, 224, 0.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-alt) 25%, transparent);
 }
 .lang-switcher__flag {
   width: 18px;
@@ -2501,6 +2532,27 @@ select.sig-toolbar-btn option {
 
 /* Bookmark column: centre the copy button in its narrow fixed-width cell. */
 .sig-td--bookmark { text-align: center; }
+/* The copy-bookmark column is one big button: the whole cell clicks, so the
+   copy can be hit without aiming at the icon. */
+.sig-table td.sig-td--bookmark { padding: 0; }
+.sig-td--bookmark .icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 28px;
+  padding: 0;
+}
+/* L+1: the chain number in place of the copy icon, and +1 to reserve one. */
+.sig-td--bookmark .sig-chain-btn {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.sig-td--bookmark .sig-chain-btn--reserve {
+  color: var(--warning-gold);
+}
 
 /* Age / Updated. Left-aligned so the values sit directly under their headings.
    They used to be right-aligned, but only the CELL carried padding-right, so
@@ -2548,8 +2600,8 @@ select.sig-toolbar-btn option {
   white-space: nowrap;
   
 }
-.wh-picker__btn:hover       { border-color: #3a6aaa; }
-.wh-picker__btn--open       { border-color: #3a6aaa; }
+.wh-picker__btn:hover       { border-color: var(--border-accent-strong); }
+.wh-picker__btn--open       { border-color: var(--border-accent-strong); }
 .wh-picker__btn--empty      { color: var(--border-strong); font-family: inherit; font-weight: normal; }
 
 .wh-picker__btn-inner {
@@ -2628,7 +2680,8 @@ select.sig-toolbar-btn option {
   font-size: calc(14px * var(--font-scale, 1));
 }
 .wh-picker__option:hover   { background: var(--border); }
-.wh-picker__option--active { background: #1e3555; }
+.wh-picker__option--kbd    { background: var(--border); box-shadow: inset 2px 0 0 var(--accent-light); }
+.wh-picker__option--active { background: var(--border-strong); }
 
 .wh-picker__code { font-family: 'Courier New', monospace; font-weight: 700; font-size: calc(14px * var(--font-scale, 1)); color: var(--accent-light); min-width: 34px; }
 .wh-picker__arrow { color: var(--text-faintest); font-size: calc(13px * var(--font-scale, 1)); }
@@ -2659,11 +2712,44 @@ select.sig-toolbar-btn option {
   user-select: none;
 }
 
+/* Hole size, before the mass and life chips. The open list shows the full
+   name beside the letter; the cell itself just the letter. An unset size
+   shows the type's size, dimmed, as a hint. */
+.sig-whstate__size { flex: 0 0 auto; }
+.sig-whstate__size .sig-size-opt__long { display: none; }
+.sig-whstate__size--unset .sig-size-opt b { color: var(--text-faint); font-weight: 400; }
+/* A scanning level set by hand rather than worked out from the site name. */
+.sig-level--manual, .sig-level--manual .sig-size-opt b { color: var(--accent); }
+/* The Lvl picker sits in a narrow column: no arrow, tight padding, so the
+   level itself always has room. */
+.sig-level-select > button { padding: 1px 3px; gap: 0; justify-content: center; }
+.sig-level-select > button > span:last-child { display: none; }
+.sig-level-select .sig-size-opt b { min-width: 0; }
+.sig-level-select > button > span:first-child { flex: 0 1 auto; }
+.sig-size-opt { display: inline-flex; gap: 8px; align-items: baseline; }
+/* In the open list the short values share one width, so the full names
+   line up; the cell itself keeps just the value at its own width. */
+.sig-size-opt b { display: inline-block; min-width: 4.5ch; }
+/* Each cell is as wide as its widest value (XL, <50%, <24h) whatever it
+   shows, so picking one never shifts the column. */
+.sig-whstate__size .sig-size-opt b { text-align: center; }
+.sig-whstate__size--size .sig-size-opt b { min-width: 2.5ch; }
+.sig-whstate__size--mass .sig-size-opt b { min-width: 4.5ch; }
+.sig-whstate__size--life .sig-size-opt b { min-width: 4.5ch; }
 .sig-whstate__chip:hover { border-color: var(--border-accent); }
 
-.sig-whstate__chip--mass-destabilized {
-  border-color: var(--cv-conn-1h);
-  color: var(--cv-conn-1h);
+/* Untouched and reduced in EVE's own colours (light blue, light orange);
+   the late stages keep the edge's amber and red. */
+.sig-whstate__chip--mass-moreThan50,
+.sig-whstate__chip--time-moreThan24h {
+  border-color: var(--cv-wh-fresh);
+  color: var(--cv-wh-fresh);
+}
+
+.sig-whstate__chip--mass-destabilized,
+.sig-whstate__chip--time-lessThan24h {
+  border-color: var(--cv-wh-reduced);
+  color: var(--cv-wh-reduced);
 }
 
 .sig-whstate__chip--mass-critical {
@@ -2671,13 +2757,7 @@ select.sig-toolbar-btn option {
   color: var(--cv-conn-expired);
 }
 
-/* Life buckets use the same colours as the edge label, so the table and the
-   map agree at a glance: < 1 day neutral, then amber, then red. */
-.sig-whstate__chip--time-lessThan24h {
-  border-color: var(--cv-conn-eol);
-  color: var(--cv-conn-eol);
-}
-
+/* Then amber, then red, as on the map's edge label. */
 .sig-whstate__chip--time-lessThan4h {
   border-color: var(--cv-conn-4h);
   color: var(--cv-conn-4h);
@@ -2688,6 +2768,19 @@ select.sig-toolbar-btn option {
   border-color: var(--cv-conn-expired);
   color: var(--cv-conn-expired);
 }
+
+/* The mass and life dropdowns: the short value in the edge's colours, in the
+   cell and in the open list alike. */
+.sig-whstate__v--mass-moreThan50,
+.sig-whstate__v--time-moreThan24h  { color: var(--cv-wh-fresh); }
+.sig-whstate__v--mass-destabilized,
+.sig-whstate__v--time-lessThan24h  { color: var(--cv-wh-reduced); }
+.sig-whstate__v--mass-critical     { color: var(--cv-conn-expired); }
+.sig-whstate__v--time-lessThan4h   { color: var(--cv-conn-4h); }
+.sig-whstate__v--time-lessThan1h,
+.sig-whstate__v--time-expired      { color: var(--cv-conn-expired); }
+.sig-whstate__v--mass-none,
+.sig-whstate__v--time-none         { color: var(--text-faint); font-weight: 400; }
 
 /* Panel-visibility chooser, shared by the sidebar and the system panel. */
 .panel-visibility__hint {
@@ -2798,3 +2891,111 @@ select.sig-toolbar-btn option {
   font-size: calc(12px * var(--font-scale, 1));
   color: var(--text-default);
 }
+
+/* A sidebar pane opened in its own window (utils/popout.ts): the stub left
+   in the sidebar, and the pop-out window's own layout. */
+.sidebar__popped {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-10);
+  color: var(--text-dim);
+  font-size: calc(12px * var(--font-scale, 1));
+}
+
+.popout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--surface-base);
+  color: var(--text-default);
+}
+.popout__header {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-10);
+  padding: 8px var(--sp-16);
+  border-bottom: 1px solid var(--border);
+}
+.popout__title { font-weight: 700; font-size: calc(14px * var(--font-scale, 1)); }
+.popout__back { margin-left: auto; }
+.popout__body { flex: 1; overflow: auto; padding: 8px var(--sp-16); }
+
+/* ── Theme picker (Settings > Appearance) ── */
+.theme-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--sp-4, 4px);
+}
+.theme-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-default);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-picker__row:hover { background: var(--surface-hover); }
+.theme-picker__row--on {
+  background: var(--accent-fill);
+  border-color: var(--border-accent-strong);
+  color: var(--text-bright);
+}
+.theme-picker__swatches { display: inline-flex; gap: 3px; }
+.theme-picker__swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.theme-picker__heading {
+  margin: 8px 0 2px;
+  color: var(--text-faint);
+  font-size: calc(11px * var(--font-scale, 1));
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.theme-picker__row--custom { padding: 2px 4px 2px 0; cursor: default; }
+.theme-picker__pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.theme-picker__create { margin-top: 8px; align-self: flex-start; }
+.theme-editor {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-well);
+}
+.theme-editor__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+/* Settings > Appearance > Appearance code (AppearanceCode.tsx). */
+.appearance-code { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.appearance-code__row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.appearance-code__row input { flex: 1; min-width: 0; font-family: monospace; }
+.appearance-code__row input[aria-invalid="true"] { border-color: var(--danger); }
+.appearance-code__bad { color: var(--danger); }
+.appearance-code__actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Import / Export: your own settings, under the map tools. */
+.map-sidebar__section + .settings-transfer { margin-top: var(--sp-8); padding-top: var(--sp-8); border-top: 1px solid var(--border); }
+.settings-transfer__confirm { display: flex; flex-direction: column; gap: var(--sp-6); }
+.settings-transfer__confirm .map-sidebar__help { margin: 0; }
+.settings-transfer__actions { display: flex; justify-content: flex-end; gap: var(--sp-6); }
+

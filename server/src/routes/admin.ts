@@ -1,10 +1,12 @@
 import { Router, type Request } from 'express';
 import { esiFetch } from '../utils/esi.js';
-import { getValidToken } from '../utils/eveToken.js';
+import { getValidToken, isScopeMissing } from '../utils/eveToken.js';
+import { SCOPE } from '../utils/esiScopes.js';
 import { db } from '../db.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
+import { buildUsageReport, createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
 import { isAdmin, isAllianceAdmin } from '../middleware/authContext.js';
 import { config } from '../config.js';
 import { isDiscordWebhookUrl } from '../services/discord.js';
@@ -17,16 +19,23 @@ import {
   parsePresets, resolveWriteScope, readScopePresets, writeScopePresets, MAX_FLAG_PRESETS,
 } from '../services/flagPresets.js';
 import { readDefaults, captureFrom, clearDefaults } from '../services/uiDefaults.js';
+import {
+  backgroundWriteScope, listBackgrounds, addBackground, removeBackground, renameBackground,
+  setDefaultBackground, readBackgroundImage, sniffImage, BackgroundLimit,
+  MAX_BACKGROUNDS, MAX_BACKGROUND_BYTES, MAX_BACKGROUND_NAME,
+} from '../services/orgBackgrounds.js';
+import { sendBackgroundImage } from './backgrounds.js';
 import { resolveEntityNames } from '../services/entityNames.js';
 import {
   standingPermitsTarget, grantKindAllowedForInstall,
-  requiresPositiveStanding, type GrantKind,
+  requiresPositiveStanding, orgStandingsReaders, type GrantKind,
 } from '../services/accessGrants.js';
 import {
   getStandingsLoginSettings, setSetting,
   STANDINGS_LOGIN_ENABLED, STANDINGS_LOGIN_THRESHOLD,
 } from '../services/appSettings.js';
 import { revalidateActiveSessions } from '../services/accessRevalidate.js';
+import { groupSiteTiers } from '../utils/siteTier.js';
 
 const log = createLogger('admin');
 
@@ -49,85 +58,62 @@ reportsRouter.use(requireReportsAccess);
 const ROLES = ['alliance_admin', 'admin', 'full', 'edit', 'contributor', 'readonly'] as const;
 type Role = (typeof ROLES)[number];
 
-// Small in-memory cache for ESI corporation lookups. Tickers don't change
-// often (and an admin page reload would re-warm anyway), so a 1-hour TTL is
-// plenty. Keyed by corp ID → { ticker, name } or null if ESI returned 404.
+// In-memory caches of corporation / alliance tickers and names for the admin
+// user list. The list used to wait on one ESI call per corp whenever an entry
+// was over an hour old -- all of them at once, so a reload after an hour took
+// seconds and spent the shared ESI error budget. Now a known entry is served
+// at once and refreshed in the background when old; only ids never seen are
+// waited for, a few at a time. An ESI failure isn't cached (only a 404 is).
 interface CorpInfo { ticker: string; name: string }
-const CORP_TTL_MS = 60 * 60 * 1000;
-const corpCache = new Map<number, { value: CorpInfo | null; at: number }>();
+const NAME_TTL_MS = 6 * 60 * 60 * 1000;
+const NAME_FETCH_CONCURRENCY = 8;
 
-async function resolveCorps(ids: number[]): Promise<Map<number, CorpInfo | null>> {
-  const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
-  const now    = Date.now();
-  const out    = new Map<number, CorpInfo | null>();
-  const todo: number[] = [];
+function tickerResolver(kind: 'corporation' | 'alliance', url: (id: number) => string) {
+  const cache = new Map<number, { value: CorpInfo | null; at: number }>();
+  const refreshing = new Set<number>();
 
-  for (const id of unique) {
-    const cached = corpCache.get(id);
-    if (cached && now - cached.at < CORP_TTL_MS) out.set(id, cached.value);
-    else todo.push(id);
+  async function fetchOne(id: number): Promise<void> {
+    try {
+      const r = await esiFetch(url(id));
+      if (r.status === 404) { cache.set(id, { value: null, at: Date.now() }); return; }
+      if (!r.ok) return;
+      const data = await r.json() as { name?: string; ticker?: string };
+      cache.set(id, { value: data.ticker && data.name ? { ticker: data.ticker, name: data.name } : null, at: Date.now() });
+    } catch (err) {
+      log.error(`${kind} lookup failed for ${id}:`, err);
+    }
   }
 
-  await Promise.all(todo.map(async (id) => {
-    try {
-      const r = await esiFetch(`https://esi.evetech.net/v5/corporations/${id}/`);
-      if (!r.ok) {
-        corpCache.set(id, { value: null, at: now });
-        out.set(id, null);
-        return;
-      }
-      const data = await r.json() as { name?: string; ticker?: string };
-      const info: CorpInfo | null = (data.ticker && data.name)
-        ? { ticker: data.ticker, name: data.name }
-        : null;
-      corpCache.set(id, { value: info, at: now });
-      out.set(id, info);
-    } catch (err) {
-      log.error(`corp lookup failed for ${id}:`, err);
-      out.set(id, null);
-    }
-  }));
-
-  return out;
-}
-
-// Same shape + cache pattern as resolveCorps, but for alliances. ESI uses
-// `name` + `ticker` here too.
-const allianceCache = new Map<number, { value: CorpInfo | null; at: number }>();
-async function resolveAlliances(ids: number[]): Promise<Map<number, CorpInfo | null>> {
-  const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
-  const now    = Date.now();
-  const out    = new Map<number, CorpInfo | null>();
-  const todo: number[] = [];
-
-  for (const id of unique) {
-    const cached = allianceCache.get(id);
-    if (cached && now - cached.at < CORP_TTL_MS) out.set(id, cached.value);
-    else todo.push(id);
+  async function fetchAll(ids: number[]): Promise<void> {
+    let next = 0;
+    await Promise.all(Array.from({ length: Math.min(NAME_FETCH_CONCURRENCY, ids.length) }, async () => {
+      while (next < ids.length) await fetchOne(ids[next++]);
+    }));
   }
 
-  await Promise.all(todo.map(async (id) => {
-    try {
-      const r = await esiFetch(`https://esi.evetech.net/v3/alliances/${id}/`);
-      if (!r.ok) {
-        allianceCache.set(id, { value: null, at: now });
-        out.set(id, null);
-        return;
-      }
-      const data = await r.json() as { name?: string; ticker?: string };
-      const info: CorpInfo | null = (data.ticker && data.name)
-        ? { ticker: data.ticker, name: data.name }
-        : null;
-      allianceCache.set(id, { value: info, at: now });
-      out.set(id, info);
-    } catch (err) {
-      log.error(`alliance lookup failed for ${id}:`, err);
-      out.set(id, null);
+  return async function resolve(ids: number[]): Promise<Map<number, CorpInfo | null>> {
+    const unique = [...new Set(ids)].filter((n) => Number.isInteger(n) && n > 0);
+    const now = Date.now();
+    const missing: number[] = [];
+    const stale: number[] = [];
+    for (const id of unique) {
+      const c = cache.get(id);
+      if (!c) missing.push(id);
+      else if (now - c.at >= NAME_TTL_MS && !refreshing.has(id)) stale.push(id);
     }
-  }));
-
-  return out;
+    if (stale.length) {
+      for (const id of stale) refreshing.add(id);
+      void fetchAll(stale).finally(() => { for (const id of stale) refreshing.delete(id); });
+    }
+    if (missing.length) await fetchAll(missing);
+    const out = new Map<number, CorpInfo | null>();
+    for (const id of unique) out.set(id, cache.get(id)?.value ?? null);
+    return out;
+  };
 }
+
+const resolveCorps = tickerResolver('corporation', (id) => `https://esi.evetech.net/v5/corporations/${id}/`);
+const resolveAlliances = tickerResolver('alliance', (id) => `https://esi.evetech.net/v3/alliances/${id}/`);
 
 // GET /api/admin/users — all users with activity stats + corp/blocked status
 adminReadRouter.get('/users', async (_req, res) => {
@@ -569,7 +555,16 @@ adminRouter.post('/access-grants/:id/invite-mail', async (req, res) => {
     : `${bodyRaw}\n\n${FRONTEND_URL}`;
 
   try {
-    const token = await getValidToken(req.session.userId!);
+    let token: string;
+    try { token = await getValidToken(req.session.userId!, [SCOPE.openWindow]); }
+    catch (err) {
+      // Same answer as ESI's own 403 below: a fresh login fixes it.
+      if (isScopeMissing(err)) {
+        res.status(502).json({ error: 'scope_missing', status: 403, message: 'ESI scope not granted' });
+        return;
+      }
+      throw err;
+    }
     const esiRes = await esiFetch('https://esi.evetech.net/latest/ui/openwindow/newmail/', {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -631,9 +626,11 @@ adminRouter.delete('/access-grants/:id', async (req, res) => {
 // ── Standings auto-admit ("friends") settings — Phase 3 ──────────────────────
 
 // GET /api/admin/access-settings — current standings auto-admit toggle + level.
+// orgStandingsReaders: how many members can keep the standings list the gate
+// reads up to date (0 = nobody has allowed it; the page warns).
 adminRouter.get('/access-settings', async (_req, res) => {
-  const s = await getStandingsLoginSettings();
-  res.json({ standingsLoginEnabled: s.enabled, standingsLoginThreshold: s.threshold });
+  const [s, orgStandingsReadersCount] = await Promise.all([getStandingsLoginSettings(), orgStandingsReaders()]);
+  res.json({ standingsLoginEnabled: s.enabled, standingsLoginThreshold: s.threshold, orgStandingsReaders: orgStandingsReadersCount });
 });
 
 // PATCH /api/admin/access-settings — update the standings auto-admit settings.
@@ -704,6 +701,111 @@ adminRouter.delete('/ui-defaults', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     log.error('ui-defaults clear failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// ── Map backgrounds ───────────────────────────────────────────────────────────
+// Pictures the org's members can show behind the map (services/orgBackgrounds.ts):
+// up to five, one the default. Corp and alliance installs only; on a solo
+// install the scope is null and the tab says so.
+
+const BG_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A name an admin typed: no control characters, trimmed, capped. */
+function backgroundName(v: unknown): string {
+  return typeof v === 'string'
+    ? v.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, MAX_BACKGROUND_NAME)
+    : '';
+}
+
+adminRouter.get('/backgrounds', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope) { res.json({ scope: null, backgrounds: [], max: MAX_BACKGROUNDS }); return; }
+  try {
+    res.json({ scope: scope.kind, backgrounds: await listBackgrounds(scope), max: MAX_BACKGROUNDS });
+  } catch (err) {
+    log.error('backgrounds read failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// The admin's own org's picture, for the editor (a member's read may point at
+// a different org while the alliance has none yet).
+adminRouter.get('/backgrounds/:id/image', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope || !BG_UUID_RE.test(req.params.id)) { res.status(404).json({ error: 'Not found' }); return; }
+  try {
+    sendBackgroundImage(res, await readBackgroundImage(scope, req.params.id));
+  } catch (err) {
+    log.error('background image read failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// POST { data: base64 picture, name? }. The admin's browser has already scaled
+// it down; here only the size and the real type (from its bytes) are checked.
+adminRouter.post('/backgrounds', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope) { res.status(400).json({ error: 'No org context' }); return; }
+  const body = req.body as { data?: unknown; name?: unknown } | undefined;
+  if (typeof body?.data !== 'string' || body.data.length > Math.ceil(MAX_BACKGROUND_BYTES / 3) * 4 + 4) {
+    res.status(413).json({ error: 'too_big' }); return;
+  }
+  const buf = Buffer.from(body.data, 'base64');
+  const mime = sniffImage(buf);
+  if (!mime) { res.status(400).json({ error: 'not_an_image' }); return; }
+  if (buf.length > MAX_BACKGROUND_BYTES) { res.status(413).json({ error: 'too_big' }); return; }
+  try {
+    const added = await addBackground(scope, buf, mime, backgroundName(body.name), req.session.userId ?? null);
+    await audit(req, null, null, 'background_add', null, JSON.stringify({ id: added.id, name: added.name, bytes: buf.length }));
+    res.json(added);
+  } catch (err) {
+    if (err instanceof BackgroundLimit) { res.status(409).json({ error: 'limit', max: MAX_BACKGROUNDS }); return; }
+    log.error('background add failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// PATCH { name } -- rename.
+adminRouter.patch('/backgrounds/:id', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope || !BG_UUID_RE.test(req.params.id)) { res.status(404).json({ error: 'Not found' }); return; }
+  const name = backgroundName((req.body as { name?: unknown } | undefined)?.name);
+  try {
+    if (!(await renameBackground(scope, req.params.id, name))) { res.status(404).json({ error: 'Not found' }); return; }
+    res.json({ ok: true });
+  } catch (err) {
+    log.error('background rename failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+adminRouter.delete('/backgrounds/:id', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope || !BG_UUID_RE.test(req.params.id)) { res.status(404).json({ error: 'Not found' }); return; }
+  try {
+    if (!(await removeBackground(scope, req.params.id))) { res.status(404).json({ error: 'Not found' }); return; }
+    await audit(req, null, null, 'background_remove', JSON.stringify({ id: req.params.id }), null);
+    res.json({ ok: true });
+  } catch (err) {
+    log.error('background remove failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// PUT { id | null } -- the default members see; null for none.
+adminRouter.put('/backgrounds/default', async (req, res) => {
+  const scope = backgroundWriteScope(req);
+  if (!scope) { res.status(400).json({ error: 'No org context' }); return; }
+  const id = (req.body as { id?: unknown } | undefined)?.id ?? null;
+  if (id !== null && (typeof id !== 'string' || !BG_UUID_RE.test(id))) { res.status(400).json({ error: 'invalid id' }); return; }
+  try {
+    if (!(await setDefaultBackground(scope, id))) { res.status(404).json({ error: 'Not found' }); return; }
+    await audit(req, null, null, 'background_default', null, JSON.stringify({ id }));
+    res.json({ ok: true });
+  } catch (err) {
+    log.error('background default failed:', err);
     res.status(500).json({ error: 'Database query failed' });
   }
 });
@@ -1132,6 +1234,24 @@ const USER_FILTERS = new Set([
 // window. With no filter (default) every user is returned. A window also
 // bounds the count columns (systems added/deleted, signatures by type) to
 // activity inside it; the "last ..." timestamps stay lifetime.
+// ── Usage (all installs) ────────────────────────────────────────────────
+// Monthly active users on this site and across self-hosted installs, and the
+// shareable link to the same page. The reports character only: it's every
+// install's numbers, not one org's.
+reportsRouter.get('/usage', async (req, res) => {
+  if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
+  res.json({ report: await buildUsageReport(), share: await usageShareStatus() });
+});
+reportsRouter.post('/usage/share', async (req, res) => {
+  if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
+  res.json({ token: await createUsageShare() });
+});
+reportsRouter.delete('/usage/share', async (req, res) => {
+  if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
+  await deleteUsageShare();
+  res.json({ ok: true });
+});
+
 reportsRouter.get('/users', async (req, res) => {
   const scope = corpScopeFor(req);
   if (scope === null) { res.status(403).json({ error: 'No corp affiliation' }); return; }
@@ -1293,7 +1413,10 @@ reportsRouter.get('/users', async (req, res) => {
         (SELECT jsonb_object_agg(sb.sig_type, sb.cnt)
          FROM sig_breakdown sb WHERE sb.user_id = u.id),
         '{}'::jsonb
-      ) AS "sigTypeCounts"
+      ) AS "sigTypeCounts",
+      -- Did anything inside the window (lifetime for 'all'), for the headline
+      -- "active" count. The same test the Active filter uses.
+      ${isActive} AS "activeInWindow"
     FROM users u
     LEFT JOIN solar_systems    lks  ON lks.id       = u.last_known_system_id
     LEFT JOIN last_corp_sig    lcs  ON lcs.user_id  = u.id
@@ -1360,7 +1483,7 @@ reportsRouter.get('/systems', async (req, res) => {
   const windowClause = interval ? `AND s.created_at >= NOW() - $${intervalIdx}::interval` : '';
   const windowParams: unknown[] = interval ? [interval] : [];
 
-  const [typeRows, whRows, totalRows] = await Promise.all([
+  const [typeRows, whRows, totalRows, nameRows] = await Promise.all([
     db.query<{ sig_type: string; cnt: number }>(`
       SELECT s.sig_type, COUNT(*)::int AS cnt
       FROM reportable_signatures s
@@ -1387,6 +1510,17 @@ reportsRouter.get('/systems', async (req, res) => {
       JOIN map_systems sys ON sys.id = s.system_id
       JOIN maps         m  ON m.id   = sys.map_id
       WHERE ${corpSql} ${windowClause}
+    `, buildBase(windowParams)),
+    // Every site name per type, folded into tiers below (factions merged).
+    db.query<{ sig_type: string; name: string | null; cnt: number }>(`
+      SELECT s.sig_type, s.name, COUNT(*)::int AS cnt
+      FROM reportable_signatures s
+      JOIN map_systems sys ON sys.id = s.system_id
+      JOIN maps         m  ON m.id   = sys.map_id
+      WHERE ${corpSql}
+        AND s.sig_type NOT IN ('wormhole', 'unknown')
+        ${windowClause}
+      GROUP BY s.sig_type, s.name
     `, buildBase(windowParams)),
   ]);
 
@@ -1459,6 +1593,16 @@ reportsRouter.get('/systems', async (req, res) => {
   const byType: Record<string, number> = {};
   for (const r of typeRows.rows) byType[r.sig_type] = r.cnt;
 
+  // Per type, how many of each site tier ('' = sigs with no name yet).
+  const namesByType = new Map<string, Array<{ name: string | null; cnt: number }>>();
+  for (const r of nameRows.rows) {
+    const list = namesByType.get(r.sig_type) ?? [];
+    list.push({ name: r.name, cnt: r.cnt });
+    namesByType.set(r.sig_type, list);
+  }
+  const byTier: Record<string, Array<{ tier: string; count: number }>> = {};
+  for (const [type, rows] of namesByType) byTier[type] = groupSiteTiers(rows);
+
   const byWormholeType: Array<{ whType: string; count: number }> =
     whRows.rows.map((r) => ({ whType: r.wh_type, count: r.cnt }));
 
@@ -1466,6 +1610,7 @@ reportsRouter.get('/systems', async (req, res) => {
     total: totalRows.rows[0]?.total ?? 0,
     byType,
     byWormholeType,
+    byTier,
     dailyTotals,
     window: window.key,
   });

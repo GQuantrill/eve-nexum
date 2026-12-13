@@ -7,6 +7,7 @@
     "showRoute": "Show {{mode}} route",
     "hideRoute": "Hide {{mode}} route",
     "modeShortest": "shortest",
+    "modeSafer": "avoid danger",
     "modeSecure": "secure"
   },
   "account": {
@@ -73,6 +74,58 @@
     "zoneSearch": "Search timezones",
     "zoneNoMatches": "No matching timezone"
   },
+  "intel": {
+    "open": "Kill intel",
+    "title": "Kill intel - {{system}}",
+    "tabAnalysis": "Analysis",
+    "tabKills": "Recent kills ({{n}})",
+    "tabTop": "Top 10",
+    "loading": "Reading the system's killmails...",
+    "failed": "Couldn't reach zKillboard. Try again in a minute.",
+    "noKills": "No kills here in the last 90 days.",
+    "profileTitle": "Activity profile",
+    "profilePvp": "PVP",
+    "profilePve": "PVE",
+    "profileLine": "NPC kills {{npc}}% · Solo kills {{solo}}% · {{n}} kills analysed",
+    "zoneTitle": "Active timezone",
+    "zone_eu": "EU",
+    "zone_us": "US",
+    "zone_au": "AU/CN",
+    "zoneLine": "Kills per window (UTC): EU 14:00-22:59: {{eu}} · AU/CN 06:00-13:59: {{au}} · US 23:00-05:59: {{us}}",
+    "zoneNone": "Not enough kills to tell.",
+    "hoursTitle": "Kills per hour (UTC)",
+    "hoursNote": "Kills at each hour of the day over the last {{days}} days ({{n}} kills). The tallest bars are when the system is busiest.",
+    "hoursNoteKills": "Kills at each hour of the day, over the {{n}} kills analysed.",
+    "residentsTitle": "Probable residents",
+    "residentsHelp": "Corps that lose structures here, or turn up on two or more different days",
+    "residentsNone": "No corp turns up here on more than one day.",
+    "colCorp": "Corporation",
+    "colStructures": "Structures lost",
+    "colShips": "Ships lost",
+    "colKills": "Kills",
+    "colDays": "Days",
+    "fleetTitle": "Likely fleet composition (residents)",
+    "fleetNone": "No resident hulls seen.",
+    "colHull": "Hull",
+    "colGroup": "Group",
+    "colPilots": "Pilots",
+    "colDate": "Date (UTC)",
+    "colShip": "Ship",
+    "colVictim": "Victim",
+    "colAttackers": "Attackers",
+    "colFinalBlow": "Final blow",
+    "colValue": "Value",
+    "tagSolo": "Solo",
+    "tagNpc": "NPC",
+    "viewKill": "View on zKillboard",
+    "topCharacters": "Top characters",
+    "topCorporations": "Top corporations",
+    "topAlliances": "Top alliances",
+    "topNone": "None",
+    "colName": "Name",
+    "zkill": "zKillboard",
+    "basis": "From the newest {{n}} kills in the last 90 days; refreshed hourly."
+  },
   "addSystem": {
     "title": "Add System",
     "systemName": "System name",
@@ -114,7 +167,8 @@
       "discord": "Discord",
       "audit": "Audit log",
       "flags": "Flag presets",
-      "defaults": "Default layout"
+      "defaults": "Default layout",
+      "backgrounds": "Backgrounds"
     },
     "access": {
       "title": "Login access",
@@ -165,8 +219,8 @@
       "syncing": "Syncing…",
       "syncHint": "Pull the latest corp/alliance contacts from ESI so positive-standing checks use current data.",
       "syncOk": "Standings synced — {{count}} contacts.",
-      "syncNotInOrg": "Your character isn't in this deployment's corp/alliance, so it can't read its contacts. A member of the configured corp/alliance with the in-game Contact Manager role must log in and sync.",
-      "syncNoRole": "Synced, but your character couldn't read the corp/alliance contact list. It needs the in-game Contact Manager (corp) or alliance-executor role plus the contacts scope — standing-based access needs a character that has them.",
+      "syncNotInOrg": "Your character isn't in this deployment's corp/alliance, so it can't read its contacts. Any member of the configured corp/alliance can log in and sync; no in-game role is needed.",
+      "syncNoRole": "Synced, but your character couldn't read the corp/alliance contact list. Log in again and allow corp and alliance contacts: standing-based access needs at least one member who has.",
       "syncFailed": "Standings sync failed.",
       "readonlyNote": "Any corp, alliance or character added here starts read-only. They must log in at least once before you can grant them a role (from the Users tab).",
       "syncDelay": "Heads up: EVE can take up to ~15 minutes to publish contact changes to ESI, so a standing you just set in-game may not show up in a sync yet.",
@@ -189,7 +243,10 @@
       "inviteMailSubject": "An invite to Nexum",
       "inviteMailBody": "Come and map with us on Nexum — a live wormhole mapper for EVE.\n\nYour access is already set up: sign in with EVE SSO and the maps will be there.\n\n%URL%",
       "inviteMailNoClient": "EVE couldn't reach your game client. Open EVE and log in as the same character you're signed into Nexum with, then try again.",
-      "inviteMailScope": "Your EVE session predates the permission needed to open windows. Sign out of Nexum and back in, then try again."
+      "inviteMailScope": "Opening an EVE mail needs one more permission, which Nexum only asks admins for. Allow it, then send the invite again.",
+      "inviteMailAllow": "Allow invite mail",
+      "noOrgReadersCorp": "Nobody in your corp has allowed Nexum to read corp and alliance standings, so your corp's contact list can't be kept up to date and standings-based access won't let anyone new in. Any member can allow it with the key button next to their character.",
+      "noOrgReadersAlliance": "Nobody in your alliance has allowed Nexum to read corp and alliance standings, so your alliance's contact list can't be kept up to date and standings-based access won't let anyone new in. Any member can allow it with the key button next to their character."
     },
     "loading": "Loading…",
     "exportCsv": "Export as CSV",
@@ -254,7 +311,8 @@
       "tabs": {
         "users": "Users",
         "systems": "Systems",
-        "ghostSites": "Ghost sites"
+        "ghostSites": "Ghost sites",
+        "usage": "Usage"
       },
       "filter": "Filter",
       "window": "Window",
@@ -284,6 +342,7 @@
         "gas": "Gas",
         "ore": "Ore",
         "combat": "Combat",
+        "ghost": "Ghost",
         "unknown": "Unknown"
       },
       "users": {
@@ -292,6 +351,10 @@
         "totalUsers": "Total users",
         "uniqueCorps": "Unique corps",
         "uniqueAlliances": "Unique alliances",
+        "activeInWindow": "Active",
+        "sigsInWindow": "Signatures scanned",
+        "addedInWindow": "Systems added",
+        "deletedInWindow": "Systems deleted",
         "colCharacter": "Character",
         "colCorp": "Corp",
         "colAlliance": "Alliance",
@@ -321,7 +384,11 @@
         "whHeading": "Wormhole types",
         "whEmpty": "No wormhole signatures with a recorded type yet.",
         "colType": "Type",
-        "colCount": "Count"
+        "colCount": "Count",
+        "tierHint": "Click a site type to see its sites by tier.",
+        "tierHeading": "{{type}} by tier",
+        "colSite": "Site",
+        "noName": "(no name yet)"
       },
       "ghost": {
         "loadFailed": "Failed to load ghost sites report",
@@ -437,6 +504,27 @@
       "saved": "Saved",
       "loadFailed": "Couldn't load the defaults.",
       "saveFailed": "Couldn't save the defaults."
+    },
+    "backgrounds": {
+      "title": "Map backgrounds",
+      "noOrg": "Map backgrounds are for corporation and alliance installs.",
+      "loadFailed": "Couldn't load the backgrounds.",
+      "saveFailed": "Couldn't save that change.",
+      "tooBig": "That picture is too big (20 MB at most).",
+      "unreadable": "Couldn't use that picture. Try a PNG, JPEG or WebP.",
+      "hintCorp": "Up to {{max}} pictures members of your corporation can show behind the map. Members see the default unless they pick another one, or none, in their settings.",
+      "hintAlliance": "Up to {{max}} pictures members of your alliance can show behind the map. Members see the default unless they pick another one, or none, in their settings.",
+      "hintMembers": "Pictures are scaled down before upload. A pilot's own picture on their device takes priority over these.",
+      "namePlaceholder": "Name (optional)",
+      "name": "Name",
+      "makeDefault": "Make default",
+      "unsetDefault": "No default",
+      "remove": "Remove",
+      "default": "Default",
+      "noDefault": "No default: members see no picture unless they pick one.",
+      "add": "Add picture…",
+      "working": "Working…",
+      "count": "{{n}} of {{max}}"
     }
   },
   "anomType": {
@@ -547,12 +635,14 @@
       "system": {
         "add": "added {{subject}}",
         "update": "changed {{subject}}",
-        "remove": "removed {{subject}}"
+        "remove": "removed {{subject}}",
+        "restore": "restored {{subject}}"
       },
       "connection": {
         "add": "connected {{subject}}",
         "update": "changed {{subject}}",
-        "remove": "disconnected {{subject}}"
+        "remove": "disconnected {{subject}}",
+        "restore": "reconnected {{subject}}"
       },
       "signature": {
         "add": "added signature {{subject}}",
@@ -577,7 +667,8 @@
       "map": {
         "update": "changed the map settings",
         "merge": "merged in {{subject}}",
-        "scoutCleanup": "cleaned up {{subject}} holes"
+        "scoutCleanup": "cleaned up {{subject}} holes",
+        "paste": "pasted systems from {{subject}}"
       },
       "share": {
         "add": "shared the map with {{subject}}",
@@ -690,7 +781,7 @@
     "title": "Clones",
     "medical": "Medical clone",
     "jumpClone": "Jump clone",
-    "none": "No clones found. If this stays empty, sign out and back in to grant the clones permission.",
+    "none": "No clones found.",
     "unknownLocation": "Location unavailable",
     "implants": "{{count}} implant",
     "implants_other": "{{count}} implants",
@@ -706,7 +797,52 @@
     "onList": "on list",
     "noMatch": "No systems match \"{{query}}\"",
     "allMaps": "Route across all my maps",
-    "allMapsHint": "Distances may use the wormhole chains of every map you can see, not just the open one. Turn this off to route only through the map on screen."
+    "allMapsHint": "Distances may use the wormhole chains of every map you can see, not just the open one. Turn this off to route only through the map on screen.",
+    "suggest": {
+      "failed": "Couldn't load suggestions. Try again in a moment.",
+      "loading": "Finding the closest systems...",
+      "quietHint": "No player kills in the last hour.",
+      "concordHint": "Sell DED security tags here to raise your security status.",
+      "sections": {
+        "hub": "Trade hubs",
+        "hub2": "Secondary trade hubs",
+        "blueloot": "Blue loot buyers",
+        "a0": "A0 systems",
+        "highsec": "High-sec",
+        "lowsec": "Low-sec",
+        "nullsec": "Null-sec",
+        "station": "NPC stations",
+        "service": "Stations with",
+        "concord": "CONCORD LP store",
+        "clone": "Your jump clones",
+        "thera": "Thera entrances",
+        "turnur": "Turnur entrances",
+        "incursion": "Incursions",
+        "structure": "Your corp's structures",
+        "quiet": "Quiet systems",
+        "region": "Nearest regions"
+      },
+      "services": {
+        "cloning": "Clone bay (jump clones)",
+        "repair": "Repair",
+        "fitting": "Fitting",
+        "market": "Market",
+        "reprocessing": "Reprocessing",
+        "insurance": "Insurance"
+      },
+      "none": {
+        "clone": "You have no jump clones.",
+        "clonesOff": "Your character hasn't shared clones with nexum.",
+        "blueloot": "The list of blue loot buyers isn't ready yet. It fills in within a few hours of an update.",
+        "scout": "No open connections reach from here.",
+        "structure": "Your corp has no structures nexum knows about.",
+        "incursion": "No incursions reachable from here.",
+        "generic": "None reachable from here."
+      }
+    },
+    "inWormhole": "You're in a wormhole, which has no stargates. Turn on \"Include wormhole chain\" in the Route settings to count jumps out through your mapped chain, or right-click an exit on the map and pick \"Route from here\".",
+    "notOnMap": "Your system isn't on the open map. Open the map with your chain, or turn on \"Route across all my maps\".",
+    "holeNotMapped": "Your system isn't on any map you can see, so nothing can be reached from it. Map your chain, or right-click an exit and pick \"Route from here\"."
   },
   "commandPalette": {
     "placeholder": "Search systems and maps…",
@@ -736,6 +872,7 @@
     "whType": "Wormhole type",
     "whTypePlaceholder": "K162, C247…",
     "gateNote": "In-game stargate — no wormhole data to track.",
+    "gateProtected": "Stargate connections exist in game and can't be removed or changed.",
     "jumpgateNote": "Ansiblex jump bridge — no wormhole data to track.",
     "sigLink": "Backing signatures",
     "sigInSystem": "Sig in {{system}}",
@@ -806,7 +943,9 @@
     "collapseConfirmHome": " Your roller ends on the Home side.",
     "rollIt": "Roll it",
     "removeConnection": "Remove connection only",
-    "removeConnectionAndSigs": "Remove connection and signatures"
+    "removeConnectionAndSigs": "Remove connection and signatures",
+    "massUsedLabel": "Used",
+    "massUsedTitle": "Mass that has gone through, in millions of kg. Type it in if you know it (say, from the jump log); the calculator works on from there."
   },
   "contentFilter": {
     "hint": "Spotlight systems by their scanned content. Pick signature or anomaly types, or search a site name; matching systems stay lit and the rest fade out.",
@@ -909,6 +1048,8 @@
     "clearTag": "Clear tag",
     "lockSystem": "Lock System",
     "unlockSystem": "Unlock System",
+    "keepSystem": "Keep System",
+    "unkeepSystem": "Stop Keeping System",
     "removeSystem": "Remove System",
     "connectTo": "Connect to system…",
     "connectToHint": "Click the system to connect {{system}} to — Esc to cancel",
@@ -916,12 +1057,12 @@
     "connectToDone": "Connected {{from}} to {{to}}",
     "removeSystems": "Remove {{count}} Systems",
     "removeOrphans": "Remove Orphan Systems ({{count}})",
-    "removeOrphansConfirm": "Remove {{count}} orphan system(s)? These have no valid connection (none, or only broken ones), or are cut off from home by a broken link. Home and locked systems are kept. This can be undone.",
+    "removeOrphansConfirm": "Remove {{count}} orphan system(s)? These have no valid connection (none, or only broken ones), or are cut off from home by a broken link. Home, locked and Keep systems, and systems your watchlist names, are left alone. This can be undone.",
     "keyDeleteConfirmOne": "Delete {{name}}? This can be undone.",
     "keyDeleteConfirmMany": "Delete {{count}} systems? This can be undone.",
     "removeStranded": "Remove Systems Cut Off From Home ({{count}})",
     "removeStrandedNoHome": "Remove Systems Cut Off From Home (set a home first)",
-    "removeStrandedConfirm": "Remove {{count}} system(s) with no route back to {{home}}? Home and locked systems are kept. This is a bulk delete — undo restores them one at a time, and only the last 50 removals are kept.",
+    "removeStrandedConfirm": "Remove {{count}} system(s) with no route back to {{home}}? Home, locked and Keep systems, and systems your watchlist names, are left alone. This is a bulk delete — undo restores them one at a time, and only the last 50 removals are kept.",
     "addSystem": "Add System",
     "addAdjacent": "Add Adjacent",
     "addAdjacentLoading": "Loading...",
@@ -935,7 +1076,22 @@
     "jumpRangeFrom": "Jump range from here",
     "jumpCyno": "Cyno Jump",
     "jumpRangeClear": "Clear jump range",
-    "copyName": "Copy system name"
+    "copyName": "Copy system name",
+    "copySystems": "Copy systems ({{count}})",
+    "copiedSystems": "Systems copied: {{count}}. Paste them into another map with Ctrl+V.",
+    "copySystemsFailed": "Couldn't copy the systems.",
+    "pasteSystems": "Paste systems",
+    "pastedSystems": "Pasted. Added systems: {{systems}}, links: {{connections}}, signatures: {{signatures}}.",
+    "pastedNothing": "Nothing to add: this map already has everything you pasted.",
+    "pasteSystemsFailed": "Couldn't paste the systems.",
+    "pasteSystemsNoRights": "Your role can't add systems to this map.",
+    "pasteUseKeys": "Your browser won't let nexum read the clipboard. Press Ctrl+V (Cmd+V on a Mac) on the map instead.",
+    "pasteNoSystems": "No copied systems on the clipboard. Right-click systems and choose Copy systems first.",
+    "exportSystems": "Export systems ({{count}})…",
+    "importSystems": "Import systems…",
+    "routeFromHere": "Route from here",
+    "stopRouteFromHere": "Stop routing from here",
+    "routeToHere": "Route to here"
   },
   "customIntel": {
     "title": "Custom Intel",
@@ -1207,9 +1363,8 @@
     "tagline": "Wormhole chain mapping for EVE Online",
     "demoNote": "◈ Interactive demo — a simplified preview. Sign in to access signatures, kill feeds, connection tracking, activity history, and more.",
     "cta": {
-      "continueAs": "Continue as",
+      "logBackIn": "Log back in",
       "sessionExpired": "Session expired — click your portrait to log back in via EVE SSO.",
-      "switchChar": "Log in as a different character",
       "secureLogin": "Secure EVE SSO login — no passwords stored. Character identity only.",
       "loginAlt": "Log in with EVE Online",
       "joinDiscord": "Join the Nexum Discord"
@@ -1232,7 +1387,8 @@
       "about": "About Nexum",
       "aboutMe": "About Me",
       "techStack": "Tech Stack",
-      "faqs": "FAQs"
+      "faqs": "FAQs",
+      "desktop": "Desktop app only"
     },
     "features": {
       "interactiveMap": {
@@ -1513,7 +1669,7 @@
       },
       "announcer": {
         "title": "Voice announcer",
-        "desc": "Spoken alerts while you fly, from a voice that runs on your own device: low-sec and null-sec coming into range, incursions, recent kills nearby, characters connecting, and new chains added by others. Experimental, English only."
+        "desc": "Spoken alerts while you fly, from a voice that runs on your own device: low-sec and null-sec coming into range, incursions, recent kills nearby, characters connecting, and new chains added by others. Experimental, English only. Off until you turn it on."
       },
       "desktopAlerts": {
         "title": "Desktop and sound alerts",
@@ -1624,6 +1780,10 @@
         "q": "Is my data safe?",
         "a": "Nexum never sees your EVE password — authentication is handled entirely by CCP's EVE SSO. The only thing stored is your character identity and the maps you build. Your map data lives in a private database and is not shared with anyone. That said, don't use Nexum for your alliance's top-secret invasion route — no tool on the internet is a substitute for good operational security."
       },
+      "clipboard": {
+        "q": "Does the desktop app read my clipboard?",
+        "a": "Only if you turn on \"Paste scans from the clipboard\" in the desktop app. It's off by default, and the website only ever sees what you paste into it yourself. Even then, only a copy made in EVE counts: the app checks that EVE was the window in front, so anything you copy in a browser, chat app or crypto wallet is never used (on Windows it isn't even read). From a copy made in EVE it takes probe-scanner results and d-scans and nothing else; the rest is dropped straight away, never stored or sent. The app never changes your clipboard. The one thing Nexum ever puts there is a wormhole's new bookmark name after you jump, ready to paste in game. So if a wallet address you paste ever comes out different, that's malware on your PC, not Nexum: get it checked."
+      },
       "reportBugs": {
         "q": "Can I report bugs, add feedback and request features?",
         "a": "Absolutely. The project is open source on <gh>GitHub</gh> — open an issue for bugs or feature requests, or submit a pull request if you're feeling brave. Feedback via in-game mail to the character tied to this account also works if GitHub isn't your thing."
@@ -1645,7 +1805,58 @@
         "a": "I prefer it if you did not, no. I'm not doing this for ISK so keep it and spend it on something to blow up in or blow someone else up in!"
       }
     },
-    "footer": "EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights reserved worldwide. Nexum is a third-party tool and is not affiliated with or endorsed by CCP hf. · <license>License & EVE IP notice</license>"
+    "footer": "EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights reserved worldwide. Nexum is a third-party tool and is not affiliated with or endorsed by CCP hf. · <license>License & EVE IP notice</license>",
+    "desktopBody": "Nexum also runs as a desktop app for Windows and Linux. It's the same Nexum, with your login, maps and settings, plus features a browser can't offer: the app can read EVE's own log files on your computer and sit above the game. Everything in this section needs the desktop app; everything above works in both.",
+    "desktopFeatures": {
+      "logJumps": {
+        "title": "Instant jump tracking",
+        "desc": "Reads EVE's Local chat log and moves you on the map the moment you jump, seconds before ESI reports it. ESI still confirms every move. Your other logged-in characters move the same way."
+      },
+      "intelMap": {
+        "title": "Intel on your map",
+        "desc": "Follow your intel channels. When a report names a system on your map, it pulses red, with a sound. Choose how strongly and for how long."
+      },
+      "intelFeed": {
+        "title": "Intel feed",
+        "desc": "All your intel channels in one sidebar feed, with how many jumps each reported system is from you. Switch channels on and off, click a system to find it on the map, or right-click to set a destination or waypoint."
+      },
+      "threatReported": {
+        "title": "Threat reported",
+        "desc": "Intel within your proximity range raises an alert, can be read aloud, and flashes Nexum in the taskbar while you're in the game. A \"clr\" clears it."
+      },
+      "scanPaste": {
+        "title": "Scan paste",
+        "desc": "Copy probe-scanner results in EVE and they land on the selected system; copy a d-scan and it opens in the analyser. No alt-tab needed. Off until you turn it on. It only ever takes copies made in the EVE client: anything you copy in another app (browser, chat, password manager, wallet) is ignored, anything that isn't a scan is dropped without being stored or sent, and the app never changes your clipboard."
+      },
+      "onTop": {
+        "title": "Always on top",
+        "desc": "Keep Nexum above the EVE client, and show or hide it from anywhere with Alt+Shift+N."
+      },
+      "native": {
+        "title": "Native notifications and tray",
+        "desc": "Nexum's alerts arrive as system notifications, and it keeps running from the system tray."
+      },
+      "menuBar": {
+        "title": "Menu bar",
+        "desc": "Settings, zoom, full screen and every desktop option in a proper menu bar."
+      },
+      "anyServer": {
+        "title": "Your server or ours",
+        "desc": "Uses eve-nexum.com by default. Running your own Nexum? Point the app at it in Settings."
+      }
+    },
+    "desktopSoon": "Coming soon",
+    "desktopSoonBody": "The Nexum desktop app for Windows and Linux: instant jump tracking from EVE's logs, intel channels on your map, threat alerts and more.",
+    "desktopSoonLink": "See what it adds",
+    "desktopOut": "Out now",
+    "desktopDownloadLink": "Download",
+    "desktopMacNote": "macOS: the app isn't signed yet, so after installing it, run this once in Terminal:",
+    "desktopAllDownloads": "All downloads (.deb, .rpm) and release notes",
+    "desktopWinNote": "Windows: the button opens Nexum in the Microsoft Store, which installs it without a warning and keeps it up to date.",
+    "desktopHeroTitle": "Nexum is now a desktop app",
+    "desktopHeroBody": "A huge leap for exploration: your jumps tracked from EVE's own logs the moment they happen, your intel channels on the map, threat alerts with sound and voice, an overlay above the game, and scans pasted as you copy them. Free, for Windows and Linux.",
+    "desktopHeroMore": "See everything it adds",
+    "desktopWinInstaller": "Or download the installer (not signed: Windows may say it protected your PC; choose More info, then Run anyway)."
   },
   "language": {
     "label": "Language"
@@ -1656,13 +1867,26 @@
     "zoomOut": "Zoom out",
     "fitView": "Fit view",
     "interactive": "Toggle interactivity",
-    "centerOnMe": "Centre on my location"
+    "centerOnMe": "Centre on my location",
+    "redraw": "Redraw map",
+    "redrawUndo": "Undo",
+    "redrawTooltip": "Lay the whole chain out as a tree, home first, branches in columns.",
+    "autoRedrawOn": "Auto-redraw: on",
+    "autoRedrawOff": "Auto-redraw: off",
+    "autoRedrawTooltip": "Redraw the chain after every jump, for everyone on this map. It grows {{direction}}.",
+    "dir_east": "to the right",
+    "dir_south": "downwards",
+    "dir_west": "to the left",
+    "dir_north": "upwards",
+    "layoutSaveFailed": "Couldn't save the map layout."
   },
   "mapEdge": {
     "lessThan24h": "< 24h",
     "lessThan4h": "< 4 hrs",
     "lessThan1h": "< 1 hr",
-    "broken": "Connection broken — the wormhole sig was deleted (hole collapsed)"
+    "broken": "Connection broken — the wormhole sig was deleted (hole collapsed)",
+    "showInfo": "Show this connection's info",
+    "hideInfo": "Click to fold"
   },
   "mapKey": {
     "title": "Map key",
@@ -1692,6 +1916,7 @@
     "highlight": "Links of the system you're hovering over or have selected."
   },
   "mapNode": {
+    "kept": "Keep: the cleanup actions leave this system alone",
     "a0Sun": "A0 sun",
     "altLastKnown": "(last known)",
     "characterFallback": "Character {{id}}",
@@ -1707,7 +1932,11 @@
     "jumpsFrom_other": "{{count}} jumps from {{origin}}",
     "jumps_one": "{{count}} jump",
     "jumps_other": "{{count}} jumps",
-    "killsTooltip": "{{ships}} ship · {{pods}} pod kills this hour",
+    "killsTooltip": "{{ships}} · {{pods}} killed this hour",
+    "killShips_one": "{{count}} ship",
+    "killShips_other": "{{count}} ships",
+    "killPods_one": "{{count}} pod",
+    "killPods_other": "{{count}} pods",
     "kills24h_one": "{{count}} player kill in the last 24h",
     "kills24h_other": "{{count}} player kills in the last 24h",
     "killsTooltipHint": "From the live kill feed and CCP's hourly counts",
@@ -1800,7 +2029,13 @@
       "evNewChain": "New chain added by others",
       "threshold": "\"In range\" uses the Proximity Alerts threshold.",
       "experimental": "Experimental Feature",
-      "delayNote": "Voice may be delayed by up to 5 seconds. The first run takes longer."
+      "delayNote": "Voice may be delayed by up to 5 seconds. The first run takes longer.",
+      "downloadSize": "First use downloads the voice, about {{mb}} MB (once).",
+      "evIntel": "New intel",
+      "desktopAlwaysOn": "Always on in the desktop app; intel is read in this voice too. Mute it here.",
+      "voiceOn": "Voice",
+      "voiceVolume": "Voice volume — {{pct}}%",
+      "evWatchedAnyRange": "Watched pilots in intel, at any range"
     },
     "bookmarkHelp": "On a wormhole signature row, click the copy icon to copy a paste-ready bookmark name, then paste it into the in-game bookmark. Build the name with these tokens:",
     "browserNotifications": "Browser Notifications",
@@ -1822,7 +2057,16 @@
     "connectionStyle": "Connection Style",
     "connectionThickness": "Connection Thickness",
     "linkSigIds": "Sig IDs on links",
+    "pushApart": "Push systems apart on drop",
+    "routeLinks": "Route links around systems",
+    "seasonal": "Seasonal theme",
+    "seasonalHint": "Over the holidays: snow on the map and festive colours, in place of your colour theme. Starts off if you picked your own colour theme.",
+    "seasonalThemeNote": "The seasonal theme is on, so its festive colours are showing instead of this theme. Turn off Seasonal theme below to see it.",
     "confirmKeyDelete": "Confirm Delete/Backspace deletes",
+    "confirmations": "Confirmations",
+    "confirmationsHelp": "Turn back on any popup you ticked \"Don't show this again\" on.",
+    "confirmDeletes": "Confirm deleting signatures, anomalies, structures and orphaned systems",
+    "confirmSigMismatch": "Confirm pasting a scan that matches none of the system's signatures",
     "copyFailed": "Copy failed — select and copy manually",
     "copyLink": "Copy link",
     "corpSkipKspace": "Don't track K-space (corp/alliance)",
@@ -1861,7 +2105,8 @@
       "shipKills": "Ship kills",
       "podKills": "Pod kills",
       "npcKills": "NPC kills",
-      "jumps": "Jumps"
+      "jumps": "Jumps",
+      "pilot": "Watched pilot"
     },
     "hidePresence": "Hide my presence",
     "hidePresenceHint": "Other people viewing this map won't see where you are. Your own you-are-here marker is unaffected, and this is separate from tracking jumps.",
@@ -1897,7 +2142,7 @@
     "mapBookmarkWh": "Wormholes",
     "mergeButton": "⇲ Merge maps…",
     "mergeFlagHint": "When on, corp members can use this corp map as the <em>source</em> or <em>destination</em> of a merge.",
-    "mergeHint": "Combine another map into one of yours. The destination keeps its existing systems; missing systems, links, and the data you select are added or updated. This can't be undone.",
+    "mergeHint": "Combine another map, or a map file from nexum, Wanderer, Pathfinder or Tripwire, into one of yours. The destination keeps its existing systems; missing systems, links, and the data you select are added or updated. This can't be undone.",
     "minimap": "Minimap",
     "minimapPos": {
       "bottomRight": "Bottom right",
@@ -1936,7 +2181,7 @@
     "notifKillsBillion": "1B+ ISK",
     "notifKillsAll": "Every kill flagged on the map",
     "notifKillsHint": "Special means a capital lost, 1B+ ISK, or a dictor, HIC or smartbomb on the mail. End-of-life alerts fire when someone else marks a hole on this map under 4 hours or under 1 hour.",
-    "notifVolume": "Alert & announcer volume — {{pct}}%",
+    "notifVolume": "Sound volume — {{pct}}%",
     "openOptions": "Map options",
     "optimizeConnections": "⟳ Optimize Connections",
     "panelBelow": "Below map",
@@ -1956,6 +2201,12 @@
       "west": "Left (west)",
       "north": "Above (north)"
     },
+    "placementPattern": "Placement pattern",
+    "placementPatternOptions": {
+      "clockwise": "Clockwise",
+      "flower": "Flower (experimental)"
+    },
+    "placementPatternFlowerHint": "Experimental: new systems go in the next column out, level first, then above, then below, alternating outwards. It opens towards the placement direction above.",
     "position": "Position",
     "poweredBy": "Powered by",
     "proximityHint": "Ping when an incursion, insurgency, or hostile-sov system is within range of your current location.",
@@ -1973,12 +2224,15 @@
     "revoke": "Revoke",
     "revokeShareFailed": "Failed to revoke share link",
     "routeHint": "Shortest: fewest jumps regardless of security. Secure: prefer high-sec, detour through low/null only when no high-sec path is available.",
+    "routeSaferHint": "Avoid danger: fewest jumps, but steers round systems with player kills in the last hour. Strictness sets how far out of the way it goes.",
     "routeIncludeAnsiblex": "Include Ansiblex jump gates",
+    "routeAvoidEol": "Avoid end-of-life holes",
     "routeIncludeThera": "Include Thera connections",
     "routeIncludeTurnur": "Include Turnur connections",
     "routeIncludeWormholes": "Include wormhole chain",
     "routePreference": "Route Preference",
     "routeSecure": "Secure",
+    "routeSafer": "Avoid danger",
     "routeShortcutNote": "Routes using a wormhole, Thera, Turnur, or jump gate can't be set as an in-game destination or waypoint — right-click a k-space system in the route to set one to it instead.",
     "routeAvoid": "Avoid systems",
     "routeAvoidAdd": "Add a system to avoid",
@@ -1991,6 +2245,7 @@
     "routeShortest": "Shortest",
     "sections": {
       "mapOptions": "Map Options",
+      "appearance": "Appearance",
       "wormholeBookmarks": "Bookmarks",
       "bookmarks": "Bookmarks",
       "mapControls": "Map Controls",
@@ -2026,6 +2281,11 @@
       "undo": "Undo",
       "multiSelect": "Multi-select systems",
       "rubberBand": "Rubber-band select systems",
+      "moveLinks": "On a system's side dot: move its links to another side of the system (select a link first to move only that one)",
+      "moveOneLink": "On a system's side dot, with a link selected (moving dashes): move just that link's end there",
+      "lockSide": "On a system's side dot: lock or unlock that side. A red dot is locked: its links stay put through moves, Optimize, Tidy, Untangle and Redraw",
+      "lockEnd": "On the side dot a selected link (moving dashes) uses: lock or unlock just that link's end. An orange dot holds some of its links, a red one all of them",
+      "lockLink": "On a link: lock or unlock that one link where it is",
       "overwriteSigs": "Paste signatures in overwrite mode (remove despawned)",
       "vivaldiNote": "Vivaldi (and some other browsers) bind Ctrl+Shift+V to their own command, so it never reaches Nexum. Turn on 'Overwrite on paste' and use plain Ctrl+V instead, or rebind the shortcut in your browser's keyboard settings."
     },
@@ -2066,17 +2326,20 @@
     "tidyLayoutBusy": "Tidying…",
     "tidyLayoutDone": "Repositioned {{n}} system(s)",
     "tidyLayoutFailed": "Layout failed",
+    "tidyLayoutTooLarge": "This map is too big to tidy (over {{max}} systems)",
     "tidyLayoutTooltip": "Snap known systems back to their real in-game map positions",
     "uniformSize": "Uniform Size",
     "untangleLayout": "✳ Untangle",
     "untangleLayoutBusy": "Untangling…",
     "untangleLayoutDone": "Untangled {{n}} system(s)",
     "untangleLayoutFailed": "Untangle failed",
+    "untangleLayoutTooLarge": "This map is too big to untangle (over {{max}} systems)",
     "untangleLayoutTooltip": "Rearrange by connections (not geography) to pull linked systems together and shorten crossing lines",
     "updateSettingFailed": "Failed to update setting",
     "updateShareFailed": "Failed to update share options",
     "version": "Version",
     "wandererImported": "Imported from Wanderer: {{systems}} systems, {{connections}} connections ({{skipped}} skipped).",
+    "wandererImportedSigs": "Imported from Wanderer: {{systems}} systems, {{connections}} connections, {{signatures}} signatures ({{skipped}} skipped).",
     "working": "Working…",
     "panelColumns": "Panel columns",
     "panelColumnsTooltip": "Splits the panel's panes into side-by-side columns, so notes or the killboard can sit beside signatures instead of below them.",
@@ -2089,7 +2352,93 @@
       "normal": "Normal",
       "strong": "Strong"
     },
-    "resetColor": "Reset"
+    "resetColor": "Reset",
+    "connInfo": "Connection info",
+    "connInfoFull": "Always shown",
+    "connInfoFolded": "Folded",
+    "importSystemsTitle": "Add systems to this map from CSV or tab-separated rows",
+    "importSystems": "↑ Import systems from CSV / JSON",
+    "importAtLimit": "Map limit reached ({{max}}). Importing a map makes a new one, so delete a map first. To add systems to the map you're on, use Import systems from CSV / JSON below.",
+    "mapBgColor": "Map background colour",
+    "gridColor": "Grid colour",
+    "showGrid": "Grid",
+    "bgImage": "Background picture",
+    "bgImageChoose": "Choose…",
+    "bgImageChange": "Change…",
+    "bgImageRemove": "Remove",
+    "bgImageHint": "Your own picture behind the map. It stays on this device only and is never uploaded, so set it again in the desktop app or another browser. Darken it so systems stay easy to read.",
+    "bgImageFit": "Picture fit",
+    "bgImageDim": "Darken picture: {{pct}}%",
+    "bgImageTooBig": "That picture is too big (20 MB at most).",
+    "bgImageFailed": "Couldn't use that picture. Try a PNG, JPEG or WebP.",
+    "bgFitOptions": {
+      "cover": "Fill",
+      "contain": "Fit",
+      "tile": "Tile"
+    },
+    "orgBg": "Corp/alliance background",
+    "orgBgDefaultNamed": "Default ({{name}})",
+    "orgBgDefaultNone": "Default (none)",
+    "orgBgNone": "None",
+    "orgBgUnnamed": "Picture {{n}}",
+    "orgBgOverridden": "Your own picture below is shown instead. Remove it to see this one.",
+    "theme": "Theme",
+    "themes": {
+      "nexum": "Nexum (default)",
+      "amarr": "Amarr",
+      "caldari": "Caldari",
+      "gallente": "Gallente",
+      "minmatar": "Minmatar",
+      "carbon": "Carbon",
+      "photon": "Photon"
+    },
+    "themeEditor": {
+      "create": "Create new theme",
+      "edit": "Edit",
+      "delete": "Delete",
+      "name": "Name",
+      "untitled": "My theme",
+      "custom": "Your themes",
+      "hint": "The whole app previews your colours while you edit. Map colours, icons and alerts don't change.",
+      "tooLight": "Pick a darker background: nexum's text is light, so it would be hard to read.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "limit": "Up to {{max}} of your own themes. Delete one to make another.",
+      "seeds": {
+        "primary": "Windows and borders",
+        "highlight": "Highlight",
+        "bg": "Background",
+        "accent": "Accent"
+      }
+    },
+    "themeIntensity": "Theme intensity: {{pct}}%",
+    "homeShape": "Home system outline",
+    "homeShapes": {
+      "octagon": "Octagon",
+      "rounded": "Rounded",
+      "shield": "Shield",
+      "fortress": "Fortress",
+      "hexagon": "Hexagon",
+      "spiked": "Spiked"
+    },
+    "notifIntel": "Intel reported",
+    "notifIntelSound": "Intel sound",
+    "notifIntelPreview": "Preview",
+    "intelSounds": {
+      "twoTone": "Two tones",
+      "chime": "Chime",
+      "ping": "Ping",
+      "bell": "Bell",
+      "blip": "Blip",
+      "alarm": "Alarm",
+      "low": "Low tones"
+    },
+    "notifSounds": "Sounds",
+    "mapLayout": "Map layout",
+    "mapLayoutPilot": "Each pilot's own setting",
+    "mapLayoutHint": "How new systems are placed on this map, for everyone on it. Each pilot's own setting unless set here.",
+    "autoRedraw": "Auto-redraw after each jump",
+    "placementOverridden": "This map sets its own layout, which overrides yours there."
   },
   "mass": {
     "billionKg": "{{value}} B kg",
@@ -2101,6 +2450,15 @@
     "corp": "Corp",
     "solo": "Solo",
     "sourceMap": "Source map (merge from)",
+    "mergeFrom": "Merge from",
+    "fromMap": "Another map",
+    "fromFile": "A file",
+    "sourceFile": "Map file (nexum, Wanderer, Pathfinder or Tripwire)",
+    "chooseFile": "Choose file…",
+    "fileReady": "{{name}}: {{format}} map",
+    "fileUnknown": "{{name}} isn't a map file nexum can read.",
+    "fileTooBig": "That file is too big (8 MB at most).",
+    "fileUnreadable": "Couldn't read that file.",
     "destMap": "Destination map (merge into)",
     "selectSource": "Select a source…",
     "selectDest": "Select a destination…",
@@ -2154,6 +2512,8 @@
     "activity": "Activity",
     "undock": "Undock to a floating window",
     "redock": "Dock back",
+    "pin": "Pin: stays open when no system is selected",
+    "unpin": "Unpin",
     "pvp": "PvP activity"
   },
   "panes": {
@@ -2186,7 +2546,18 @@
     "riskCritical": "Critical mass",
     "riskFrig": "Frigate hole",
     "jspaceNoWaypoint": "Wormhole systems can't be set as an autopilot destination.",
-    "viaMap": "on {{map}}"
+    "viaMap": "on {{map}}",
+    "fromPinned": "Jumps from {{system}} (picked on the map)",
+    "clearPinned": "Use my location",
+    "originSkipped": "Can't route from {{name}}, so jumps are from your own location.",
+    "copyRoute": "Copy route as text",
+    "copied": "Route copied",
+    "copyFailed": "Couldn't copy the route",
+    "copyWormhole": "wormhole",
+    "copyAnsiblex": "Ansiblex",
+    "copyEol": "EOL",
+    "copyCrit": "crit",
+    "copyFrig": "frig"
   },
   "routeToast": {
     "destinationSet": "Destination set to {{system}}",
@@ -2200,7 +2571,7 @@
     "noneSent": "Couldn't set it for any character: {{list}}",
     "reason": {
       "offline": "not logged in",
-      "no_scope": "log in again to allow waypoints",
+      "no_scope": "waypoints not allowed",
       "token_expired": "log in again",
       "esi_error": "EVE didn't respond"
     }
@@ -2211,6 +2582,7 @@
     "sortLabel": "Sort",
     "sortAge": "Wormhole Lifetime",
     "sortShortest": "Shortest route",
+    "sortSafer": "Avoid danger",
     "sortSecure": "Secure route",
     "inSig": "inSig",
     "outSig": "outSig",
@@ -2268,7 +2640,12 @@
     "panelsHint": "Choose which sections appear in the sidebar. Hidden ones keep their place, so switching one back on returns it to where you had it.",
     "panelsAllHidden": "Every section is hidden — the sidebar will be empty.",
     "emptyTitle": "No sections are showing. Choose which ones you want here.",
-    "routePlanner": "Route Planner"
+    "routePlanner": "Route Planner",
+    "intel": "Intel",
+    "popOut": "Open in its own window",
+    "poppedOut": "Opened in its own window.",
+    "bringBack": "Bring back",
+    "useful": "Useful Systems"
   },
   "sigType": {
     "combat": "Combat",
@@ -2283,6 +2660,14 @@
   "signatures": {
     "pasteHint": "You can copy and paste signatures directly from the Probe scanner in Eve. To do this, open your probe scanner.  Press control A to select them all, then control C to copy.  Use control V to paste them here",
     "pasteDifferentSystem": "Your character is currently in {{current}}, but you are pasting signatures into {{selected}}. Continue?",
+    "pasteMismatch": "None of these signatures are in {{system}}'s list. Is this scan from another system?",
+    "pasteAnyway": "Paste anyway",
+    "pasteMarked_one": "{{count}} signature marked for removal. Ctrl+Z undoes this paste.",
+    "pasteMarked_other": "{{count}} signatures marked for removal. Ctrl+Z undoes this paste.",
+    "undoPaste": "Undo",
+    "pasteUndone": "Paste undone",
+    "pasteUndoFailed": "Some of the paste couldn't be undone",
+    "keepSig": "Keep (don't remove)",
     "loadFailed": "Failed to load signatures",
     "saveFailed": "Failed to save signature",
     "duplicateId": "Signature {{id}} already exists in this system",
@@ -2313,13 +2698,22 @@
     "copyBookmark": "Copy bookmark name",
     "bookmarkCopied": "Copied: {{name}}",
     "bookmarkCopyFailed": "Couldn't copy to clipboard",
+    "chainReserve": "Give this hole the next chain number and copy its bookmark",
+    "chainNumbered": "Chain number {{label}}: click to copy the bookmark",
+    "chainReservedClear": "Chain number {{label}}, reserved: click to copy the bookmark, right-click to give the number back",
+    "chainNumberAll": "Number all",
+    "chainNumberAllHint": "Reserve chain numbers for every hole without one: statics first, then by signature ID",
+    "chainNumberedAll": "Chain numbers reserved: {{count}}",
+    "chainCleared": "Number {{label}} given back",
+    "chainReserveFailed": "Couldn't reserve a chain number",
+    "chainClearFailed": "Couldn't clear the chain number",
     "colType": "Group",
     "colWh": "Type",
     "colLeadsTo": "Leads To",
     "colWhState": "State",
-    "colWhStateHint": "A wormhole's mass and remaining life. You can read both off the hole in space, so they can be set before you jump it.",
-    "whStateMass": "Mass: click to cycle full / under 50% / under 10%",
-    "whStateLife": "Life: click to cycle unknown / under 1 day / under 4 hours / under 1 hour / expired",
+    "colWhStateHint": "A wormhole's size, mass and remaining life. You can read all three off the hole in space, so they can be set before you jump it.",
+    "whStateMass": "Mass",
+    "whStateLife": "Life",
     "colName": "Name",
     "colNotes": "Notes",
     "colAge": "Age",
@@ -2334,7 +2728,24 @@
     "countFiltered": "{{shown}} of {{total}}",
     "countTotal": "Total Sigs: {{count}}",
     "countHint": "Signatures in this system",
-    "countFilteredHint": "Signatures shown of the system total"
+    "countFilteredHint": "Signatures shown of the system total",
+    "whStateSize": "Size",
+    "whSizeFromType": "from its type",
+    "whSizeUnknown": "Not noted",
+    "colLevel": "Lvl",
+    "levelHint": "Scanning difficulty (level). Shows once the site name is known; blank where the level isn't known. A range such as 2-3 means it spawns at either.",
+    "levelTitle": "Scanning difficulty: level {{n}}",
+    "levelStrength": "Scan strength: {{min}}+ needed, {{rec}}+ comfortable.",
+    "levelShip_1": "Any unbonused ship with a T1 Core Probe Launcher.",
+    "levelShip_2": "An unbonused ship with basic scanning skills (Astrometrics III+).",
+    "levelShip_3": "A bonused exploration hull, or an unbonused one with a Sisters launcher or probes and decent skills.",
+    "levelShip_4": "A bonused exploration frigate (Covert Ops, Astero, T3C) with moderate skills and rigs.",
+    "levelShip_5": "A dedicated exploration hull with high Astrometric Rangefinding, rigs and/or implants.",
+    "levelAuto": "Auto (from the site name)",
+    "levelOption": "Level {{n}}",
+    "levelManual": "Set by hand. From the site name: {{auto}}",
+    "levelManualNoAuto": "Set by hand.",
+    "lifeMoreThan1d": "More than a day left"
   },
   "stats": {
     "title": "User Stats",
@@ -2427,8 +2838,8 @@
     "personal": "Personal",
     "refreshStandings": "Refresh standings from ESI now (bypasses the 6h TTL)",
     "standingsRefreshed": "Standings refreshed — {{personal}} personal · {{corp}} corp · {{alliance}} alliance contacts",
-    "noContactsRefreshed": "No contacts could be refreshed. Token may be missing the read_contacts scope — log out and back in.",
-    "standingsNotLoaded": "Standings not loaded yet. If this stays here, log out and back in to grant the read_contacts scopes.",
+    "noContactsRefreshed": "No contacts could be refreshed.",
+    "standingsNotLoaded": "Standings not loaded yet.",
     "standingNotInBucket": "{{label}}: you are not in one",
     "standingNotSet": "{{label}}: no standing set",
     "standingValue": "{{label}}: {{value}}",
@@ -2497,7 +2908,16 @@
       "insurgency": "Insurgency",
       "hostileSov": "Hostile sov",
       "threat": "Threat",
-      "closest": "Closest {{label}} system"
+      "closest": "Closest {{label}} system",
+      "intel": "Threat reported",
+      "intelHere": "Reported in your system: {{system}}",
+      "intelNear_one": "{{system}}: {{count}} jump from you",
+      "intelNear_other": "{{system}}: {{count}} jumps from you",
+      "intelSpeakReported": "{{system}}, reported",
+      "intelSpeakHere": "{{system}}, in your system",
+      "intelSpeak_one": "{{system}}, {{count}} jump",
+      "intelSpeak_other": "{{system}}, {{count}} jumps",
+      "watchedSpeak": "Watched pilot, {{pilots}}"
     },
     "resetLayout": "Reset toolbar layout",
     "role": "Role: {{role}}",
@@ -2659,6 +3079,7 @@
     "step1": "Open your Tripwire tab and sign in as usual.",
     "step2": "Open the browser console (F12), paste the script below and press Enter. It collects your Tripwire map and copies it to the clipboard - a few seconds on a long chain. Run it once, from any system.",
     "step3": "Paste it here and import. Tripwire is never asked for your password.",
+    "consoleWarning": "Only paste a script that came from this window. Never paste code someone sends you into a browser console: it runs as you, on that site.",
     "pasteLabel": "Chain data",
     "pastePlaceholder": "Paste the copied JSON here",
     "extraLabel": "Other systems (optional)",
@@ -2691,7 +3112,28 @@
     "nameToSave": "Name to save…",
     "save": "Save",
     "loadPlan": "Load this route",
-    "deletePlan": "Delete this route"
+    "deletePlan": "Delete this route",
+    "setRoute": "Set Route",
+    "setDestinationHint": "Sends {{to}} to your in-game autopilot as the destination and clears your waypoints. The game plots its own way there by stargates from wherever you are: it won't use this route's wormholes or shortcuts.",
+    "setRouteHint": "Sends {{from}} as your destination, then {{to}} as a waypoint after it, so the autopilot takes you to the start first (skipped if you're already there). The game plots each leg by stargates.",
+    "setRouteJspace": "{{from}} isn't in k-space, so the game can't take it as a waypoint. Use Set Destination.",
+    "highlight": "Highlight on map",
+    "highlightOff": "Stop highlighting",
+    "highlightHint": "Light up this route's systems and links on the open map, and dim the rest.",
+    "highlightNone": "None of this route's systems are on the open map.",
+    "routing": "Routing",
+    "routingOptions": {
+      "global": "Global settings",
+      "shortest": "Shortest",
+      "secure": "Secure",
+      "safer": "Avoid danger"
+    },
+    "theraTurnur": "Thera & Turnur",
+    "wormholes": "Mapped wormholes",
+    "strictness": "Strictness",
+    "strictnessHint_one": "Higher is stricter: one kill in the last hour is worth going {{count}} jump out of the way to avoid.",
+    "strictnessHint_other": "Higher is stricter: one kill in the last hour is worth going {{count}} jumps out of the way to avoid.",
+    "routingLocalHint": "Only this planner routes this way. The rest of the map keeps your route settings; Ansiblex and your avoid list still apply. Mapped wormholes are this map's chain. Avoid danger steers round systems with player kills in the last hour."
   },
   "flagPresets": {
     "title": "Flag presets",
@@ -2710,6 +3152,395 @@
   },
   "update": {
     "available": "A new version of Nexum is available.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "saving": "Saving your changes first. Nexum reloads as soon as they're in."
+  },
+  "scopes": {
+    "titleLogin": "Choose what Nexum can access",
+    "titleAdd": "Choose what Nexum can access for your new character",
+    "titleChange": "What Nexum can access for {{name}}",
+    "introChoice": "Nexum reads your character through EVE's official login. Location is required; the rest is up to you. Anything you leave off stays in Nexum and tells you what it needs when you try to use it.",
+    "introAll": "This server asks for everything, so there's nothing to choose. This is what Nexum reads and what each part is used for. Logging in again renews this character's access.",
+    "loading": "Loading…",
+    "required": "Required",
+    "usedFor": "Used for:",
+    "changeLater": "You can change this any time with the key button next to each character in the character menu.",
+    "continue": "Continue to EVE login",
+    "loginAgain": "Log in again",
+    "menuItem": "Change what Nexum can access",
+    "updated": "Access updated for {{name}}.",
+    "needsSelf": "This needs \"{{group}}\", which this character hasn't allowed.",
+    "needsChar": "This needs \"{{group}}\", which {{name}} hasn't allowed.",
+    "enable": "Enable",
+    "groups": {
+      "location": {
+        "title": "Location",
+        "desc": "Which system your character is in, and whether you're logged into EVE. Nexum only checks while you're logged in.",
+        "affects": "drawing your chain as you jump, showing you and your corp mates on the map, and your alts' locations."
+      },
+      "ship": {
+        "title": "Ship",
+        "desc": "What ship you're flying.",
+        "affects": "your ship next to your name on the map, \"ship I'm in\" on the mass roller, each jump's mass in the jump log, and telling a pod death from a real jump."
+      },
+      "waypoints": {
+        "title": "Waypoints",
+        "desc": "Lets Nexum put a route into your EVE autopilot. It can only set waypoints; it can't fly your ship.",
+        "affects": "Set Destination and Add Waypoint, for this character or all your logged-in characters at once."
+      },
+      "standings": {
+        "title": "Personal standings",
+        "desc": "Your personal contacts and the standings you've set. Only you see them.",
+        "affects": "tinting pilots, corps, systems and structures friendly or hostile on the map, killboard and sovereignty views."
+      },
+      "orgStandings": {
+        "title": "Corp and alliance standings",
+        "desc": "The standings your corp and alliance have set: the same lists every member sees in game. One member's login keeps them up to date for the whole corp.",
+        "affects": "seeing at a glance whether you're in friendly or hostile space, and standings-based access where your admins use it."
+      },
+      "citadels": {
+        "title": "Upwell Structures",
+        "desc": "Asks EVE which system a player structure is in and which corp owns it. EVE only answers for structures your character can dock at.",
+        "affects": "the owner of citadels you add (and so their standings tint), and where your clones are when they're in a citadel."
+      },
+      "fleet": {
+        "title": "Fleet",
+        "desc": "Where your fleet members are. Only works if you're the fleet boss or a wing or squad commander.",
+        "affects": "fleet members shown on the map."
+      },
+      "clones": {
+        "title": "Clones",
+        "desc": "Where your jump clones and medical clone are, and when you last clone jumped.",
+        "affects": "the Clones panel."
+      },
+      "director": {
+        "title": "Director tools",
+        "desc": "Only does anything if your character is a Station Manager or Director in game. Your login then loads your corp's citadels onto the map for everyone in the corp.",
+        "affects": "your corp's citadels in the jump planner and structure lists."
+      }
+    }
+  },
+  "intelFeed": {
+    "all": "All",
+    "settings": "Intel settings",
+    "noChannels": "No intel channels yet. Add them in the desktop app's settings.",
+    "empty": "Nothing reported yet.",
+    "show": "Show {{channel}}",
+    "hide": "Hide {{channel}}",
+    "selectSystem": "Show {{system}} on the map"
+  },
+  "announcerOptIn": {
+    "title": "Turn on the voice announcer?",
+    "body": "Nexum can speak alerts while you fly: dangerous space and incursions coming into range, recent kills nearby, characters connecting, and new chains added by others. The voice runs on your own device. English only, experimental.",
+    "download": "Turning it on downloads the voice once, about {{mb}} MB; after that it's cached.",
+    "sub": "You can change this, pick a voice and choose which events are spoken at any time in the {{section}} section of the sidebar.",
+    "noThanks": "No thanks",
+    "enable": "Turn on"
+  },
+  "offMap": {
+    "title": "{{system}} isn't on this map",
+    "kspaceMap": "This map's admins have set it not to record high, low or null-sec systems as you fly.",
+    "kspaceYou": "Your \"Don't track K-space\" setting is on, so high, low and null-sec systems aren't recorded.",
+    "trackingOff": "Jump tracking is switched off, so the systems you fly to aren't added.",
+    "readOnly": "You can view this map but not add to it.",
+    "locked": "This map is locked, so nothing is added to it.",
+    "add": "Add to map",
+    "hide": "Hide"
+  },
+  "scanPaste": {
+    "otherCharacter": "Scan not pasted: only scans copied in {{name}}'s EVE window are used (Nexum app settings)."
+  },
+  "rollPlan": {
+    "title": "Pass plan",
+    "addShip": "Add a ship",
+    "myRoller": "My roller: {{name}} ({{cold}}/{{hot}})",
+    "removeShip": "Remove {{name}}",
+    "ship": "Ship",
+    "toggleHeat": "Switch between cold and hot",
+    "out": "out",
+    "back": "back",
+    "flown": "flown",
+    "removePass": "Remove this pass",
+    "outcome": {
+      "safe": "Mass used after this pass. The hole can't close on it.",
+      "risky": "Mass used after this pass. The hole might close on it.",
+      "collapse": "Mass used after this pass. The hole closes on it."
+    },
+    "strands": "Pass {{n}} could close the hole with {{ship}} on the far side.",
+    "addPass": "Add pass",
+    "flyNext": "Fly next",
+    "flyNextTitle": "{{ship}} goes through: adds {{mass}} to the mass used",
+    "undoFlown": "Undo flown",
+    "clear": "Clear plan",
+    "tooHeavy": "Too heavy for this hole (max jump {{max}})"
+  },
+  "errorScreen": {
+    "title": "Something went wrong",
+    "hint": "Nexum hit an error and stopped. Reload to carry on. To report it, copy the details and send them to us.",
+    "reload": "Reload",
+    "copy": "Copy error details"
+  },
+  "exportSystems": {
+    "title": "Export systems",
+    "format": "Format",
+    "formats": {
+      "csv": "CSV",
+      "tsv": "Tab-separated",
+      "json": "JSON"
+    },
+    "skipLocked": "Leave out locked systems ({{count}})",
+    "summary": "Systems: {{systems}}. Rows: {{rows}}, one per signature.",
+    "loading": "Loading the systems…",
+    "loadFailed": "Couldn't load the systems.",
+    "copy": "Copy",
+    "save": "Save file",
+    "copied": "Copied to the clipboard.",
+    "copyFailed": "Couldn't copy to the clipboard."
+  },
+  "groupMeaning": {
+    "map": "The map",
+    "chain": "A saved chain",
+    "title": "Group means",
+    "label": "A label"
+  },
+  "importSystems": {
+    "title": "Import systems",
+    "intro": "Paste rows, or open a CSV or tab-separated file, with a header line, or a JSON file from Export systems. Columns: group, system, signature, sig-type, name, to-system, from-type, to-type, size, mass-remaining, life-remaining. Only system is needed. Systems this map already has stay as they are; only what's missing is added.",
+    "paste": "Rows",
+    "openFile": "Open a file…",
+    "meaningHint": {
+      "map": "The group is only a note: nothing is done with it.",
+      "chain": "Each group whose holes make one path is saved as a chain with the group's name.",
+      "label": "Each group goes on its systems as a custom text label (up to three per system)."
+    },
+    "noHeader": "No header line with a \"system\" column.",
+    "lookupFailed": "Couldn't look up the system names. Try again.",
+    "checking": "Checking the system names…",
+    "summary": "Ready: {{good}} rows. Left out with problems: {{bad}}.",
+    "col": {
+      "system": "System",
+      "signature": "Signature",
+      "toSystem": "To system",
+      "check": "Check"
+    },
+    "rowOk": "OK",
+    "error": {
+      "noSystem": "No system.",
+      "unknownSystem": "Not an EVE system.",
+      "badSignature": "Signature must look like ABC-123.",
+      "badSigType": "Unknown signature type.",
+      "whOnly": "Hole details on a signature that isn't a wormhole.",
+      "unknownToSystem": "The to-system isn't an EVE system.",
+      "sameSystem": "A hole can't lead to its own system.",
+      "badType": "Not a wormhole type.",
+      "bothK162": "Both ends can't be K162.",
+      "badSize": "Size must be S, M, L or XL.",
+      "sizeMismatch": "That size doesn't fit the hole type.",
+      "badMass": "Mass must be 100, 50 or 10.",
+      "badLife": "Life must be 48, 24, 4, 1 or 0."
+    },
+    "notPaths": "Not saved as chains, because their holes don't make one path: {{groups}}",
+    "import": "Import ({{count}})",
+    "importing": "Importing…",
+    "done": "Imported. Added systems: {{systems}}, links: {{connections}}, signatures: {{signatures}}, labels: {{labels}}, chains: {{chains}}.",
+    "failed": "Couldn't import the systems.",
+    "fileTooBig": "That file is too big (2 MB at most).",
+    "fileFailed": "Couldn't read that file."
+  },
+  "chainNumber": {
+    "toggle": "Number the chain from home (L+1)",
+    "hint": "Each system gets a number on the first wormhole jump into it: 1, 2, 3 out of home, 51, 52 out of 5, and so on. Hole bookmarks start with the number of where they lead, so they sort into chain order in EVE. A number belongs to its system while it is on the map; once the system is gone, the number is free for the next hole.",
+    "set": "Set chain number…",
+    "setTitle": "Chain number",
+    "setMessage": "Chain number for {{name}}. The numbers beneath it change with it (7 to 3 makes 71 into 31). Leave it empty to clear it and the numbers beneath it.",
+    "invalid": "A chain number is digits only, like 51, with a dot before any part over 9, like 5.10.",
+    "inUse": "{{label}} is already in use on this map, or something beneath it is.",
+    "beneathOwn": "{{label}} would put {{from}} beneath itself: each digit is one hole further from home, so {{label}} is a hole out of {{from}}.",
+    "saveFailed": "Couldn't save the chain number."
+  },
+  "usage": {
+    "title": "Nexum usage",
+    "subtitle": "Monthly active users on eve-nexum.com and on self-hosted Nexum installs.",
+    "updated": "Updated {{time}}",
+    "loading": "Loading...",
+    "failed": "Couldn't load the usage figures.",
+    "notFound": "This link has been turned off or doesn't exist.",
+    "kpi": {
+      "total": "Active users, last 30 days",
+      "live": "eve-nexum.com",
+      "liveGaNote": "Google Analytics",
+      "liveSignedInNote": "Signed-in pilots",
+      "selfHosted": "Self-hosted",
+      "installs": "Installs: {{count}}",
+      "desktop": "Desktop app",
+      "desktopNote": "Pilots, last 30 days"
+    },
+    "chart": {
+      "title": "Monthly active users"
+    },
+    "table": {
+      "month": "Month",
+      "live": "eve-nexum.com (Analytics)",
+      "signedIn": "eve-nexum.com (signed in)",
+      "selfHosted": "Self-hosted",
+      "installs": "Installs",
+      "total": "Total"
+    },
+    "breakdown": {
+      "title": "Installs",
+      "modes": "Server mode",
+      "versions": "Versions",
+      "languages": "Languages (active pilots)",
+      "features": "Features in use"
+    },
+    "modes": {
+      "solo": "Solo",
+      "corp": "Corp",
+      "alliance": "Alliance"
+    },
+    "features": {
+      "chainNumbering": "Maps with chain numbers (L+1)",
+      "autoRemove": "Maps with auto-remove",
+      "crossMapSync": "Maps with cross-map sync",
+      "discord": "Orgs with Discord alerts"
+    },
+    "notes": {
+      "title": "How these are counted",
+      "live": "eve-nexum.com: active users as counted by Google Analytics. Signed-in pilots are characters that used the site in the last 30 days.",
+      "selfHosted": "Self-hosted: each install sends an anonymous daily count of pilots active in the last 30 days, and a month uses each install's last count that month. Installs are added together, so a pilot who uses two installs counts twice.",
+      "noGa": "Google Analytics isn't connected, so eve-nexum.com shows signed-in pilots.",
+      "old": "Installs on a version too old to send counts, so not included: {{count}}."
+    },
+    "share": {
+      "title": "Shareable link",
+      "hint": "Anyone with the link can see this page without signing in. Making a new link turns the old one off.",
+      "create": "Make link",
+      "replace": "Make a new link",
+      "remove": "Turn off link",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "active": "A link is on (made {{time}}). It's only shown when made, so make a new one if you need it again.",
+      "none": "No link yet."
+    }
+  },
+  "useful": {
+    "hint": "Type to show only the groups, systems or structures that match. Distances are from where you route.",
+    "chooseGroups": "Choose groups",
+    "chooseGroupsHint": "Pick which groups this panel shows. Drag a group by its handle to reorder it.",
+    "allHidden": "Every group is hidden. Use the cog to show some.",
+    "addToClosest": "Add to Closest Systems",
+    "removeFromClosest": "Remove from Closest Systems",
+    "moreHere_one": "+{{count}} more here",
+    "moreHere_other": "+{{count}} more here",
+    "noStructureKind": "None of your corp's structures are of this kind.",
+    "structureKinds": {
+      "all": "Any dockable",
+      "citadel": "Citadels",
+      "engineering": "Engineering complexes",
+      "refinery": "Refineries"
+    },
+    "filter": "Filter...",
+    "noMatch": "Nothing matches.",
+    "regionVia": "Nearest system: {{system}}"
+  },
+  "pilots": {
+    "feed": "Intel channels",
+    "pasteLocal": "Paste local",
+    "mapFilter": "Show sightings from",
+    "allMaps": "All maps",
+    "pastePlaceholder": "Paste the local member list here",
+    "recordsIn": "Everyone in it is recorded as seen in {{system}}.",
+    "pickSystem": "Select a system on the map first: that's where the pilots are recorded.",
+    "cantRecord": "You can view this map but not add to it, so a paste can't be recorded here.",
+    "check": "Check",
+    "notLocal": "That isn't a local member list. Copy the names from the member list of local chat.",
+    "inLocal": "Local in {{system}}: {{count}}",
+    "seenElsewhere_one": "Seen in {{count}} other system",
+    "seenElsewhere_other": "Seen in {{count}} other systems",
+    "lastSeen": "Last seen in {{system}}, {{ago}}",
+    "notSeen": "Not seen in the last 30 days",
+    "sightings_one": "{{count}} sighting",
+    "sightings_other": "{{count}} sightings",
+    "unknown_one": "{{count}} name wasn't found (a typo, or a deleted character).",
+    "unknown_other": "{{count}} names weren't found (typos, or deleted characters).",
+    "watched": "Watched pilots ({{count}})",
+    "watchedEmpty": "Star a pilot in a local paste, or add one by name, to see where they've been.",
+    "showHeat": "Show where {{name}} was seen on the map",
+    "hideHeat": "Hide {{name}} from the map",
+    "fromLocal": "local",
+    "fromIntel": "intel",
+    "addPlaceholder": "Add a pilot by name",
+    "add": "Add",
+    "noSuchPilot": "No pilot is called {{name}}.",
+    "watch": "Watch this pilot",
+    "unwatch": "Stop watching",
+    "heatShowing": "Showing {{name}}",
+    "heatPick": "Pick a pilot in the Intel panel",
+    "markOnMap": "Mark on map",
+    "markOnMapHint": "Put a marker on every system a watched pilot was seen in",
+    "seenHere": "Watched pilots seen here: {{list}}",
+    "suggestions": "Pilots seen on your maps"
+  },
+  "settingsTransfer": {
+    "title": "Your settings",
+    "hint": "Save all your settings to a file, then import it into another nexum (a corp's own, or a self-hosted one) to pick up where you left off. Pixel sizes and an uploaded background picture stay on this device.",
+    "export": "Export settings",
+    "import": "Import settings",
+    "exported": "Settings saved to a file.",
+    "exportFailed": "Couldn't export your settings.",
+    "bad": "That isn't a nexum settings file.",
+    "confirm_one": "This file holds {{count}} setting. Importing replaces yours where the file has one.",
+    "confirm_other": "This file holds {{count}} settings. Importing replaces yours where the file has one.",
+    "confirmDated_one": "This file, from {{date}}, holds {{count}} setting. Importing replaces yours where the file has one.",
+    "confirmDated_other": "This file, from {{date}}, holds {{count}} settings. Importing replaces yours where the file has one.",
+    "apply": "Import",
+    "imported": "Settings imported.",
+    "importFailed": "Couldn't import the settings.",
+    "tooLarge": "Too many settings to store: this nexum has a limit."
+  },
+  "appearanceCode": {
+    "title": "Appearance code",
+    "hint": "Copy this client's look as a code, then paste it into another client, or give it to a corpmate, to make it look the same: theme, font size, density, colours, markers and background. An uploaded background picture isn't included. Four colours copied from an EVE theme paste in too.",
+    "paste": "Paste a code or EVE theme colours",
+    "copy": "Create code",
+    "copied": "Appearance code created and copied to the clipboard.",
+    "copyFailed": "Couldn't copy to the clipboard.",
+    "bad": "That isn't an appearance code or four EVE theme colours.",
+    "same": "This client already looks like that.",
+    "changes": "This changes: {{list}}.",
+    "apply": "Apply",
+    "cancel": "Cancel",
+    "applied": "Appearance applied.",
+    "themeFull": "Applied, except the theme: you already have {{max}} of your own themes. Delete one and paste the code again.",
+    "importedTheme": "Imported theme",
+    "fields": {
+      "theme": "Theme",
+      "intensity": "Theme intensity",
+      "fontSize": "Font Size",
+      "density": "Interface density",
+      "colorVision": "Colour vision",
+      "homeColor": "Home system colour",
+      "homeShape": "Home system outline",
+      "hereColor": "You-are-here colour",
+      "herePulse": "You-are-here pulse",
+      "mapBgColor": "Map background colour",
+      "gridColor": "Grid colour",
+      "bgChoice": "Corp/alliance background",
+      "bgFit": "Picture fit",
+      "bgDim": "Darken picture"
+    }
+  },
+  "linkLocks": {
+    "sideLocked": "Side locked: its links stay on this side. Shift + double-click again to unlock.",
+    "sideUnlocked": "Side unlocked.",
+    "sideIsLocked": "That side is locked. Shift + double-click it to unlock it first.",
+    "nothingToMove": "No unlocked link on that side to move.",
+    "selectLinkFirst": "Click a link first to select it, then Shift + click a side dot to move that link there. Shift + drag moves all of a side's links.",
+    "linkEndLocked": "That link's end is locked (the link, or the side it's on).",
+    "lockLink": "Lock link ends",
+    "unlockLink": "Unlock link ends",
+    "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side dot to lock that side.",
+    "endLocked": "Link end locked here (orange dot): this link stays on this side. Shift + double-click again to unlock.",
+    "endUnlocked": "Link end unlocked."
   }
 }

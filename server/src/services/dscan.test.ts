@@ -117,3 +117,31 @@ describe('systemNameFromSun', () => {
     expect(systemNameFromSun('  ')).toBeNull();
   });
 });
+
+describe('hostile pastes', () => {
+  // A run of whitespace used to make the parser's regexes backtrack
+  // quadratically: a 400K-char paste held the event loop for minutes.
+  const run = ' '.repeat(399_980);
+
+  it('parses a max-size run of spaces in a distance quickly', () => {
+    const t = performance.now();
+    expect(parsePaste(`1\ta\tb\t1${run}1`).kind).toBe('dscan');
+    expect(parseDistanceKm(`1${run}1 km`)).toBeNull();
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+
+  it('parses a max-size line of trailing-ish whitespace quickly', () => {
+    const t = performance.now();
+    parsePaste(`x${run}x\nBob`);
+    parsePaste(`${run}\t${run}`);
+    expect(performance.now() - t).toBeLessThan(500);
+  });
+
+  it('still reads real distances', () => {
+    expect(parseDistanceKm('1 234 km')).toBe(1234);
+    expect(parseDistanceKm('4,2 AU')).toBeCloseTo(4.2 * 149_597_870.7);
+    expect(parseDistanceKm('500 m')).toBe(0.5);
+    expect(parseDistanceKm('km')).toBeNull();
+    expect(parseDistanceKm('-')).toBeNull();
+  });
+});

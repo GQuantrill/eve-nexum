@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel } from '../../utils/routeModeLabel';
 import { MapPinSimpleIcon, PathIcon } from '../../icons';
 import { jumps } from '../../i18n/format';
 import { useA0Systems } from '../../hooks/useA0Systems';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
 import { useRoute } from '../../hooks/useRoute';
-import { RouteSquares } from './routeUi';
+import { RouteSquares, RouteOriginNote } from './routeUi';
 import { setWaypoint, canSetAutopilot } from '../../utils/routeActions';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
 import { useMapStore } from '../../store/mapStore';
@@ -60,11 +61,7 @@ export function A0Pane() {
 
   return (
     <div className="scout-pane">
-      {origin.characterName && origin.name ? (
-        <div className="scout-pane__note scout-pane__note--lastknown">{t('route.fromCharacter', { character: origin.characterName, system: aliasName(origin.name) })}</div>
-      ) : origin.fromLastKnown && origin.name ? (
-        <div className="scout-pane__note scout-pane__note--lastknown">{t('route.fromLastKnown', { system: aliasName(origin.name) })}</div>
-      ) : null}
+      <RouteOriginNote origin={origin} />
       <div className="scout-pane__note">{t('a0.showing', { count: TOP_N })}</div>
       {closest.map(s => {
         const route   = routes[String(s.id)];
@@ -108,7 +105,7 @@ export function A0Pane() {
                   aria-expanded={isOpen}
                 >
                   {(() => {
-                    const mode = routeMode === 'secure' ? t('a0.modeSecure') : t('a0.modeShortest');
+                    const mode = routeModeLabel(t, routeMode);
                     return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
                   })()}
                 </button>

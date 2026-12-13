@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api/client';
 import { useMapStore } from '../store/mapStore';
 import { useUserSetting } from './useUserSetting';
@@ -7,6 +7,17 @@ import { useScoutFlagRevision } from './useScoutConnections';
 // The user's route avoidance list: systems no route of ours passes through.
 export const ROUTE_AVOID_KEY = 'nexum.route.avoid';
 export interface AvoidedSystem { id: number; name: string }
+
+/** A pane's own routing, in place of the user's global route settings: the
+ *  mode, the Thera / Turnur shortcuts and the active map's wormholes.
+ *  Everything else (Ansiblex, the avoid list, skipping EOL holes) still
+ *  follows the global settings. Only the Route Planner offers it. */
+export type LocalRouteMode = 'shortest' | 'secure' | 'safer';
+export interface LocalRouting {
+  mode: LocalRouteMode; theraTurnur: boolean; wormholes: boolean;
+  /** 'safer' only: extra jumps one recent kill is worth, 1-10. */
+  dangerWeight?: number;
+}
 
 // Metadata for a shortcut hop (wormhole chain link / Thera / Turnur scout
 // connection) — mirrors the server EdgeMeta, used to mark the gap between two
@@ -20,6 +31,8 @@ export interface EdgeMeta {
   /** Which of the user's maps contributed this hop — the closest-systems pane
    *  unions them all, so a hole can come from a map that isn't on screen. */
   mapName?:  string;
+  /** The signature to warp to in the system the hop leaves, when known. */
+  sig?:      string;
 }
 
 export interface RoutePathNode {
@@ -50,12 +63,16 @@ const CHAIN_SETTLE_MS = 1500;
  * first saw: a link added, cut or brought back by undo never reached it.
  */
 function useChainRevision(enabled: boolean): string {
-  const chainKey = useMapStore((s) => (enabled
-    ? s.map.connections
+  // Built from the connections array, not inside the selector: a selector runs
+  // on every store change (drags, presence, sig ticks), and this sort is the
+  // whole chain, once per mounted route pane.
+  const connections = useMapStore((s) => s.map.connections);
+  const chainKey = useMemo(() => (enabled
+    ? connections
         .map((c) => `${c.id}:${c.connectionType}:${c.broken ? 1 : 0}:${c.massStatus ?? ''}:${c.timeStatus ?? ''}`)
         .sort()
         .join('|')
-    : ''));
+    : ''), [connections, enabled]);
   const [settled, setSettled] = useState(chainKey);
   useEffect(() => {
     if (chainKey === settled) return;
@@ -63,6 +80,26 @@ function useChainRevision(enabled: boolean): string {
     return () => clearTimeout(t);
   }, [chainKey, settled]);
   return settled;
+}
+
+/** Avoid danger's strictness: extra jumps one recent kill is worth, 1-10.
+ *  The global setting; the Route Planner keeps its own. */
+export const ROUTE_DANGER_WEIGHT_KEY = 'nexum.route.dangerWeight';
+export const DANGER_WEIGHT_DEFAULT = 4;
+export function cleanDangerWeight(v: unknown): number {
+  return Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 10 ? (v as number) : DANGER_WEIGHT_DEFAULT;
+}
+
+// The server's kill counts move with CCP's hourly snapshot and the live feed.
+const DANGER_REFRESH_MS = 5 * 60_000;
+function useDangerTick(enabled: boolean): number {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (!enabled) return;
+    const id = setInterval(() => setTick((n) => n + 1), DANGER_REFRESH_MS);
+    return () => clearInterval(id);
+  }, [enabled]);
+  return enabled ? tick : 0;
 }
 
 /**
@@ -95,56 +132,134 @@ export function useRoute(
   from: number | null,
   targets: number[],
   whScope: 'active' | 'all' = 'active',
-  opts: { viaScout?: 'thera' | 'turnur' } = {},
+  opts: { viaScout?: 'thera' | 'turnur'; local?: LocalRouting } = {},
 ): Record<string, RouteEntry> {
-  const [data, setData] = useState<Record<string, RouteEntry>>({});
-  const routeMode   = useMapStore((s) => s.routeMode);
+  return useRouteResult(from, targets, whScope, opts).routes;
+}
+
+/** useRoute, plus whether the answer is in for the current request: lets a
+ *  pane tell "still asking" from "asked, and nothing is reachable". */
+export function useRouteResult(
+  from: number | null,
+  targets: number[],
+  whScope: 'active' | 'all' = 'active',
+  opts: { viaScout?: 'thera' | 'turnur'; local?: LocalRouting } = {},
+): { routes: Record<string, RouteEntry>; settled: boolean } {
+  const [data, setData] = useState<{ url: string | null; routes: Record<string, RouteEntry> }>({ url: null, routes: {} });
+  const globalMode  = useMapStore((s) => s.routeMode);
+  const routeMode: LocalRouteMode = opts.local?.mode ?? globalMode;
   const activeMapId = useMapStore((s) => s.activeMapId);
   const [inclThera]     = useUserSetting<boolean>('nexum.route.includeThera', false);
   const [inclTurnur]    = useUserSetting<boolean>('nexum.route.includeTurnur', false);
   const [inclWormholes] = useUserSetting<boolean>('nexum.route.includeWormholes', false);
   const [inclAnsiblex]  = useUserSetting<boolean>('nexum.route.includeAnsiblex', false);
+  const [avoidEol]      = useUserSetting<boolean>('nexum.route.avoidEol', false);
   const [avoided]       = useUserSetting<AvoidedSystem[]>(ROUTE_AVOID_KEY, []);
+  const [globalDanger]  = useUserSetting<number>(ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
   const avoidKey = (Array.isArray(avoided) ? avoided : [])
     .map((a) => a.id).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b).join(',');
   // Bumped when a scout connection is flagged/unflagged collapsed. The server
   // reads the flags, but they're invisible to this request's inputs, so without
   // this the stale route would stand.
   const flagRevision = useScoutFlagRevision();
+  // A 'safer' route steers round the kills of the last hour, which change
+  // while the request doesn't: ask again every few minutes.
+  const dangerTick = useDangerTick(routeMode === 'safer');
 
   const allScope = whScope === 'all';
   const targetsKey = [...targets].sort((a, b) => a - b).join(',');
   // A scout pane's own hub always counts: you're looking at Turnur's holes, so
   // the trip through one of them is the trip. The OTHER hub follows the user's
   // route settings, so a route only borrows a shortcut they've opted into.
-  const wantThera  = inclThera  || opts.viaScout === 'thera';
-  const wantTurnur = inclTurnur || opts.viaScout === 'turnur';
+  const local = opts.local;
+  const wantThera  = (local ? local.theraTurnur : inclThera)  || opts.viaScout === 'thera';
+  const wantTurnur = (local ? local.theraTurnur : inclTurnur) || opts.viaScout === 'turnur';
   // In 'all' scope the server resolves the map set itself, so no active map is
   // required — the chains still apply when routing from another region's tab.
-  const wantWh   = inclWormholes && (allScope || !!activeMapId);
+  const wantWh   = (local ? local.wormholes : inclWormholes) && (allScope || !!activeMapId);
   const wantAnsi = inclAnsiblex  && (allScope || !!activeMapId);
   const chainRevision = useChainRevision(wantWh || wantAnsi);
 
-  useEffect(() => {
-    if (!from || !targetsKey) {
-      // Deliberate: clears this pane's own state when the record it shows changes.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setData({});
-      return;
-    }
-    let cancelled = false;
-    let url = `/api/route?from=${from}&to=${targetsKey}&mode=${routeMode}`;
+  // The request, as a pure function of the inputs; null when there's nothing to ask.
+  let url: string | null = null;
+  if (from && targetsKey) {
+    url = `/api/route?from=${from}&to=${targetsKey}&mode=${routeMode}`;
+    if (routeMode === 'safer') url += `&dangerWeight=${cleanDangerWeight(local?.dangerWeight ?? globalDanger)}`;
     if (wantThera)  url += '&includeThera=true';
     if (wantTurnur) url += '&includeTurnur=true';
     if (wantWh)     url += '&includeWormholes=true';
     if (wantAnsi)   url += '&includeAnsiblex=true';
+    if (avoidEol && (wantThera || wantTurnur || wantWh)) url += '&avoidEol=true';
     if (avoidKey)   url += `&avoid=${avoidKey}`;
     if (wantWh || wantAnsi) url += allScope ? '&whScope=all' : `&mapId=${activeMapId}`;
-    api<Record<string, RouteEntry>>(url)
-      .then(r => { if (!cancelled) setData(r); })
-      .catch(() => { if (!cancelled) setData({}); });
-    return () => { cancelled = true; };
-  }, [from, targetsKey, routeMode, wantThera, wantTurnur, wantWh, wantAnsi, allScope, activeMapId, flagRevision, avoidKey, chainRevision]);
+  }
 
-  return data;
+  useEffect(() => {
+    if (!url) {
+      // Deliberate: clears this pane's own state when the record it shows changes.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setData({ url: null, routes: {} });
+      return;
+    }
+    let cancelled = false;
+    const asked = url;
+    api<Record<string, RouteEntry>>(asked)
+      .then(r => { if (!cancelled) setData({ url: asked, routes: r }); })
+      .catch(() => { if (!cancelled) setData({ url: asked, routes: {} }); });
+    return () => { cancelled = true; };
+    // flagRevision / chainRevision: the server's inputs changed though the url didn't.
+  }, [url, flagRevision, chainRevision, dangerTick]);
+
+  // Settled when the answer held is the one for the current request.
+  return { routes: data.routes, settled: url !== null && data.url === url };
+}
+
+/** The route options useRoute sends, as a JSON body, for requests that aren't
+ *  a single from/to list (the Closest Systems suggestions). Same settings,
+ *  same rules: shortcuts only where the user turned them on. */
+export interface RouteOptionsBody {
+  mode: string;
+  includeThera?: boolean;
+  includeTurnur?: boolean;
+  includeWormholes?: boolean;
+  includeAnsiblex?: boolean;
+  avoidEol?: boolean;
+  avoid?: number[];
+  dangerWeight?: number;
+  whScope?: 'all';
+  mapId?: string;
+}
+
+export function useRouteOptions(whScope: 'active' | 'all'): { body: RouteOptionsBody; revision: string } {
+  const routeMode   = useMapStore((s) => s.routeMode);
+  const activeMapId = useMapStore((s) => s.activeMapId);
+  const [inclThera]     = useUserSetting<boolean>('nexum.route.includeThera', false);
+  const [inclTurnur]    = useUserSetting<boolean>('nexum.route.includeTurnur', false);
+  const [inclWormholes] = useUserSetting<boolean>('nexum.route.includeWormholes', false);
+  const [inclAnsiblex]  = useUserSetting<boolean>('nexum.route.includeAnsiblex', false);
+  const [avoidEol]      = useUserSetting<boolean>('nexum.route.avoidEol', false);
+  const [avoided]       = useUserSetting<AvoidedSystem[]>(ROUTE_AVOID_KEY, []);
+  const [dangerWeight]  = useUserSetting<number>(ROUTE_DANGER_WEIGHT_KEY, DANGER_WEIGHT_DEFAULT);
+  const flagRevision = useScoutFlagRevision();
+  const dangerTick = useDangerTick(routeMode === 'safer');
+  const allScope = whScope === 'all';
+  const wantWh   = inclWormholes && (allScope || !!activeMapId);
+  const wantAnsi = inclAnsiblex  && (allScope || !!activeMapId);
+  const chainRevision = useChainRevision(wantWh || wantAnsi);
+
+  const avoid = (Array.isArray(avoided) ? avoided : [])
+    .map((a) => a.id).filter((n) => Number.isInteger(n) && n > 0).sort((a, b) => a - b);
+  const body: RouteOptionsBody = { mode: routeMode };
+  if (routeMode === 'safer') body.dangerWeight = cleanDangerWeight(dangerWeight);
+  if (inclThera)  body.includeThera = true;
+  if (inclTurnur) body.includeTurnur = true;
+  if (wantWh)     body.includeWormholes = true;
+  if (wantAnsi)   body.includeAnsiblex = true;
+  if (avoidEol && (inclThera || inclTurnur || wantWh)) body.avoidEol = true;
+  if (avoid.length) body.avoid = avoid;
+  if (wantWh || wantAnsi) {
+    if (allScope) body.whScope = 'all';
+    else if (activeMapId) body.mapId = activeMapId;
+  }
+  return { body, revision: `${flagRevision}|${chainRevision}|${dangerTick}` };
 }

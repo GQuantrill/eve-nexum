@@ -16,6 +16,8 @@ import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationD
 import { db } from '../db.js';
 import { mapsRouter } from './maps.js';
 import { pruneMapAudit, writeMapAudit } from '../services/mapAudit.js';
+import { subscribeMap } from '../services/mapEvents.js';
+import type { Response } from 'express';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -61,6 +63,27 @@ describe.skipIf(!dbReady)('map audit log (integration — real SQL)', () => {
     await truncateAll();
     state.over = { corpMode: true, corpIds: [1000], allianceMode: false, corpMapShared: false };
     owner = await mkUser(900);
+  });
+
+  it('checks system edits and only sends viewers the fields it accepted', async () => {
+    // The raw body used to go to every viewer: any keys, any size.
+    const mapId = await seedMap(owner.id);
+    const app = appFor(owner);
+    const a = randomUUID();
+    await request(app).post(`/api/maps/${mapId}/systems`).send({ id: a, name: 'Alpha', systemClass: 'C2', position: { x: 0, y: 0 } }).expect(201);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ notes: 'x'.repeat(20_001) }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ notes: { $gt: 1 } }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ status: 'pwned' }).expect(400);
+    await request(app).patch(`/api/maps/${mapId}/systems/${a}`).send({ position: { x: 'NaN' } }).expect(400);
+
+    const seen: string[] = [];
+    const off = subscribeMap(mapId, { write: (s: string) => { seen.push(s); return true; } } as unknown as Response);
+    try {
+      await request(app).patch(`/api/maps/${mapId}/systems/${a}`)
+        .send({ notes: 'ok', junk: 'y'.repeat(1000), alias: '  Home  ' }).expect(200);
+    } finally { off(); }
+    const ev = JSON.parse(seen.join('').replace(/^data: /, '').trim());
+    expect(ev.updates).toEqual({ notes: 'ok', alias: 'Home' });
   });
 
   it('records system and connection changes with who made them, but not node drags', async () => {
@@ -156,5 +179,60 @@ describe.skipIf(!dbReady)('map audit log (integration — real SQL)', () => {
     expect(await pruneMapAudit()).toBe(1);
     const { rows } = await db.query(`SELECT 1 FROM map_audit WHERE map_id = $1`, [mapId]);
     expect(rows).toHaveLength(1);
+  });
+});
+
+describe.skipIf(!dbReady)('map layout options (integration)', () => {
+  beforeEach(async () => { await truncateAll(); });
+
+  it('any editor can set the map layout and auto-redraw; bad values are refused', async () => {
+    const u = await mkUser(9001);
+    const mapId = await seedMap(u.id);
+    await request(appFor(u)).patch(`/api/maps/${mapId}`)
+      .send({ placementPattern: 'flower', placementDirection: 'south', autoRedraw: true }).expect(200);
+    const { rows } = await db.query<{ placement_pattern: string; placement_direction: string; auto_redraw: boolean }>(
+      `SELECT placement_pattern, placement_direction, auto_redraw FROM maps WHERE id = $1`, [mapId]);
+    expect(rows[0]).toEqual({ placement_pattern: 'flower', placement_direction: 'south', auto_redraw: true });
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}`).send({ placementDirection: 'sideways' }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}`).send({ placementPattern: 'spiral' }).expect(400);
+  });
+});
+
+describe.skipIf(!dbReady)('link ends locked to a side (integration)', () => {
+  beforeEach(async () => { await truncateAll(); });
+
+  it('saves the lock flags; refuses a bad side or a non-boolean lock', async () => {
+    const u = await mkUser(9002);
+    const mapId = await seedMap(u.id);
+    const [a, b] = [randomUUID(), randomUUID()];
+    for (const [id, n] of [[a, 1], [b, 2]] as const) {
+      await db.query(`INSERT INTO map_systems (id, map_id, eve_system_id, name, system_class) VALUES ($1, $2, $3, $4, 'C3')`,
+        [id, mapId, 31000300 + n, `J30${n}`]);
+    }
+    const id = randomUUID();
+    await db.query(`INSERT INTO map_connections (id, map_id, source_id, target_id) VALUES ($1, $2, $3, $4)`, [id, mapId, a, b]);
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`)
+      .send({ sourceHandle: 'right', sourceHandleLocked: true }).expect(200);
+    const { rows } = await db.query<{ source_handle: string; source_handle_locked: boolean; target_handle_locked: boolean }>(
+      `SELECT source_handle, source_handle_locked, target_handle_locked FROM map_connections WHERE id = $1`, [id]);
+    expect(rows[0]).toEqual({ source_handle: 'right', source_handle_locked: true, target_handle_locked: false });
+
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ sourceHandle: 'middle' }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/connections/${id}`).send({ targetHandleLocked: 'yes' }).expect(400);
+  });
+
+  it("saves a system's locked sides (deduped); refuses anything but the four sides", async () => {
+    const u = await mkUser(9003);
+    const mapId = await seedMap(u.id);
+    const a = randomUUID();
+    await db.query(`INSERT INTO map_systems (id, map_id, eve_system_id, name, system_class) VALUES ($1, $2, 31000301, 'J301', 'C3')`,
+      [a, mapId]);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: ['right', 'top', 'right'] }).expect(200);
+    const { rows } = await db.query<{ locked_sides: string[] }>(`SELECT locked_sides FROM map_systems WHERE id = $1`, [a]);
+    expect(rows[0].locked_sides).toEqual(['right', 'top']);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: ['middle'] }).expect(400);
+    await request(appFor(u)).patch(`/api/maps/${mapId}/systems/${a}`).send({ lockedSides: 'right' }).expect(400);
   });
 });

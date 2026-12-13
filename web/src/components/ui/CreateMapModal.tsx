@@ -9,6 +9,9 @@ import { toast } from '../../utils/toastStore';
 import { Select } from './Select';
 import { countPersonalMaps } from '../../utils/personalMaps';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
+import { useSearchKeys } from '../../hooks/useSearchKeys';
+import { MapLayoutFields, type MapLayoutValue } from './MapLayoutFields';
+import { saveMapLayout } from '../../utils/mapLayout';
 
 type MapScope = 'personal' | 'corp' | 'alliance';
 
@@ -55,6 +58,8 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
   // Corp/alliance-only map-level "Don't track K-space" policy; ignored (and
   // forced false server-side) for personal maps.
   const [skipKspace, setSkipKspace] = useState(false);
+  // The map's own layout for new systems; each pilot's choice unless set.
+  const [layout, setLayout] = useState<MapLayoutValue>({ placementPattern: '', placementDirection: 'east', autoRedraw: false });
 
   const [regions, setRegions] = useState<Region[]>([]);
   const [query, setQuery]     = useState('');
@@ -84,6 +89,9 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
     if (!nameTouched) setName(r.name);
   }
 
+  // Enter picks the highlighted region rather than submitting the form under it.
+  const keys = useSearchKeys(results, query, (r) => r.name, selectRegion);
+
   function clearRegion() {
     setRegion(null);
     setQuery('');
@@ -105,6 +113,8 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
       } else {
         await createMap(trimmed, isCorp, isAlliance, skip);
       }
+      // The new map is the active one now: give it its layout, if one was chosen.
+      if (layout.placementPattern) await saveMapLayout(layout);
       onClose();
     } catch (e) {
       setError(e instanceof Error ? e.message : t('createMap.createFailed'));
@@ -163,6 +173,10 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
           )}
 
           <div className="field">
+            <MapLayoutFields value={layout} onChange={(p) => setLayout((l) => ({ ...l, ...p }))} />
+          </div>
+
+          <div className="field">
             <span>{t('createMap.regionLabel')}</span>
             <div className="search-field">
               <div className="search-field__wrap">
@@ -174,6 +188,7 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
                   autoComplete="off"
                   readOnly={!!region}
                   onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={keys.onKeyDown}
                 />
                 {region && (
                   <button type="button" className="search-field__clear" onClick={clearRegion} aria-label={t('createMap.clearRegion')}>
@@ -183,12 +198,13 @@ export function CreateMapModal({ onClose }: { onClose: () => void }) {
               </div>
               {results.length > 0 && (
                 <ul className="search-results" role="listbox">
-                  {results.map((r) => (
+                  {results.map((r, i) => (
                     <li
                       key={r.id}
-                      className="search-results__item"
+                      className={`search-results__item${i === keys.active ? ' search-results__item--active' : ''}`}
                       role="option"
-                      aria-selected={false}
+                      aria-selected={i === keys.active}
+                      onMouseEnter={() => keys.setActive(i)}
                       onMouseDown={(e) => { e.preventDefault(); selectRegion(r); }}
                     >
                       <span>{r.name}</span>

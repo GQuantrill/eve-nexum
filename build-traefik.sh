@@ -79,8 +79,20 @@ main() {
   # Reclaim disk from images this build superseded. Dangling-only (no -a), so it
   # never touches an image a container is using; non-fatal so a prune hiccup
   # can't fail an otherwise-good deploy.
-  echo "==> [4/4] prune dangling images"
+  echo "==> [4/4] prune dangling images and stale build cache"
   docker image prune -f || true
+  # Build cache nothing has used for a week: old dependency installs from
+  # earlier lockfiles, a GB or two each, that no build will reuse. Cache a
+  # recent build touched is kept, so the next build stays fast. BUILD_CACHE_KEEP
+  # (in the environment or .env, e.g. 24h) keeps it for that long instead.
+  local keep="${BUILD_CACHE_KEEP:-$(sed -n 's/^BUILD_CACHE_KEEP=//p' .env 2>/dev/null | tail -1 | tr -d "\"'\r")}"
+  if [[ -z "${keep}" ]]; then
+    keep=168h
+  elif [[ ! "${keep}" =~ ^([0-9]+[hms])+$ ]]; then
+    echo "==> BUILD_CACHE_KEEP=${keep} isn't a duration like 24h; keeping a week"
+    keep=168h
+  fi
+  docker builder prune -f --filter "until=${keep}" || true
 
   echo "==> done. Container status:"
   docker compose "${compose[@]}" ps

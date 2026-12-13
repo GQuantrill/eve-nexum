@@ -164,18 +164,13 @@ const tokenEncryptionKey = isHex64Key
   ? TOKEN_ENC_RAW.toLowerCase()
   : createHash('sha256').update(TOKEN_ENC_RAW).digest('hex');
 
-// Opt-in anonymous deployment ping. OFF by default — a self-hosted instance
-// phones home to nobody unless the operator opts in. When on, the server sends
-// only { version, instanceId } once a day so the project can count active
-// installs. Two ways to opt in:
-//   - NEXUM_TELEMETRY=1 (uses the default eve-nexum.com collector), or
-//   - simply setting NEXUM_TELEMETRY_URL to a non-empty value — populating a
-//     collector endpoint is itself treated as consent (comment it out / leave it
-//     unset to stay opted out).
-// Key off the RAW env var here, not the resolved URL below: the resolved URL
-// always falls back to the default, so testing it would opt everyone in.
-const TELEMETRY_URL_SET = (process.env.NEXUM_TELEMETRY_URL ?? '').trim().length > 0;
-const TELEMETRY_ENABLED = /^(1|true|yes|on)$/i.test(process.env.NEXUM_TELEMETRY ?? '') || true;
+// Anonymous deployment ping. ON by default; NEXUM_TELEMETRY=0 (or false / no /
+// off) turns it off. Once a day the server sends the app version, a random
+// per-instance id and aggregate counts (maps, users, active users, which
+// features are in use) so the project can see how many people use Nexum,
+// self-hosted installs included. No names, ids, map contents or IPs.
+// NEXUM_TELEMETRY_URL points it at another collector.
+const TELEMETRY_ENABLED = !/^(0|false|no|off)$/i.test((process.env.NEXUM_TELEMETRY ?? '').trim());
 const TELEMETRY_URL = process.env.NEXUM_TELEMETRY_URL?.trim() || 'https://eve-nexum.com/api/telemetry';
 
 export const config = {
@@ -212,6 +207,20 @@ export const config = {
   // app first, then sets this. Everything that uses clone data degrades to the
   // pre-existing behaviour while it's off.
   cloneScope: /^(1|true|yes|on)$/i.test(process.env.ESI_CLONES_SCOPE ?? ''),
+
+  // ── Which ESI scopes a login asks for ─────────────────────────────────────
+  // 'all' (the default, and anything unrecognised): every login asks for every
+  // scope, exactly as before this setting existed. 'choice': the login shows a
+  // picker and pilots untick the optional groups they don't want. See
+  // services/ssoScopes.ts.
+  ssoScopesMode: (process.env.SSO_SCOPES_MODE ?? '').trim().toLowerCase() === 'choice'
+    ? 'choice' as const : 'all' as const,
+  // In 'choice' mode, the groups pilots may untick (comma list of group ids).
+  // Unset = every optional group. A group not listed stays mandatory, e.g. a
+  // corp that relies on standings-based access keeps orgStandings required.
+  ssoOptionalGroups: process.env.SSO_OPTIONAL_GROUPS == null || process.env.SSO_OPTIONAL_GROUPS.trim() === ''
+    ? null
+    : process.env.SSO_OPTIONAL_GROUPS.split(',').map((g) => g.trim()).filter(Boolean),
 
   // ── ISK for extra maps (unrestricted installs only) ─────────────────────────
   // Lets a public deployment hand out extra PERSONAL maps in exchange for an
@@ -269,6 +278,10 @@ export const config = {
   sdeAutoUpdate:       SDE_AUTO_UPDATE,
   sdeCheckUtc:         SDE_CHECK_UTC,
   includeDemoMap:      INCLUDE_DEMO_MAP,
+  // Minutes without interaction before the UI pauses on the lock screen
+  // (which also stops the idle tab's ESI location polling). Default 30;
+  // 0 = never lock. Instance-wide, for self-hosters: no per-pilot setting.
+  idleLockMinutes:     intEnv(process.env.IDLE_LOCK_MINUTES, 30),
   telemetry:           { enabled: TELEMETRY_ENABLED, url: TELEMETRY_URL },
   // Live kill flagging. OFF by default (KILL_FEED=1 to opt in) — when enabled a
   // single server-side consumer reads zKillboard's R2Z2 ephemeral feed and flags

@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowSquareInIcon, XIcon } from '../../icons';
+import { ArrowSquareInIcon, PushPinIcon, XIcon } from '../../icons';
 
 export interface PanelGeometry { x: number; y: number; w: number; h: number; }
 
@@ -24,6 +24,10 @@ interface Props {
    *  pilot has taken manual control of the size. */
   onManualResize?: () => void;
   onFocus?:   () => void;
+  /** When given, the bar carries a pin toggle: a pinned pane stays up when
+   *  nothing is selected (see pinnedPanels.ts). */
+  pinned?:    boolean;
+  onTogglePin?: () => void;
   zIndex?:    number;
   children:   ReactNode;
 }
@@ -39,7 +43,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 // the pointer-capture idiom used elsewhere (Sidebar resize), and geometry is
 // committed to the parent only on release to avoid re-rendering on every move.
 export function FloatingPanel({
-  title, geometry, onCommit, onRedock, onClose, autoHeight, onManualResize, onFocus, zIndex, children,
+  title, geometry, onCommit, onRedock, onClose, autoHeight, onManualResize, onFocus, pinned, onTogglePin, zIndex, children,
 }: Props) {
   const { t } = useTranslation();
   const [geo, setGeo] = useState<PanelGeometry>(geometry);
@@ -121,6 +125,19 @@ export function FloatingPanel({
         onPointerCancel={endDrag}
       >
         <span className="floating-panel__title">{title}</span>
+        {onTogglePin && (
+          <button
+            type="button"
+            className={`floating-panel__pin${pinned ? ' floating-panel__pin--on' : ''}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onTogglePin}
+            title={pinned ? t('panel.unpin') : t('panel.pin')}
+            aria-label={pinned ? t('panel.unpin') : t('panel.pin')}
+            aria-pressed={!!pinned}
+          >
+            <PushPinIcon size={14} weight={pinned ? 'fill' : 'regular'} />
+          </button>
+        )}
         <button
           type="button"
           className="floating-panel__redock"

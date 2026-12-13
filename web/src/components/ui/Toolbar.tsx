@@ -1,9 +1,10 @@
+import { useOffMapReason } from '../../hooks/useOffMapReason';
 import { useState, useEffect, useMemo, useRef, type ReactNode, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { timeAgo, jumps } from '../../i18n/format';
 import { useMapStore } from '../../store/mapStore';
-import { useAuth, formatRole, isAdminRole } from '../../context/AuthContext';
+import { useAuth, formatRole, isAdminRole, isAllianceAdminRole } from '../../context/AuthContext';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useCharacterLocation, useCharacterLocationCheckedAt } from '../../hooks/useCharacterLocation';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
@@ -25,6 +26,7 @@ import { WhTypeChartModal } from './WhTypeChartModal';
 import { KillLogPanel } from './KillLogPanel';
 import { JumpPlannerModal } from './JumpPlannerModal';
 import { DscanModal } from '../dscan/DscanModal';
+import { useDscanRequest } from '../../desktop/scanPaste';
 import { useProximityAlerts } from '../../hooks/useProximityAlerts';
 import { useClickOutside } from '../../hooks/useClickOutside';
 import { useUserSetting } from '../../hooks/useUserSetting';
@@ -55,6 +57,7 @@ import {
   ShieldStarIcon,
   SignOutIcon,
   SkullIcon,
+  MegaphoneIcon,
   SlidersHorizontalIcon,
   WarningIcon,
   XCircleIcon,
@@ -65,6 +68,7 @@ import { OrgLogos } from './OrgLogos';
 import { charPortrait, typeIcon } from '../../utils/eveImages';
 import { DISCORD_INVITE_URL } from '../../data/links';
 import { countPersonalMaps } from '../../utils/personalMaps';
+import { systemDisplayName } from '../../utils/systemName';
 
 interface EveStatus {
   players:    number;
@@ -353,6 +357,17 @@ export function Toolbar() {
   // A map shared with this character specifically (not via corp/alliance) can be
   // dropped from their own list — gates the "Leave shared map" action below.
   const activeCanLeave = !!maps.find((m) => m.id === activeMapId)?.canLeaveShare;
+  // Who may delete the active map, the same rules as the server: your own solo
+  // maps whatever your role (anyone can make one), corp maps admins only,
+  // alliance maps alliance admins only. It used to need full or admin for
+  // everything, so pilots with lower roles could make solo maps but never
+  // delete them.
+  const activeMap = maps.find((m) => m.id === activeMapId);
+  const activeCanDelete = !!activeMap && !activeMap.sharedWithMe && (
+    activeMap.isAllianceMap ? (!!user && user.allianceMode && isAllianceAdminRole(user.role))
+      : activeMap.isCorpMap ? (!!user && isAdminRole(user.role))
+        : true
+  );
   // Leaving an org-shared map records an opt-out server-side rather than
   // deleting the grant (which belongs to the whole corp). The map keeps coming
   // back in the payload flagged hiddenByMe, which is what lets the switcher
@@ -411,6 +426,8 @@ export function Toolbar() {
   // Display-only: show the per-map alias when this system has one (real name
   // still drives centring via shownSystemEveId).
   const shownSystemDisplay = aliasName(shownSystem);
+  // Why your system isn't on this map, for the tooltip (the map shows it too).
+  const offMap = useOffMapReason();
   const eveStatus = useEveServerStatus();
   const [showMaps, setShowMaps]   = useState(false);
   const [showStats, setShowStats] = useState(false);
@@ -422,6 +439,10 @@ export function Toolbar() {
   const [showKillLog, setShowKillLog] = useState(false);
   const [showJumpPlanner, setShowJumpPlanner] = useState(false);
   const [showDscan, setShowDscan] = useState(false);
+  // A d-scan copied in EVE (desktop app) opens the analyser with it filled in;
+  // a newer copy replaces it (the key remounts the modal).
+  const dscanReq = useDscanRequest();
+  const closeDscan = () => { setShowDscan(false); dscanReq.clear(); };
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [leaveConfirm, setLeaveConfirm] = useState(false);
   const mapSwitcherRef = useRef<HTMLDivElement>(null);
@@ -470,16 +491,41 @@ export function Toolbar() {
           nearestThreat.kind === 'incursion'   ? { label: t('toolbar.proximity.incursion'),  Icon: WarningIcon } :
           nearestThreat.kind === 'insurgency'  ? { label: t('toolbar.proximity.insurgency'), Icon: SkullIcon } :
           nearestThreat.kind === 'hostile-sov' ? { label: t('toolbar.proximity.hostileSov'), Icon: XCircleIcon } :
+          nearestThreat.kind === 'intel'       ? { label: t('toolbar.proximity.intel'),      Icon: MegaphoneIcon } :
           { label: t('toolbar.proximity.threat'), Icon: QuestionIcon };
-        return (
-          <span
-            className="toolbar__proximity toolbar__proximity--alert tooltip-right"
-            data-tooltip={t('toolbar.proximity.closest', { label: label.toLowerCase() })}
-          >
+        const content = (
+          <>
             <span className="toolbar__proximity-icon"><Icon size={14} weight="bold" /></span>
             <span className="toolbar__proximity-text">
               {nearestThreat.jumps === 0 ? 'IN' : jumps(t, nearestThreat.jumps)} - {label}
             </span>
+          </>
+        );
+        // The threat's system on the open map: click to centre on it and
+        // select it. Otherwise just the warning.
+        const node = mapSystems.find((s) => s.eveSystemId === nearestThreat.systemId);
+        return node ? (
+          <button
+            type="button"
+            className="toolbar__proximity toolbar__proximity--alert toolbar__proximity--clickable tooltip-right"
+            data-tooltip={t('toolbar.centerOnSystem', { system: systemDisplayName(node) })}
+            // Own the pointer so a click that moves a little isn't read as a
+            // reorder of the toolbar item (which swallows the click). The grip
+            // still drags it.
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => {
+              useMapStore.getState().selectSystem(node.id);
+              requestCenterOnEveSystem(nearestThreat.systemId);
+            }}
+          >
+            {content}
+          </button>
+        ) : (
+          <span
+            className="toolbar__proximity toolbar__proximity--alert tooltip-right"
+            data-tooltip={t('toolbar.proximity.closest', { label: label.toLowerCase() })}
+          >
+            {content}
           </span>
         );
       })()
@@ -603,7 +649,7 @@ export function Toolbar() {
                   </button>
                 </span>
               )}
-              {canManageMaps && maps.length > 1 && !maps.find((m) => m.id === activeMapId)?.sharedWithMe && (
+              {activeCanDelete && maps.length > 1 && (
                 <button className="map-dropdown__item map-dropdown__item--danger" onClick={() => { setShowMaps(false); setDeleteConfirm(true); }}>
                   {t('toolbar.deleteThisMap')}
                 </button>
@@ -861,7 +907,9 @@ export function Toolbar() {
             ) : (
               <span
                 className="toolbar__char-system"
-                data-tooltip={shownSystemIsLast ? t('toolbar.lastKnownSystem') : t('toolbar.currentSystem')}
+                data-tooltip={shownSystemIsLast ? t('toolbar.lastKnownSystem')
+                  : offMap ? `${t('offMap.title', { system: offMap.system.name })} ${t(`offMap.${offMap.reason}`)}`
+                  : t('toolbar.currentSystem')}
               >
                 <MapPinIcon size={11} weight="fill" />
                 {shownSystemDisplay}
@@ -1001,7 +1049,9 @@ export function Toolbar() {
     {showWhChart && <WhTypeChartModal onClose={() => setShowWhChart(false)} />}
     {showKillLog && <KillLogPanel onClose={() => setShowKillLog(false)} />}
     {showJumpPlanner && <JumpPlannerModal onClose={() => setShowJumpPlanner(false)} />}
-    {showDscan && <DscanModal onClose={() => setShowDscan(false)} />}
+    {(showDscan || dscanReq.text !== null) && (
+      <DscanModal key={dscanReq.seq} onClose={closeDscan} initialText={dscanReq.text ?? undefined} />
+    )}
     {deleteConfirm && (
       <ConfirmModal
         message={t('toolbar.deleteMapConfirm', { name: mapName })}

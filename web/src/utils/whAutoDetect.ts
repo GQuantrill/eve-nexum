@@ -1,6 +1,7 @@
 import { useMapStore } from '../store/mapStore';
 import type { Signature, MapConnection } from '../types';
 import { pendingWhState, lifePatch } from './whState';
+import { isUnresolvedLeadsTo } from './whDest';
 
 /**
  * After a signature was edited or deleted, re-evaluate every connection that
@@ -20,15 +21,6 @@ import { pendingWhState, lifePatch } from './whState';
  * detect "this sig used to back this connection" so we don't accidentally
  * clear a value the user typed manually.
  */
-// Slack for the scan and the jump landing in the same moment, and for clocks.
-const SCAN_BEFORE_LINK_SLACK_MS = 2 * 60_000;
-
-function scannedBefore(sig: Signature, conn: MapConnection): boolean {
-  const sigAt = Date.parse(sig.createdAt ?? '');
-  const connAt = Date.parse(conn.createdAt ?? '');
-  return Number.isFinite(sigAt) && Number.isFinite(connAt) && sigAt <= connAt + SCAN_BEFORE_LINK_SLACK_MS;
-}
-
 export function reevaluateConnectionsForSystem(
   systemId: string,
   allSigs:  Signature[],
@@ -108,11 +100,16 @@ export function reevaluateConnectionsForSystem(
     // And only another sig tied to the link just as tightly keeps it alive. A
     // sig that merely leads to the same CLASS is a different hole -- Thera has
     // dozens of "HS" exits -- and must not stand in for the one deleted.
+    //
+    // Pinned by name is enough without a type: a hole jumped before it was
+    // scanned (or whose code nobody typed in) leads to the system it names
+    // just the same, and its vanishing from a re-scan should cut the link.
     if (breakOnOrphan && !conn.broken && oldSig) {
       const linkedOld = conn[endField] === oldSig.id;
-      const pinnedOld = !!(oldSig.whType && on && oldLeads === on);
+      const pinnedOld = !!(on && oldLeads === on);
       if (linkedOld || pinnedOld) {
-        const tied = !!on && backing.some((s) => (s.whLeadsTo ?? '').toUpperCase() === on);
+        const tied = !!on && allSigs.some((s) =>
+          s.id !== oldSig.id && (s.whLeadsTo ?? '').toUpperCase() === on);
         if (!tied) { updateConnection(conn.id, { broken: true }); continue; }
       }
     }
@@ -126,6 +123,21 @@ export function reevaluateConnectionsForSystem(
       s.id === conn[endField] || (!!on && (s.whLeadsTo ?? '').toUpperCase() === on));
 
     if (breakOnOrphan && !conn.broken && oldBackedThis && !tiedNow) {
+      updateConnection(conn.id, { broken: true });
+      continue;
+    }
+
+    // The deleted sig led to the other end's class and nothing here leads
+    // there any more. A link jumped before its hole was scanned never gets
+    // tied to the sig (a class match found later isn't trusted as the backing
+    // one) or typed from it, so the tests above passed it by: the hole to Paala
+    // vanished from a re-scan and its link stayed live. With no sig left that
+    // could be that hole, it has gone. Only untyped links: a typed one is
+    // handled above by its type.
+    if (breakOnOrphan && !conn.broken && oldSig && !conn.type && conn[endField] == null &&
+        (oldSig.sigType === 'wormhole' || !!oldType) &&
+        (oldLeads === oc || oldLeads === on) && backing.length === 0 &&
+        !allSigs.some((s) => s.id !== oldSig.id && (s.whLeadsTo ?? '').toUpperCase() === oc)) {
       updateConnection(conn.id, { broken: true });
       continue;
     }
@@ -146,55 +158,82 @@ export function reevaluateConnectionsForSystem(
         patch.type = best;
       }
       // else: '' (user cleared) or a manual real code — leave the type.
-
-      // Record which sig backs this end so "Backing signatures" fills in
-      // automatically instead of only ever being set by hand. Only when the
-      // backing sig is UNAMBIGUOUS — a single hole pinned to the exact connected
-      // system, or the sole backing hole on this end — and never overriding a
-      // manual link. (A K162 twin pinned to the same system alongside the real
-      // code is fine: the real code wins as the single non-K162 pinned hole.)
-      // Not on a severed link: a class match picked here would tie it and
-      // bring it straight back.
-      if (!conn[endField] && !conn.broken) {
-        const pinned = backing.filter((s) => (s.whLeadsTo ?? '').toUpperCase() === on);
-        const pinnedReal = pinned.filter((s) => (s.whType ?? '').toUpperCase() !== 'K162');
-        // A sig that only matches the CLASS is only a fair guess when it was
-        // scanned before the link existed: scan, then jump. One that turns up
-        // later is a new hole -- an overwrite paste's H296 -> C5 replacing
-        // yesterday's -- and linking it would tie the old link to it, so the
-        // link could never be scissored.
-        const classOnly = pinned.length === 0 && backing.length === 1 ? backing[0] : undefined;
-        const linkSig =
-          pinnedReal.length === 1 ? pinnedReal[0] :
-          pinned.length === 1     ? pinned[0]     :
-          classOnly && scannedBefore(classOnly, conn) ? classOnly :
-          undefined; // several plausible holes — ambiguous, leave it to the user
-        if (linkSig) {
-          patch[endField] = linkSig.id;
-          // Hand over anything the scout noted at the hole before it was
-          // jumped. Only fills gaps — a value already on the connection came
-          // from the other side or from someone flying it, either of which
-          // beats a staged observation. The sig's copy is cleared so there's
-          // one place holding the state from here on.
-          const staged = pendingWhState(linkSig);
-          if (staged) {
-            if (staged.massStatus && !conn.massStatus) patch.massStatus = staged.massStatus;
-            // Life is an expiry with the bucket derived from it, so hand the
-            // staged EOL over as an expiry — copying the bucket alone would be
-            // recomputed away seconds later.
-            if (staged.timeStatus && !conn.lifetimeExpiresAt) {
-              Object.assign(patch, lifePatch(staged.timeStatus, conn));
-            }
-            onStagedConsumed?.(linkSig.id);
-          }
-        }
-      }
     } else if (oldBackedThis && !conn.broken) {
       // No sig backs the connection any more. If this sig used to back it:
       //  - on a delete (breakOnOrphan), quarantine it — the hole collapsed, so
       //    sever the chain visually but keep it traceable;
       //  - on an edit, just clear the orphaned auto-filled type as before.
       if (breakOnOrphan) patch.broken = true; else patch.type = null;
+    }
+
+    // Record which sig backs this end, so both ends of the hole share one
+    // state (the connection's): a change at either end shows at the other.
+    // Only an UNAMBIGUOUS sig -- the single hole whose leads-to names the
+    // connected system -- and never overriding a manual link. (A K162 twin
+    // pinned alongside the real code is fine: the real code wins.) Not on a
+    // severed link, which a re-scan has to bring back on its own.
+    //
+    // The sig tied to this end now names ANOTHER system: it's that hole now,
+    // so untie it here (the pass over that system's link ties it there, and
+    // it shows that hole's state). Cleared or a bare class doesn't count --
+    // that isn't saying it goes elsewhere.
+    const tiedSig = conn[endField] ? allSigs.find((s) => s.id === conn[endField]) : undefined;
+    const tiedLeads = (tiedSig?.whLeadsTo ?? '').trim();
+    const repoint = !!(tiedSig && on && !isUnresolvedLeadsTo(tiedLeads) && tiedLeads.toUpperCase() !== on);
+    if (repoint) patch[endField] = null;
+
+    if ((!conn[endField] || repoint) && !conn.broken && on) {
+      // Pinned by name is enough without a type: the hole goes there whatever
+      // it's called.
+      const pinned = allSigs.filter((s) =>
+        (s.whLeadsTo ?? '').toUpperCase() === on && (s.sigType === 'wormhole' || !!s.whType));
+      const pinnedReal = pinned.filter((s) => (s.whType ?? '').toUpperCase() !== 'K162');
+      // Only a sig whose leads-to NAMES the connected system is that hole.
+      // A class match ("C5", which picking a type fills in by itself) could
+      // be any hole of that class, and linking it hands it this link's
+      // mass and life -- an exit sig took the hole's state the moment its
+      // type was picked, before anyone said where it goes. The jump prompt
+      // pins the hole jumped, so scan-then-jump still links.
+      const linkSig =
+        pinnedReal.length === 1 ? pinnedReal[0] :
+        pinned.length === 1     ? pinned[0]     :
+        undefined; // several plausible holes — ambiguous, leave it to the user
+      if (linkSig) {
+        patch[endField] = linkSig.id;
+        // Hand over anything the scout noted at the hole before it was
+        // jumped. Only fills gaps — a value already on the connection came
+        // from the other side or from someone flying it, either of which
+        // beats a staged observation. The sig's copy is cleared so there's
+        // one place holding the state from here on.
+        const staged = pendingWhState(linkSig);
+        if (staged) {
+          // 'stable' is a new connection's default, not a reading.
+          if (staged.massStatus && (!conn.massStatus || conn.massStatus === 'stable')) {
+            patch.massStatus = staged.massStatus;
+          }
+          // A connection always has a size (large until known), so a size
+          // seen at the hole wins: it was read off the hole itself.
+          if (staged.whSize) patch.size = staged.whSize;
+          // Life is an expiry with the bucket derived from it, so hand the
+          // staged EOL over as an expiry — copying the bucket alone would be
+          // recomputed away seconds later.
+          // A typed connection already carries an expiry from its type's
+          // full life; that's an estimate, not a reading, so the hole's own
+          // reading still wins when it's sooner. A checked ">24h" only marks
+          // a connection nobody has noted a life for.
+          if (staged.timeStatus) {
+            const life = lifePatch(staged.timeStatus, conn);
+            const cur = conn.lifetimeExpiresAt ? Date.parse(conn.lifetimeExpiresAt) : NaN;
+            const next = life.lifetimeExpiresAt ? Date.parse(life.lifetimeExpiresAt) : NaN;
+            if (staged.timeStatus === 'moreThan24h') {
+              if (!conn.timeStatus || conn.timeStatus === 'fresh') patch.timeStatus = 'moreThan24h';
+            } else if (!conn.lifetimeExpiresAt || (next < cur)) {
+              Object.assign(patch, life);
+            }
+          }
+          onStagedConsumed?.(linkSig.id);
+        }
+      }
     }
 
     if (Object.keys(patch).length) updateConnection(conn.id, patch);

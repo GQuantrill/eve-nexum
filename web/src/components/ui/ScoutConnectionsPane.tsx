@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { routeModeLabel, routeSortLabel } from '../../utils/routeModeLabel';
 import type { TFunction } from 'i18next';
 import { useScoutConnections, setScoutExpired } from '../../hooks/useScoutConnections';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
 import { whSizeForType, whSizeShort } from '../../utils/wormholeSize';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
 import { useRoute } from '../../hooks/useRoute';
-import { RouteSquares } from './routeUi';
+import { RouteSquares, RouteOriginNote } from './routeUi';
 import { setWaypoint, canSetAutopilot } from '../../utils/routeActions';
 import { useSystemAlias } from '../../hooks/useSystemAlias';
 import { truesecColor } from '../../utils/truesec';
@@ -264,11 +265,7 @@ export function ScoutConnectionsPane({ scoutSystem }: Props) {
 
   return (
     <div className="scout-pane">
-      {origin.characterName && origin.name ? (
-        <div className="scout-pane__note scout-pane__note--lastknown">{t('route.fromCharacter', { character: origin.characterName, system: aliasName(origin.name) })}</div>
-      ) : origin.fromLastKnown && origin.name ? (
-        <div className="scout-pane__note scout-pane__note--lastknown">{t('route.fromLastKnown', { system: aliasName(origin.name) })}</div>
-      ) : null}
+      <RouteOriginNote origin={origin} />
       <div className="scout-pane__sort">
         <label className="scout-pane__sort-label" htmlFor={`scout-sort-${scoutSystem}`}>
           {t('scout.sortLabel')}
@@ -280,7 +277,7 @@ export function ScoutConnectionsPane({ scoutSystem }: Props) {
           onChange={(v) => changeSort(v as ScoutSort)}
           options={[
             { value: 'age', label: t('scout.sortAge') },
-            { value: 'closest', label: t(routeMode === 'secure' ? 'scout.sortSecure' : 'scout.sortShortest') },
+            { value: 'closest', label: routeSortLabel(t, routeMode) },
           ]}
         />
       </div>
@@ -416,7 +413,7 @@ export function ScoutConnectionsPane({ scoutSystem }: Props) {
                   aria-expanded={isOpen}
                 >
                   {t(isOpen ? 'a0.hideRoute' : 'a0.showRoute', {
-                    mode: t(routeMode === 'secure' ? 'a0.modeSecure' : 'a0.modeShortest'),
+                    mode: routeModeLabel(t, routeMode),
                   })}
                 </button>
               )}

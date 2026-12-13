@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { WarningIcon } from '../../icons';
 import { useUpdateCheck } from '../../hooks/useUpdateCheck';
 import { useDebugFlag } from '../../utils/debugFlags';
+import { openOutside } from '../../desktop/links';
 
 // Upstream releases page — fallback target when the badge is forced on for
 // testing (nexumDebug.updateBadge) before any real release info has loaded.
@@ -25,7 +26,7 @@ export function UpdateIndicator() {
     <button
       type="button"
       className="toolbar__update"
-      onClick={() => window.open(releaseUrl ?? RELEASES_URL, '_blank', 'noopener,noreferrer')}
+      onClick={() => openOutside(releaseUrl ?? RELEASES_URL)}
       data-tooltip={label}
       aria-label={label}
     >

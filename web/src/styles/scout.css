@@ -70,7 +70,7 @@
 }
 
 .scout-row__class--a0 {
-  color: #b8d4ff;
+  color: var(--accent-pale);
 }
 
 .scout-row__class--home {
@@ -111,6 +111,13 @@
   margin-top: 8px;
 
   svg { display: block; }
+}
+
+/* Closest Systems: Add and Suggestions side by side. */
+.closest-pane__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .scout-pane__add-row {
@@ -360,7 +367,7 @@
 .fleet-pane__search:focus-visible {
   outline: none;
   border-color: var(--accent-alt);
-  box-shadow: 0 0 0 2px rgba(77, 157, 224, 0.25);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-alt) 25%, transparent);
 }
 .fleet-pane__list {
   list-style: none;
@@ -387,7 +394,7 @@
   border: 2px solid transparent;
   background-clip: padding-box;
 }
-.fleet-pane__list::-webkit-scrollbar-thumb:hover { background: #3d5f86; }
+.fleet-pane__list::-webkit-scrollbar-thumb:hover { background: var(--text-faintest); }
 .fleet-pane__row {
   display: flex;
   align-items: center;
@@ -478,7 +485,7 @@
 
 .fleet-pane__jumps {
   flex-shrink: 0;
-  color: #9fb3cd;
+  color: var(--text-subtle);
   font-size: calc(12px * var(--font-scale, 1));
   text-align: right;
   min-width: 48px;
@@ -543,6 +550,11 @@
    list. The search dropdown reuses the global `.search-results` styling, which
    is already positioned and themed for the other system searches. */
 .route-planner { gap: 8px; }
+.route-planner__routing { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.route-planner__strictness { display: flex; align-items: center; gap: 8px; }
+.route-planner__strictness > input { flex: 1; min-width: 0; }
+.route-planner__strictness-value { min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.route-planner__check { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
 .route-planner__field { display: flex; flex-direction: column; gap: 3px; }
 .route-planner__label {
   font-size: calc(12px * var(--font-scale, 1));
@@ -605,8 +617,10 @@
 .route-planner__chip > button:first-child:hover { color: var(--accent-light); }
 .route-planner__chip-ends { color: var(--text-faint); }
 .route-planner__chip .icon-btn { padding: 0 7px; border-left: 1px solid var(--border); }
-.route-planner__save { display: flex; gap: 6px; align-items: center; }
-.route-planner__save > input { flex: 1; min-width: 0; }
+/* The name box takes the buttons' padding, and the row stretches both to one
+   height, so it lines up with Set Destination above. */
+.route-planner__save { display: flex; gap: 6px; align-items: stretch; }
+.route-planner__save > input { flex: 1; min-width: 0; padding-block: var(--sp-3); }
 
 /* The bulk-copy button sits on its own line beneath the sort control. Full
    width so the label has room: it carries a count and a system name, which is
@@ -620,4 +634,43 @@
   flex: 1;
   justify-content: center;
   white-space: nowrap;
+}
+
+/* "Jumps from <system>" for a system picked with Route from here: the name,
+   and a button to go back to the pilot's own location. */
+.scout-pane__note--pinned {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* Copy the route as text (utils/routeText.ts), at the end of the squares. */
+.scout-route__copy {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  margin-left: 4px;
+  padding: 1px;
+  border: none;
+  background: none;
+  color: var(--text-faint);
+  cursor: pointer;
+
+  &:hover { color: var(--text-bright); }
+  svg { display: block; }
+}
+
+/* Route Planner: Set Destination and Set Route side by side, equal widths. */
+.route-planner__actions {
+  display: flex;
+  gap: 6px;
+
+  > .sys-btn { flex: 1; }
+}
+
+/* Route Planner: Highlight on map while it's on. */
+.route-planner__highlight--on {
+  background: var(--accent-fill);
+  color: var(--accent-pale);
 }
