@@ -116,6 +116,7 @@ import { useLinkRouting } from '../../hooks/useLinkRouting';
 import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 import { useSeason } from '../../utils/seasonal';
 import { Snowfall } from './Snowfall';
+import { Bats } from './Bats';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -2227,6 +2228,7 @@ export function MapCanvas() {
       >
         {/* Snow behind the systems in the Christmas season (utils/seasonal.ts). */}
         {season === 'christmas' && <Snowfall />}
+        {season === 'halloween' && <Bats />}
         {showGrid && <Background
           variant={gridLines ? BackgroundVariant.Lines : BackgroundVariant.Dots}
           gap={snapToGrid ? 20 : 24}

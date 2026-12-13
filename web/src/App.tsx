@@ -4,7 +4,7 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { AuthProvider } from './context/AuthProvider';
 import { useAuth, isAdminRole } from './context/AuthContext';
 import { seedUserSettings, readUserSetting, useUserSetting } from './hooks/useUserSetting';
-import { useSeason } from './utils/seasonal';
+import { useSeason, setActiveSeason } from './utils/seasonal';
 import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes, setOrgTheme, useOrgTheme } from './utils/themes';
 import { applyMapMarkers, HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, applyHomeShape } from './utils/mapMarkers';
 import { MapCanvas } from './components/map/MapCanvas';
@@ -133,8 +133,7 @@ function MapApp() {
   // picked one, so a change to it is applied too.
   const orgTheme = useOrgTheme();
   useEffect(() => {
-    if (season) document.documentElement.dataset.season = season;
-    else delete document.documentElement.dataset.season;
+    setActiveSeason(season);
     applyTheme(theme, parseCustomThemes(customThemes), themeIntensity);
   }, [season, theme, customThemes, themeIntensity, orgTheme]);
 

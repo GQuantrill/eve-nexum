@@ -7,7 +7,7 @@
 // and themes.css derives everything else exactly as for a preset.
 
 import { useSyncExternalStore } from 'react';
-import { currentSeason, FESTIVE_SEEDS } from './seasonal';
+import { currentSeason, SEASON_SEEDS } from './seasonal';
 
 export const THEME_KEY = 'nexum.theme';
 export const THEME_DEFAULT = 'nexum';
@@ -162,10 +162,11 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
   applyIntensity(intensity);
   // In season, for a pilot with the seasonal theme on (utils/seasonal.ts),
   // the colours are festive, whatever theme they have chosen.
-  if (currentSeason() === 'christmas') {
-    applySeeds(FESTIVE_SEEDS);
-    // Festive green toolbars, sidebars, menus and systems (seasonal.css).
-    document.documentElement.dataset.festive = '';
+  const season = currentSeason();
+  if (season) {
+    applySeeds(SEASON_SEEDS[season]);
+    // The season's toolbars, sidebars, menus and systems (seasonal.css).
+    document.documentElement.dataset.festive = season;
   }
   else if (r.kind !== 'preset') applySeeds(r.theme.seeds);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);

@@ -28,8 +28,9 @@ import { LanguageSwitcher } from './LanguageSwitcher';
 import { LangFlag } from './LangFlag';
 import { OrgLogos } from './OrgLogos';
 import { Snowfall } from '../map/Snowfall';
-import { SnowCap } from '../map/SnowCap';
-import { useSeason } from '../../utils/seasonal';
+import { SeasonDecor } from '../map/SeasonDecor';
+import { Bats } from '../map/Bats';
+import { useSeason, setActiveSeason } from '../../utils/seasonal';
 import { applySeeds, parseOrgTheme } from '../../utils/themes';
 import { useOrgIds } from '../../hooks/useOrgLogos';
 import portraitImg from '../../assets/portrait.jpeg';
@@ -331,13 +332,14 @@ function loginErrorKey(param: string): 'landing.errors.not_in_corp' | 'landing.e
 
 export function LandingPage() {
   const { t } = useTranslation();
-  // The seasonal theme (utils/seasonal.ts): snow and snow caps here, not the
-  // festive colours (those are the map's, applied once signed in).
+  // The seasonal theme (utils/seasonal.ts): snow and snow caps, or bats and
+  // cobwebs, here; not the season's colours (those are the map's, applied
+  // once signed in).
   const season = useSeason();
   useEffect(() => {
     if (!season) return;
-    document.documentElement.dataset.season = season;
-    return () => { delete document.documentElement.dataset.season; };
+    setActiveSeason(season);
+    return () => setActiveSeason(null);
   }, [season]);
   // An install run for a corp or alliance wears its colour theme here too
   // (Admin > Org defaults), so the front page looks like theirs. Taken off
@@ -423,6 +425,7 @@ export function LandingPage() {
       </header>
 
       {season === 'christmas' && <Snowfall page />}
+      {season === 'halloween' && <Bats page />}
       <div className="landing__content">
         {/* The desktop app, out now: the first thing on the page, with its
             downloads right there. */}
@@ -555,7 +558,7 @@ export function LandingPage() {
                 const Icon = f.icon;
                 return (
                   <div key={f.id} className="landing__feature">
-                    <SnowCap id={`features-${f.id}`} />
+                    <SeasonDecor id={`features-${f.id}`} />
                     <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
                     <h3 className="landing__feature-title">{t(`landing.features.${f.id}.title`)}</h3>
                     <p className="landing__feature-desc">{t(`landing.features.${f.id}.desc`)}</p>
@@ -577,7 +580,7 @@ export function LandingPage() {
               const Icon = f.icon;
               return (
                 <div key={f.id} className="landing__feature">
-                  <SnowCap id={`corpFeatures-${f.id}`} />
+                  <SeasonDecor id={`corpFeatures-${f.id}`} />
                   <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
                   <h3 className="landing__feature-title">{t(`landing.corpFeatures.${f.id}.title`)}</h3>
                   <p className="landing__feature-desc">{t(`landing.corpFeatures.${f.id}.desc`)}</p>
@@ -639,7 +642,7 @@ export function LandingPage() {
               const Icon = f.icon;
               return (
                 <div key={f.id} className="landing__feature">
-                  <SnowCap id={`desktopFeatures-${f.id}`} />
+                  <SeasonDecor id={`desktopFeatures-${f.id}`} />
                   <span className="landing__feature-icon"><Icon size="1em" weight="duotone" /></span>
                   <h3 className="landing__feature-title">{t(`landing.desktopFeatures.${f.id}.title`)}</h3>
                   <p className="landing__feature-desc">{t(`landing.desktopFeatures.${f.id}.desc`)}</p>
