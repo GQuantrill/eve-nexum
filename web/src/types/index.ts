@@ -315,6 +315,9 @@ export interface WormholeMap {
   /** Number the chain from home ("L+1"): systems get a number on the first
    *  jump in, and hole bookmarks start with it. utils/chainNumber.ts. */
   chainNumbering?: boolean;
+  /** The map's own colour theme, seen by everyone on it (utils/themes.ts
+   *  setMapTheme). Null/absent = each pilot's own theme. */
+  theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null;
   /** Present when the map has an active or expired share link. The token
    *  itself is in shareToken; shareExpiresAt is the cutoff. The owner UI
    *  treats an expired token as "no link" — regenerate to share again.

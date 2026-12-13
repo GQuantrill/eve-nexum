@@ -309,6 +309,11 @@ export async function migrate() {
       PRIMARY KEY (scope_kind, scope_id)
     );
 
+    -- A map's own colour theme ({name, seeds}, the same shape as an org
+    -- theme): everyone who opens the map sees it, so maps are easy to tell
+    -- apart. Null = the pilot's own theme.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS theme JSONB;
+
     CREATE TABLE IF NOT EXISTS corp_flag_presets (
       corp_id    INTEGER     PRIMARY KEY,
       presets    JSONB       NOT NULL DEFAULT '[]'::jsonb,

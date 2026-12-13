@@ -2457,6 +2457,15 @@
       "corpNamed": "Corp-thema: {{name}}",
       "alliance": "Alliantiethema",
       "allianceNamed": "Alliantiethema: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Kaartkleuren",
+      "none": "Geen (ieders eigen thema)",
+      "hint": "Iedereen op deze kaart ziet deze kleuren in plaats van zijn eigen thema, zodat je kaarten makkelijk uit elkaar houdt.",
+      "hintOff": "Iedereen op deze kaart ziet deze kleuren in plaats van zijn eigen thema. Jij hebt kaartkleuren uitgezet bij Weergave, dus jij niet.",
+      "toggle": "Kaartkleuren tonen",
+      "toggleHint": "Een kaart kan eigen kleuren hebben (in de kaartinstellingen), zodat je kaarten uit elkaar houdt. Zet dit uit om altijd je eigen thema te zien.",
+      "pickerNote": "Deze kaart heeft eigen kleuren; je thema verschijnt op kaarten zonder eigen kleuren."
     }
   },
   "mass": {

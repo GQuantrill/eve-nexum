@@ -2457,6 +2457,15 @@
       "corpNamed": "Tema de la corporación: {{name}}",
       "alliance": "Tema de la alianza",
       "allianceNamed": "Tema de la alianza: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Colores del mapa",
+      "none": "Ninguno (el tema de cada uno)",
+      "hint": "Todos en este mapa ven estos colores en lugar de su propio tema, para distinguir fácilmente los mapas.",
+      "hintOff": "Todos en este mapa ven estos colores en lugar de su propio tema. Tienes los colores de mapa desactivados en Apariencia, así que tú no.",
+      "toggle": "Mostrar colores de mapa",
+      "toggleHint": "Un mapa puede tener sus propios colores (en sus ajustes) para distinguir los mapas. Desactívalo para ver siempre tu propio tema.",
+      "pickerNote": "Este mapa tiene sus propios colores; tu tema se ve en los mapas que no los tienen."
     }
   },
   "mass": {

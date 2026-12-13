@@ -2457,6 +2457,15 @@
       "corpNamed": "Corp-Theme: {{name}}",
       "alliance": "Allianz-Theme",
       "allianceNamed": "Allianz-Theme: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Kartenfarben",
+      "none": "Keine (eigenes Theme jedes Piloten)",
+      "hint": "Alle auf dieser Karte sehen diese Farben statt ihres eigenen Themes, so ist leicht zu erkennen, welche Karte welche ist.",
+      "hintOff": "Alle auf dieser Karte sehen diese Farben statt ihres eigenen Themes. Du hast Kartenfarben unter Darstellung ausgeschaltet, du also nicht.",
+      "toggle": "Kartenfarben anzeigen",
+      "toggleHint": "Eine Karte kann eigene Farben haben (in ihren Karteneinstellungen), damit man Karten auseinanderhalten kann. Ausschalten, um immer dein eigenes Theme zu sehen.",
+      "pickerNote": "Diese Karte hat eigene Farben; dein Theme erscheint auf Karten ohne eigene Farben."
     }
   },
   "mass": {

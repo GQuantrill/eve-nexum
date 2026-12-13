@@ -179,6 +179,17 @@
    narrow dropdown and broke it mid-word ("Shared catch / me - addelee"); a
    deliberate second line reads as an attribution instead of a wrap. No
    font-size of its own — it inherits, so the user's text scaling still applies. */
+/* A map with its own colour theme: its two main colours, so the map you want
+   is easy to spot. */
+.map-dropdown__theme {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: middle;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
 .map-dropdown__owner {
   display: block;
   color: var(--text-dim);

@@ -4,7 +4,7 @@ import { useUserSetting, readUserSetting } from '../../hooks/useUserSetting';
 import {
   THEMES, THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT,
   THEME_INTENSITY_MIN, THEME_INTENSITY_MAX, normaliseIntensity, MAX_CUSTOM_THEMES, MAX_THEME_NAME, MAX_BG_LUMINANCE,
-  SEED_KEYS, ORG_THEME_VALUE, useOrgTheme, type ThemeSeeds, type CustomTheme,
+  SEED_KEYS, ORG_THEME_VALUE, useOrgTheme, useMapTheme, type ThemeSeeds, type CustomTheme,
   parseCustomThemes, normaliseTheme, customThemeValue, newCustomThemeId, seedsOf, applySeeds, applyTheme, luminance,
 } from '../../utils/themes';
 import { useSeason } from '../../utils/seasonal';
@@ -12,7 +12,7 @@ import { useSeason } from '../../utils/seasonal';
 // Settings > Appearance: the presets, the pilot's own themes, and the editor
 // that makes them (four colours, previewed live on the whole app).
 
-function Swatches({ seeds }: { seeds: ThemeSeeds }) {
+export function Swatches({ seeds }: { seeds: ThemeSeeds }) {
   return (
     <span className="theme-picker__swatches" aria-hidden="true">
       {SEED_KEYS.map((k) => <span key={k} className="theme-picker__swatch" style={{ background: seeds[k] }} />)}
@@ -31,6 +31,8 @@ export function ThemePicker() {
   const customs = parseCustomThemes(stored);
   // Read so the picker follows a change to the org's theme.
   const orgTheme = useOrgTheme();
+  // The open map's own colours sit on top of the pilot's (Map settings).
+  const mapTheme = useMapTheme();
   const chosen = normaliseTheme(theme, customs);
   const [draft, setDraft] = useState<Draft | null>(null);
   // Picked a theme while the seasonal theme is on: its festive colours sit on
@@ -120,7 +122,12 @@ export function ThemePicker() {
           </div>
         ))}
       </div>
-      {season && pickedInSeason && (
+      {mapTheme && (
+        <div className="map-sidebar__hint theme-picker__season-note" role="status">
+          {t('mapSidebar.mapTheme.pickerNote')}
+        </div>
+      )}
+      {!mapTheme && season && pickedInSeason && (
         <div className="map-sidebar__hint theme-picker__season-note" role="status">
           {t('mapSidebar.seasonalThemeNote')}
         </div>

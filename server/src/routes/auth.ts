@@ -1030,6 +1030,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.customThemes',
   'nexum.themeIntensity',
   'nexum.seasonal',
+  'nexum.mapThemes',
   'nexum.map.bgColor',
   'nexum.map.gridColor',
   'nexum.map.showGrid',

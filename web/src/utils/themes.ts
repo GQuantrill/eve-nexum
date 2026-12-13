@@ -75,6 +75,43 @@ export function useOrgTheme(): OrgTheme | null {
   );
 }
 
+// The open map's own colour theme (Map settings > Map colours): everyone on
+// the map sees it, ahead of their own theme and the season's colours, so maps
+// are easy to tell apart. Null when the map has none or the pilot has turned
+// map colours off (MAP_THEMES_KEY).
+export const MAP_THEMES_KEY = 'nexum.mapThemes';
+export interface MapTheme { name: string; seeds: ThemeSeeds }
+let mapTheme: MapTheme | null = null;
+const mapListeners = new Set<() => void>();
+
+/** A map's theme as the server sends it ({ name, seeds }), or null. */
+export function parseMapTheme(v: unknown): MapTheme | null {
+  if (!v || typeof v !== 'object') return null;
+  const { name, seeds } = v as { name?: unknown; seeds?: Record<string, unknown> };
+  if (!seeds || typeof seeds !== 'object'
+    || !SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k] as string))) return null;
+  return {
+    name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '',
+    seeds: Object.fromEntries(SEED_KEYS.map((k) => [k, (seeds[k] as string).toLowerCase()])) as unknown as ThemeSeeds,
+  };
+}
+
+export function setMapTheme(v: unknown): void {
+  const next = parseMapTheme(v);
+  if (JSON.stringify(next) === JSON.stringify(mapTheme)) return;
+  mapTheme = next;
+  mapListeners.forEach((fn) => fn());
+}
+
+export const getMapTheme = (): MapTheme | null => mapTheme;
+
+export function useMapTheme(): MapTheme | null {
+  return useSyncExternalStore(
+    (fn) => { mapListeners.add(fn); return () => { mapListeners.delete(fn); }; },
+    getMapTheme,
+  );
+}
+
 /** The stored list, keeping only well-formed entries (it is synced, so it may
  *  have been written by an older or newer client). */
 export function parseCustomThemes(v: unknown): CustomTheme[] {
@@ -163,7 +200,10 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
   // In season, for a pilot with the seasonal theme on (utils/seasonal.ts),
   // the colours are festive, whatever theme they have chosen.
   const season = currentSeason();
-  if (season) {
+  // The map's own colours come first: they are how its pilots tell it apart.
+  // The season's snow or bats still fall (data-season), only the colours yield.
+  if (mapTheme) applySeeds(mapTheme.seeds);
+  else if (season) {
     applySeeds(SEASON_SEEDS[season]);
     // The season's toolbars, sidebars, menus and systems (seasonal.css).
     document.documentElement.dataset.festive = season;

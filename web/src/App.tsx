@@ -5,7 +5,7 @@ import { AuthProvider } from './context/AuthProvider';
 import { useAuth, isAdminRole } from './context/AuthContext';
 import { seedUserSettings, readUserSetting, useUserSetting } from './hooks/useUserSetting';
 import { useSeason, setActiveSeason } from './utils/seasonal';
-import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes, setOrgTheme, useOrgTheme } from './utils/themes';
+import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes, setOrgTheme, useOrgTheme, setMapTheme, MAP_THEMES_KEY } from './utils/themes';
 import { applyMapMarkers, HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, applyHomeShape } from './utils/mapMarkers';
 import { MapCanvas } from './components/map/MapCanvas';
 import { SystemPanel } from './components/ui/SystemPanel';
@@ -132,10 +132,16 @@ function MapApp() {
   // The org's colour theme (utils/themes.ts): the theme for anyone who hasn't
   // picked one, so a change to it is applied too.
   const orgTheme = useOrgTheme();
+  // The open map's own colours (Map settings), ahead of the pilot's theme,
+  // unless they have turned map colours off.
+  const mapTheme = useMapStore((s) => s.map.theme);
+  const [mapThemesOn] = useUserSetting<boolean>(MAP_THEMES_KEY, true);
+  const mapThemeKey = mapThemesOn && mapTheme ? JSON.stringify(mapTheme) : '';
   useEffect(() => {
     setActiveSeason(season);
+    setMapTheme(mapThemeKey ? JSON.parse(mapThemeKey) : null);
     applyTheme(theme, parseCustomThemes(customThemes), themeIntensity);
-  }, [season, theme, customThemes, themeIntensity, orgTheme]);
+  }, [season, theme, customThemes, themeIntensity, orgTheme, mapThemeKey]);
 
   // The home system's outline shape → data-home-shape on <html>.
   const [homeShape] = useUserSetting<string>(HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT);
@@ -183,6 +189,7 @@ function MapApp() {
       // Logged out — allow the next login (even the same user) to re-hydrate.
       hydratedForUserId = null;
       setOrgTheme(null);
+      setMapTheme(null);
     }
     loadMaps();
     // eslint-disable-next-line react-hooks/exhaustive-deps

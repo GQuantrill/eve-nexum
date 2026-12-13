@@ -2457,6 +2457,15 @@
       "corpNamed": "Thème de la corpo : {{name}}",
       "alliance": "Thème de l'alliance",
       "allianceNamed": "Thème de l'alliance : {{name}}"
+    },
+    "mapTheme": {
+      "label": "Couleurs de la carte",
+      "none": "Aucune (le thème de chacun)",
+      "hint": "Tous ceux qui ouvrent cette carte voient ces couleurs à la place de leur thème, pour distinguer facilement les cartes.",
+      "hintOff": "Tous ceux qui ouvrent cette carte voient ces couleurs à la place de leur thème. Vous avez désactivé les couleurs de carte dans Apparence, donc pas vous.",
+      "toggle": "Afficher les couleurs de carte",
+      "toggleHint": "Une carte peut avoir ses propres couleurs (dans ses paramètres) pour distinguer les cartes. Désactivez pour toujours voir votre propre thème.",
+      "pickerNote": "Cette carte a ses propres couleurs ; votre thème s'affiche sur les cartes qui n'en ont pas."
     }
   },
   "mass": {

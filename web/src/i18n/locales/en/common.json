@@ -2457,6 +2457,15 @@
       "corpNamed": "Corp theme: {{name}}",
       "alliance": "Alliance theme",
       "allianceNamed": "Alliance theme: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Map colours",
+      "none": "None (everyone's own theme)",
+      "hint": "Everyone on this map sees these colours instead of their own theme, so it is easy to tell which map is which.",
+      "hintOff": "Everyone on this map sees these colours instead of their own theme. You have map colours turned off in Appearance, so you won't.",
+      "toggle": "Show map colours",
+      "toggleHint": "A map can have its own colours, set in its map settings, so you can tell maps apart. Turn this off to always see your own theme.",
+      "pickerNote": "This map has its own colours, so your theme shows on maps without them."
     }
   },
   "mass": {

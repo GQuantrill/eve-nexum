@@ -304,6 +304,10 @@ function SortableItem({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
+
+// A map's theme colour for an inline style: only ever a plain #rrggbb.
+const safeHex = (v: unknown): string => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : 'transparent');
+
 export function Toolbar() {
   const { t } = useTranslation();
   const mapName         = useMapStore((s) => s.map.name);
@@ -603,6 +607,10 @@ export function Toolbar() {
                   {!m.sharedWithMe && m.isAllianceMap && <span className="map-dropdown__badge map-dropdown__badge--alliance">{t('toolbar.mapType.alliance')}</span>}
                   {!m.sharedWithMe && m.isCorpMap && <span className="map-dropdown__badge map-dropdown__badge--corp">{t('toolbar.mapType.corp')}</span>}
                   {m.locked    && <span className="map-dropdown__badge map-dropdown__badge--lock">🔒</span>}
+                  {m.theme?.seeds && (
+                    <span className="map-dropdown__theme" aria-hidden="true"
+                      style={{ background: `linear-gradient(90deg, ${safeHex(m.theme.seeds.primary)} 50%, ${safeHex(m.theme.seeds.highlight)} 50%)` }} />
+                  )}
                   {m.name}
                   {/* Whose map this is. Only for shares: on your own maps the
                       owner is you, and on corp/alliance maps the badge already

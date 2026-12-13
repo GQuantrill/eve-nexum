@@ -1,6 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES, parseEveTheme, formatEveTheme, setOrgTheme, seedsOf, ORG_THEME_VALUE } from './themes';
-import { seasonalDefault } from './seasonal';
+import { describe, it, expect, afterEach } from 'vitest';
+import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES, parseEveTheme, formatEveTheme, setOrgTheme, seedsOf, ORG_THEME_VALUE, setMapTheme, parseMapTheme, applyTheme } from './themes';
+import { seasonalDefault, setActiveSeason } from './seasonal';
 
 const seeds = { primary: '#112233', highlight: '#445566', bg: '#000000', accent: '#ff8800' };
 
@@ -83,5 +83,37 @@ describe("the org's theme", () => {
 
   it('keeps the seasonal theme off at first, like a theme of their own', () => {
     expect(seasonalDefault(ORG_THEME_VALUE)).toBe(false);
+  });
+});
+
+describe("a map's own colours", () => {
+  const RED = { primary: '#a03030', highlight: '#f0c040', bg: '#0a0808', accent: '#e0e0e0' };
+  const root = document.documentElement;
+  afterEach(() => { setMapTheme(null); setActiveSeason(null); applyTheme('nexum'); });
+
+  it('keeps only a name and four #rrggbb colours', () => {
+    expect(parseMapTheme({ name: 'Home', seeds: { ...RED, primary: '#A03030' }, x: 1 }))
+      .toEqual({ name: 'Home', seeds: RED });
+    expect(parseMapTheme({ seeds: { ...RED, bg: 'url(x)' } })).toBeNull();
+    expect(parseMapTheme(null)).toBeNull();
+  });
+
+  it("wins over the pilot's theme and the season's colours, but not the season's decorations", () => {
+    setActiveSeason('christmas');
+    setMapTheme({ name: 'Home', seeds: RED });
+    applyTheme('amarr');
+    expect(root.dataset.theme).toBe('custom');
+    expect(root.style.getPropertyValue('--th-primary')).toBe(RED.primary);
+    expect(root.dataset.festive).toBeUndefined();
+    expect(root.dataset.season).toBe('christmas');
+  });
+
+  it("gives the pilot's theme back when the map has none", () => {
+    setMapTheme({ seeds: RED });
+    applyTheme('amarr');
+    setMapTheme(null);
+    applyTheme('amarr');
+    expect(root.dataset.theme).toBe('amarr');
+    expect(root.style.getPropertyValue('--th-primary')).toBe('');
   });
 });
