@@ -17,6 +17,8 @@ import { seedDemoMap } from '../services/demoMap.js';
 import { settingsSiblings, shareableEntries, setShareSettings } from '../services/sharedSettings.js';
 import { publishToUsers } from '../services/userEvents.js';
 import { applyPrefsToNewUser, orgScopeFor, readDefaults, resolveReadScope } from '../services/uiDefaults.js';
+import { readOrgTheme, type OrgThemeSeeds } from '../services/orgTheme.js';
+import type { OrgScope } from '../services/flagPresets.js';
 
 const log = createLogger('auth');
 
@@ -610,9 +612,32 @@ authRouter.post('/remove-character', async (req, res) => {
 // they're public in EVE, and returning them grants nothing (login is still
 // checked against the character's live affiliation). Empty on an open
 // deployment, which shows no logos.
-authRouter.get('/org', (_req, res) => {
-  res.json({ corpIds: config.corpIds, allianceIds: config.allianceIds });
+//
+// Also the org's colour theme (services/orgTheme.ts) for the landing page to
+// wear: the first alliance's that has one on an alliance install, else the
+// first corp's. Four colours and a name, nothing private.
+authRouter.get('/org', async (_req, res) => {
+  let theme: { scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null = null;
+  try {
+    theme = await installTheme();
+  } catch (err) {
+    // The logos matter more than the colours: answer without a theme.
+    log.error('org theme read failed:', err);
+  }
+  res.json({ corpIds: config.corpIds, allianceIds: config.allianceIds, theme });
 });
+
+async function installTheme(): Promise<{ scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null> {
+  const scopes: OrgScope[] = [
+    ...(config.allianceMode ? config.allianceIds.map((id): OrgScope => ({ kind: 'alliance', id })) : []),
+    ...(config.corpMode ? config.corpIds.map((id): OrgScope => ({ kind: 'corp', id })) : []),
+  ];
+  for (const scope of scopes) {
+    const t = await readOrgTheme(scope);
+    if (t) return { scope: scope.kind, name: t.name, seeds: t.seeds };
+  }
+  return null;
+}
 
 // GET /auth/me
 /** The languages the app ships (web/src/i18n). */
@@ -728,8 +753,18 @@ authRouter.get('/me', async (req, res) => {
   // cache has no invalidation, so a changed default would never reach anyone
   // already logged in.
   let orgDefaultSettings: Record<string, unknown> = {};
+  let orgTheme: { scope: 'corp' | 'alliance'; name: string; seeds: OrgThemeSeeds } | null = null;
   try {
-    orgDefaultSettings = (await readDefaults(resolveReadScope(req))).settings;
+    const scope = resolveReadScope(req);
+    const [defaults, theme] = await Promise.all([readDefaults(scope), readOrgTheme(scope)]);
+    orgDefaultSettings = defaults.settings;
+    // The org's colour theme is the starting theme for anyone who hasn't
+    // picked one, ahead of any theme in the captured layout: 'org' is the
+    // theme setting's value for it (web utils/themes.ts).
+    if (scope && theme) {
+      orgTheme = { scope: scope.kind, name: theme.name, seeds: theme.seeds };
+      orgDefaultSettings = { ...orgDefaultSettings, 'nexum.theme': 'org' };
+    }
   } catch (err) {
     // Never block sign-in on this: no defaults just means everyone starts from
     // the shipped ones.
@@ -779,6 +814,8 @@ authRouter.get('/me', async (req, res) => {
       // because an untouched NOT NULL column is indistinguishable from a chosen
       // one.
       orgDefaults: orgDefaultSettings,
+      // The org's colour theme, or null (services/orgTheme.ts).
+      orgTheme,
     },
   });
 });
@@ -992,6 +1029,8 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.theme',
   'nexum.customThemes',
   'nexum.themeIntensity',
+  'nexum.seasonal',
+  'nexum.mapThemes',
   'nexum.map.bgColor',
   'nexum.map.gridColor',
   'nexum.map.showGrid',

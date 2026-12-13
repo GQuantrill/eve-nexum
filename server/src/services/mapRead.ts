@@ -87,6 +87,7 @@ export async function listVisibleMaps(p: VisibleMapsParams) {
             m.allow_as_merge_destination  AS "allowAsMergeDestination",
             m.lazy_remove_wormholes       AS "lazyRemoveWormholes",
             m.collapse_grace_hours        AS "collapseGraceHours",
+            m.theme,
             m.last_active_at AS "lastActiveAt",
             m.created_at     AS "createdAt",
             m.updated_at     AS "updatedAt"
@@ -122,6 +123,7 @@ export async function loadFullMap(mapId: string) {
               bookmark_format             AS "bookmarkFormat",
               site_bookmark_format        AS "siteBookmarkFormat",
               chain_numbering             AS "chainNumbering",
+              theme,
               auto_redraw                 AS "autoRedraw",
               placement_pattern           AS "placementPattern",
               placement_direction         AS "placementDirection",

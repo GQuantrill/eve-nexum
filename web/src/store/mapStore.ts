@@ -204,6 +204,8 @@ export interface MapListItem {
   allowAsMergeSource?: boolean;
   /** Corp maps only: opted in as a merge *destination* by a full/admin member. */
   allowAsMergeDestination?: boolean;
+  /** The map's colour theme: a swatch beside its name in the switcher. */
+  theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -499,7 +501,7 @@ export type RemoteEvent =
   | { type: 'route.update';      id: string; updates: Partial<SavedRoute> }
   | { type: 'route.remove';      id: string }
   | { type: 'route.reorder';     orderedIds: string[] }
-  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
+  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
   | { type: 'map.resync' }
   | { type: 'sig.changed';       systemId: string }
   | { type: 'structure.changed'; systemId: string }
@@ -1709,6 +1711,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
             ...(event.bookmarkFormat !== undefined ? { bookmarkFormat: event.bookmarkFormat } : {}),
             ...(event.siteBookmarkFormat !== undefined ? { siteBookmarkFormat: event.siteBookmarkFormat } : {}),
             ...(event.chainNumbering !== undefined ? { chainNumbering: event.chainNumbering } : {}),
+            ...(event.theme !== undefined ? { theme: event.theme } : {}),
             ...(event.autoRedraw !== undefined ? { autoRedraw: event.autoRedraw } : {}),
             ...(event.placementPattern !== undefined ? { placementPattern: event.placementPattern } : {}),
             ...(event.placementDirection !== undefined ? { placementDirection: event.placementDirection } : {}),

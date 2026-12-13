@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES, parseEveTheme, formatEveTheme } from './themes';
+import { describe, it, expect, afterEach } from 'vitest';
+import { parseCustomThemes, resolveTheme, normaliseTheme, luminance, MAX_BG_LUMINANCE, MAX_CUSTOM_THEMES, parseEveTheme, formatEveTheme, setOrgTheme, seedsOf, ORG_THEME_VALUE, setMapTheme, parseMapTheme, applyTheme } from './themes';
+import { seasonalDefault, setActiveSeason } from './seasonal';
 
 const seeds = { primary: '#112233', highlight: '#445566', bg: '#000000', accent: '#ff8800' };
 
@@ -54,5 +55,65 @@ describe('EVE theme colours', () => {
   it('copies out the same way it reads in', () => {
     expect(formatEveTheme(seeds)).toBe('#112233,#445566,#000000,#FF8800');
     expect(parseEveTheme(formatEveTheme(seeds))).toEqual(seeds);
+  });
+});
+
+describe("the org's theme", () => {
+  const seeds = { primary: '#a03030', highlight: '#f0c040', bg: '#0a0808', accent: '#e0e0e0' };
+
+  it('is what the org default value points at, while there is one', () => {
+    setOrgTheme({ scope: 'corp', name: 'Red', seeds });
+    expect(resolveTheme(ORG_THEME_VALUE, [])).toEqual({ kind: 'org', theme: { id: 'org', name: 'Red', seeds } });
+    expect(normaliseTheme(ORG_THEME_VALUE)).toBe(ORG_THEME_VALUE);
+    expect(seedsOf(ORG_THEME_VALUE, [])).toEqual(seeds);
+  });
+
+  it('falls back to the default colours once cleared', () => {
+    setOrgTheme(null);
+    expect(resolveTheme(ORG_THEME_VALUE, [])).toEqual({ kind: 'preset', id: 'nexum' });
+    expect(normaliseTheme(ORG_THEME_VALUE)).toBe('nexum');
+  });
+
+  it('refuses anything that is not four colours', () => {
+    setOrgTheme({ scope: 'corp', name: 'x', seeds: { ...seeds, bg: 'url(x)' } });
+    expect(resolveTheme(ORG_THEME_VALUE, []).kind).toBe('preset');
+    setOrgTheme({ scope: 'galaxy', name: 'x', seeds });
+    expect(resolveTheme(ORG_THEME_VALUE, []).kind).toBe('preset');
+  });
+
+  it('keeps the seasonal theme off at first, like a theme of their own', () => {
+    expect(seasonalDefault(ORG_THEME_VALUE)).toBe(false);
+  });
+});
+
+describe("a map's own colours", () => {
+  const RED = { primary: '#a03030', highlight: '#f0c040', bg: '#0a0808', accent: '#e0e0e0' };
+  const root = document.documentElement;
+  afterEach(() => { setMapTheme(null); setActiveSeason(null); applyTheme('nexum'); });
+
+  it('keeps only a name and four #rrggbb colours', () => {
+    expect(parseMapTheme({ name: 'Home', seeds: { ...RED, primary: '#A03030' }, x: 1 }))
+      .toEqual({ name: 'Home', seeds: RED });
+    expect(parseMapTheme({ seeds: { ...RED, bg: 'url(x)' } })).toBeNull();
+    expect(parseMapTheme(null)).toBeNull();
+  });
+
+  it("wins over the pilot's theme and the season's colours, but not the season's decorations", () => {
+    setActiveSeason('christmas');
+    setMapTheme({ name: 'Home', seeds: RED });
+    applyTheme('amarr');
+    expect(root.dataset.theme).toBe('custom');
+    expect(root.style.getPropertyValue('--th-primary')).toBe(RED.primary);
+    expect(root.dataset.festive).toBeUndefined();
+    expect(root.dataset.season).toBe('christmas');
+  });
+
+  it("gives the pilot's theme back when the map has none", () => {
+    setMapTheme({ seeds: RED });
+    applyTheme('amarr');
+    setMapTheme(null);
+    applyTheme('amarr');
+    expect(root.dataset.theme).toBe('amarr');
+    expect(root.style.getPropertyValue('--th-primary')).toBe('');
   });
 });

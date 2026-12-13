@@ -4,8 +4,8 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { AuthProvider } from './context/AuthProvider';
 import { useAuth, isAdminRole } from './context/AuthContext';
 import { seedUserSettings, readUserSetting, useUserSetting } from './hooks/useUserSetting';
-import { useSeason } from './utils/seasonal';
-import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes } from './utils/themes';
+import { useSeason, setActiveSeason } from './utils/seasonal';
+import { THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, THEME_INTENSITY_KEY, THEME_INTENSITY_DEFAULT, applyTheme, parseCustomThemes, setOrgTheme, useOrgTheme, setMapTheme, MAP_THEMES_KEY } from './utils/themes';
 import { applyMapMarkers, HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, applyHomeShape } from './utils/mapMarkers';
 import { MapCanvas } from './components/map/MapCanvas';
 import { SystemPanel } from './components/ui/SystemPanel';
@@ -129,11 +129,19 @@ function MapApp() {
   // The season (utils/seasonal.ts) → data-season on <html>, set first: the
   // theme reads it (the default colours turn festive in season).
   const season = useSeason();
+  // The org's colour theme (utils/themes.ts): the theme for anyone who hasn't
+  // picked one, so a change to it is applied too.
+  const orgTheme = useOrgTheme();
+  // The open map's own colours (Map settings), ahead of the pilot's theme,
+  // unless they have turned map colours off.
+  const mapTheme = useMapStore((s) => s.map.theme);
+  const [mapThemesOn] = useUserSetting<boolean>(MAP_THEMES_KEY, true);
+  const mapThemeKey = mapThemesOn && mapTheme ? JSON.stringify(mapTheme) : '';
   useEffect(() => {
-    if (season) document.documentElement.dataset.season = season;
-    else delete document.documentElement.dataset.season;
+    setActiveSeason(season);
+    setMapTheme(mapThemeKey ? JSON.parse(mapThemeKey) : null);
     applyTheme(theme, parseCustomThemes(customThemes), themeIntensity);
-  }, [season, theme, customThemes, themeIntensity]);
+  }, [season, theme, customThemes, themeIntensity, orgTheme, mapThemeKey]);
 
   // The home system's outline shape → data-home-shape on <html>.
   const [homeShape] = useUserSetting<string>(HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT);
@@ -169,6 +177,8 @@ function MapApp() {
       if (hydratedForUserId !== user.id) {
         hydratedForUserId = user.id;
         applyPreferences({ compactMode: user.compactMode, snapToGrid: user.snapToGrid, showMinimap: user.showMinimap, uniformSize: user.uniformSize, showStatics: user.showStatics, easyConnect: user.easyConnect, connectionThickness: user.connectionThickness, routeMode: user.routeMode, uiZoom: user.uiZoom, panelOrder: user.panelOrder });
+        // Before the settings, so the theme they point at ('org') is known.
+        setOrgTheme(user.orgTheme ?? null);
         seedUserSettings(user.uiSettings ?? {}, user.orgDefaults ?? {});
         // Push the now-canonical trackJumps from the hydrated user-settings
         // cache into the map store. (mapStore's init runs before /auth/me
@@ -178,6 +188,8 @@ function MapApp() {
     } else {
       // Logged out — allow the next login (even the same user) to re-hydrate.
       hydratedForUserId = null;
+      setOrgTheme(null);
+      setMapTheme(null);
     }
     loadMaps();
     // eslint-disable-next-line react-hooks/exhaustive-deps

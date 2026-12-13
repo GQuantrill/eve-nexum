@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react';
-import { SnowCap } from '../map/SnowCap';
+import { SeasonDecor } from '../map/SeasonDecor';
 import { useTranslation } from 'react-i18next';
 import {
   ReactFlow, ReactFlowProvider, Background, Controls, Panel,
@@ -150,7 +150,7 @@ function DemoSystemNode({ data, selected }: NodeProps) {
       style={{ '--class-color': color } as React.CSSProperties}
       data-selected={selected}
     >
-      <SnowCap id={`demo-${sys.id}`} />
+      <SeasonDecor id={`demo-${sys.id}`} />
       <Handle type="source" position={Position.Top}    id="top"    className="system-handle" />
       <Handle type="source" position={Position.Right}  id="right"  className="system-handle" />
       <Handle type="source" position={Position.Bottom} id="bottom" className="system-handle" />

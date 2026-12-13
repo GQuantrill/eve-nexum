@@ -779,3 +779,26 @@
   text-align: center;
 }
 .landing__download-note code { user-select: all; }
+
+/* Wearing the org's colour theme (an install run for a corp or alliance;
+   utils/themes.ts, LandingPage): the few blues above that aren't tokens follow
+   the theme too. The default look is untouched -- it sets no data-theme. */
+:root[data-theme] .landing__header {
+  border-bottom-color: color-mix(in oklab, var(--accent-alt) 12%, transparent);
+}
+:root[data-theme] .landing__logo {
+  filter: drop-shadow(0 0 24px color-mix(in oklab, var(--accent-alt) 40%, transparent));
+}
+:root[data-theme] .landing__feature {
+  background: color-mix(in oklab, var(--surface-panel) 80%, transparent);
+}
+:root[data-theme] .landing__returning {
+  background: color-mix(in oklab, var(--surface-panel) 90%, transparent);
+}
+:root[data-theme] .landing__returning:hover {
+  background: color-mix(in oklab, var(--surface-raised) 95%, transparent);
+}
+:root[data-theme] .landing__lang-chip {
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 28%, transparent);
+}

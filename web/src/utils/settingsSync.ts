@@ -2,6 +2,7 @@ import { api } from '../api/client';
 import type { AuthUser } from '../context/AuthContext';
 import { useMapStore, applyRemotePrefs } from '../store/mapStore';
 import { applyRemoteSettings, seedUserSettings, readUserSetting } from '../hooks/useUserSetting';
+import { setOrgTheme } from './themes';
 
 // Settings changes pushed over the map event stream: from this character's
 // other tabs and devices, and from linked characters when the account shares
@@ -31,6 +32,7 @@ export async function resyncSettings(): Promise<void> {
     connectionThickness: user.connectionThickness, routeMode: user.routeMode, uiZoom: user.uiZoom,
     panelOrder: user.panelOrder,
   });
+  setOrgTheme(user.orgTheme ?? null);
   seedUserSettings(user.uiSettings ?? {}, user.orgDefaults ?? {});
   useMapStore.setState({ trackJumps: readUserSetting<boolean>('nexum.trackJumps', true) });
 }

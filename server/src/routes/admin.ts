@@ -19,6 +19,7 @@ import {
   parsePresets, resolveWriteScope, readScopePresets, writeScopePresets, MAX_FLAG_PRESETS,
 } from '../services/flagPresets.js';
 import { readDefaults, captureFrom, clearDefaults } from '../services/uiDefaults.js';
+import { readOrgTheme, writeOrgTheme, clearOrgTheme, parseOrgTheme } from '../services/orgTheme.js';
 import {
   backgroundWriteScope, listBackgrounds, addBackground, removeBackground, renameBackground,
   setDefaultBackground, readBackgroundImage, sniffImage, BackgroundLimit,
@@ -688,6 +689,52 @@ adminRouter.put('/ui-defaults', async (req, res) => {
     res.json({ scope: scope.kind, ...after });
   } catch (err) {
     log.error('ui-defaults capture failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// The org's colour theme (services/orgTheme.ts). Same scope rules as the
+// default layout: an alliance admin sets the alliance's, a corp admin their
+// corp's. GET answers scope null on an install with no org, for the tab to say.
+adminRouter.get('/org-theme', async (req, res) => {
+  const scope = resolveWriteScope(req);
+  if (!scope) { res.json({ scope: null, theme: null }); return; }
+  try {
+    res.json({ scope: scope.kind, theme: await readOrgTheme(scope) });
+  } catch (err) {
+    log.error('org theme read failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+adminRouter.put('/org-theme', async (req, res) => {
+  const scope = resolveWriteScope(req);
+  if (!scope) { res.status(400).json({ error: 'No org context' }); return; }
+  const userId = req.session.userId;
+  if (!userId) { res.status(401).json({ error: 'Not authenticated' }); return; }
+  const theme = parseOrgTheme(req.body);
+  if (!theme) { res.status(400).json({ error: 'A theme is a name and four #rrggbb colours' }); return; }
+  try {
+    const before = await readOrgTheme(scope);
+    await writeOrgTheme(scope, theme, userId);
+    await audit(req, null, null, 'org_theme_update',
+      before ? JSON.stringify(before.seeds) : null, JSON.stringify(theme.seeds));
+    res.json({ scope: scope.kind, theme: await readOrgTheme(scope) });
+  } catch (err) {
+    log.error('org theme write failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+adminRouter.delete('/org-theme', async (req, res) => {
+  const scope = resolveWriteScope(req);
+  if (!scope) { res.status(400).json({ error: 'No org context' }); return; }
+  try {
+    await clearOrgTheme(scope);
+    await audit(req, null, null, 'org_theme_clear', null, null);
+    res.json({ ok: true });
+  } catch (err) {
+    log.error('org theme clear failed:', err);
     res.status(500).json({ error: 'Database query failed' });
   }
 });

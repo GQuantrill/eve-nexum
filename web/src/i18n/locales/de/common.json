@@ -525,6 +525,18 @@
       "add": "Bild hinzufügen…",
       "working": "Wird bearbeitet…",
       "count": "{{n}} von {{max}}"
+    },
+    "orgTheme": {
+      "title": "Farbschema",
+      "hintCorp": "Das Farbschema, mit dem jedes Mitglied deiner Corporation startet. Sie können unter Einstellungen > Darstellung trotzdem ein anderes wählen und dort zu diesem zurückkehren. Über die Feiertage startet das saisonale Theme für sie ausgeschaltet, damit eure Farben bleiben.",
+      "hintAlliance": "Das Farbschema, mit dem jedes Mitglied deiner Allianz startet. Sie können unter Einstellungen > Darstellung trotzdem ein anderes wählen und dort zu diesem zurückkehren. Über die Feiertage startet das saisonale Theme für sie ausgeschaltet, damit eure Farben bleiben.",
+      "none": "Kein Org-Theme: Mitglieder starten mit den Standardfarben.",
+      "untitled": "Unbenanntes Theme",
+      "pickFirst": "Du nutzt die Standardfarben. Wähle zuerst unter Einstellungen > Darstellung ein Theme oder erstelle ein eigenes und übernimm es dann hier.",
+      "useMine": "Mein aktuelles Theme für alle verwenden",
+      "clear": "Theme entfernen",
+      "loadFailed": "Das Theme konnte nicht geladen werden.",
+      "saveFailed": "Das Theme konnte nicht gespeichert werden."
     }
   },
   "anomType": {
@@ -2061,6 +2073,7 @@
     "routeLinks": "Verbindungen um Systeme herumführen",
     "seasonal": "Saisonales Design",
     "seasonalHint": "Über die Feiertage: Schnee auf der Karte und festliche Farben anstelle deines Farbdesigns. Ist zunächst aus, wenn du ein eigenes Farbdesign gewählt hast.",
+    "seasonalHintHalloween": "Rund um Halloween: Fledermäuse über der Karte, Spinnweben an manchen Systemen und gruselige Farben anstelle deines Farbschemas. Startet ausgeschaltet, wenn du ein eigenes Farbschema gewählt hast.",
     "seasonalThemeNote": "Das saisonale Design ist an, daher werden statt dieses Designs die festlichen Farben angezeigt. Schalte unten „Saisonales Design“ aus, um es zu sehen.",
     "confirmKeyDelete": "Löschen per Entf/Rücktaste bestätigen",
     "confirmations": "Bestätigungen",
@@ -2438,7 +2451,22 @@
     "mapLayoutPilot": "Einstellung jedes Piloten",
     "mapLayoutHint": "Wie neue Systeme auf dieser Karte platziert werden, für alle darauf. Sonst gilt die Einstellung jedes Piloten.",
     "autoRedraw": "Nach jedem Sprung automatisch neu zeichnen",
-    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt."
+    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt.",
+    "orgTheme": {
+      "corp": "Corp-Theme",
+      "corpNamed": "Corp-Theme: {{name}}",
+      "alliance": "Allianz-Theme",
+      "allianceNamed": "Allianz-Theme: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Kartenfarben",
+      "none": "Keine (eigenes Theme jedes Piloten)",
+      "hint": "Alle auf dieser Karte sehen diese Farben statt ihres eigenen Themes, so ist leicht zu erkennen, welche Karte welche ist.",
+      "hintOff": "Alle auf dieser Karte sehen diese Farben statt ihres eigenen Themes. Du hast Kartenfarben unter Darstellung ausgeschaltet, du also nicht.",
+      "toggle": "Kartenfarben anzeigen",
+      "toggleHint": "Eine Karte kann eigene Farben haben (in ihren Karteneinstellungen), damit man Karten auseinanderhalten kann. Ausschalten, um immer dein eigenes Theme zu sehen.",
+      "pickerNote": "Diese Karte hat eigene Farben; dein Theme erscheint auf Karten ohne eigene Farben."
+    }
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",

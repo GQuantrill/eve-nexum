@@ -8,6 +8,10 @@ import { useAuth, isAdminRole, isAllianceAdminRole, formatRole, ROLE_ORDER } fro
 import type { Role as AuthRole } from '../../context/AuthContext';
 import { useHashRoute } from '../../hooks/useHashRoute';
 import { useUserSetting } from '../../hooks/useUserSetting';
+import {
+  THEME_KEY, THEME_DEFAULT, CUSTOM_THEMES_KEY, SEED_KEYS, THEMES, parseCustomThemes, resolveTheme, setOrgTheme,
+  type ThemeSeeds,
+} from '../../utils/themes';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { timeAgo, europeanDate, DASH } from '../../i18n/format';
@@ -125,7 +129,7 @@ export function AdminPage() {
         {tab === 'reports' && (isAdmin || canSeeReports) && <ReportsTab />}
         {tab === 'discord' && isAdmin       && <DiscordTab />}
         {tab === 'flags'   && isAdmin       && <FlagPresetsTab />}
-        {tab === 'defaults' && isAdmin      && <UiDefaultsTab />}
+        {tab === 'defaults' && isAdmin      && <><UiDefaultsTab /><OrgThemeSection /></>}
         {tab === 'backgrounds' && isAdmin   && <BackgroundsTab />}
         {tab === 'audit'   && isAdmin       && <AuditTab />}
       </main>
@@ -1221,6 +1225,107 @@ function UiDefaultsTab() {
               onClick={() => run(() => api('/api/admin/ui-defaults', { method: 'DELETE' }))}
             >
               {t('admin.defaults.clear')}
+            </button>
+          )}
+          {saved && <span className={styles.dcSaved}>{t('admin.defaults.saved')}</span>}
+        </div>
+      </section>
+    </>
+  );
+}
+
+// ── Org colour theme ────────────────────────────────────────────────────────
+// The theme members start on (server/src/services/orgTheme.ts), taken from the
+// admin's own current theme: pick or make one in Settings > Appearance, then
+// use it here. Shown under the default layout, in the same tab.
+
+interface OrgThemePayload {
+  scope: 'corp' | 'alliance' | null;
+  theme: { name: string; seeds: ThemeSeeds; updatedAt: string | null; updatedByName: string | null } | null;
+}
+
+function OrgThemeSection() {
+  const { t } = useTranslation();
+  const [data, setData]   = useState<OrgThemePayload | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy]   = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [myTheme]   = useUserSetting<string>(THEME_KEY, THEME_DEFAULT);
+  const [myCustoms] = useUserSetting<unknown>(CUSTOM_THEMES_KEY, []);
+
+  const load = useCallback(async () => {
+    try {
+      const d = await api<OrgThemePayload>('/api/admin/org-theme');
+      setData(d);
+      // This admin's own page follows straight away; members on their next load.
+      setOrgTheme(d.scope && d.theme ? { scope: d.scope, name: d.theme.name, seeds: d.theme.seeds } : null);
+    } catch { setError(t('admin.orgTheme.loadFailed')); }
+  }, [t]);
+
+  useEffect(() => {
+    // Deliberate: seeds this section from the server on mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  // No org: the layout section above already says so.
+  if (!data || data.scope == null) return error ? <div className={styles.pgError}>{error}</div> : null;
+
+  // The admin's own theme, as the org's would be: its colours and a name.
+  const mine = resolveTheme(myTheme, parseCustomThemes(myCustoms));
+  const candidate = mine.kind === 'preset'
+    ? (mine.id === THEME_DEFAULT ? null : { name: t(`mapSidebar.themes.${mine.id}` as 'mapSidebar.themes.amarr'), seeds: { ...THEMES.find((th) => th.id === mine.id)!.seeds } })
+    : mine.kind === 'custom' ? { name: mine.theme.name, seeds: { ...mine.theme.seeds } } : null;
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true); setError(null);
+    try { await fn(); await load(); setSaved(true); setTimeout(() => setSaved(false), 2000); }
+    catch { setError(t('admin.orgTheme.saveFailed')); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <>
+      <h2 className={styles.pgSectionTitle}>{t('admin.orgTheme.title')}</h2>
+      <section className={styles.dcSection}>
+        <p className={styles.dcHint}>
+          {t(data.scope === 'alliance' ? 'admin.orgTheme.hintAlliance' : 'admin.orgTheme.hintCorp')}
+        </p>
+        <p className={styles.dcHint}>{t('admin.defaults.limitSession')}</p>
+
+        <div className={styles.dcHeading}>
+          {data.theme ? (
+            <span className="theme-picker__row theme-picker__row--static">
+              <span className="theme-picker__swatches" aria-hidden="true">
+                {SEED_KEYS.map((k) => <span key={k} className="theme-picker__swatch" style={{ background: data.theme!.seeds[k] }} />)}
+              </span>
+              {data.theme.name || t('admin.orgTheme.untitled')}
+            </span>
+          ) : t('admin.orgTheme.none')}
+        </div>
+        {data.theme?.updatedByName && data.theme.updatedAt && (
+          <div className={styles.dcHint}>
+            {t('admin.defaults.lastSet', { who: data.theme.updatedByName, when: europeanDate(new Date(data.theme.updatedAt)) })}
+          </div>
+        )}
+
+        {!candidate && mine.kind !== 'org' && <p className={styles.dcHint}>{t('admin.orgTheme.pickFirst')}</p>}
+        {error && <div className={styles.pgError}>{error}</div>}
+        <div className={styles.dcActions}>
+          <button
+            className="btn btn--primary"
+            disabled={busy || !candidate}
+            onClick={() => candidate && run(() => api('/api/admin/org-theme', { method: 'PUT', body: JSON.stringify(candidate) }))}
+          >
+            {busy ? t('admin.defaults.saving') : t('admin.orgTheme.useMine')}
+          </button>
+          {data.theme && (
+            <button
+              className="btn btn--ghost"
+              disabled={busy}
+              onClick={() => run(() => api('/api/admin/org-theme', { method: 'DELETE' }))}
+            >
+              {t('admin.orgTheme.clear')}
             </button>
           )}
           {saved && <span className={styles.dcSaved}>{t('admin.defaults.saved')}</span>}

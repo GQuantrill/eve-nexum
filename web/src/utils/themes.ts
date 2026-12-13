@@ -6,7 +6,8 @@
 // picking one sets data-theme="custom" and puts its seeds on <html> inline,
 // and themes.css derives everything else exactly as for a preset.
 
-import { currentSeason, FESTIVE_SEEDS } from './seasonal';
+import { useSyncExternalStore } from 'react';
+import { currentSeason, SEASON_SEEDS } from './seasonal';
 
 export const THEME_KEY = 'nexum.theme';
 export const THEME_DEFAULT = 'nexum';
@@ -35,6 +36,82 @@ const CUSTOM_ID = /^[a-z0-9]{1,16}$/;
 /** The theme setting's value for a custom theme. */
 export const customThemeValue = (id: string): string => `custom:${id}`;
 
+/** The org's colour theme: set by a corp or alliance admin (Admin > Org
+ *  defaults), it comes with the signed-in user (/auth/me) and is the theme
+ *  for anyone who hasn't picked one: the server makes 'org' the theme
+ *  setting's org default. A member who picks another can come back to it in
+ *  the picker. */
+export const ORG_THEME_VALUE = 'org';
+export interface OrgTheme { scope: 'corp' | 'alliance'; name: string; seeds: ThemeSeeds }
+
+let orgTheme: OrgTheme | null = null;
+const orgListeners = new Set<() => void>();
+
+/** An org theme from the server, or null when it isn't one. */
+export function parseOrgTheme(v: unknown): OrgTheme | null {
+  if (!v || typeof v !== 'object') return null;
+  const { scope, name, seeds } = v as Partial<OrgTheme>;
+  if ((scope !== 'corp' && scope !== 'alliance') || !seeds
+    || !SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k]))) return null;
+  return {
+    scope, name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '',
+    seeds: Object.fromEntries(SEED_KEYS.map((k) => [k, seeds[k]])) as unknown as ThemeSeeds,
+  };
+}
+
+export function setOrgTheme(v: unknown): void {
+  const next = parseOrgTheme(v);
+  if (JSON.stringify(next) === JSON.stringify(orgTheme)) return;
+  orgTheme = next;
+  orgListeners.forEach((fn) => fn());
+}
+
+export const getOrgTheme = (): OrgTheme | null => orgTheme;
+
+export function useOrgTheme(): OrgTheme | null {
+  return useSyncExternalStore(
+    (fn) => { orgListeners.add(fn); return () => { orgListeners.delete(fn); }; },
+    getOrgTheme,
+  );
+}
+
+// The open map's own colour theme (Map settings > Map colours): everyone on
+// the map sees it, ahead of their own theme and the season's colours, so maps
+// are easy to tell apart. Null when the map has none or the pilot has turned
+// map colours off (MAP_THEMES_KEY).
+export const MAP_THEMES_KEY = 'nexum.mapThemes';
+export interface MapTheme { name: string; seeds: ThemeSeeds }
+let mapTheme: MapTheme | null = null;
+const mapListeners = new Set<() => void>();
+
+/** A map's theme as the server sends it ({ name, seeds }), or null. */
+export function parseMapTheme(v: unknown): MapTheme | null {
+  if (!v || typeof v !== 'object') return null;
+  const { name, seeds } = v as { name?: unknown; seeds?: Record<string, unknown> };
+  if (!seeds || typeof seeds !== 'object'
+    || !SEED_KEYS.every((k) => typeof seeds[k] === 'string' && HEX.test(seeds[k] as string))) return null;
+  return {
+    name: typeof name === 'string' ? name.slice(0, MAX_THEME_NAME) : '',
+    seeds: Object.fromEntries(SEED_KEYS.map((k) => [k, (seeds[k] as string).toLowerCase()])) as unknown as ThemeSeeds,
+  };
+}
+
+export function setMapTheme(v: unknown): void {
+  const next = parseMapTheme(v);
+  if (JSON.stringify(next) === JSON.stringify(mapTheme)) return;
+  mapTheme = next;
+  mapListeners.forEach((fn) => fn());
+}
+
+export const getMapTheme = (): MapTheme | null => mapTheme;
+
+export function useMapTheme(): MapTheme | null {
+  return useSyncExternalStore(
+    (fn) => { mapListeners.add(fn); return () => { mapListeners.delete(fn); }; },
+    getMapTheme,
+  );
+}
+
 /** The stored list, keeping only well-formed entries (it is synced, so it may
  *  have been written by an older or newer client). */
 export function parseCustomThemes(v: unknown): CustomTheme[] {
@@ -55,10 +132,14 @@ export function newCustomThemeId(): string {
   return Math.random().toString(36).slice(2, 10) || 'theme';
 }
 
-/** What the theme setting points at: a preset id, a custom theme, or the
- *  default when it points at nothing (a deleted custom theme, say). */
+/** What the theme setting points at: a preset id, a custom theme, the org's
+ *  theme, or the default when it points at nothing (a deleted custom theme,
+ *  or the org's once it is cleared). */
 export function resolveTheme(v: unknown, customs: CustomTheme[]):
-  { kind: 'preset'; id: string } | { kind: 'custom'; theme: CustomTheme } {
+  { kind: 'preset'; id: string } | { kind: 'custom' | 'org'; theme: CustomTheme } {
+  if (v === ORG_THEME_VALUE && orgTheme) {
+    return { kind: 'org', theme: { id: ORG_THEME_VALUE, name: orgTheme.name, seeds: orgTheme.seeds } };
+  }
   if (typeof v === 'string' && v.startsWith('custom:')) {
     const theme = customs.find((c) => customThemeValue(c.id) === v);
     if (theme) return { kind: 'custom', theme };
@@ -69,7 +150,8 @@ export function resolveTheme(v: unknown, customs: CustomTheme[]):
 /** The setting value the picker should show as chosen. */
 export function normaliseTheme(v: unknown, customs: CustomTheme[] = []): string {
   const r = resolveTheme(v, customs);
-  return r.kind === 'custom' ? customThemeValue(r.theme.id) : r.id;
+  if (r.kind === 'preset') return r.id;
+  return r.kind === 'org' ? ORG_THEME_VALUE : customThemeValue(r.theme.id);
 }
 
 const SEED_VARS: Record<keyof ThemeSeeds, string> = {
@@ -117,12 +199,16 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
   applyIntensity(intensity);
   // In season, for a pilot with the seasonal theme on (utils/seasonal.ts),
   // the colours are festive, whatever theme they have chosen.
-  if (currentSeason() === 'christmas') {
-    applySeeds(FESTIVE_SEEDS);
-    // Festive green toolbars, sidebars, menus and systems (seasonal.css).
-    document.documentElement.dataset.festive = '';
+  const season = currentSeason();
+  // The map's own colours come first: they are how its pilots tell it apart.
+  // The season's snow or bats still fall (data-season), only the colours yield.
+  if (mapTheme) applySeeds(mapTheme.seeds);
+  else if (season) {
+    applySeeds(SEASON_SEEDS[season]);
+    // The season's toolbars, sidebars, menus and systems (seasonal.css).
+    document.documentElement.dataset.festive = season;
   }
-  else if (r.kind === 'custom') applySeeds(r.theme.seeds);
+  else if (r.kind !== 'preset') applySeeds(r.theme.seeds);
   else if (r.id === THEME_DEFAULT && normaliseIntensity(intensity) !== THEME_INTENSITY_DEFAULT) applySeeds(THEMES[0].seeds);
   else applySeeds(null, r.id);
 }
@@ -130,7 +216,7 @@ export function applyTheme(v: unknown, customs: CustomTheme[] = [], intensity: u
 /** Seeds to start a new theme from: the current one's. */
 export function seedsOf(v: unknown, customs: CustomTheme[]): ThemeSeeds {
   const r = resolveTheme(v, customs);
-  return { ...(r.kind === 'custom' ? r.theme.seeds : THEMES.find((t) => t.id === r.id)!.seeds) };
+  return { ...(r.kind !== 'preset' ? r.theme.seeds : THEMES.find((t) => t.id === r.id)!.seeds) };
 }
 
 /** Relative luminance (WCAG), 0 black to 1 white. */

@@ -525,6 +525,18 @@
       "add": "Add picture…",
       "working": "Working…",
       "count": "{{n}} of {{max}}"
+    },
+    "orgTheme": {
+      "title": "Colour theme",
+      "hintCorp": "The colour theme every member of your corporation starts on. They can still pick another in Settings > Appearance, and come back to this one there. Over the holidays the seasonal theme starts off for them, so your colours stay.",
+      "hintAlliance": "The colour theme every member of your alliance starts on. They can still pick another in Settings > Appearance, and come back to this one there. Over the holidays the seasonal theme starts off for them, so your colours stay.",
+      "none": "No org theme: members start on the default colours.",
+      "untitled": "Untitled theme",
+      "pickFirst": "You're on the default colours. Pick a theme, or make your own, in Settings > Appearance first, then use it here.",
+      "useMine": "Use my current theme for everyone",
+      "clear": "Clear the theme",
+      "loadFailed": "Couldn't load the theme.",
+      "saveFailed": "Couldn't save the theme."
     }
   },
   "anomType": {
@@ -2061,6 +2073,7 @@
     "routeLinks": "Route links around systems",
     "seasonal": "Seasonal theme",
     "seasonalHint": "Over the holidays: snow on the map and festive colours, in place of your colour theme. Starts off if you picked your own colour theme.",
+    "seasonalHintHalloween": "Around Halloween: bats over the map, cobwebs on some systems and spooky colours, in place of your colour theme. Starts off if you picked your own colour theme.",
     "seasonalThemeNote": "The seasonal theme is on, so its festive colours are showing instead of this theme. Turn off Seasonal theme below to see it.",
     "confirmKeyDelete": "Confirm Delete/Backspace deletes",
     "confirmations": "Confirmations",
@@ -2438,7 +2451,22 @@
     "mapLayoutPilot": "Each pilot's own setting",
     "mapLayoutHint": "How new systems are placed on this map, for everyone on it. Each pilot's own setting unless set here.",
     "autoRedraw": "Auto-redraw after each jump",
-    "placementOverridden": "This map sets its own layout, which overrides yours there."
+    "placementOverridden": "This map sets its own layout, which overrides yours there.",
+    "orgTheme": {
+      "corp": "Corp theme",
+      "corpNamed": "Corp theme: {{name}}",
+      "alliance": "Alliance theme",
+      "allianceNamed": "Alliance theme: {{name}}"
+    },
+    "mapTheme": {
+      "label": "Map colours",
+      "none": "None (everyone's own theme)",
+      "hint": "Everyone on this map sees these colours instead of their own theme, so it is easy to tell which map is which.",
+      "hintOff": "Everyone on this map sees these colours instead of their own theme. You have map colours turned off in Appearance, so you won't.",
+      "toggle": "Show map colours",
+      "toggleHint": "A map can have its own colours, set in its map settings, so you can tell maps apart. Turn this off to always see your own theme.",
+      "pickerNote": "This map has its own colours, so your theme shows on maps without them."
+    }
   },
   "mass": {
     "billionKg": "{{value}} B kg",

@@ -8,7 +8,7 @@
    toolbars, sidebars and menus a soft pine green, panels and hovers a step
    lighter. The map itself (--surface-sunken) stays dark, for the snow. Loaded
    after themes.css, so these win over the derived ones. */
-:root[data-festive] {
+:root[data-festive='christmas'] {
   --surface-base:    #0d1b13;
   --surface-well:    #0f2217;
   --surface-panel:   #11261b;
@@ -23,7 +23,7 @@
 
 /* Trim: a candy-cane stripe under the top toolbar, gold edges on the
    sidebar, and the toolbar's active marks in gold. */
-:root[data-festive] .toolbar::after {
+:root[data-festive='christmas'] .toolbar::after {
   content: '';
   position: absolute;
   left: 0;
@@ -39,13 +39,51 @@
   opacity: 0.85;
 }
 
-:root[data-festive] .map-sidebar {
+:root[data-festive='christmas'] .map-sidebar {
   border-left-color: #8a6d2c;
 }
 
 /* The systems on the map: a little greener than the panels. */
-:root[data-festive] .system-node {
+:root[data-festive='christmas'] .system-node {
   background: #142e21;
+}
+
+/* Halloween colours: deep purple toolbars, sidebars and menus, pumpkin
+   orange accent borders, an orange-and-black stripe under the toolbar. */
+:root[data-festive='halloween'] {
+  --surface-base:    #150f1c;
+  --surface-well:    #181020;
+  --surface-panel:   #1b1224;
+  --surface-raised:  #20152b;
+  --surface-hover:   #261a33;
+  --surface-overlay: #241931;
+  --border:          #33243f;
+  --border-strong:   #463256;
+  --border-accent-strong: #c8641c;
+}
+
+:root[data-festive='halloween'] .toolbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 3px;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    -45deg,
+    #f07c1e 0 6px,
+    #120c16 6px 12px
+  );
+  opacity: 0.9;
+}
+
+:root[data-festive='halloween'] .map-sidebar {
+  border-left-color: #5a3a80;
+}
+
+:root[data-festive='halloween'] .system-node {
+  background: #1d1428;
 }
 
 /* Snow falling behind the map: above React Flow's background (-1), below its
@@ -123,6 +161,84 @@
     height: var(--snow-right);
     border-radius: 0 2px 3px 6px / 0 2px 6px 14px;
   }
+}
+
+/* Icicles under some caps: thin, tapering, a little see-through. */
+:root[data-season='christmas'] .snow-cap > b {
+  position: absolute;
+  top: calc(var(--snow-depth) + 2px);
+  width: 6px;
+  height: var(--ice-len);
+  margin-left: -3px;
+  background: linear-gradient(90deg, #dbe9f7, #ffffff 45%, #cfe2f5);
+  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%);
+  opacity: 0.92;
+}
+
+/* A cobweb in a top corner (Cobweb.tsx), Halloween only: faint threads, and
+   on some a spider bobbing on its thread. Mirrored for the right corner. */
+.cobweb {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  width: var(--web-size);
+  height: var(--web-size);
+  pointer-events: none;
+}
+.cobweb--left  { left: 0; }
+.cobweb--right { right: 0; transform: scaleX(-1); }
+.cobweb > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.cobweb path {
+  fill: none;
+  stroke: rgb(226 220 238 / 0.55);
+  stroke-width: 1.6;
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+}
+.cobweb__spider {
+  position: absolute;
+  left: 62%;
+  top: 40%;
+  width: 1px;
+  height: var(--web-drop);
+  background: rgb(226 220 238 / 0.5);
+  transform-origin: top;
+  animation: cobweb-spider 3.2s ease-in-out infinite alternate;
+}
+/* The spider: a body, and legs drawn as two crossed strokes. */
+.cobweb__spider::after {
+  content: '';
+  position: absolute;
+  left: -3px;
+  bottom: -5px;
+  width: 7px;
+  height: 6px;
+  border-radius: 50%;
+  background: #120c16;
+  box-shadow: 0 0 0 1px rgb(240 124 30 / 0.55);
+}
+.cobweb__spider::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: -4px;
+  width: 13px;
+  height: 4px;
+  border-top: 1px solid #120c16;
+  border-bottom: 1px solid #120c16;
+  filter: drop-shadow(0 0 0.5px rgb(240 124 30 / 0.7));
+}
+@keyframes cobweb-spider {
+  from { height: var(--web-drop); }
+  to   { height: calc(var(--web-drop) + 6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cobweb__spider { animation: none; }
 }
 
 /* The homepage (LandingPage): snow over the whole window, under the page's

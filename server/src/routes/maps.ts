@@ -47,6 +47,7 @@ import {
 } from '../services/mapWrite.js';
 import { reportPresence, removePresence } from '../services/presence.js';
 import { copyMap } from '../services/mapCopy.js';
+import { parseOrgTheme, type OrgThemeSeeds } from '../services/orgTheme.js';
 import { notifyDiscord, k162Embed, connectionEmbed, chainEmbed, kspaceExitEmbed, eolEmbed, theraEmbed } from '../services/discord.js';
 import { shortestRoutes } from '../services/routeGraph.js';
 import { whSizeForCode } from './wormholes.js';
@@ -3076,10 +3077,11 @@ const PLACEMENT_DIRECTIONS = new Set(['east', 'south', 'west', 'north']);
 // toggle merge-source eligibility (corp maps, full/admin only)
 mapsRouter.patch('/:mapId', async (req, res) => {
   const { mapId } = req.params;
-  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection } = req.body as {
+  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection, theme } = req.body as {
     name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean;
     lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; skipKspace?: boolean;
     crossMapSync?: boolean; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: string; placementDirection?: string;
+    theme?: unknown;
   };
 
   const access = await requireMapWrite(res, mapId, req);
@@ -3213,7 +3215,10 @@ mapsRouter.patch('/:mapId', async (req, res) => {
   // it once, then apply whichever field(s) were sent.
   // Chain numbers go into everyone's bookmarks, like the shared formats, so
   // the same people may switch them on and off.
-  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined) {
+  // The map's colour theme is what everyone on it sees, so the same people
+  // as the shared formats may set it. null takes it off.
+  let normalizedTheme: { name: string; seeds: OrgThemeSeeds } | null | undefined;
+  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined || theme !== undefined) {
     const role = req.session.role ?? 'readonly';
     if (access.accessKind === 'shared') {
       res.status(403).json({ error: 'Only the map owner can change the shared bookmark format' }); return;
@@ -3240,6 +3245,13 @@ mapsRouter.patch('/:mapId', async (req, res) => {
     if (chainNumbering !== undefined) {
       sets.push(`chain_numbering = $${vals.length + 1}`); vals.push(chainNumbering === true);
     }
+    if (theme !== undefined) {
+      normalizedTheme = theme === null ? null : parseOrgTheme(theme);
+      if (normalizedTheme === null && theme !== null) {
+        res.status(400).json({ error: 'theme must be null or { name, seeds: four #rrggbb colours }' }); return;
+      }
+      sets.push(`theme = $${vals.length + 1}`); vals.push(normalizedTheme === null ? null : JSON.stringify(normalizedTheme));
+    }
   }
 
   if (sets.length === 1) { res.status(400).json({ error: 'Nothing to update' }); return; }
@@ -3263,6 +3275,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       ...(normalizedBookmarkFmt !== undefined ? { bookmarkFormat: normalizedBookmarkFmt } : {}),
       ...(normalizedSiteBookmarkFmt !== undefined ? { siteBookmarkFormat: normalizedSiteBookmarkFmt } : {}),
       ...(chainNumbering !== undefined ? { chainNumbering: chainNumbering === true } : {}),
+      ...(normalizedTheme !== undefined ? { theme: normalizedTheme } : {}),
       ...(autoRedraw !== undefined ? { autoRedraw: autoRedraw === true } : {}),
       ...(placementPattern !== undefined ? { placementPattern } : {}),
       ...(placementDirection !== undefined ? { placementDirection } : {}),
@@ -3273,7 +3286,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       siteBookmarkFormat: normalizedSiteBookmarkFmt, skipKspace, crossMapSync,
       chainNumbering: chainNumbering === undefined ? undefined : chainNumbering === true,
       autoRedraw: autoRedraw === undefined ? undefined : autoRedraw === true,
-      placementPattern, placementDirection,
+      placementPattern, placementDirection, theme: normalizedTheme,
     };
     const values = Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined));
     recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: Object.keys(values), values } });

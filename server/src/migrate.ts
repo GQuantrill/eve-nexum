@@ -295,6 +295,25 @@ export async function migrate() {
       PRIMARY KEY (scope_kind, scope_id)
     );
 
+    -- The org's colour theme (services/orgTheme.ts): four seed colours that
+    -- members who haven't picked a theme of their own get. Its own table, not
+    -- a column on org_ui_defaults, so capturing or clearing the default layout
+    -- leaves it alone.
+    CREATE TABLE IF NOT EXISTS org_themes (
+      scope_kind TEXT        NOT NULL CHECK (scope_kind IN ('corp', 'alliance')),
+      scope_id   INTEGER     NOT NULL,
+      name       TEXT        NOT NULL DEFAULT '',
+      seeds      JSONB       NOT NULL,
+      updated_by INTEGER     REFERENCES users(id) ON DELETE SET NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (scope_kind, scope_id)
+    );
+
+    -- A map's own colour theme ({name, seeds}, the same shape as an org
+    -- theme): everyone who opens the map sees it, so maps are easy to tell
+    -- apart. Null = the pilot's own theme.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS theme JSONB;
+
     CREATE TABLE IF NOT EXISTS corp_flag_presets (
       corp_id    INTEGER     PRIMARY KEY,
       presets    JSONB       NOT NULL DEFAULT '[]'::jsonb,

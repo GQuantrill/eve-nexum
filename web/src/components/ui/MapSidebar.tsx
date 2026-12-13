@@ -63,6 +63,8 @@ import {
 } from '../../utils/mapBackground';
 import { resolveColorHex } from '../../utils/cssVar';
 import { ThemePicker } from './ThemePicker';
+import { MapThemeField } from './MapThemeField';
+import { MAP_THEMES_KEY } from '../../utils/themes';
 import { AppearanceCode } from './AppearanceCode';
 import { SettingsTransfer } from './SettingsTransfer';
 import { HOME_COLOR_KEY, HOME_COLOR_DEFAULT, HERE_COLOR_KEY, HERE_COLOR_DEFAULT, HERE_PULSE_KEY, HERE_PULSE_DEFAULT, HERE_PULSES, normalisePulse, safeColor, HOME_SHAPE_KEY, HOME_SHAPE_DEFAULT, HOME_SHAPES, normaliseHomeShape } from '../../utils/mapMarkers';
@@ -964,6 +966,9 @@ export function MapSidebar() {
   // admin for org maps). Hide the section for anyone else so it never suggests
   // an action the server would reject.
   const canManageShareGrants = canShareThisMap(user, isCorpMap, isAllianceMap, isMapOwner);
+  // The map's colour theme answers to the same people as its shared bookmark
+  // formats (the server gates both alike).
+  const canEditMapTheme = canEditMapBookmark({ isCorpMap, isAllianceMap }, user?.role ?? "readonly", isMapOwner);
   // The audit log answers to the same people as sharing (requireMapAdmin on
   // the server): the owner, or the corp/alliance admins of an org map.
   const canViewAudit = canManageShareGrants;
@@ -1440,6 +1445,8 @@ export function MapSidebar() {
         </a>
 
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
+          {/* This map's colours, for everyone on it: editors only. */}
+          {canEditMapTheme && <MapThemeField />}
           {/* The map's own layout (for everyone on it): editors only. */}
           {!hideTopologyTools && <MapLayoutSettings />}
           <SettingToggle
@@ -2386,10 +2393,12 @@ export function MapSidebar() {
                     {t("mapSidebar.densityHint")}
                   </div>
                   <ThemePicker />
+                  <SettingToggle settingKey={MAP_THEMES_KEY} label={t("mapSidebar.mapTheme.toggle")} />
+                  <div className="map-sidebar__hint">{t("mapSidebar.mapTheme.toggleHint")}</div>
                   {/* Only in season (utils/seasonal.ts); on by default. */}
                   {seasonAt(new Date()) && (<>
                     <SeasonalToggle label={t("mapSidebar.seasonal")} />
-                    <div className="map-sidebar__hint">{t("mapSidebar.seasonalHint")}</div>
+                    <div className="map-sidebar__hint">{t(seasonAt(new Date()) === "halloween" ? "mapSidebar.seasonalHintHalloween" : "mapSidebar.seasonalHint")}</div>
                   </>)}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="color-vision">{t("mapSidebar.colorVision")}</label>
