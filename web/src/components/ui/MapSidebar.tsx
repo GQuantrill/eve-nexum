@@ -1720,8 +1720,6 @@ export function MapSidebar() {
             </>
           )}
 
-          {canEditMapTheme && <MapThemeField />}
-
           <FlagPresetsBlock />
         </CollapsibleSection>
 
@@ -2301,6 +2299,8 @@ export function MapSidebar() {
             <div className="settings-modal__body">
               {settingsTab === "display" && (
                 <>
+                  {/* This map's colours, for everyone on it: editors only. */}
+                  {canEditMapTheme && <MapThemeField />}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label">{t("mapSidebar.showGrid")}</label>
                     <button className={`toolbar__toggle${showGrid ? " toolbar__toggle--on" : ""}`} onClick={() => setShowGrid(!showGrid)} aria-pressed={showGrid}>
