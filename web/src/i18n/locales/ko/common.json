@@ -474,7 +474,15 @@
       "colCharacter": "캐릭터 ID",
       "colAmount": "금액",
       "assign": "할당",
-      "assignPlaceholder": "캐릭터 ID"
+      "assignPlaceholder": "캐릭터 ID",
+      "outcome": {
+        "connected": "지갑 리더가 연결되었습니다.",
+        "wrong_character": "연결되지 않음: EVE가 이 서버에 설정된 지갑 리더가 아닌 다른 캐릭터로 로그인했습니다. 다시 연결하고 EVE 로그인 페이지에서 리더 캐릭터를 선택하세요.",
+        "missing_scope": "연결되지 않음: 코퍼레이션 지갑 권한이 부여되지 않았습니다. 다시 연결하고 체크된 상태로 두세요.",
+        "token_exchange": "연결되지 않음: EVE가 로그인을 수락하지 않았습니다. 1분 후 다시 시도하세요.",
+        "not_configured": "연결되지 않음: 이 서버에는 ISK 지도 기능이 설정되어 있지 않습니다.",
+        "unknown": "연결되지 않음: 문제가 발생했습니다. 다시 시도하세요."
+      }
     },
     "flags": {
       "title": "플래그 프리셋",

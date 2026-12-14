@@ -474,7 +474,15 @@
       "colCharacter": "角色 ID",
       "colAmount": "金额",
       "assign": "分配",
-      "assignPlaceholder": "角色 ID"
+      "assignPlaceholder": "角色 ID",
+      "outcome": {
+        "connected": "钱包读取角色已连接。",
+        "wrong_character": "未连接：EVE 登录的角色不是本服务器设置的钱包读取角色。请重新连接，并在 EVE 登录页选择读取角色。",
+        "missing_scope": "未连接：未授予军团钱包权限。请重新连接并保持勾选。",
+        "token_exchange": "未连接：EVE 未接受此次登录。请一分钟后重试。",
+        "not_configured": "未连接：本服务器未设置 ISK 换地图。",
+        "unknown": "未连接：出现问题，请重试。"
+      }
     },
     "flags": {
       "title": "标记预设",

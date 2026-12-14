@@ -474,7 +474,15 @@
       "colCharacter": "Character ID",
       "colAmount": "Amount",
       "assign": "Assign",
-      "assignPlaceholder": "Character ID"
+      "assignPlaceholder": "Character ID",
+      "outcome": {
+        "connected": "Wallet reader connected.",
+        "wrong_character": "Not connected: EVE signed you in as a different character from the wallet reader set for this server. Reconnect and pick the reader character on EVE's sign-in page.",
+        "missing_scope": "Not connected: the corporation wallet permission was not granted. Reconnect and leave it ticked.",
+        "token_exchange": "Not connected: EVE did not accept the sign-in. Try again in a minute.",
+        "not_configured": "Not connected: ISK for maps is not set up on this server.",
+        "unknown": "Not connected: something went wrong. Try again."
+      }
     },
     "flags": {
       "title": "Flag presets",

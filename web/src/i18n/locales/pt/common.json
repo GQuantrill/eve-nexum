@@ -474,7 +474,15 @@
       "colCharacter": "ID do personagem",
       "colAmount": "Montante",
       "assign": "Atribuir",
-      "assignPlaceholder": "ID do personagem"
+      "assignPlaceholder": "ID do personagem",
+      "outcome": {
+        "connected": "Leitor da carteira conectado.",
+        "wrong_character": "Não conectado: o EVE entrou com um personagem diferente do leitor da carteira definido neste servidor. Reconecte e escolha o personagem leitor na página de login do EVE.",
+        "missing_scope": "Não conectado: a permissão da carteira da corporação não foi concedida. Reconecte e deixe-a marcada.",
+        "token_exchange": "Não conectado: o EVE não aceitou o login. Tente de novo em um minuto.",
+        "not_configured": "Não conectado: ISK por mapas não está configurado neste servidor.",
+        "unknown": "Não conectado: algo deu errado. Tente de novo."
+      }
     },
     "flags": {
       "title": "Predefinições de marca",

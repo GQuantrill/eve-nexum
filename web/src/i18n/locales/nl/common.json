@@ -474,7 +474,15 @@
       "colCharacter": "Character-ID",
       "colAmount": "Bedrag",
       "assign": "Toewijzen",
-      "assignPlaceholder": "Character-ID"
+      "assignPlaceholder": "Character-ID",
+      "outcome": {
+        "connected": "Walletlezer verbonden.",
+        "wrong_character": "Niet verbonden: EVE heeft je aangemeld als een ander personage dan de walletlezer van deze server. Verbind opnieuw en kies het lezerpersonage op de aanmeldpagina van EVE.",
+        "missing_scope": "Niet verbonden: de toestemming voor de corp-wallet is niet gegeven. Verbind opnieuw en laat die aangevinkt.",
+        "token_exchange": "Niet verbonden: EVE accepteerde de aanmelding niet. Probeer het over een minuut opnieuw.",
+        "not_configured": "Niet verbonden: ISK voor kaarten is op deze server niet ingesteld.",
+        "unknown": "Niet verbonden: er ging iets mis. Probeer het opnieuw."
+      }
     },
     "flags": {
       "title": "Markeringsvoorinstellingen",

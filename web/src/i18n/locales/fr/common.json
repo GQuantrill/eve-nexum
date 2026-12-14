@@ -474,7 +474,15 @@
       "colCharacter": "ID du personnage",
       "colAmount": "Montant",
       "assign": "Attribuer",
-      "assignPlaceholder": "ID du personnage"
+      "assignPlaceholder": "ID du personnage",
+      "outcome": {
+        "connected": "Lecteur de portefeuille connecté.",
+        "wrong_character": "Non connecté : EVE vous a connecté avec un autre personnage que le lecteur de portefeuille défini pour ce serveur. Reconnectez-vous et choisissez le personnage lecteur sur la page de connexion d'EVE.",
+        "missing_scope": "Non connecté : l'autorisation du portefeuille de corporation n'a pas été accordée. Reconnectez-vous en la laissant cochée.",
+        "token_exchange": "Non connecté : EVE n'a pas accepté la connexion. Réessayez dans une minute.",
+        "not_configured": "Non connecté : l'ISK pour des cartes n'est pas configuré sur ce serveur.",
+        "unknown": "Non connecté : une erreur est survenue. Réessayez."
+      }
     },
     "flags": {
       "title": "Modèles de marqueur",

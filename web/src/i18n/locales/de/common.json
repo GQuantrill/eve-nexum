@@ -474,7 +474,15 @@
       "colCharacter": "Charakter-ID",
       "colAmount": "Betrag",
       "assign": "Zuordnen",
-      "assignPlaceholder": "Charakter-ID"
+      "assignPlaceholder": "Charakter-ID",
+      "outcome": {
+        "connected": "Wallet-Leser verbunden.",
+        "wrong_character": "Nicht verbunden: EVE hat dich mit einem anderen Charakter angemeldet als dem für diesen Server eingestellten Wallet-Leser. Erneut verbinden und auf der EVE-Anmeldeseite den Leser-Charakter wählen.",
+        "missing_scope": "Nicht verbunden: Die Berechtigung für die Corp-Wallet wurde nicht erteilt. Erneut verbinden und sie angehakt lassen.",
+        "token_exchange": "Nicht verbunden: EVE hat die Anmeldung nicht akzeptiert. In einer Minute erneut versuchen.",
+        "not_configured": "Nicht verbunden: ISK für Karten ist auf diesem Server nicht eingerichtet.",
+        "unknown": "Nicht verbunden: Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     },
     "flags": {
       "title": "Flaggen-Vorlagen",

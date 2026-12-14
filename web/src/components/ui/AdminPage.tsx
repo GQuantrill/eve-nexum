@@ -1031,11 +1031,24 @@ interface IskMapsStatus {
  * otherwise: donations simply stop being credited and the first you hear is a
  * complaint. So lastOkAt and lastError are shown prominently rather than logged.
  */
+const WALLET_ERRORS = new Set(['not_configured', 'token_exchange', 'wrong_character', 'missing_scope']);
+
 function IskMapsSection() {
   const { t } = useTranslation();
   const [data, setData] = useState<IskMapsStatus | null>(null);
   const [busy, setBusy] = useState(false);
   const [assignTo, setAssignTo] = useState<Record<number, string>>({});
+  // How a (re)connect just went: the server sends the admin back here with
+  // ?wallet=connected or ?wallet_error=<why>. Read once, then tidied away.
+  const [outcome] = useState(() => {
+    const q = new URLSearchParams(window.location.search);
+    const err = q.get('wallet_error');
+    if (!err && q.get('wallet') !== 'connected') return null;
+    q.delete('wallet'); q.delete('wallet_error');
+    const rest = q.toString();
+    window.history.replaceState(null, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash);
+    return err ? { ok: false, code: WALLET_ERRORS.has(err) ? err : 'unknown' } : { ok: true, code: 'connected' };
+  });
 
   const load = useCallback(async () => {
     try { setData(await api<IskMapsStatus>('/api/admin/isk-maps')); }
@@ -1077,6 +1090,12 @@ function IskMapsSection() {
                 when: reader.lastOkAt ? new Date(reader.lastOkAt).toLocaleString() : '-',
               })}
       </div>
+
+      {outcome && (
+        <div className={outcome.ok ? styles.pgEmpty : styles.pgError} role="status">
+          {t(`admin.iskMaps.outcome.${outcome.code}` as 'admin.iskMaps.outcome.connected')}
+        </div>
+      )}
 
       <p>
         <a className="btn btn--ghost" href="/auth/wallet-reader">

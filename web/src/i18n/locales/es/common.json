@@ -474,7 +474,15 @@
       "colCharacter": "ID de personaje",
       "colAmount": "Cantidad",
       "assign": "Asignar",
-      "assignPlaceholder": "ID de personaje"
+      "assignPlaceholder": "ID de personaje",
+      "outcome": {
+        "connected": "Lector de cartera conectado.",
+        "wrong_character": "No conectado: EVE te inició sesión con un personaje distinto del lector de cartera configurado en este servidor. Vuelve a conectar y elige el personaje lector en la página de inicio de sesión de EVE.",
+        "missing_scope": "No conectado: no se concedió el permiso de la cartera de la corporación. Vuelve a conectar y déjalo marcado.",
+        "token_exchange": "No conectado: EVE no aceptó el inicio de sesión. Inténtalo de nuevo en un minuto.",
+        "not_configured": "No conectado: ISK por mapas no está configurado en este servidor.",
+        "unknown": "No conectado: algo salió mal. Inténtalo de nuevo."
+      }
     },
     "flags": {
       "title": "Plantillas de marca",

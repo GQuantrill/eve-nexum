@@ -2,7 +2,7 @@ import { Router, type Request, type Response } from 'express';
 import { randomBytes } from 'node:crypto';
 import { db } from '../db.js';
 import { config } from '../config.js';
-import { WALLET_SCOPE } from '../services/iskDonations.js';
+import { WALLET_SCOPE, pollDonations } from '../services/iskDonations.js';
 import { encryptToken } from '../utils/tokenCrypto.js';
 import { verifyEveAccessToken } from '../utils/eveJwt.js';
 import { createLogger } from '../utils/logger.js';
@@ -165,7 +165,10 @@ async function completeWalletReaderAuth(code: string, res: Response): Promise<vo
     },
     body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: CALLBACK_URL }),
   });
-  if (!tokenRes.ok) { res.redirect(`${FRONTEND_URL}/admin?wallet_error=token_exchange`); return; }
+  if (!tokenRes.ok) {
+    log.warn(`Wallet reader: code exchange refused (${tokenRes.status})`);
+    res.redirect(`${FRONTEND_URL}/admin?wallet_error=token_exchange`); return;
+  }
 
   const tokens = await tokenRes.json() as { access_token: string; refresh_token: string };
   let claims: { sub: string; name?: string; scp?: string | string[] };
@@ -177,11 +180,13 @@ async function completeWalletReaderAuth(code: string, res: Response): Promise<vo
 
   const characterId = parseInt(claims.sub.split(':')[2], 10);
   if (characterId !== config.iskMaps.readerCharId) {
+    log.warn(`Wallet reader: signed in as ${characterId}, but the reader is ${config.iskMaps.readerCharId}`);
     res.redirect(`${FRONTEND_URL}/admin?wallet_error=wrong_character`);
     return;
   }
   const scopes = Array.isArray(claims.scp) ? claims.scp : (claims.scp ? [claims.scp] : []);
   if (!scopes.includes(WALLET_SCOPE)) {
+    log.warn('Wallet reader: the wallet scope was not granted');
     res.redirect(`${FRONTEND_URL}/admin?wallet_error=missing_scope`);
     return;
   }
@@ -199,6 +204,9 @@ async function completeWalletReaderAuth(code: string, res: Response): Promise<vo
            last_error = NULL`,
     [characterId, claims.name ?? '', encryptToken(tokens.refresh_token), scopes.join(' ')],
   );
+  // Check the wallet now rather than at the next poll, so the admin page
+  // shows straight away whether the new token works.
+  await pollDonations().catch(() => { /* recorded on the reader row */ });
   res.redirect(`${FRONTEND_URL}/admin?wallet=connected`);
 }
 
