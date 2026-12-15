@@ -6,6 +6,8 @@
 // stays where it is, each hop out is one column further in the placement
 // direction, and a system sits level with the middle of its branches -- the
 // shape flower placement aims for, applied to the whole chain at once.
+// Locked systems never move: each grows its own nearest branches from where
+// it is, and nothing is placed on top of one.
 
 import type { PlacementDirection } from '../hooks/useLocationTracking';
 
@@ -79,15 +81,23 @@ export function flowerLayout(
 
   for (const comp of components) {
     if (comp.length === 1 && components.length > 1 && byId.get(comp[0])!.locked) continue;
-    const root = comp.find((id) => byId.get(id)!.isHome)
-      ?? comp.reduce((a, b) => (main(byId.get(b)!.position) < main(byId.get(a)!.position) ? b : a));
+    // Home roots its component; failing that a locked system (it can't move,
+    // so the chain grows from it), else the system furthest "back".
+    const back = (ids: string[]) => ids.reduce((a, b) => (main(byId.get(b)!.position) < main(byId.get(a)!.position) ? b : a));
+    const lockedIn = comp.filter((id) => byId.get(id)!.locked);
+    const root = comp.find((id) => byId.get(id)!.isHome) ?? (lockedIn.length ? back(lockedIn) : back(comp));
+    // Every locked system grows its own branches from where it is: a system
+    // hangs off whichever of the root and the locked systems is fewest hops
+    // away, so branches stay beside the locked system they lead from rather
+    // than wherever the root's tree would have put them.
+    const sources = [root, ...lockedIn.filter((id) => id !== root)];
 
-    // BFS tree: each system hangs off the first system it was reached from.
+    // BFS forest: each system hangs off the first system it was reached from.
     // Children keep their current order along the column, so the redraw
     // stays close to what the pilot already knows.
     const children = new Map<string, string[]>();
-    const depth = new Map<string, number>([[root, 0]]);
-    const queue = [root];
+    const depth = new Map<string, number>(sources.map((id) => [id, 0]));
+    const queue = [...sources];
     while (queue.length) {
       const id = queue.shift()!;
       const kids = adj.get(id)!.filter((n) => !depth.has(n));
@@ -103,7 +113,6 @@ export function flowerLayout(
     // different columns can share rows, so one bushy branch no longer pushes
     // every later sibling down past all of its leaves. A parent sits level
     // with the middle of its first and last child.
-    const row = new Map<string, number>();
     type Contour = Map<number, { lo: number; hi: number }>; // by depth below the branch root
     const pack = (id: string): { rows: Map<string, number>; contour: Contour } => {
       const kids = children.get(id)!;
@@ -136,26 +145,31 @@ export function flowerLayout(
       for (const [d, c] of acc) contour.set(d + 1, { lo: c.lo - mid, hi: c.hi - mid });
       return { rows: out, contour };
     };
-    for (const [n, r] of pack(root).rows) row.set(n, r);
 
-    const rootPos = byId.get(root)!.position;
-    const rootMain = main(rootPos);
-    // The first component keeps its root where it is; later ones start below.
-    const rootCross = nextFreeCross == null ? cross(rootPos) : nextFreeCross + row.get(root)! * crossStep;
-    const crossOrigin = rootCross - row.get(root)! * crossStep;
-
+    // Locked systems' trees first, so they claim the space round them; the
+    // root's last. A locked system stays put; an unlocked root stays put in
+    // the first component, later ones start below everything laid out.
     let maxCross = -Infinity;
-    for (const id of comp) {
-      const sys = byId.get(id)!;
-      if (sys.locked) { maxCross = Math.max(maxCross, cross(sys.position)); continue; }
-      const m = rootMain + depth.get(id)! * mainStep;
-      let c = crossOrigin + row.get(id)! * crossStep;
-      // Step past a locked system rather than land on it.
-      while (clashes(m, c)) c += crossStep;
-      occupied.push({ m, c });
-      maxCross = Math.max(maxCross, c);
-      const p = toXY(m, c);
-      if (p.x !== sys.position.x || p.y !== sys.position.y) out.set(id, p);
+    for (const id of lockedIn) maxCross = Math.max(maxCross, cross(byId.get(id)!.position));
+    for (const src of [...sources.slice(1), sources[0]]) {
+      const rows = pack(src).rows;
+      const srcPos = byId.get(src)!.position;
+      const srcMain = main(srcPos);
+      const inPlace = byId.get(src)!.locked || nextFreeCross == null;
+      // Below everything so far: the tree's top row lands on nextFreeCross.
+      const crossOrigin = inPlace ? cross(srcPos) : nextFreeCross! - Math.min(...rows.values()) * crossStep;
+      for (const [id, r] of rows) {
+        const sys = byId.get(id)!;
+        if (sys.locked) continue;
+        const m = srcMain + depth.get(id)! * mainStep;
+        let c = crossOrigin + r * crossStep;
+        // Step past a locked or already-placed system rather than land on it.
+        while (clashes(m, c)) c += crossStep;
+        occupied.push({ m, c });
+        maxCross = Math.max(maxCross, c);
+        const p = toXY(m, c);
+        if (p.x !== sys.position.x || p.y !== sys.position.y) out.set(id, p);
+      }
     }
     nextFreeCross = Math.max(nextFreeCross ?? -Infinity, maxCross) + crossStep * 2;
   }

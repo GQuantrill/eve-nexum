@@ -73,7 +73,17 @@ async function readerAccessToken(row: ReaderRow): Promise<string> {
     },
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: decryptToken(row.refresh_token) }),
   });
-  if (!res.ok) throw new Error(`token refresh failed (${res.status})`);
+  if (!res.ok) {
+    // EVE says why ({ error, error_description }): invalid_grant is a token it
+    // no longer honours (reconnect the reader), invalid_client the app's id or
+    // secret. Only those two fields, cut short: nothing else is repeated.
+    let why = '';
+    try {
+      const b = await res.json() as { error?: unknown; error_description?: unknown };
+      why = [b.error, b.error_description].filter((v) => typeof v === 'string' && v).join(': ').slice(0, 200);
+    } catch { /* not JSON */ }
+    throw new Error(`token refresh failed (${res.status}${why ? `, ${why}` : ''})`);
+  }
 
   const t = await res.json() as { access_token: string; refresh_token: string };
   await db.query(

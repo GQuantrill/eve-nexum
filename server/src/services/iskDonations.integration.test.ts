@@ -8,7 +8,8 @@ vi.mock('../config.js', async (importActual) => {
 
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { db } from '../db.js';
-import { recordDonation, rematchOrphans, type JournalEntry } from './iskDonations.js';
+import { recordDonation, rematchOrphans, pollDonations, type JournalEntry } from './iskDonations.js';
+import { encryptToken } from '../utils/tokenCrypto.js';
 import { mapCapFor } from './mapAllowance.js';
 
 const dbReady = await ensureIntegrationDb();
@@ -158,5 +159,18 @@ describe.skipIf(!dbReady)('ISK for maps (integration)', () => {
 
   it('falls back to the base cap for a caller with no account', async () => {
     expect(await mapCapFor(null)).toBe(BASE);
+  });
+
+  it("records EVE's reason when the reader's token is refused", async () => {
+    await db.query(`INSERT INTO wallet_reader (character_id, refresh_token) VALUES ($1, $2)`,
+      [92961862, encryptToken('dead')]);
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(
+      JSON.stringify({ error: 'invalid_grant', error_description: 'Invalid refresh token. Token missing/expired.' }),
+      { status: 400 }));
+    try {
+      await pollDonations();
+    } finally { fetchMock.mockRestore(); }
+    const { rows } = await db.query<{ last_error: string }>(`SELECT last_error FROM wallet_reader`);
+    expect(rows[0].last_error).toBe('token refresh failed (400, invalid_grant: Invalid refresh token. Token missing/expired.)');
   });
 });

@@ -474,7 +474,15 @@
       "colCharacter": "Charakter-ID",
       "colAmount": "Betrag",
       "assign": "Zuordnen",
-      "assignPlaceholder": "Charakter-ID"
+      "assignPlaceholder": "Charakter-ID",
+      "outcome": {
+        "connected": "Wallet-Leser verbunden.",
+        "wrong_character": "Nicht verbunden: EVE hat dich mit einem anderen Charakter angemeldet als dem für diesen Server eingestellten Wallet-Leser. Erneut verbinden und auf der EVE-Anmeldeseite den Leser-Charakter wählen.",
+        "missing_scope": "Nicht verbunden: Die Berechtigung für die Corp-Wallet wurde nicht erteilt. Erneut verbinden und sie angehakt lassen.",
+        "token_exchange": "Nicht verbunden: EVE hat die Anmeldung nicht akzeptiert. In einer Minute erneut versuchen.",
+        "not_configured": "Nicht verbunden: ISK für Karten ist auf diesem Server nicht eingerichtet.",
+        "unknown": "Nicht verbunden: Etwas ist schiefgelaufen. Bitte erneut versuchen."
+      }
     },
     "flags": {
       "title": "Flaggen-Vorlagen",
@@ -970,7 +978,14 @@
     "holes": "Wurmlöcher",
     "undivedWh": "Unerforscht",
     "wormholeTip": "Systeme mit irgendeiner Wurmloch-Signatur, gescannt oder nicht, durchflogen oder nicht",
-    "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist"
+    "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist",
+    "space": {
+      "label": "Anzeigen",
+      "all": "Alles",
+      "j": "J-Space",
+      "k": "K-Space",
+      "hint": "Blendet die andere Seite ab, damit du dich auf eine konzentrieren kannst. Verbindungen zwischen beiden bleiben sichtbar. Nur für dich, bis zum Neuladen."
+    }
   },
   "copyMap": {
     "title": "Karte kopieren",
@@ -2466,6 +2481,14 @@
       "toggle": "Kartenfarben anzeigen",
       "toggleHint": "Eine Karte kann eigene Farben haben (in ihren Karteneinstellungen), damit man Karten auseinanderhalten kann. Ausschalten, um immer dein eigenes Theme zu sehen.",
       "pickerNote": "Diese Karte hat eigene Farben; dein Theme erscheint auf Karten ohne eigene Farben."
+    },
+    "gateExpiry": {
+      "label": "Ferne Gate-Verbindungen ablaufen lassen",
+      "off": "Aus",
+      "jumps_one": "{{count}} Sprung oder mehr von Home",
+      "jumps_other": "{{count}} Sprünge oder mehr von Home",
+      "unused": "Wenn ungenutzt seit",
+      "hint": "Gate-Verbindungen laufen nicht ab wie Wurmlöcher, daher sammeln sich weit von Home geflogene Routen an. Ist dies an, werden Gate-Verbindungen so weit draußen entfernt, sobald eine Weile niemand mehr durchgesprungen ist, zusammen mit Systemen, die dadurch keine Verbindung mehr haben. Home, gesperrte und behaltene Systeme bleiben. Braucht ein Home-System."
     }
   },
   "mass": {

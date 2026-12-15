@@ -474,7 +474,15 @@
       "colCharacter": "ID du personnage",
       "colAmount": "Montant",
       "assign": "Attribuer",
-      "assignPlaceholder": "ID du personnage"
+      "assignPlaceholder": "ID du personnage",
+      "outcome": {
+        "connected": "Lecteur de portefeuille connecté.",
+        "wrong_character": "Non connecté : EVE vous a connecté avec un autre personnage que le lecteur de portefeuille défini pour ce serveur. Reconnectez-vous et choisissez le personnage lecteur sur la page de connexion d'EVE.",
+        "missing_scope": "Non connecté : l'autorisation du portefeuille de corporation n'a pas été accordée. Reconnectez-vous en la laissant cochée.",
+        "token_exchange": "Non connecté : EVE n'a pas accepté la connexion. Réessayez dans une minute.",
+        "not_configured": "Non connecté : l'ISK pour des cartes n'est pas configuré sur ce serveur.",
+        "unknown": "Non connecté : une erreur est survenue. Réessayez."
+      }
     },
     "flags": {
       "title": "Modèles de marqueur",
@@ -970,7 +978,14 @@
     "holes": "Trous de ver",
     "undivedWh": "Inexploré",
     "wormholeTip": "Systèmes avec une signature de trou de ver, scannée ou non, franchie ou non",
-    "undivedWhTip": "Systèmes avec un trou que personne n'a encore franchi"
+    "undivedWhTip": "Systèmes avec un trou que personne n'a encore franchi",
+    "space": {
+      "label": "Afficher",
+      "all": "Tout",
+      "j": "Espace J",
+      "k": "Espace K",
+      "hint": "Estompe l'autre côté pour vous concentrer sur un seul. Les liens entre les deux restent visibles. Pour vous seul, jusqu'au rechargement."
+    }
   },
   "copyMap": {
     "title": "Copier la carte",
@@ -2466,6 +2481,14 @@
       "toggle": "Afficher les couleurs de carte",
       "toggleHint": "Une carte peut avoir ses propres couleurs (dans ses paramètres) pour distinguer les cartes. Désactivez pour toujours voir votre propre thème.",
       "pickerNote": "Cette carte a ses propres couleurs ; votre thème s'affiche sur les cartes qui n'en ont pas."
+    },
+    "gateExpiry": {
+      "label": "Faire expirer les liens de portail éloignés",
+      "off": "Désactivé",
+      "jumps_one": "{{count}} saut ou plus de la base",
+      "jumps_other": "{{count}} sauts ou plus de la base",
+      "unused": "Une fois inutilisés depuis",
+      "hint": "Les liens de portail n'expirent pas comme les trous de ver, donc les routes parcourues loin de la base s'accumulent. Activé, les liens de portail aussi éloignés sont retirés quand personne ne les a empruntés depuis un moment, avec les systèmes qu'ils laissent sans connexion. La base et les systèmes verrouillés ou conservés restent. Nécessite un système de base."
     }
   },
   "mass": {

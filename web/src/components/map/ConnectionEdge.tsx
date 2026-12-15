@@ -82,6 +82,8 @@ export const ConnectionEdge = memo(({
     connectionThickness?: 'thin' | 'standard' | 'thick' | 'extra';
     highlighted?: boolean;
     dimmed?: boolean;
+    /** Both ends faded by the J-space / K-space view. */
+    spaceOut?: boolean;
     parallelIndex?: number;
     parallelCount?: number;
     endSigs?: LinkEndSigs | null;
@@ -295,7 +297,7 @@ export const ConnectionEdge = memo(({
             emphasized ? `drop-shadow(0 0 6px ${strokeColor})` : null,
             watchColor ? `drop-shadow(0 0 5px ${watchColor}) drop-shadow(0 0 2px ${watchColor})` : null,
           ].filter(Boolean).join(' ') || undefined,
-          opacity: conn?.dimmed ? 0.1 : broken ? 0.7 : emphasized || watchColor ? 1 : 0.85,
+          opacity: conn?.dimmed ? 0.1 : conn?.spaceOut && !emphasized ? 0.3 : broken ? 0.7 : emphasized || watchColor ? 1 : 0.85,
         }}
         markerEnd={undefined}
       />
@@ -312,7 +314,7 @@ export const ConnectionEdge = memo(({
           strokeDasharray={dash}
           strokeLinecap="round"
           pointerEvents="none"
-          opacity={conn?.dimmed ? 0.1 : 0.95}
+          opacity={conn?.dimmed ? 0.1 : conn?.spaceOut && !emphasized ? 0.3 : 0.95}
         />
       )}
       {/* The selected link: marching dashes over it, so it stands out from

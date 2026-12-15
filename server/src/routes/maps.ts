@@ -3077,11 +3077,11 @@ const PLACEMENT_DIRECTIONS = new Set(['east', 'south', 'west', 'north']);
 // toggle merge-source eligibility (corp maps, full/admin only)
 mapsRouter.patch('/:mapId', async (req, res) => {
   const { mapId } = req.params;
-  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection, theme } = req.body as {
+  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection, theme, gateExpiry } = req.body as {
     name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean;
     lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; skipKspace?: boolean;
     crossMapSync?: boolean; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: string; placementDirection?: string;
-    theme?: unknown;
+    theme?: unknown; gateExpiry?: unknown;
   };
 
   const access = await requireMapWrite(res, mapId, req);
@@ -3218,7 +3218,10 @@ mapsRouter.patch('/:mapId', async (req, res) => {
   // The map's colour theme is what everyone on it sees, so the same people
   // as the shared formats may set it. null takes it off.
   let normalizedTheme: { name: string; seeds: OrgThemeSeeds } | null | undefined;
-  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined || theme !== undefined) {
+  // Gate links far from home expiring takes things off everyone's map, so the
+  // same people decide it. null turns it off.
+  let normalizedGateExpiry: { jumps: number; hours: number } | null | undefined;
+  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined || theme !== undefined || gateExpiry !== undefined) {
     const role = req.session.role ?? 'readonly';
     if (access.accessKind === 'shared') {
       res.status(403).json({ error: 'Only the map owner can change the shared bookmark format' }); return;
@@ -3252,6 +3255,19 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       }
       sets.push(`theme = $${vals.length + 1}`); vals.push(normalizedTheme === null ? null : JSON.stringify(normalizedTheme));
     }
+    if (gateExpiry !== undefined) {
+      if (gateExpiry === null) normalizedGateExpiry = null;
+      else {
+        const g = gateExpiry as { jumps?: unknown; hours?: unknown };
+        const jumps = Number(g?.jumps), hours = Number(g?.hours);
+        if (!Number.isInteger(jumps) || jumps < 1 || jumps > 50 || !Number.isFinite(hours) || hours < 1 || hours > 168) {
+          res.status(400).json({ error: 'gateExpiry must be null or { jumps: 1-50, hours: 1-168 }' }); return;
+        }
+        normalizedGateExpiry = { jumps, hours };
+      }
+      sets.push(`gate_expire_jumps = $${vals.length + 1}`); vals.push(normalizedGateExpiry?.jumps ?? null);
+      sets.push(`gate_expire_hours = $${vals.length + 1}`); vals.push(normalizedGateExpiry?.hours ?? null);
+    }
   }
 
   if (sets.length === 1) { res.status(400).json({ error: 'Nothing to update' }); return; }
@@ -3276,6 +3292,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       ...(normalizedSiteBookmarkFmt !== undefined ? { siteBookmarkFormat: normalizedSiteBookmarkFmt } : {}),
       ...(chainNumbering !== undefined ? { chainNumbering: chainNumbering === true } : {}),
       ...(normalizedTheme !== undefined ? { theme: normalizedTheme } : {}),
+      ...(normalizedGateExpiry !== undefined ? { gateExpiry: normalizedGateExpiry } : {}),
       ...(autoRedraw !== undefined ? { autoRedraw: autoRedraw === true } : {}),
       ...(placementPattern !== undefined ? { placementPattern } : {}),
       ...(placementDirection !== undefined ? { placementDirection } : {}),
@@ -3286,7 +3303,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       siteBookmarkFormat: normalizedSiteBookmarkFmt, skipKspace, crossMapSync,
       chainNumbering: chainNumbering === undefined ? undefined : chainNumbering === true,
       autoRedraw: autoRedraw === undefined ? undefined : autoRedraw === true,
-      placementPattern, placementDirection, theme: normalizedTheme,
+      placementPattern, placementDirection, theme: normalizedTheme, gateExpiry: normalizedGateExpiry,
     };
     const values = Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined));
     recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: Object.keys(values), values } });

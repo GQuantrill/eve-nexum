@@ -474,7 +474,15 @@
       "colCharacter": "ID do personagem",
       "colAmount": "Montante",
       "assign": "Atribuir",
-      "assignPlaceholder": "ID do personagem"
+      "assignPlaceholder": "ID do personagem",
+      "outcome": {
+        "connected": "Leitor da carteira conectado.",
+        "wrong_character": "Não conectado: o EVE entrou com um personagem diferente do leitor da carteira definido neste servidor. Reconecte e escolha o personagem leitor na página de login do EVE.",
+        "missing_scope": "Não conectado: a permissão da carteira da corporação não foi concedida. Reconecte e deixe-a marcada.",
+        "token_exchange": "Não conectado: o EVE não aceitou o login. Tente de novo em um minuto.",
+        "not_configured": "Não conectado: ISK por mapas não está configurado neste servidor.",
+        "unknown": "Não conectado: algo deu errado. Tente de novo."
+      }
     },
     "flags": {
       "title": "Predefinições de marca",
@@ -970,7 +978,14 @@
     "holes": "Buracos de minhoca",
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas com qualquer assinatura de buraco de minhoca, escaneada ou não, atravessada ou não",
-    "undivedWhTip": "Sistemas com um buraco que ninguém atravessou ainda"
+    "undivedWhTip": "Sistemas com um buraco que ninguém atravessou ainda",
+    "space": {
+      "label": "Mostrar",
+      "all": "Tudo",
+      "j": "Espaço J",
+      "k": "Espaço K",
+      "hint": "Esmaece o outro lado para você focar em um. As ligações entre os dois continuam visíveis. Só para você, até recarregar."
+    }
   },
   "copyMap": {
     "title": "Copiar mapa",
@@ -2466,6 +2481,14 @@
       "toggle": "Mostrar cores de mapa",
       "toggleHint": "Um mapa pode ter cores próprias (nas configurações dele) para distinguir os mapas. Desative para ver sempre o seu tema.",
       "pickerNote": "Este mapa tem cores próprias; o seu tema aparece nos mapas sem elas."
+    },
+    "gateExpiry": {
+      "label": "Expirar ligações de portal distantes",
+      "off": "Desligado",
+      "jumps_one": "{{count}} salto ou mais da base",
+      "jumps_other": "{{count}} saltos ou mais da base",
+      "unused": "Após sem uso por",
+      "hint": "Ligações de portal não expiram como buracos de minhoca, então rotas voadas longe da base se acumulam. Ligado, ligações de portal tão distantes são removidas quando ninguém salta por elas há algum tempo, junto com sistemas que fiquem sem conexão. A base e sistemas travados ou mantidos ficam. Requer um sistema base."
     }
   },
   "mass": {

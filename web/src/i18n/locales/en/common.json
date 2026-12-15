@@ -474,7 +474,15 @@
       "colCharacter": "Character ID",
       "colAmount": "Amount",
       "assign": "Assign",
-      "assignPlaceholder": "Character ID"
+      "assignPlaceholder": "Character ID",
+      "outcome": {
+        "connected": "Wallet reader connected.",
+        "wrong_character": "Not connected: EVE signed you in as a different character from the wallet reader set for this server. Reconnect and pick the reader character on EVE's sign-in page.",
+        "missing_scope": "Not connected: the corporation wallet permission was not granted. Reconnect and leave it ticked.",
+        "token_exchange": "Not connected: EVE did not accept the sign-in. Try again in a minute.",
+        "not_configured": "Not connected: ISK for maps is not set up on this server.",
+        "unknown": "Not connected: something went wrong. Try again."
+      }
     },
     "flags": {
       "title": "Flag presets",
@@ -970,7 +978,14 @@
     "namePlaceholder": "Site name contains…",
     "matchCount_one": "{{count}} system matches",
     "matchCount_other": "{{count}} systems match",
-    "clear": "Clear filter"
+    "clear": "Clear filter",
+    "space": {
+      "label": "Show",
+      "all": "Everything",
+      "j": "J-space",
+      "k": "K-space",
+      "hint": "Fades the other side back so you can focus on one. Links between the two stay lit. Only for you, until you reload."
+    }
   },
   "copyMap": {
     "title": "Copy Map",
@@ -2466,6 +2481,14 @@
       "toggle": "Show map colours",
       "toggleHint": "A map can have its own colours, set in its map settings, so you can tell maps apart. Turn this off to always see your own theme.",
       "pickerNote": "This map has its own colours, so your theme shows on maps without them."
+    },
+    "gateExpiry": {
+      "label": "Expire far gate links",
+      "off": "Off",
+      "jumps_one": "{{count}} jump or more from home",
+      "jumps_other": "{{count}} jumps or more from home",
+      "unused": "Once unused for",
+      "hint": "Gate links never expire like wormholes, so routes flown far from home pile up. With this on, gate links that far out are removed once nobody has jumped them for a while, along with any system they leave unconnected. Home, locked and kept systems stay. Needs a home system."
     }
   },
   "mass": {

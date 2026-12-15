@@ -474,7 +474,15 @@
       "colCharacter": "Character-ID",
       "colAmount": "Bedrag",
       "assign": "Toewijzen",
-      "assignPlaceholder": "Character-ID"
+      "assignPlaceholder": "Character-ID",
+      "outcome": {
+        "connected": "Walletlezer verbonden.",
+        "wrong_character": "Niet verbonden: EVE heeft je aangemeld als een ander personage dan de walletlezer van deze server. Verbind opnieuw en kies het lezerpersonage op de aanmeldpagina van EVE.",
+        "missing_scope": "Niet verbonden: de toestemming voor de corp-wallet is niet gegeven. Verbind opnieuw en laat die aangevinkt.",
+        "token_exchange": "Niet verbonden: EVE accepteerde de aanmelding niet. Probeer het over een minuut opnieuw.",
+        "not_configured": "Niet verbonden: ISK voor kaarten is op deze server niet ingesteld.",
+        "unknown": "Niet verbonden: er ging iets mis. Probeer het opnieuw."
+      }
     },
     "flags": {
       "title": "Markeringsvoorinstellingen",
@@ -970,7 +978,14 @@
     "namePlaceholder": "Sitenaam bevat…",
     "matchCount_one": "{{count}} systeem komt overeen",
     "matchCount_other": "{{count}} systemen komen overeen",
-    "clear": "Filter wissen"
+    "clear": "Filter wissen",
+    "space": {
+      "label": "Tonen",
+      "all": "Alles",
+      "j": "J-space",
+      "k": "K-space",
+      "hint": "Laat de andere kant vervagen zodat je je op één kunt richten. Verbindingen tussen beide blijven zichtbaar. Alleen voor jou, tot je herlaadt."
+    }
   },
   "copyMap": {
     "title": "Kaart kopiëren",
@@ -2466,6 +2481,14 @@
       "toggle": "Kaartkleuren tonen",
       "toggleHint": "Een kaart kan eigen kleuren hebben (in de kaartinstellingen), zodat je kaarten uit elkaar houdt. Zet dit uit om altijd je eigen thema te zien.",
       "pickerNote": "Deze kaart heeft eigen kleuren; je thema verschijnt op kaarten zonder eigen kleuren."
+    },
+    "gateExpiry": {
+      "label": "Verre gate-verbindingen laten verlopen",
+      "off": "Uit",
+      "jumps_one": "{{count}} sprong of meer van home",
+      "jumps_other": "{{count}} sprongen of meer van home",
+      "unused": "Na ongebruikt sinds",
+      "hint": "Gate-verbindingen verlopen niet zoals wormholes, dus routes ver van home stapelen zich op. Staat dit aan, dan worden gate-verbindingen zo ver weg verwijderd zodra er een tijd niemand doorheen is gesprongen, samen met systemen die daardoor geen verbinding meer hebben. Home, vergrendelde en bewaarde systemen blijven. Vereist een homesysteem."
     }
   },
   "mass": {

@@ -9,6 +9,7 @@ import { createLogger } from '../utils/logger.js';
 import { TtlCache } from '../utils/cache.js';
 import { resolveEntityNames } from '../services/entityNames.js';
 import { resolveOwnerId } from '../utils/owner.js';
+import { withBearing } from '../services/kspaceBearing.js';
 
 export const characterRouter = Router();
 characterRouter.use(requireAuth);
@@ -225,13 +226,14 @@ async function getLocationPayload(userId: number): Promise<LocationPayload> {
   const { rows } = await db.query(
     `SELECT s.id AS "eveSystemId", s.name, s.class AS "systemClass",
             COALESCE(s.effect, 'none') AS effect, s.statics,
-            r.name AS "regionName", r.npc_type AS "npcType"
+            r.name AS "regionName", r.npc_type AS "npcType",
+            s.pos2d_x AS px, s.pos2d_y AS py
      FROM solar_systems s
      LEFT JOIN map_regions r ON r.id = s.region_id
      WHERE s.id = $1`,
     [loc.solarSystemId],
   );
-  return { online: true, system: rows.length ? rows[0] : null, ship, docked: loc.docked ?? false };
+  return { online: true, system: rows.length ? await withBearing(rows[0]) : null, ship, docked: loc.docked ?? false };
 }
 
 // GET /api/character/location — the active character's location.

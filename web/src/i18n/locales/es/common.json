@@ -474,7 +474,15 @@
       "colCharacter": "ID de personaje",
       "colAmount": "Cantidad",
       "assign": "Asignar",
-      "assignPlaceholder": "ID de personaje"
+      "assignPlaceholder": "ID de personaje",
+      "outcome": {
+        "connected": "Lector de cartera conectado.",
+        "wrong_character": "No conectado: EVE te inició sesión con un personaje distinto del lector de cartera configurado en este servidor. Vuelve a conectar y elige el personaje lector en la página de inicio de sesión de EVE.",
+        "missing_scope": "No conectado: no se concedió el permiso de la cartera de la corporación. Vuelve a conectar y déjalo marcado.",
+        "token_exchange": "No conectado: EVE no aceptó el inicio de sesión. Inténtalo de nuevo en un minuto.",
+        "not_configured": "No conectado: ISK por mapas no está configurado en este servidor.",
+        "unknown": "No conectado: algo salió mal. Inténtalo de nuevo."
+      }
     },
     "flags": {
       "title": "Plantillas de marca",
@@ -970,7 +978,14 @@
     "holes": "Agujeros de gusano",
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas con alguna firma de agujero de gusano, escaneada o no, cruzada o no",
-    "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía"
+    "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía",
+    "space": {
+      "label": "Mostrar",
+      "all": "Todo",
+      "j": "Espacio J",
+      "k": "Espacio K",
+      "hint": "Atenúa el otro lado para centrarte en uno. Los enlaces entre ambos siguen visibles. Solo para ti, hasta que recargues."
+    }
   },
   "copyMap": {
     "title": "Copiar mapa",
@@ -2466,6 +2481,14 @@
       "toggle": "Mostrar colores de mapa",
       "toggleHint": "Un mapa puede tener sus propios colores (en sus ajustes) para distinguir los mapas. Desactívalo para ver siempre tu propio tema.",
       "pickerNote": "Este mapa tiene sus propios colores; tu tema se ve en los mapas que no los tienen."
+    },
+    "gateExpiry": {
+      "label": "Caducar enlaces de portal lejanos",
+      "off": "Desactivado",
+      "jumps_one": "{{count}} salto o más desde la base",
+      "jumps_other": "{{count}} saltos o más desde la base",
+      "unused": "Tras no usarse durante",
+      "hint": "Los enlaces de portal no caducan como los agujeros de gusano, así que las rutas voladas lejos de la base se acumulan. Activado, los enlaces de portal así de lejos se quitan cuando nadie los ha saltado en un tiempo, junto con los sistemas que queden sin conexión. La base y los sistemas bloqueados o conservados se quedan. Requiere un sistema base."
     }
   },
   "mass": {

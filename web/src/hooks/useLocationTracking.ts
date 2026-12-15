@@ -145,6 +145,28 @@ export function flowerOffsets(direction: PlacementDirection): [number, number][]
   return out;
 }
 
+/** Slots round the source (in steps), best first for `bearing`: each ring of
+ *  slots out to BEARING_RINGS, scored by how far out it is plus how far off
+ *  the bearing it points, so a slot a little off the bearing beats one twice
+ *  as far out, but a slot on the wrong side never beats one further out on
+ *  the right side. */
+const BEARING_RINGS = 4;
+const OFF_BEARING_COST = 2.5; // rings per half-turn off the bearing
+export function bearingOffsets(bearing: number): [number, number][] {
+  const out: { o: [number, number]; score: number }[] = [];
+  for (let r = 1; r <= BEARING_RINGS; r++) {
+    for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+      let off = Math.abs(Math.atan2(dy, dx) - bearing) % (2 * Math.PI);
+      if (off > Math.PI) off = 2 * Math.PI - off;
+      // Only the half facing the bearing: the other side is the usual rule's.
+      if (off > Math.PI / 2) continue;
+      out.push({ o: [dx, dy], score: r + (OFF_BEARING_COST * off) / Math.PI });
+    }
+  }
+  return out.sort((a, b) => a.score - b.score).map((s) => s.o);
+}
+
 // Dense-map fallback: a single step in the preferred direction.
 const FALLBACK_BY_DIR: Record<PlacementDirection, [number, number]> = {
   east: [1, 0], south: [0, 1], west: [-1, 0], north: [0, -1],
@@ -164,6 +186,9 @@ export function findFreePosition(
   direction: PlacementDirection,
   snap: boolean,
   pattern: PlacementPattern = 'clockwise',
+  /** Screen angle (0 east, PI/2 south) the new system really lies in: a
+   *  wormhole's K-space exit goes on that side of it, nearest slot first. */
+  bearing: number | null = null,
 ): { x: number; y: number } {
   // When snap-to-grid is on and the source isn't grid-aligned, `place()` rounds
   // each candidate up to GRID/2 toward its neighbours. The up/left cardinal
@@ -182,6 +207,12 @@ export function findFreePosition(
     snap ? { x: roundToGrid(x), y: roundToGrid(y) } : { x, y };
   const stepX = ceilToGrid(w) + gap;
   const stepY = ceilToGrid(h) + gap;
+  if (bearing != null && Number.isFinite(bearing)) {
+    for (const [dx, dy] of bearingOffsets(bearing)) {
+      const c = place(source.x + dx * stepX, source.y + dy * stepY);
+      if (!collides(c.x, c.y)) return c;
+    }
+  }
   if (pattern === 'flower') {
     for (const [dx, dy] of flowerOffsets(direction)) {
       const c = place(source.x + dx * stepX, source.y + dy * stepY);
@@ -208,6 +239,19 @@ export interface JumpSystem {
   statics:     string[];
   regionName:  string | null;
   npcType:     string | null;
+  /** Which way across New Eden a K-space system lies (server, from the star
+   *  map); null for anything else. */
+  bearing?:    number | null;
+}
+
+/** Classes that are K-space for placement: an exit to one from anywhere else
+ *  goes on the side it really lies. */
+const KSPACE_PLACE = new Set(['HS', 'LS', 'NS']);
+/** The bearing to place a new system by: only out of a wormhole system (not
+ *  between K-space systems, which keep the usual rule). */
+export function exitBearing(sourceClass: string | null | undefined, bearing: number | null | undefined): number | null {
+  if (bearing == null || !sourceClass || KSPACE_PLACE.has(sourceClass) || sourceClass === 'Pochven') return null;
+  return bearing;
 }
 
 // K-space classes suppressed by the opt-in "don't track K-space" setting.
@@ -287,8 +331,11 @@ export function applyJump(
     const h = cell.h || 120;
     const gap = PLACEMENT_GAP;
     let source: { x: number; y: number };
+    let bearing: number | null = null;
     if (prevMapSystemId && map.systems.some((s) => s.id === prevMapSystemId)) {
-      source = map.systems.find((s) => s.id === prevMapSystemId)!.position;
+      const from = map.systems.find((s) => s.id === prevMapSystemId)!;
+      source = from.position;
+      bearing = exitBearing(from.systemClass, system.bearing);
     } else {
       source = {
         x: map.systems.length ? map.systems.reduce((sum, s) => sum + s.position.x, 0) / map.systems.length : 0,
@@ -296,7 +343,7 @@ export function applyJump(
       };
     }
     const { pattern, direction } = effectivePlacement(map);
-    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid, pattern);
+    const position = findFreePosition(source, map.systems, w, h, gap, direction, snapToGrid, pattern, bearing);
     chainChanged = true;
     mapSystemId = addSystem(system.name, system.systemClass as SystemClass, position, {
       eveSystemId: system.eveSystemId,
@@ -615,6 +662,7 @@ export function useLocationTracking(enabled: boolean) {
       statics:     system.statics,
       regionName:  system.regionName ?? null,
       npcType:     system.npcType ?? null,
+      bearing:     system.bearing ?? null,
     };
     const prev = prevPhysical.current;
     prevPhysical.current = curr; // remember the physical location for the next jump

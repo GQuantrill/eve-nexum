@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { inSpaceView } from '../../utils/spaceView';
 import { routeTo } from '../../utils/routePlannerTarget';
 import { useTranslation } from 'react-i18next';
 import {
@@ -71,7 +72,7 @@ import { truesecColor } from '../../utils/truesec';
 import { readUserSetting } from '../../hooks/useUserSetting';
 import { linkEndSigs, LINK_SIG_IDS_KEY } from '../../utils/linkSigIds';
 import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
-import { findFreePosition, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
+import { findFreePosition, exitBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
@@ -222,6 +223,7 @@ export function MapCanvas() {
   useWatchlistAlerts();
   useExitAlerts();
   const systems              = useMapStore((s) => s.map.systems);
+  const spaceView            = useMapStore((s) => s.spaceView);
   // Systems your own watchlist names (entries that match by name only), which
   // the cleanup actions leave alone.
   const [watchEntries]       = useWatchlist();
@@ -1030,12 +1032,16 @@ export function MapCanvas() {
       }
       // While a saved chain is hovered, dim every edge that isn't on its route.
       const routeConns = routeHighlight ? new Set(routeHighlight.connectionIds) : null;
+      // J-space / K-space view: a link fades when both its ends do.
+      const outOfView = spaceView === 'all' ? null
+        : new Set(systems.filter((s) => !inSpaceView(s.systemClass, spaceView)).map((s) => s.id));
       return connections.map((c) => {
         const ov = dragHandles.get(c.id);
         const key = c.sourceId < c.targetId ? `${c.sourceId}|${c.targetId}` : `${c.targetId}|${c.sourceId}`;
         const group = pairGroups.get(key)!;
         const inRoute = !!routeConns && routeConns.has(c.id);
         const dimmed = !!routeConns && !inRoute;
+        const spaceOut = !!outOfView && outOfView.has(c.sourceId) && outOfView.has(c.targetId);
         return {
           id: c.id,
           source: c.sourceId,
@@ -1046,7 +1052,7 @@ export function MapCanvas() {
           // Lift highlighted edges above the rest so the traced link sits on top.
           zIndex: c.id === selectedConnectionId ? 11 : inRoute ? 10 : 0,
           data: {
-            ...c, edgeStyle, connectionThickness, highlighted: inRoute, dimmed,
+            ...c, edgeStyle, connectionThickness, highlighted: inRoute, dimmed, spaceOut,
             parallelIndex: group.indexOf(c.id), parallelCount: group.length,
             endSigs: linkSigIds ? linkEndSigs(c, systemNames, whSigsBySystem) : null,
           } as unknown as Record<string, unknown>,
@@ -1054,7 +1060,7 @@ export function MapCanvas() {
         };
       });
     },
-    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight],
+    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, systems],
   );
 
   // Layer the hover highlight on top of the base edges. Only edges touching the
@@ -2331,6 +2337,15 @@ export function MapCanvas() {
               (opts.eveSystemId != null && sy.eveSystemId === opts.eveSystemId)
               || sy.name.toLowerCase() === name.toLowerCase());
             if (existing?.id === connectAdd.nodeId) return;   // itself
+
+            // A K-space exit out of a wormhole goes on the side it really
+            // lies; the slot was picked before the system was known.
+            const bearing = exitBearing(src.systemClass, opts.bearing);
+            if (!existing && bearing != null) {
+              const cell = getPlacementCell();
+              const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
+              pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern(), bearing);
+            }
 
             const targetId  = existing ? existing.id : addSystem(name, cls, pos, opts);
             const targetPos = existing ? existing.position : pos;

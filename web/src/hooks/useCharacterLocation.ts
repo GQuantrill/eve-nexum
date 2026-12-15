@@ -18,6 +18,8 @@ export interface CharacterLocationSystem {
   statics:     string[];
   regionName:  string | null;
   npcType:     string | null;
+  /** Which way across New Eden a K-space system lies; null otherwise. */
+  bearing?:    number | null;
 }
 
 export interface CharacterShip {

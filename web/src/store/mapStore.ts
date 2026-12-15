@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { SpaceView } from '../utils/spaceView';
 import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
@@ -483,6 +484,9 @@ interface MapStore {
   contentFilter: ContentFilter;
   setContentFilter: (next: Partial<ContentFilter>) => void;
   clearContentFilter: () => void;
+  /** Transient view: everything, or J-space / K-space alone (the rest fades). */
+  spaceView: SpaceView;
+  setSpaceView: (v: SpaceView) => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -501,7 +505,7 @@ export type RemoteEvent =
   | { type: 'route.update';      id: string; updates: Partial<SavedRoute> }
   | { type: 'route.remove';      id: string }
   | { type: 'route.reorder';     orderedIds: string[] }
-  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
+  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; gateExpiry?: { jumps: number; hours: number } | null; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
   | { type: 'map.resync' }
   | { type: 'sig.changed';       systemId: string }
   | { type: 'structure.changed'; systemId: string }
@@ -812,6 +816,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false },
     setContentFilter: (next) => set((s) => ({ contentFilter: { ...s.contentFilter, ...next } })),
     clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),
+    spaceView: 'all',
+    setSpaceView: (spaceView) => set({ spaceView }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 
@@ -1708,6 +1714,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
             ...(event.crossMapSync !== undefined ? { crossMapSync: event.crossMapSync } : {}),
             ...(event.lazyRemoveWormholes !== undefined ? { lazyRemoveWormholes: event.lazyRemoveWormholes } : {}),
             ...(event.collapseGraceHours !== undefined ? { collapseGraceHours: event.collapseGraceHours } : {}),
+            ...(event.gateExpiry !== undefined ? { gateExpiry: event.gateExpiry } : {}),
             ...(event.bookmarkFormat !== undefined ? { bookmarkFormat: event.bookmarkFormat } : {}),
             ...(event.siteBookmarkFormat !== undefined ? { siteBookmarkFormat: event.siteBookmarkFormat } : {}),
             ...(event.chainNumbering !== undefined ? { chainNumbering: event.chainNumbering } : {}),
