@@ -3,7 +3,7 @@ import { loadStars, starOf } from './starPositions';
 
 describe('loading star map spots for a map', () => {
   it('asks once per system, in one batch, and remembers the answers', async () => {
-    const fetcher = vi.fn(async () => ({ '30000142': { x: 1, y: 2 } }));
+    const fetcher = vi.fn<(url: string) => Promise<Record<string, { x: number; y: number }>>>(async () => ({ '30000142': { x: 1, y: 2 } }));
     await loadStars([30000142, 30000144, null, 30000142], fetcher);
     expect(fetcher).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls[0][0]).toBe('/api/systems/stars?ids=30000142,30000144');

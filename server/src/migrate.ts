@@ -242,6 +242,9 @@ export async function migrate() {
     -- hours. Both NULL (the default) = off.
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS gate_expire_jumps INTEGER;
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS gate_expire_hours DOUBLE PRECISION;
+    -- Signatures not seen (edited or re-pasted) for this many days are
+    -- removed (services/sigAgeSweep.ts). NULL (the default) = off.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS sig_max_age_days INTEGER;
 
     -- Per-map bookmark-name format override. NULL (the default) means "no map
     -- policy" and each user falls back to their own nexum.sig.bookmarkFormat.

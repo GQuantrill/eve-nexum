@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} sprongen of meer van home",
       "unused": "Na ongebruikt sinds",
       "hint": "Gate-verbindingen verlopen niet zoals wormholes, dus routes ver van home stapelen zich op. Staat dit aan, dan worden gate-verbindingen zo ver weg verwijderd zodra er een tijd niemand doorheen is gesprongen, samen met systemen die daardoor geen verbinding meer hebben. Home, vergrendelde en bewaarde systemen blijven. Vereist een homesysteem."
+    },
+    "sigMaxAge": {
+      "label": "Oude signatures verwijderen",
+      "off": "Uit",
+      "days_one": "{{count}} dag niet gezien",
+      "days_other": "{{count}} dagen niet gezien",
+      "hint": "Signatures (sites en wormholes) die zo lang niemand opnieuw heeft geplakt of bewerkt, worden verwijderd, zodat systemen die niemand opnieuw scant geen maandenoude rijen houden. Combat sites kunnen tot 30 dagen blijven. Signatures waarop een verbinding rust, worden aan die verbinding overgelaten."
     }
   },
   "mass": {

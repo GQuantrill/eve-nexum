@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} saltos o más desde la base",
       "unused": "Tras no usarse durante",
       "hint": "Los enlaces de portal no caducan como los agujeros de gusano, así que las rutas voladas lejos de la base se acumulan. Activado, los enlaces de portal así de lejos se quitan cuando nadie los ha saltado en un tiempo, junto con los sistemas que queden sin conexión. La base y los sistemas bloqueados o conservados se quedan. Requiere un sistema base."
+    },
+    "sigMaxAge": {
+      "label": "Quitar firmas antiguas",
+      "off": "Desactivado",
+      "days_one": "{{count}} día sin verse",
+      "days_other": "{{count}} días sin verse",
+      "hint": "Las firmas (sitios y agujeros de gusano) que nadie ha vuelto a pegar ni editar en este tiempo se quitan, para que los sistemas que nadie reescanea no guarden filas de hace meses. Los sitios de combate pueden durar hasta 30 días. Las firmas en las que se basa una conexión se dejan a la conexión."
     }
   },
   "mass": {

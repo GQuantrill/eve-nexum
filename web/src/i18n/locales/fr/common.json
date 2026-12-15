@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} sauts ou plus de la base",
       "unused": "Une fois inutilisés depuis",
       "hint": "Les liens de portail n'expirent pas comme les trous de ver, donc les routes parcourues loin de la base s'accumulent. Activé, les liens de portail aussi éloignés sont retirés quand personne ne les a empruntés depuis un moment, avec les systèmes qu'ils laissent sans connexion. La base et les systèmes verrouillés ou conservés restent. Nécessite un système de base."
+    },
+    "sigMaxAge": {
+      "label": "Retirer les anciennes signatures",
+      "off": "Désactivé",
+      "days_one": "{{count}} jour sans être vue",
+      "days_other": "{{count}} jours sans être vues",
+      "hint": "Les signatures (sites comme trous de ver) que personne n'a recollées ni modifiées depuis ce délai sont retirées, pour que les systèmes jamais rescannés ne gardent pas des lignes vieilles de plusieurs mois. Les sites de combat peuvent durer jusqu'à 30 jours. Les signatures sur lesquelles repose une connexion sont laissées à la connexion."
     }
   },
   "mass": {

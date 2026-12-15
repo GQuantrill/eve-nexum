@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} jumps or more from home",
       "unused": "Once unused for",
       "hint": "Gate links never expire like wormholes, so routes flown far from home pile up. With this on, gate links that far out are removed once nobody has jumped them for a while, along with any system they leave unconnected. Home, locked and kept systems stay. Needs a home system."
+    },
+    "sigMaxAge": {
+      "label": "Remove old signatures",
+      "off": "Off",
+      "days_one": "{{count}} day without being seen",
+      "days_other": "{{count}} days without being seen",
+      "hint": "Signatures (sites and wormholes alike) that nobody has pasted again or edited for this long are removed, so systems no one rescans don't keep months-old rows. Combat sites can last up to 30 days. Signatures a connection is built on are left to the connection."
     }
   },
   "mass": {
