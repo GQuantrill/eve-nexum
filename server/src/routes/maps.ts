@@ -22,6 +22,7 @@ import { resolveOwnerId } from '../utils/owner.js';
 import { mapCapFor, countPersonalMaps, mapAllowanceFor } from '../services/mapAllowance.js';
 import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS } from '../services/mapBackup.js';
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
+import { packRegions } from '../services/regionPack.js';
 import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
 import { untangleLayout, MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
 import {
@@ -4170,11 +4171,14 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       const g = byRegion.get(r.regionId!);
       if (g) g.push(r); else byRegion.set(r.regionId!, [r]);
     }
-    type Blob = { pos: Map<string, Pt>; w: number; h: number };
+    // cx/cy: the region's middle on the star map (screen-oriented), where its blob goes.
+    type Blob = { pos: Map<string, Pt>; w: number; h: number; cx: number; cy: number };
     const blobs: Blob[] = [];
     for (const members of byRegion.values()) {
+      const cx = members.reduce((n, m) => n + m.px!, 0) / members.length;
+      const cy = -members.reduce((n, m) => n + m.py!, 0) / members.length;
       if (members.length === 1) {
-        blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H });
+        blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H, cx, cy });
         continue;
       }
       const minX = Math.min(...members.map((m) => m.px!));
@@ -4203,19 +4207,18 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       for (const n of nodes) pos.set(n.id, { id: n.id, x: n.x - nx, y: n.y - ny });
       const w = Math.max(...nodes.map((n) => n.x)) - nx + BOX_W;
       const h = Math.max(...nodes.map((n) => n.y)) - ny + BOX_H;
-      blobs.push({ pos, w, h });
+      blobs.push({ pos, w, h, cx, cy });
     }
 
-    // Level 2 — shelf-pack the region blobs into a compact ~square.
-    blobs.sort((a, b) => b.h - a.h);
-    const targetW = Math.max(BOX_W, Math.sqrt(blobs.reduce((s, b) => s + b.w * b.h, 0)) * 1.4);
+    // Level 2 — put each region where it lies in New Eden relative to the
+    // others, pushed apart where two would overlap (services/regionPack.ts).
     const placed = new Map<string, Pt>();
-    let cx = 0, cy = 0, rowH = 0;
-    for (const bl of blobs) {
-      if (cx > 0 && cx + bl.w > targetW) { cx = 0; cy += rowH + GAP; rowH = 0; }
-      for (const p of bl.pos.values()) placed.set(p.id, { id: p.id, x: p.x + cx + MARGIN, y: p.y + cy + MARGIN });
-      cx += bl.w + GAP; rowH = Math.max(rowH, bl.h);
-    }
+    const corners = packRegions(blobs, GAP);
+    blobs.forEach((bl, k) => {
+      for (const p of bl.pos.values()) {
+        placed.set(p.id, { id: p.id, x: p.x + corners[k].x + MARGIN, y: p.y + corners[k].y + MARGIN });
+      }
+    });
     // Tidying a selection: put the laid-out regions where the selection was
     // (its top-left corner), not at the map's top left.
     if (only && placed.size) {
