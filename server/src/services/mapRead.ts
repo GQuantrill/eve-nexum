@@ -122,6 +122,7 @@ export async function loadFullMap(mapId: string) {
               collapse_grace_hours        AS "collapseGraceHours",
               CASE WHEN gate_expire_jumps IS NOT NULL AND gate_expire_hours IS NOT NULL
                    THEN jsonb_build_object('jumps', gate_expire_jumps, 'hours', gate_expire_hours) END AS "gateExpiry",
+              sig_max_age_days            AS "sigMaxAgeDays",
               bookmark_format             AS "bookmarkFormat",
               site_bookmark_format        AS "siteBookmarkFormat",
               chain_numbering             AS "chainNumbering",

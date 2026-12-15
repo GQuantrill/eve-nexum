@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} saltos ou mais da base",
       "unused": "Após sem uso por",
       "hint": "Ligações de portal não expiram como buracos de minhoca, então rotas voadas longe da base se acumulam. Ligado, ligações de portal tão distantes são removidas quando ninguém salta por elas há algum tempo, junto com sistemas que fiquem sem conexão. A base e sistemas travados ou mantidos ficam. Requer um sistema base."
+    },
+    "sigMaxAge": {
+      "label": "Remover assinaturas antigas",
+      "off": "Desligado",
+      "days_one": "{{count}} dia sem ser vista",
+      "days_other": "{{count}} dias sem serem vistas",
+      "hint": "Assinaturas (sites e buracos de minhoca) que ninguém colou de novo nem editou por esse tempo são removidas, para que sistemas que ninguém escaneia de novo não guardem linhas de meses atrás. Sites de combate podem durar até 30 dias. Assinaturas em que uma conexão se baseia ficam a cargo da conexão."
     }
   },
   "mass": {

@@ -2490,6 +2490,13 @@
       "jumps_other": "{{count}} Sprünge oder mehr von Home",
       "unused": "Wenn ungenutzt seit",
       "hint": "Gate-Verbindungen laufen nicht ab wie Wurmlöcher, daher sammeln sich weit von Home geflogene Routen an. Ist dies an, werden Gate-Verbindungen so weit draußen entfernt, sobald eine Weile niemand mehr durchgesprungen ist, zusammen mit Systemen, die dadurch keine Verbindung mehr haben. Home, gesperrte und behaltene Systeme bleiben. Braucht ein Home-System."
+    },
+    "sigMaxAge": {
+      "label": "Alte Signaturen entfernen",
+      "off": "Aus",
+      "days_one": "{{count}} Tag ungesehen",
+      "days_other": "{{count}} Tage ungesehen",
+      "hint": "Signaturen (Seiten wie Wurmlöcher), die so lange niemand erneut eingefügt oder bearbeitet hat, werden entfernt, damit Systeme, die niemand neu scannt, keine monatealten Einträge behalten. Kampfseiten können bis zu 30 Tage bestehen. Signaturen, auf denen eine Verbindung beruht, bleiben der Verbindung überlassen."
     }
   },
   "mass": {

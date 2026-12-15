@@ -65,6 +65,7 @@ import { resolveColorHex } from '../../utils/cssVar';
 import { ThemePicker } from './ThemePicker';
 import { MapThemeField } from './MapThemeField';
 import { GateExpiryField } from './GateExpiryField';
+import { SigAgeField } from './SigAgeField';
 import { MAP_THEMES_KEY } from '../../utils/themes';
 import { AppearanceCode } from './AppearanceCode';
 import { SettingsTransfer } from './SettingsTransfer';
@@ -1449,6 +1450,7 @@ export function MapSidebar() {
           {/* This map's colours, for everyone on it: editors only. */}
           {canEditMapTheme && <MapThemeField />}
           {canEditMapTheme && <GateExpiryField />}
+          {canEditMapTheme && <SigAgeField />}
           {/* The map's own layout (for everyone on it): editors only. */}
           {!hideTopologyTools && <MapLayoutSettings />}
           <SettingToggle

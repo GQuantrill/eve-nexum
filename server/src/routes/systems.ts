@@ -225,6 +225,31 @@ systemsRouter.get('/ice-belts', async (_req, res) => {
 // one request per batch of lines keeps a busy channel well inside the rate
 // limit.
 const LOOKUP_BATCH_MAX = 60;
+// GET /api/systems/stars?ids=1,2,3 -- K-space systems' spots on the star map,
+// in one go, so a freshly opened map knows where its K-space systems lie and
+// the next gate jump from one is placed on the right side. Static data; ids
+// that aren't K-space (or are unknown) are simply left out.
+const STARS_BATCH_MAX = 300;
+systemsRouter.get('/stars', async (req, res) => {
+  const ids = [...new Set(String(req.query.ids ?? '').split(',')
+    .map((v) => Number(v.trim())).filter((n) => Number.isInteger(n) && n > 0 && n < 2 ** 31))];
+  if (ids.length === 0 || ids.length > STARS_BATCH_MAX) {
+    return res.status(400).json({ error: `1-${STARS_BATCH_MAX} ids required` });
+  }
+  try {
+    const { rows } = await db.query<{ id: number; x: number; y: number }>(
+      `SELECT id, pos2d_x AS x, pos2d_y AS y FROM solar_systems
+        WHERE id = ANY($1::int[]) AND class IN ('HS', 'LS', 'NS')
+          AND pos2d_x IS NOT NULL AND pos2d_y IS NOT NULL`,
+      [ids],
+    );
+    return res.json(Object.fromEntries(rows.map((r) => [r.id, { x: Number(r.x), y: Number(r.y) }])));
+  } catch (err) {
+    log.error('Stars query failed:', err);
+    return res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
 systemsRouter.get('/lookup', async (req, res, next) => {
   if (req.query.names === undefined) return next();
   const names = [...new Set(String(req.query.names).split(',')

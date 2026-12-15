@@ -22,6 +22,8 @@ import { resolveOwnerId } from '../utils/owner.js';
 import { mapCapFor, countPersonalMaps, mapAllowanceFor } from '../services/mapAllowance.js';
 import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS } from '../services/mapBackup.js';
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
+import { packRegions } from '../services/regionPack.js';
+import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
 import { untangleLayout, MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
 import {
   assignChainNumber, reserveChainNumbers, clearChainReservation, dropStaleReservations, dropOrphanedChainNumbers,
@@ -3077,11 +3079,11 @@ const PLACEMENT_DIRECTIONS = new Set(['east', 'south', 'west', 'north']);
 // toggle merge-source eligibility (corp maps, full/admin only)
 mapsRouter.patch('/:mapId', async (req, res) => {
   const { mapId } = req.params;
-  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection, theme, gateExpiry } = req.body as {
+  const { name, locked, allowAsMergeSource, allowAsMergeDestination, lazyRemoveWormholes, collapseGraceHours, bookmarkFormat, siteBookmarkFormat, skipKspace, crossMapSync, chainNumbering, autoRedraw, placementPattern, placementDirection, theme, gateExpiry, sigMaxAgeDays } = req.body as {
     name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean;
     lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; skipKspace?: boolean;
     crossMapSync?: boolean; chainNumbering?: boolean; autoRedraw?: boolean; placementPattern?: string; placementDirection?: string;
-    theme?: unknown; gateExpiry?: unknown;
+    theme?: unknown; gateExpiry?: unknown; sigMaxAgeDays?: unknown;
   };
 
   const access = await requireMapWrite(res, mapId, req);
@@ -3221,7 +3223,9 @@ mapsRouter.patch('/:mapId', async (req, res) => {
   // Gate links far from home expiring takes things off everyone's map, so the
   // same people decide it. null turns it off.
   let normalizedGateExpiry: { jumps: number; hours: number } | null | undefined;
-  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined || theme !== undefined || gateExpiry !== undefined) {
+  // Removing signatures nobody has seen for N days, likewise.
+  let normalizedSigMaxAge: number | null | undefined;
+  if (bookmarkFormat !== undefined || siteBookmarkFormat !== undefined || chainNumbering !== undefined || theme !== undefined || gateExpiry !== undefined || sigMaxAgeDays !== undefined) {
     const role = req.session.role ?? 'readonly';
     if (access.accessKind === 'shared') {
       res.status(403).json({ error: 'Only the map owner can change the shared bookmark format' }); return;
@@ -3268,6 +3272,14 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       sets.push(`gate_expire_jumps = $${vals.length + 1}`); vals.push(normalizedGateExpiry?.jumps ?? null);
       sets.push(`gate_expire_hours = $${vals.length + 1}`); vals.push(normalizedGateExpiry?.hours ?? null);
     }
+    if (sigMaxAgeDays !== undefined) {
+      const n = sigMaxAgeDays === null ? null : Number(sigMaxAgeDays);
+      if (n !== null && (!Number.isInteger(n) || n < 1 || n > SIG_MAX_AGE_DAYS_MAX)) {
+        res.status(400).json({ error: `sigMaxAgeDays must be null or a whole number of days, 1-${SIG_MAX_AGE_DAYS_MAX}` }); return;
+      }
+      normalizedSigMaxAge = n;
+      sets.push(`sig_max_age_days = $${vals.length + 1}`); vals.push(n);
+    }
   }
 
   if (sets.length === 1) { res.status(400).json({ error: 'Nothing to update' }); return; }
@@ -3293,6 +3305,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       ...(chainNumbering !== undefined ? { chainNumbering: chainNumbering === true } : {}),
       ...(normalizedTheme !== undefined ? { theme: normalizedTheme } : {}),
       ...(normalizedGateExpiry !== undefined ? { gateExpiry: normalizedGateExpiry } : {}),
+      ...(normalizedSigMaxAge !== undefined ? { sigMaxAgeDays: normalizedSigMaxAge } : {}),
       ...(autoRedraw !== undefined ? { autoRedraw: autoRedraw === true } : {}),
       ...(placementPattern !== undefined ? { placementPattern } : {}),
       ...(placementDirection !== undefined ? { placementDirection } : {}),
@@ -3304,6 +3317,7 @@ mapsRouter.patch('/:mapId', async (req, res) => {
       chainNumbering: chainNumbering === undefined ? undefined : chainNumbering === true,
       autoRedraw: autoRedraw === undefined ? undefined : autoRedraw === true,
       placementPattern, placementDirection, theme: normalizedTheme, gateExpiry: normalizedGateExpiry,
+      sigMaxAgeDays: normalizedSigMaxAge,
     };
     const values = Object.fromEntries(Object.entries(settings).filter(([, v]) => v !== undefined));
     recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: Object.keys(values), values } });
@@ -4157,11 +4171,14 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       const g = byRegion.get(r.regionId!);
       if (g) g.push(r); else byRegion.set(r.regionId!, [r]);
     }
-    type Blob = { pos: Map<string, Pt>; w: number; h: number };
+    // cx/cy: the region's middle on the star map (screen-oriented), where its blob goes.
+    type Blob = { pos: Map<string, Pt>; w: number; h: number; cx: number; cy: number };
     const blobs: Blob[] = [];
     for (const members of byRegion.values()) {
+      const cx = members.reduce((n, m) => n + m.px!, 0) / members.length;
+      const cy = -members.reduce((n, m) => n + m.py!, 0) / members.length;
       if (members.length === 1) {
-        blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H });
+        blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H, cx, cy });
         continue;
       }
       const minX = Math.min(...members.map((m) => m.px!));
@@ -4190,19 +4207,18 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       for (const n of nodes) pos.set(n.id, { id: n.id, x: n.x - nx, y: n.y - ny });
       const w = Math.max(...nodes.map((n) => n.x)) - nx + BOX_W;
       const h = Math.max(...nodes.map((n) => n.y)) - ny + BOX_H;
-      blobs.push({ pos, w, h });
+      blobs.push({ pos, w, h, cx, cy });
     }
 
-    // Level 2 — shelf-pack the region blobs into a compact ~square.
-    blobs.sort((a, b) => b.h - a.h);
-    const targetW = Math.max(BOX_W, Math.sqrt(blobs.reduce((s, b) => s + b.w * b.h, 0)) * 1.4);
+    // Level 2 — put each region where it lies in New Eden relative to the
+    // others, pushed apart where two would overlap (services/regionPack.ts).
     const placed = new Map<string, Pt>();
-    let cx = 0, cy = 0, rowH = 0;
-    for (const bl of blobs) {
-      if (cx > 0 && cx + bl.w > targetW) { cx = 0; cy += rowH + GAP; rowH = 0; }
-      for (const p of bl.pos.values()) placed.set(p.id, { id: p.id, x: p.x + cx + MARGIN, y: p.y + cy + MARGIN });
-      cx += bl.w + GAP; rowH = Math.max(rowH, bl.h);
-    }
+    const corners = packRegions(blobs, GAP);
+    blobs.forEach((bl, k) => {
+      for (const p of bl.pos.values()) {
+        placed.set(p.id, { id: p.id, x: p.x + corners[k].x + MARGIN, y: p.y + corners[k].y + MARGIN });
+      }
+    });
     // Tidying a selection: put the laid-out regions where the selection was
     // (its top-left corner), not at the map's top left.
     if (only && placed.size) {
@@ -4895,6 +4911,25 @@ mapsRouter.patch('/:mapId/systems/:systemId/signatures/:sigId', async (req, res)
 // An overwrite paste's full scan of a system: removes the sigs that aren't in
 // it from the same system on the maps that sync with this one (this map's own
 // are removed by the client, after its grace period). Body: { sigIds }.
+// A paste that still lists these signatures: they're still there, so their
+// "not seen for N days" clock (sigAgeSweep) starts again. Only the clock moves.
+mapsRouter.post('/:mapId/systems/:systemId/signatures/seen', async (req, res) => {
+  const { mapId, systemId } = req.params;
+  const access = await requireMapContentWrite(res, mapId, req);
+  if (!access) return;
+  if (!(await verifySystemInMap(res, systemId, mapId))) return;
+  const raw = (req.body as { sigIds?: unknown }).sigIds;
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 500 || !raw.every((s) => typeof s === 'string' && s.length <= 16)) {
+    res.status(400).json({ error: 'sigIds must be a non-empty list of scan ids' });
+    return;
+  }
+  const { rowCount } = await db.query(
+    `UPDATE map_signatures SET updated_at = NOW()
+      WHERE system_id = $1 AND sig_id <> '' AND UPPER(sig_id) = ANY($2::text[])`,
+    [systemId, (raw as string[]).map((s) => s.toUpperCase())]);
+  res.json({ seen: rowCount ?? 0 });
+});
+
 mapsRouter.post('/:mapId/systems/:systemId/signatures/scan', async (req, res) => {
   const { mapId, systemId } = req.params;
   const access = await requireMapContentWrite(res, mapId, req);

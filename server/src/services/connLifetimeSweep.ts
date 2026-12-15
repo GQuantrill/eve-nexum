@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { createLogger } from '../utils/logger.js';
 import { publishToMap } from './mapEvents.js';
 import { sweepGateExpiry } from './gateExpiry.js';
+import { sweepSigAge } from './sigAgeSweep.js';
 import { effectiveExpiryMs, lifeBucket, UNTYPED_SEVER_HOURS, type TimeBucket } from '../data/whLifetimes.js';
 
 const log = createLogger('connLifetimeSweep');
@@ -182,8 +183,9 @@ export function startConnLifetimeSweeper(): void {
   const mins = config.connLifetimeSweepMinutes;
   if (mins <= 0) { log.info('connection-lifetime sweep disabled (CONN_LIFETIME_SWEEP_MINUTES=0)'); return; }
   log.info(`connection-lifetime sweep enabled (every ${mins} min)`);
-  // Gate links far from home (a per-map setting) expire on the same cadence.
-  const pass = () => { void sweepConnLifetimes().then(sweepGateExpiry); };
+  // Gate links far from home and signatures not seen for N days (per-map
+  // settings) expire on the same cadence.
+  const pass = () => { void sweepConnLifetimes().then(sweepGateExpiry).then(sweepSigAge); };
   setTimeout(pass, 90_000);
   setInterval(pass, mins * 60_000);
 }

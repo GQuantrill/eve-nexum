@@ -1349,6 +1349,16 @@ export function SignaturePane({ systemId }: { systemId: string }) {
 
     for (const { id, updates } of toUpdate) updateSig(id, updates);
 
+    // Everything this paste lists is still there: restart its "not seen for
+    // N days" clock (Map controls > Remove old signatures), changed or not.
+    // Best-effort, like the scan call above.
+    const seenIds = toUpdate.length ? parsed.map((p) => p.sigId).filter(Boolean) : [];
+    if (seenIds.length) {
+      api(`/api/maps/${activeMapId}/systems/${systemId}/signatures/seen`, {
+        method: 'POST', body: JSON.stringify({ sigIds: seenIds }),
+      }).catch(() => { /* best-effort */ });
+    }
+
     // Fire all creates in parallel, gather the successes, then do ONE setSigs
     // that includes the new rows and re-sorts. The previous version sorted
     // before the per-sig setSigs callbacks had flushed, so newly-created
