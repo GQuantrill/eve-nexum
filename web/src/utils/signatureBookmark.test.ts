@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatBookmarkName, DEFAULT_BOOKMARK_FORMAT, wormholeBookmarkFormat } from './signatureBookmark';
+import { formatBookmarkName, formatSiteBookmarkName, bookmarkSystemName, DEFAULT_BOOKMARK_FORMAT, wormholeBookmarkFormat } from './signatureBookmark';
 import type { Signature } from '../types';
 
 const sig = (over: Partial<Signature> = {}): Signature => ({
@@ -103,5 +103,23 @@ describe('wormholeBookmarkFormat', () => {
   it("lets a map's shared format win for every hole, K162s included", () => {
     expect(wormholeBookmarkFormat({ whType: 'K162' }, 'MAP {sig}', WH, OUT)).toBe('MAP {sig}');
     expect(wormholeBookmarkFormat({ whType: 'K162' }, '  ', WH, OUT)).toBe(OUT);
+  });
+});
+
+describe('{system}: the system the signature is in', () => {
+  const sig = { id: '1', sigId: 'ABC-123', sigType: 'wormhole', whType: 'D382', whLeadsTo: 'C2', name: 'Unstable Wormhole' } as unknown as Signature;
+  it('fills the wormhole format the way the request asked for', () => {
+    expect(formatBookmarkName('{system} - WH {type} - {sig} ({dest_type}) [{leads_to}]', sig, {}, Date.now(), undefined, undefined, '', 'J123456'))
+      .toBe('J123456 - WH D382 - ABC-123 (C2) [C2]');
+  });
+  it('fills the site format too', () => {
+    const site = { ...sig, sigType: 'relic', name: 'Forgotten Frontier Quarantine Outpost' } as Signature;
+    expect(formatSiteBookmarkName('{system} - {type} - {sig} {name}', site, Date.now(), 'Home'))
+      .toBe('Home - Relic - ABC-123 Forgotten Frontier Quarantine Outpost');
+  });
+  it('names a system by its alias when it has one, else its name', () => {
+    expect(bookmarkSystemName({ name: 'J123456', alias: ' Home ' })).toBe('Home');
+    expect(bookmarkSystemName({ name: 'J123456', alias: '' })).toBe('J123456');
+    expect(bookmarkSystemName(undefined)).toBe('');
   });
 });

@@ -44,8 +44,7 @@ import { alertInboundK162 } from '../../utils/k162Alert';
 import { dragColumn, edgeTarget } from '../../utils/columnResize';
 import {
   formatBookmarkName, DEFAULT_BOOKMARK_FORMAT, formatSiteBookmarkName, DEFAULT_SITE_BOOKMARK_FORMAT,
-  K162_BOOKMARK_FORMAT_KEY, wormholeBookmarkFormat,
-} from '../../utils/signatureBookmark';
+  K162_BOOKMARK_FORMAT_KEY, wormholeBookmarkFormat, bookmarkSystemName } from '../../utils/signatureBookmark';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
 import { duration, DASH } from '../../i18n/format';
 import {
@@ -842,13 +841,14 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     const sized = { ...sig, whSize: effectiveWhSize(sig, connectionForSig(sig.id, mapConnections)) };
     const name = formatBookmarkName(format, sized, whTypes, Date.now(),
       (n) => classBySystemName.get(n.trim().toUpperCase()) ?? null,
-      (n) => aliasBySystemName.get(n.trim().toUpperCase()) ?? null, chain);
+      (n) => aliasBySystemName.get(n.trim().toUpperCase()) ?? null, chain,
+      bookmarkSystemName(mapSystems.find((x) => x.id === systemId)));
     if (!name) return;
     navigator.clipboard.writeText(name)
       .then(() => toast.success(t('signatures.bookmarkCopied', { name })))
       .catch(() => toast.error(t('signatures.bookmarkCopyFailed')));
   }, [mapBookmarkFormat, userBookmarkFormat, userK162BookmarkFormat, whTypes, classBySystemName, aliasBySystemName, t,
-      chainNumbering, chainStateOf, mapConnections]);
+      chainNumbering, chainStateOf, mapConnections, mapSystems, systemId]);
 
   // Put reserved numbers on the rows now; everyone else gets them by sig.changed.
   const applyReserved = useCallback((reserved: { id: string; chainLabel: string | null }[]) => {
@@ -883,12 +883,13 @@ export function SignaturePane({ systemId }: { systemId: string }) {
   }, [activeMapId, systemId, applyReserved, t]);
 
   const copySiteBookmark = useCallback((sig: Signature) => {
-    const name = formatSiteBookmarkName(siteBookmarkFormat, sig);
+    const name = formatSiteBookmarkName(siteBookmarkFormat, sig, Date.now(),
+      bookmarkSystemName(mapSystems.find((x) => x.id === systemId)));
     if (!name) return;
     navigator.clipboard.writeText(name)
       .then(() => toast.success(t('signatures.bookmarkCopied', { name })))
       .catch(() => toast.error(t('signatures.bookmarkCopyFailed')));
-  }, [siteBookmarkFormat, t]);
+  }, [siteBookmarkFormat, t, mapSystems, systemId]);
 
   // Sigs currently drawn with the pending-removal indicator. The timers that
   // actually delete them live in the removal queue — unmounting this pane (or

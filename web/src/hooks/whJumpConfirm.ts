@@ -8,8 +8,7 @@ import type { Signature } from '../types';
 import { readUserSetting } from './useUserSetting';
 import { wormholeTypesSnapshot } from './useWormholeTypes';
 import {
-  formatBookmarkName, DEFAULT_BOOKMARK_FORMAT, K162_BOOKMARK_FORMAT_KEY, wormholeBookmarkFormat,
-} from '../utils/signatureBookmark';
+  formatBookmarkName, DEFAULT_BOOKMARK_FORMAT, K162_BOOKMARK_FORMAT_KEY, wormholeBookmarkFormat, bookmarkSystemName } from '../utils/signatureBookmark';
 import { copyWhenFocused } from '../utils/copyWhenFocused';
 import { connectionForSig, effectiveWhSize } from '../utils/whState';
 import {
@@ -42,7 +41,7 @@ async function copyJumpedBookmark(sig: Signature, fromMapSystemId: string): Prom
   const sized = { ...sig, whSize: effectiveWhSize(sig, connectionForSig(sig.id, map.connections)) };
   const name = formatBookmarkName(format, sized, wormholeTypesSnapshot(), Date.now(),
     (n) => { const c = byName(n)?.systemClass; return c && c !== 'unknown' ? c : null; },
-    (n) => byName(n)?.alias?.trim() || null, chain);
+    (n) => byName(n)?.alias?.trim() || null, chain, bookmarkSystemName(from));
   if (!name) return;
   void copyWhenFocused(name).then((ok) => {
     if (ok) toast.success(i18n.t('signatures.bookmarkCopied', { name }));
