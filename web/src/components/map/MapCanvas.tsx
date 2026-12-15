@@ -61,6 +61,8 @@ const KSPACE_CLASSES = new Set<string>(['HS', 'LS', 'NS']);
 type AdjacentSystem = {
   eveSystemId: number; name: string; security: number | null;
   systemClass: string; regionName: string | null;
+  /** Which way it lies from the system asked about, on the star map. */
+  bearing?: number | null;
 };
 import { CustomLabelDialog } from '../ui/CustomLabelDialog';
 import { PromptModal } from '../ui/PromptModal';
@@ -72,7 +74,7 @@ import { truesecColor } from '../../utils/truesec';
 import { readUserSetting } from '../../hooks/useUserSetting';
 import { linkEndSigs, LINK_SIG_IDS_KEY } from '../../utils/linkSigIds';
 import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
-import { findFreePosition, exitBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
+import { findFreePosition, placementBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
@@ -1937,7 +1939,9 @@ export function MapCanvas() {
         // `systems` each call means successive adds don't overlap each other.
         const cell = getPlacementCell();
         const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
-        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern());
+        // On the side of the source it lies on the star map, so a run of
+        // gates comes out in its real shape.
+        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern(), adj.bearing ?? null);
         const newId = addSystem(adj.name, adj.systemClass as SystemClass, pos, {
           eveSystemId: adj.eveSystemId,
           regionName:  adj.regionName,
@@ -2338,9 +2342,10 @@ export function MapCanvas() {
               || sy.name.toLowerCase() === name.toLowerCase());
             if (existing?.id === connectAdd.nodeId) return;   // itself
 
-            // A K-space exit out of a wormhole goes on the side it really
-            // lies; the slot was picked before the system was known.
-            const bearing = exitBearing(src.systemClass, opts.bearing);
+            // A K-space system goes on the side it really lies (out of a
+            // wormhole: across New Eden; from K-space: from the source on
+            // the star map); the slot was picked before the system was known.
+            const bearing = placementBearing(src, opts);
             if (!existing && bearing != null) {
               const cell = getPlacementCell();
               const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));

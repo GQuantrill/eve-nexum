@@ -52,3 +52,30 @@ describe('placing a wormhole\'s K-space exits by bearing', () => {
     expect(a).toEqual({ x: stepX, y: 0 });
   });
 });
+
+import { placementBearing } from './useLocationTracking';
+import { rememberStar, starBearing } from '../utils/starPositions';
+
+describe('placing a K-space system from another K-space system', () => {
+  it('goes the way it lies from the source on the star map', () => {
+    rememberStar(30000142, { x: 0, y: 0 });
+    // Star map y grows up: a system above Jita on the star map is north on screen.
+    expect(placementBearing({ systemClass: 'HS', eveSystemId: 30000142 }, { bearing: 1, star: { x: 0, y: 5 } }))
+      .toBeCloseTo(-Math.PI / 2);
+    expect(placementBearing({ systemClass: 'LS', eveSystemId: 30000142 }, { bearing: 1, star: { x: -5, y: 0 } }))
+      .toBeCloseTo(Math.PI);
+  });
+
+  it('falls back to the usual rule when either spot is unknown, or the target is not K-space', () => {
+    expect(placementBearing({ systemClass: 'HS', eveSystemId: 1 }, { bearing: 1, star: { x: 0, y: 5 } })).toBeNull();
+    expect(placementBearing({ systemClass: 'HS', eveSystemId: 30000142 }, { bearing: null, star: null })).toBeNull();
+  });
+
+  it('still uses the New Eden bearing out of a wormhole', () => {
+    expect(placementBearing({ systemClass: 'C4', eveSystemId: 31000001 }, { bearing: 0.5, star: { x: 1, y: 1 } })).toBe(0.5);
+  });
+
+  it('has no bearing between the same spot', () => {
+    expect(starBearing({ x: 1, y: 1 }, { x: 1, y: 1 })).toBeNull();
+  });
+});

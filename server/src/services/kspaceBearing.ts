@@ -32,12 +32,31 @@ export function bearingFrom(
   return Math.atan2(dy === 0 ? 0 : -dy, dx);
 }
 
+/** The screen angle from one point on the star map to another (same
+ *  convention as bearingFrom), or null when either is unknown or they match. */
+export function bearingBetween(
+  ax: number | null | undefined, ay: number | null | undefined,
+  bx: number | null | undefined, by: number | null | undefined,
+): number | null {
+  if (ax == null || ay == null || bx == null || by == null) return null;
+  return bearingFrom('HS', bx, by, { x: Number(ax), y: Number(ay) });
+}
+
+export const round3 = (n: number) => Math.round(n * 1000) / 1000;
+
 /** A system row with pos2d (`px`, `py`) and `systemClass`: the same row with
- *  `bearing` in place of the raw position. */
+ *  `bearing` (from the middle of K-space) and `star` (its spot on the star map,
+ *  so the next K-space system can be placed relative to it) in place of the
+ *  raw position. Both null outside K-space. */
 export async function withBearing<T extends { systemClass?: string | null; px?: number | null; py?: number | null }>(
   row: T,
-): Promise<Omit<T, 'px' | 'py'> & { bearing: number | null }> {
+): Promise<Omit<T, 'px' | 'py'> & { bearing: number | null; star: { x: number; y: number } | null }> {
   const { px, py, ...rest } = row;
   const b = bearingFrom(row.systemClass, px, py, await kspaceCentre());
-  return { ...rest, bearing: b == null ? null : Math.round(b * 1000) / 1000 };
+  return {
+    ...rest,
+    bearing: b == null ? null : round3(b),
+    // Only where a bearing is meaningful: K-space with a known position.
+    star: b == null || px == null || py == null ? null : { x: Number(px), y: Number(py) },
+  };
 }

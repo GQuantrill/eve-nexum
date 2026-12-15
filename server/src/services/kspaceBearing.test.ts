@@ -22,3 +22,14 @@ describe('K-space bearing', () => {
     expect(bearingFrom('HS', 0, 0, C)).toBeNull();
   });
 });
+
+import { bearingBetween } from './kspaceBearing.js';
+
+describe('bearing between two systems', () => {
+  it('measures from the first to the second, screen-style', () => {
+    expect(bearingBetween(5, 5, 10, 5)).toBeCloseTo(0);
+    expect(bearingBetween(5, 5, 5, 10)).toBeCloseTo(-Math.PI / 2);
+    expect(bearingBetween(5, 5, 5, 5)).toBeNull();
+    expect(bearingBetween(null, 5, 5, 5)).toBeNull();
+  });
+});
