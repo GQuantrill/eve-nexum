@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { SpaceView } from '../utils/spaceView';
 import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
@@ -483,6 +484,9 @@ interface MapStore {
   contentFilter: ContentFilter;
   setContentFilter: (next: Partial<ContentFilter>) => void;
   clearContentFilter: () => void;
+  /** Transient view: everything, or J-space / K-space alone (the rest fades). */
+  spaceView: SpaceView;
+  setSpaceView: (v: SpaceView) => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -812,6 +816,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false },
     setContentFilter: (next) => set((s) => ({ contentFilter: { ...s.contentFilter, ...next } })),
     clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),
+    spaceView: 'all',
+    setSpaceView: (spaceView) => set({ spaceView }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 

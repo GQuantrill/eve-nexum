@@ -970,7 +970,14 @@
     "namePlaceholder": "Site name contains…",
     "matchCount_one": "{{count}} system matches",
     "matchCount_other": "{{count}} systems match",
-    "clear": "Clear filter"
+    "clear": "Clear filter",
+    "space": {
+      "label": "Show",
+      "all": "Everything",
+      "j": "J-space",
+      "k": "K-space",
+      "hint": "Fades the other side back so you can focus on one. Links between the two stay lit. Only for you, until you reload."
+    }
   },
   "copyMap": {
     "title": "Copy Map",

@@ -970,7 +970,14 @@
     "holes": "Agujeros de gusano",
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas con alguna firma de agujero de gusano, escaneada o no, cruzada o no",
-    "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía"
+    "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía",
+    "space": {
+      "label": "Mostrar",
+      "all": "Todo",
+      "j": "Espacio J",
+      "k": "Espacio K",
+      "hint": "Atenúa el otro lado para centrarte en uno. Los enlaces entre ambos siguen visibles. Solo para ti, hasta que recargues."
+    }
   },
   "copyMap": {
     "title": "Copiar mapa",

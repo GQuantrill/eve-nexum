@@ -970,7 +970,14 @@
     "holes": "Wurmlöcher",
     "undivedWh": "Unerforscht",
     "wormholeTip": "Systeme mit irgendeiner Wurmloch-Signatur, gescannt oder nicht, durchflogen oder nicht",
-    "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist"
+    "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist",
+    "space": {
+      "label": "Anzeigen",
+      "all": "Alles",
+      "j": "J-Space",
+      "k": "K-Space",
+      "hint": "Blendet die andere Seite ab, damit du dich auf eine konzentrieren kannst. Verbindungen zwischen beiden bleiben sichtbar. Nur für dich, bis zum Neuladen."
+    }
   },
   "copyMap": {
     "title": "Karte kopieren",

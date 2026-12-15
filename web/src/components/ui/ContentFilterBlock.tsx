@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { XIcon } from '../../icons';
 import { useMapStore } from '../../store/mapStore';
 import { FILTER_SIG_TYPES, FILTER_ANOM_TYPES, contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
+import { SPACE_VIEWS } from '../../utils/spaceView';
 
 // Map-wide content filter: tick the sig / anomaly types (or type a site name)
 // you're looking for; matching systems stay lit and the rest fade out.
@@ -14,6 +15,8 @@ export function ContentFilterBlock() {
   const systems = useMapStore((s) => s.map.systems);
   const contentBySystem = useMapStore((s) => s.contentBySystem);
   const undivedWhBySystem = useMapStore((s) => s.undivedWhBySystem);
+  const spaceView = useMapStore((s) => s.spaceView);
+  const setSpaceView = useMapStore((s) => s.setSpaceView);
 
   const active = contentFilterActive(filter);
   const matchCount = useMemo(
@@ -32,6 +35,22 @@ export function ContentFilterBlock() {
 
   return (
     <div className="content-filter">
+      <div className="map-sidebar__label">{t('contentFilter.space.label')}</div>
+      <div className="content-filter__chips" role="group" aria-label={t('contentFilter.space.label')}>
+        {SPACE_VIEWS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            className={`sig-filter-chip${spaceView === v ? ' sig-filter-chip--active' : ''}`}
+            aria-pressed={spaceView === v}
+            onClick={() => setSpaceView(v)}
+          >
+            {t(`contentFilter.space.${v}`)}
+          </button>
+        ))}
+      </div>
+      <div className="map-sidebar__hint">{t('contentFilter.space.hint')}</div>
+
       <div className="map-sidebar__hint">{t('contentFilter.hint')}</div>
 
       <div className="map-sidebar__label">{t('contentFilter.sigs')}</div>
