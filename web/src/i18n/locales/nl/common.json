@@ -1118,7 +1118,8 @@
     "importSystems": "Systemen importeren…",
     "routeFromHere": "Route vanaf hier",
     "stopRouteFromHere": "Niet meer vanaf hier routeren",
-    "routeToHere": "Route hierheen"
+    "routeToHere": "Route hierheen",
+    "tidySelected": "{{count}} geselecteerde opruimen"
   },
   "customIntel": {
     "title": "Eigen intel",

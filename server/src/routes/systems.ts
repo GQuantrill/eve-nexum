@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { db } from '../db.js';
-import { withBearing } from '../services/kspaceBearing.js';
+import { withBearing, bearingBetween, round3 } from '../services/kspaceBearing.js';
 import { createLogger } from '../utils/logger.js';
 import { esiFetch } from '../utils/esi.js';
 import { planJumpRouteVia, jumpGraphSize } from '../services/jumpGraph.js';
@@ -352,17 +352,21 @@ systemsRouter.get('/:id(\\d+)/adjacent', async (req, res) => {
     const { rows } = await db.query<{
       eveSystemId: number; name: string; security: string | null;
       systemClass: string | null; regionName: string | null;
+      px: number | null; py: number | null; fx: number | null; fy: number | null;
     }>(
       `SELECT s.id       AS "eveSystemId",
               s.name     AS "name",
               s.security AS "security",
               s.class    AS "systemClass",
-              r.name     AS "regionName"
+              r.name     AS "regionName",
+              s.pos2d_x  AS px, s.pos2d_y AS py,
+              f.pos2d_x  AS fx, f.pos2d_y AS fy
          FROM map_stargates g
          JOIN solar_systems s      ON s.id = g.destination_system_id
+         JOIN solar_systems f      ON f.id = g.system_id
          LEFT JOIN map_regions r   ON r.id = s.region_id
         WHERE g.system_id = $1
-        GROUP BY s.id, s.name, s.security, s.class, r.name
+        GROUP BY s.id, s.name, s.security, s.class, r.name, s.pos2d_x, s.pos2d_y, f.pos2d_x, f.pos2d_y
         ORDER BY s.name`,
       [id],
     );
@@ -372,6 +376,9 @@ systemsRouter.get('/:id(\\d+)/adjacent', async (req, res) => {
       security:    row.security != null ? Number(row.security) : null,
       systemClass: row.systemClass ?? null,
       regionName:  row.regionName ?? null,
+      // Which way it lies from the system asked about, on the star map, so
+      // "Add adjacent" puts it on that side.
+      bearing:     ((b) => (b == null ? null : round3(b)))(bearingBetween(row.fx, row.fy, row.px, row.py)),
     })));
   } catch (err) {
     log.error('Adjacent-systems query failed:', err);

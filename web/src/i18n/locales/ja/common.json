@@ -1118,7 +1118,8 @@
     "importSystems": "星系をインポート…",
     "routeFromHere": "ここからルート",
     "stopRouteFromHere": "ここからのルートをやめる",
-    "routeToHere": "ここまでのルート"
+    "routeToHere": "ここまでのルート",
+    "tidySelected": "選択した{{count}}個を整理"
   },
   "customIntel": {
     "title": "カスタムインテル",

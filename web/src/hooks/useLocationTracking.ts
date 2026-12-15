@@ -17,6 +17,7 @@ export {
   normalizePlacement, normalizePlacementPattern, readPlacementPattern, effectivePlacement,
   PLACEMENT_PATTERN_KEY, type PlacementDirection, type PlacementPattern,
 } from '../utils/placement';
+import { rememberStar, starOf, starBearing, type StarPos } from '../utils/starPositions';
 import type { SystemClass, WormholeEffect } from '../types';
 
 interface Box { position: { x: number; y: number } }
@@ -242,6 +243,8 @@ export interface JumpSystem {
   /** Which way across New Eden a K-space system lies (server, from the star
    *  map); null for anything else. */
   bearing?:    number | null;
+  /** Its spot on the star map (K-space only), to place the next system from. */
+  star?:       StarPos | null;
 }
 
 /** Classes that are K-space for placement: an exit to one from anywhere else
@@ -252,6 +255,21 @@ const KSPACE_PLACE = new Set(['HS', 'LS', 'NS']);
 export function exitBearing(sourceClass: string | null | undefined, bearing: number | null | undefined): number | null {
   if (bearing == null || !sourceClass || KSPACE_PLACE.has(sourceClass) || sourceClass === 'Pochven') return null;
   return bearing;
+}
+
+/** Which side of `from` a new system goes on: out of a wormhole, the way the
+ *  K-space system lies across New Eden (exitBearing); from one K-space system
+ *  to another, the way it lies from that one on the star map, so a gate trail
+ *  comes out in its real shape. Null (the usual rule) otherwise, or when the
+ *  star map spot of either isn't known. */
+export function placementBearing(
+  from: { systemClass?: string | null; eveSystemId?: number | null },
+  to: { bearing?: number | null; star?: StarPos | null },
+): number | null {
+  if (from.systemClass && KSPACE_PLACE.has(from.systemClass)) {
+    return to.bearing == null ? null : starBearing(starOf(from.eveSystemId), to.star);
+  }
+  return exitBearing(from.systemClass, to.bearing);
 }
 
 // K-space classes suppressed by the opt-in "don't track K-space" setting.
@@ -335,7 +353,7 @@ export function applyJump(
     if (prevMapSystemId && map.systems.some((s) => s.id === prevMapSystemId)) {
       const from = map.systems.find((s) => s.id === prevMapSystemId)!;
       source = from.position;
-      bearing = exitBearing(from.systemClass, system.bearing);
+      bearing = placementBearing(from, system);
     } else {
       source = {
         x: map.systems.length ? map.systems.reduce((sum, s) => sum + s.position.x, 0) / map.systems.length : 0,
@@ -663,7 +681,9 @@ export function useLocationTracking(enabled: boolean) {
       regionName:  system.regionName ?? null,
       npcType:     system.npcType ?? null,
       bearing:     system.bearing ?? null,
+      star:        system.star ?? null,
     };
+    rememberStar(system.eveSystemId, system.star);
     const prev = prevPhysical.current;
     prevPhysical.current = curr; // remember the physical location for the next jump
 

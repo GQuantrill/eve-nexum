@@ -4067,6 +4067,8 @@ async function optimizeConnectionHandles(
 // compactly onto the canvas; (3) drop wormhole / unresolved systems next to
 // whatever they connect to. Locked systems stay put and act as fixed anchors.
 // Nothing ever overlaps.
+// With { systemIds } it tidies just those: every other system stays where it
+// is (like a locked one), and the tidied group lands where it already was.
 mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
   const { mapId } = req.params;
   const access = await requireMapWrite(res, mapId, req);
@@ -4090,7 +4092,13 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
         [mapId],
       ),
     ]);
-    const sysRows = sysQ.rows;
+    // Only these systems, when given: the rest are held like locked ones.
+    const rawIds = (req.body as { systemIds?: unknown } | undefined)?.systemIds;
+    const only = Array.isArray(rawIds)
+      ? new Set(rawIds.filter((v): v is string => typeof v === 'string' && UUID_RE.test(v)))
+      : null;
+    if (only && only.size < 2) { res.status(400).json({ error: 'systemIds needs two or more systems' }); return; }
+    const sysRows = only ? sysQ.rows.map((r) => (only.has(r.id) ? r : { ...r, locked: true })) : sysQ.rows;
     if (sysRows.length < 2) { res.json({ ok: true, repositioned: 0 }); return; }
     // The de-overlap below is O(n^2) per sweep on the server's only thread;
     // same ceiling as untangle.
@@ -4195,6 +4203,16 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       for (const p of bl.pos.values()) placed.set(p.id, { id: p.id, x: p.x + cx + MARGIN, y: p.y + cy + MARGIN });
       cx += bl.w + GAP; rowH = Math.max(rowH, bl.h);
     }
+    // Tidying a selection: put the laid-out regions where the selection was
+    // (its top-left corner), not at the map's top left.
+    if (only && placed.size) {
+      const was = sysRows.filter((r) => placed.has(r.id) && r.curX != null && r.curY != null);
+      if (was.length) {
+        const dx = Math.min(...was.map((r) => r.curX!)) - Math.min(...[...placed.values()].map((p) => p.x));
+        const dy = Math.min(...was.map((r) => r.curY!)) - Math.min(...[...placed.values()].map((p) => p.y));
+        for (const p of placed.values()) { p.x += dx; p.y += dy; }
+      }
+    }
     for (const p of lockedPos.values()) placed.set(p.id, p); // fixed reference points
 
     // Floating — place wormhole / unresolved systems by their connections,
@@ -4220,9 +4238,11 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     // all) drops into a grid below everything so it's never lost off-canvas.
     const leftover = floating.filter((f) => !placed.has(f.id));
     if (leftover.length) {
-      const baseY = (placed.size ? Math.max(...[...placed.values()].map((p) => p.y)) : 0) + BOX_H + GAP;
+      const ref = only ? [...placed.values()].filter((p) => only.has(p.id)) : [...placed.values()];
+      const baseY = (ref.length ? Math.max(...ref.map((p) => p.y)) : 0) + BOX_H + GAP;
+      const baseX = only && ref.length ? Math.min(...ref.map((p) => p.x)) : MARGIN;
       const cols = Math.max(1, Math.ceil(Math.sqrt(leftover.length)));
-      leftover.forEach((f, k) => placed.set(f.id, { id: f.id, x: MARGIN + (k % cols) * BOX_W, y: baseY + Math.floor(k / cols) * BOX_H }));
+      leftover.forEach((f, k) => placed.set(f.id, { id: f.id, x: baseX + (k % cols) * BOX_W, y: baseY + Math.floor(k / cols) * BOX_H }));
     }
 
     // Final de-overlap over everything (locked stay fixed), then persist the

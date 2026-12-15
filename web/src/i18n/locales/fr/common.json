@@ -1118,7 +1118,8 @@
     "importSystems": "Importer des systèmes…",
     "routeFromHere": "Itinéraire depuis ici",
     "stopRouteFromHere": "Ne plus calculer depuis ici",
-    "routeToHere": "Itinéraire jusqu'ici"
+    "routeToHere": "Itinéraire jusqu'ici",
+    "tidySelected": "Ranger les {{count}} sélectionnés"
   },
   "customIntel": {
     "title": "Intel personnalisée",
