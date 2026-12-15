@@ -48,6 +48,7 @@ import {
   CrosshairIcon,
   PushPinIcon,
   NavigationArrowIcon,
+  MapTrifoldIcon,
 } from '../../icons';
 import { PREDEFINED_LABELS } from '../../data/labels';
 
@@ -1697,6 +1698,21 @@ export function MapCanvas() {
           label: t("ctxMenu.markCleared", { count: selectedNodes.length }),
           icon: <CheckIcon size={16} weight="regular" />,
           action: () => selectedNodes.forEach((n) => updateSystem(n.id, { status: 'cleared' })),
+        },
+        {
+          // Tidy layout for just these: their real New Eden shape, where they
+          // are now; everything else stays put.
+          label: t("ctxMenu.tidySelected", { count: selectedNodes.length }),
+          icon: <MapTrifoldIcon size={16} weight="regular" color="#5a9af8" />,
+          action: () => {
+            const mapId = useMapStore.getState().activeMapId;
+            if (!mapId) return;
+            api<{ repositioned: number }>(`/api/maps/${mapId}/geographic-layout`, {
+              method: 'POST', body: JSON.stringify({ systemIds: selectedNodes.map((n) => n.id) }),
+            })
+              .then((r) => toast.success(t('mapSidebar.tidyLayoutDone', { n: r.repositioned })))
+              .catch(() => toast.error(t('mapSidebar.tidyLayoutFailed')));
+          },
         },
       ] : [];
 

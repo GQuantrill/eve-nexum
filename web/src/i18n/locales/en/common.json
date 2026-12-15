@@ -1118,7 +1118,8 @@
     "importSystems": "Import systems…",
     "routeFromHere": "Route from here",
     "stopRouteFromHere": "Stop routing from here",
-    "routeToHere": "Route to here"
+    "routeToHere": "Route to here",
+    "tidySelected": "Tidy {{count}} Selected"
   },
   "customIntel": {
     "title": "Custom Intel",

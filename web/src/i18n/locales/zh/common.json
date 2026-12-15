@@ -1118,7 +1118,8 @@
     "importSystems": "导入星系…",
     "routeFromHere": "从这里规划路线",
     "stopRouteFromHere": "停止从这里规划路线",
-    "routeToHere": "规划路线到这里"
+    "routeToHere": "规划路线到这里",
+    "tidySelected": "整理选定的 {{count}} 个"
   },
   "customIntel": {
     "title": "自定义情报",

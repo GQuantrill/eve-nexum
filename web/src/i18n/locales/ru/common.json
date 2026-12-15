@@ -1128,7 +1128,8 @@
     "importSystems": "Импорт систем…",
     "routeFromHere": "Маршрут отсюда",
     "stopRouteFromHere": "Не прокладывать отсюда",
-    "routeToHere": "Маршрут сюда"
+    "routeToHere": "Маршрут сюда",
+    "tidySelected": "Упорядочить {{count}} выбранных"
   },
   "customIntel": {
     "title": "Свои метки интела",
