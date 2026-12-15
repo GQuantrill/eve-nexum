@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { loadStars } from '../../utils/starPositions';
 import { inSpaceView } from '../../utils/spaceView';
 import { routeTo } from '../../utils/routePlannerTarget';
 import { useTranslation } from 'react-i18next';
@@ -227,6 +228,18 @@ export function MapCanvas() {
   useExitAlerts();
   const systems              = useMapStore((s) => s.map.systems);
   const spaceView            = useMapStore((s) => s.spaceView);
+
+  // Where this map's K-space systems lie on the star map, so the next gate
+  // jump (or Add connected) from one is placed on the side it really lies,
+  // even straight after a reload. Each system is asked for once a session.
+  const kspaceIdsKey = useMemo(
+    () => systems.filter((s) => s.eveSystemId != null && KSPACE_CLASSES.has(s.systemClass)).map((s) => s.eveSystemId).join(','),
+    [systems],
+  );
+  useEffect(() => {
+    if (!kspaceIdsKey) return;
+    void loadStars(kspaceIdsKey.split(',').map(Number), (url) => api<Record<string, { x: number; y: number }>>(url));
+  }, [kspaceIdsKey]);
   // Systems your own watchlist names (entries that match by name only), which
   // the cleanup actions leave alone.
   const [watchEntries]       = useWatchlist();
