@@ -37,6 +37,46 @@ describe('untangle layout', () => {
     expect(movable.find((p) => p.id === systems[3].id)).toBeUndefined();
   });
 
+  it('lays a locked system\'s group out round it, not far away', () => {
+    // A locked home far from the origin with a 20-system chain hanging off it.
+    const { systems, conns } = graph(21);
+    systems[0] = { ...systems[0], locked: true, curX: 8000, curY: 6000 };
+    const { placed } = untangleLayout(systems, conns);
+    const pts = [...placed.values()];
+    expect(overlaps(pts)).toBe(0);
+    const cx = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+    const cy = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+    expect(Math.hypot(cx - 8000, cy - 6000)).toBeLessThan(900);
+    // Each of home's own neighbours sits about one link from it.
+    for (const c of conns.filter((c) => c.sourceId === systems[0].id)) {
+      const q = placed.get(c.targetId)!;
+      expect(Math.hypot(q.x - 8000, q.y - 6000)).toBeLessThan(700);
+    }
+    const el = conns.map((c) => { const a = placed.get(c.sourceId)!, b = placed.get(c.targetId)!; return Math.hypot(a.x - b.x, a.y - b.y); }).sort((a, b) => a - b);
+    expect(el[el.length >> 1]).toBeLessThan(500);
+  });
+
+  it('never puts anything on a locked system, and packs loose groups clear of them', () => {
+    const a = graph(15, 3), b = graph(12, 11);
+    const systems = [
+      ...a.systems,
+      ...b.systems.map((s) => ({ ...s, id: `b${s.id}` })),
+      { id: 'L1', locked: true, curX: 150, curY: 150 },
+      { id: 'L2', locked: true, curX: 700, curY: 150 },
+    ];
+    const conns = [
+      ...a.conns,
+      ...b.conns.map((c) => ({ sourceId: `b${c.sourceId}`, targetId: `b${c.targetId}` })),
+      { sourceId: 'L1', targetId: a.systems[0].id },
+    ];
+    const { placed } = untangleLayout(systems, conns);
+    expect(overlaps([...placed.values()])).toBe(0);
+    expect(placed.get('L1')).toEqual({ id: 'L1', x: 150, y: 150 });
+    expect(placed.get('L2')).toEqual({ id: 'L2', x: 700, y: 150 });
+    // The group with no locked system goes below the locked ones' row.
+    for (const s of b.systems) expect(placed.get(`b${s.id}`)!.y).toBeGreaterThan(150 + BOX_H);
+  });
+
   it('handles the largest allowed map in a few seconds', () => {
     // It runs on the server's only thread: this used to take minutes.
     const { systems, conns } = graph(MAX_UNTANGLE_SYSTEMS);

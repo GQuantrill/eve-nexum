@@ -304,6 +304,9 @@ export interface WormholeMap {
   /** Lazy-removal maps only: hours an expired connection lingers before the
    *  lifetime sweep severs it and drops its backing sigs. Default 0.5 (30 min). */
   collapseGraceHours?: number;
+  /** Gate links whose nearer end is `jumps` or more hops from home expire once
+   *  unused for `hours` (the server's sweep). Null/absent = off. */
+  gateExpiry?: { jumps: number; hours: number } | null;
   /** Per-map bookmark-name format override. When set (non-empty), every user on
    *  this map copies bookmarks in this format; when null/absent, each user falls
    *  back to their own nexum.sig.bookmarkFormat global setting. */

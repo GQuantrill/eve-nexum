@@ -237,6 +237,11 @@ export async function migrate() {
     -- maps. 0.5 = 30 min. Editable from the map settings; also applied to the sig
     -- sweep so a hole's sig and connection disappear together.
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS collapse_grace_hours DOUBLE PRECISION NOT NULL DEFAULT 0.5;
+    -- Gate links far from home expire (services/gateExpiry.ts): a link whose
+    -- nearer end is this many hops or more from home, unused for this many
+    -- hours. Both NULL (the default) = off.
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS gate_expire_jumps INTEGER;
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS gate_expire_hours DOUBLE PRECISION;
 
     -- Per-map bookmark-name format override. NULL (the default) means "no map
     -- policy" and each user falls back to their own nexum.sig.bookmarkFormat.

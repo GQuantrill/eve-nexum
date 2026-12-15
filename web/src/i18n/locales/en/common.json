@@ -2466,6 +2466,14 @@
       "toggle": "Show map colours",
       "toggleHint": "A map can have its own colours, set in its map settings, so you can tell maps apart. Turn this off to always see your own theme.",
       "pickerNote": "This map has its own colours, so your theme shows on maps without them."
+    },
+    "gateExpiry": {
+      "label": "Expire far gate links",
+      "off": "Off",
+      "jumps_one": "{{count}} jump or more from home",
+      "jumps_other": "{{count}} jumps or more from home",
+      "unused": "Once unused for",
+      "hint": "Gate links never expire like wormholes, so routes flown far from home pile up. With this on, gate links that far out are removed once nobody has jumped them for a while, along with any system they leave unconnected. Home, locked and kept systems stay. Needs a home system."
     }
   },
   "mass": {

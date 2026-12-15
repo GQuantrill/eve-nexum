@@ -58,6 +58,36 @@ describe('flowerLayout', () => {
     expect(out.get('a')).not.toEqual({ x: S, y: 0 });
   });
 
+  it('grows a locked system\'s branches from where the locked system is', () => {
+    // home -> a -> LOCK (far away, locked) -> b -> c. b and c belong beside
+    // LOCK, not in home's columns.
+    const systems = [
+      sys('home', 0, 0, { isHome: true }), sys('a', 100, 0),
+      sys('lock', 10 * S, 5 * S, { locked: true }), sys('b', 0, 900), sys('c', 30, 950),
+    ];
+    const out = flowerLayout(systems, [
+      { sourceId: 'home', targetId: 'a' }, { sourceId: 'a', targetId: 'lock' },
+      { sourceId: 'lock', targetId: 'b' }, { sourceId: 'b', targetId: 'c' },
+    ], { direction: 'east', stepX: S, stepY: S });
+    const p = (id: string) => at(out, systems, id);
+    expect(out.has('lock')).toBe(false);
+    expect(p('b')).toEqual({ x: 11 * S, y: 5 * S });
+    expect(p('c')).toEqual({ x: 12 * S, y: 5 * S });
+    expect(p('a')).toEqual({ x: S, y: 0 });
+  });
+
+  it('roots a chain with no home at its locked system', () => {
+    const systems = [sys('x', 0, 0), sys('lock', 4 * S, 2 * S, { locked: true }), sys('y', 50, 50)];
+    const out = flowerLayout(systems, [
+      { sourceId: 'x', targetId: 'lock' }, { sourceId: 'lock', targetId: 'y' },
+    ], { direction: 'east', stepX: S, stepY: S });
+    const p = (id: string) => at(out, systems, id);
+    // Both hang one column out from the locked system, a row apart.
+    expect(p('x').x).toBe(5 * S);
+    expect(p('y').x).toBe(5 * S);
+    expect(Math.abs(p('x').y - p('y').y)).toBe(S);
+  });
+
   it('grows the other way for west', () => {
     const systems = [sys('home', 0, 0, { isHome: true }), sys('a', 300, 300)];
     const out = flowerLayout(systems, [{ sourceId: 'home', targetId: 'a' }], { direction: 'west', stepX: S, stepY: S });

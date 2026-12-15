@@ -31,6 +31,8 @@ export interface SystemDetail extends SystemSearchResult {
   statics: string[];
   regionName?: string;
   npcType?: string;
+  /** Which way across New Eden a K-space system lies; null otherwise. */
+  bearing?: number | null;
 }
 
 export async function fetchSystemDetail(id: number): Promise<SystemDetail> {

@@ -16,6 +16,9 @@ type SystemOpts = {
   statics?: string[];
   regionName?: string | null;
   npcType?: string | null;
+  /** Which way across New Eden a K-space system lies (for placing it beside a
+   *  wormhole); never stored on the system. */
+  bearing?: number | null;
 };
 
 interface Props {
@@ -69,6 +72,7 @@ export function AddSystemModal({ position, onClose, onSubmit, title }: Props) {
         statics:     detail.statics,
         regionName:  detail.regionName ?? null,
         npcType:     detail.npcType ?? null,
+        bearing:     detail.bearing ?? null,
       };
       const cls = (detail.systemClass as SystemClass) ?? 'C3';
       if (onSubmit) onSubmit(here.name, cls, position, opts);
@@ -86,6 +90,7 @@ export function AddSystemModal({ position, onClose, onSubmit, title }: Props) {
   const [statics, setStatics] = useState('');
   const [regionName, setRegionName] = useState<string | null>(null);
   const [npcType, setNpcType] = useState<string | null>(null);
+  const [bearing, setBearing] = useState<number | null>(null);
   const [systemName, setSystemName] = useState('');
   const [loadingDetail, setLoadingDetail] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -132,6 +137,7 @@ export function AddSystemModal({ position, onClose, onSubmit, title }: Props) {
       setStatics(detail.statics.join(', '));
       setRegionName(detail.regionName ?? null);
       setNpcType(detail.npcType ?? null);
+      setBearing(detail.bearing ?? null);
     } catch {
       // leave fields as-is
     } finally {
@@ -200,6 +206,7 @@ export function AddSystemModal({ position, onClose, onSubmit, title }: Props) {
       statics: statics.split(',').map((s) => s.trim()).filter(Boolean),
       regionName,
       npcType,
+      bearing: selectedId != null ? bearing : null,
     };
     if (onSubmit) {
       onSubmit(systemName, systemClass, position, opts);

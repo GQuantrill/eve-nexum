@@ -71,7 +71,7 @@ import { truesecColor } from '../../utils/truesec';
 import { readUserSetting } from '../../hooks/useUserSetting';
 import { linkEndSigs, LINK_SIG_IDS_KEY } from '../../utils/linkSigIds';
 import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
-import { findFreePosition, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
+import { findFreePosition, exitBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
@@ -2331,6 +2331,15 @@ export function MapCanvas() {
               (opts.eveSystemId != null && sy.eveSystemId === opts.eveSystemId)
               || sy.name.toLowerCase() === name.toLowerCase());
             if (existing?.id === connectAdd.nodeId) return;   // itself
+
+            // A K-space exit out of a wormhole goes on the side it really
+            // lies; the slot was picked before the system was known.
+            const bearing = exitBearing(src.systemClass, opts.bearing);
+            if (!existing && bearing != null) {
+              const cell = getPlacementCell();
+              const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
+              pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern(), bearing);
+            }
 
             const targetId  = existing ? existing.id : addSystem(name, cls, pos, opts);
             const targetPos = existing ? existing.position : pos;

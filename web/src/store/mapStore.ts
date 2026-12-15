@@ -501,7 +501,7 @@ export type RemoteEvent =
   | { type: 'route.update';      id: string; updates: Partial<SavedRoute> }
   | { type: 'route.remove';      id: string }
   | { type: 'route.reorder';     orderedIds: string[] }
-  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
+  | { type: 'map.meta';          name?: string; locked?: boolean; allowAsMergeSource?: boolean; allowAsMergeDestination?: boolean; skipKspace?: boolean; crossMapSync?: boolean; lazyRemoveWormholes?: boolean; collapseGraceHours?: number; gateExpiry?: { jumps: number; hours: number } | null; bookmarkFormat?: string | null; siteBookmarkFormat?: string | null; chainNumbering?: boolean; theme?: { name: string; seeds: { primary: string; highlight: string; bg: string; accent: string } } | null; autoRedraw?: boolean; placementPattern?: '' | 'clockwise' | 'flower'; placementDirection?: 'east' | 'south' | 'west' | 'north' }
   | { type: 'map.resync' }
   | { type: 'sig.changed';       systemId: string }
   | { type: 'structure.changed'; systemId: string }
@@ -1708,6 +1708,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
             ...(event.crossMapSync !== undefined ? { crossMapSync: event.crossMapSync } : {}),
             ...(event.lazyRemoveWormholes !== undefined ? { lazyRemoveWormholes: event.lazyRemoveWormholes } : {}),
             ...(event.collapseGraceHours !== undefined ? { collapseGraceHours: event.collapseGraceHours } : {}),
+            ...(event.gateExpiry !== undefined ? { gateExpiry: event.gateExpiry } : {}),
             ...(event.bookmarkFormat !== undefined ? { bookmarkFormat: event.bookmarkFormat } : {}),
             ...(event.siteBookmarkFormat !== undefined ? { siteBookmarkFormat: event.siteBookmarkFormat } : {}),
             ...(event.chainNumbering !== undefined ? { chainNumbering: event.chainNumbering } : {}),

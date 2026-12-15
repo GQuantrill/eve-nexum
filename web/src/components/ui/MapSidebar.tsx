@@ -64,6 +64,7 @@ import {
 import { resolveColorHex } from '../../utils/cssVar';
 import { ThemePicker } from './ThemePicker';
 import { MapThemeField } from './MapThemeField';
+import { GateExpiryField } from './GateExpiryField';
 import { MAP_THEMES_KEY } from '../../utils/themes';
 import { AppearanceCode } from './AppearanceCode';
 import { SettingsTransfer } from './SettingsTransfer';
@@ -1447,6 +1448,7 @@ export function MapSidebar() {
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
           {/* This map's colours, for everyone on it: editors only. */}
           {canEditMapTheme && <MapThemeField />}
+          {canEditMapTheme && <GateExpiryField />}
           {/* The map's own layout (for everyone on it): editors only. */}
           {!hideTopologyTools && <MapLayoutSettings />}
           <SettingToggle

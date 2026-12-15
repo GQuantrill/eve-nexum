@@ -2466,6 +2466,14 @@
       "toggle": "Mostrar cores de mapa",
       "toggleHint": "Um mapa pode ter cores próprias (nas configurações dele) para distinguir os mapas. Desative para ver sempre o seu tema.",
       "pickerNote": "Este mapa tem cores próprias; o seu tema aparece nos mapas sem elas."
+    },
+    "gateExpiry": {
+      "label": "Expirar ligações de portal distantes",
+      "off": "Desligado",
+      "jumps_one": "{{count}} salto ou mais da base",
+      "jumps_other": "{{count}} saltos ou mais da base",
+      "unused": "Após sem uso por",
+      "hint": "Ligações de portal não expiram como buracos de minhoca, então rotas voadas longe da base se acumulam. Ligado, ligações de portal tão distantes são removidas quando ninguém salta por elas há algum tempo, junto com sistemas que fiquem sem conexão. A base e sistemas travados ou mantidos ficam. Requer um sistema base."
     }
   },
   "mass": {

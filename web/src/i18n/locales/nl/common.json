@@ -2466,6 +2466,14 @@
       "toggle": "Kaartkleuren tonen",
       "toggleHint": "Een kaart kan eigen kleuren hebben (in de kaartinstellingen), zodat je kaarten uit elkaar houdt. Zet dit uit om altijd je eigen thema te zien.",
       "pickerNote": "Deze kaart heeft eigen kleuren; je thema verschijnt op kaarten zonder eigen kleuren."
+    },
+    "gateExpiry": {
+      "label": "Verre gate-verbindingen laten verlopen",
+      "off": "Uit",
+      "jumps_one": "{{count}} sprong of meer van home",
+      "jumps_other": "{{count}} sprongen of meer van home",
+      "unused": "Na ongebruikt sinds",
+      "hint": "Gate-verbindingen verlopen niet zoals wormholes, dus routes ver van home stapelen zich op. Staat dit aan, dan worden gate-verbindingen zo ver weg verwijderd zodra er een tijd niemand doorheen is gesprongen, samen met systemen die daardoor geen verbinding meer hebben. Home, vergrendelde en bewaarde systemen blijven. Vereist een homesysteem."
     }
   },
   "mass": {
