@@ -63,6 +63,33 @@ describe.skipIf(!dbReady)('tidy layout for selected systems (integration)', () =
     for (const n of ['T1', 'T2', 'T3']) expect(pos.get(n)!.y).toBeGreaterThan(4000);
   });
 
+  it('keeps a wormhole-only group where it was, wherever that is', async () => {
+    // Three linked wormhole systems (no star-map position, nothing linked
+    // outside them), tidied at two different places on the map.
+    const tidyAt = async (ox: number, oy: number) => {
+      const wh: string[] = [];
+      for (const [k, [x, y]] of [[0, 0], [700, 300], [200, 900]].entries()) {
+        wh.push((await db.query<{ id: string }>(
+          `INSERT INTO map_systems (id, map_id, name, system_class, position_x, position_y)
+           VALUES (gen_random_uuid(), $1, $2, 'C3', $3, $4) RETURNING id`,
+          [mapId, `J${ox}-${k}`, ox + x, oy + y])).rows[0].id);
+      }
+      for (const [a, b] of [[0, 1], [1, 2]]) {
+        await db.query(`INSERT INTO map_connections (id, map_id, source_id, target_id) VALUES (gen_random_uuid(), $1, $2, $3)`,
+          [mapId, wh[a], wh[b]]);
+      }
+      expect((await request(makeApp(me)).post(`/api/maps/${mapId}/geographic-layout`).send({ systemIds: wh })).status).toBe(200);
+      const { rows } = await db.query<{ x: number; y: number }>(
+        `SELECT position_x AS x, position_y AS y FROM map_systems WHERE id = ANY($1::uuid[]) ORDER BY name`, [wh]);
+      return rows.map((r) => [r.x - ox, r.y - oy]);
+    };
+    const near = await tidyAt(20000, 20000);
+    const far = await tidyAt(60000, 40000);
+    // Same layout, each in its own place: not dropped at the map's top left.
+    expect(far).toEqual(near);
+    for (const [x, y] of near) { expect(Math.abs(x)).toBeLessThan(3000); expect(Math.abs(y)).toBeLessThan(3000); }
+  });
+
   it('wants two or more systems', async () => {
     expect((await request(makeApp(me)).post(`/api/maps/${mapId}/geographic-layout`).send({ systemIds: [ids[0]] })).status).toBe(400);
   });

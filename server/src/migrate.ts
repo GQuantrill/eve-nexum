@@ -431,6 +431,10 @@ export async function migrate() {
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_note TEXT;
     -- Opt-in: make the flag icon blink on the edge to grab attention.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS flag_blink BOOLEAN NOT NULL DEFAULT FALSE;
+    -- When a tracked pilot last crossed a link. Gate crossings aren't in the
+    -- jump log (that's wormhole mass), so without this a gate link a fleet
+    -- keeps flying still expired on its age.
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS last_used_at TIMESTAMPTZ;
     -- A link end locked to its side of the system: layout tools leave it be.
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS source_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS target_handle_locked BOOLEAN NOT NULL DEFAULT FALSE;

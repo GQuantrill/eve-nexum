@@ -4255,8 +4255,14 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     const leftover = floating.filter((f) => !placed.has(f.id));
     if (leftover.length) {
       const ref = only ? [...placed.values()].filter((p) => only.has(p.id)) : [...placed.values()];
-      const baseY = (ref.length ? Math.max(...ref.map((p) => p.y)) : 0) + BOX_H + GAP;
-      const baseX = only && ref.length ? Math.min(...ref.map((p) => p.x)) : MARGIN;
+      // A selection with nothing placed to sit below (no K-space, nothing
+      // linked outside it) stays where it was: its grid starts at its old top
+      // left, not the map's.
+      const was = only && !ref.length ? leftover.filter((f) => f.curX != null && f.curY != null) : [];
+      const baseY = was.length ? Math.min(...was.map((f) => f.curY!))
+        : (ref.length ? Math.max(...ref.map((p) => p.y)) : 0) + BOX_H + GAP;
+      const baseX = was.length ? Math.min(...was.map((f) => f.curX!))
+        : only && ref.length ? Math.min(...ref.map((p) => p.x)) : MARGIN;
       const cols = Math.max(1, Math.ceil(Math.sqrt(leftover.length)));
       leftover.forEach((f, k) => placed.set(f.id, { id: f.id, x: baseX + (k % cols) * BOX_W, y: baseY + Math.floor(k / cols) * BOX_H }));
     }
@@ -4691,6 +4697,18 @@ mapsRouter.post('/:mapId/connections/:connectionId/jumps', async (req, res) => {
   });
   publishToMap(mapId, { type: 'jump.logged', actor: req.get('x-client-id') ?? null, connectionId, jump });
   res.status(201).json(jump);
+});
+
+// A tracked pilot crossed a link that isn't a wormhole (a gate, a jump
+// bridge): nothing for the jump log, but the link is in use, which keeps it
+// from expiring (services/gateExpiry.ts).
+mapsRouter.post('/:mapId/connections/:connectionId/used', async (req, res) => {
+  const { mapId, connectionId } = req.params;
+  const access = await requireMapContentWrite(res, mapId, req);
+  if (!access) return;
+  if (!(await verifyConnectionInMap(res, connectionId, mapId))) return;
+  await db.query(`UPDATE map_connections SET last_used_at = NOW() WHERE id = $1 AND map_id = $2`, [connectionId, mapId]);
+  res.json({ ok: true });
 });
 
 // PATCH one logged crossing — currently just the hot/cold flag, set by a viewer

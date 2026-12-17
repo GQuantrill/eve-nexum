@@ -18,19 +18,23 @@ interface RecordArgs {
 export function recordConnectionJump(args: RecordArgs): void {
   const { mapId, connId, fromMapSystemId, toMapSystemId, shipTypeId, actingCharId } = args;
   if (!mapId || !connId) return;
-  // No ship (offline / capsule with no type) → nothing worth logging.
-  if (shipTypeId == null) return;
 
   void (async () => {
     try {
       // Only WORMHOLE connections carry mass, so a gate / jump-bridge crossing
-      // isn't interesting here. Use the server gate classification, awaiting a
+      // isn't logged. Use the server gate classification, awaiting a
       // freshly-created connection's POST — the same guard whJumpConfirm uses.
       const pending = awaitConnectionType(connId);
       const ct = pending
         ? await pending
         : useMapStore.getState().map.connections.find((c) => c.id === connId)?.connectionType ?? 'standard';
-      if (ct !== 'standard') return;
+      if (ct !== 'standard') {
+        // But it was used: that keeps a gate link from expiring.
+        await api(`/api/maps/${mapId}/connections/${connId}/used`, { method: 'POST' });
+        return;
+      }
+      // No ship (offline / capsule with no type) → nothing worth logging.
+      if (shipTypeId == null) return;
 
       const { connections, systems } = useMapStore.getState().map;
       // Direction is relative to the connection's stored endpoints (a cheap
