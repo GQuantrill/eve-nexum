@@ -11,6 +11,7 @@ import { alertKill, alertConnectionEol } from '../utils/mapAlerts';
 import { onSettingsChanged, onPrefsChanged, resyncSettings } from '../utils/settingsSync';
 import { useAuth } from '../context/AuthContext';
 import { noteRemoteMove } from '../utils/redrawMap';
+import { checkForUpdateAfterReconnect } from '../utils/updateCheck';
 
 // Subscribes to the active map's live-edit SSE stream and applies incoming
 // edits from other clients to the store. One stream at a time — it follows
@@ -41,6 +42,7 @@ export function useMapEventStream(): void {
       if (openedOnce.current) {
         const { activeMapId: id, switchMap } = useMapStore.getState();
         if (id) void switchMap(id);
+        checkForUpdateAfterReconnect();
       }
       openedOnce.current = true;
     });

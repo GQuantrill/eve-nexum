@@ -1,6 +1,8 @@
 import {
   withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, type SigChainState,
+  useChainWait,
 } from '../../utils/chainNumber';
+import { maybeConfirmWhJump } from '../../hooks/whJumpConfirm';
 import { linkFill } from '../../utils/whSigFill';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -779,6 +781,15 @@ export function SignaturePane({ systemId }: { systemId: string }) {
   const [userK162BookmarkFormat] = useUserSetting<string>(K162_BOOKMARK_FORMAT_KEY, '');
   const mapBookmarkFormat = useMapStore((s) => s.map.bookmarkFormat);
   const chainNumbering    = useMapStore((s) => !!s.map.chainNumbering);
+  // This system's number still waits on which hole was jumped to get here
+  // (utils/chainNumber.ts useChainWait): its holes show "?" to answer that.
+  const chainWait         = useChainWait((s) => s.waits[systemId]);
+  const chainReask        = chainWait && chainWait.mapId === activeMapId
+    ? () => { void maybeConfirmWhJump(chainWait); } : null;
+  const awaitingNumber    = useMapStore((s) => {
+    const here = s.map.systems.find((x) => x.id === systemId);
+    return !!here && !here.isHome && !here.chainLabel;
+  });
   // Same map-overrides-personal resolution for the relic/data/gas SITE format.
   const [userSiteBookmarkFormat] = useUserSetting<string>('nexum.sig.siteBookmarkFormat', DEFAULT_SITE_BOOKMARK_FORMAT);
   const mapSiteBookmarkFormat = useMapStore((s) => s.map.siteBookmarkFormat);
@@ -1993,6 +2004,17 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   // L+1 on: a wormhole row shows its chain number, or +1 to
                   // reserve one before anyone jumps it.
                   const chain = sig.sigType === 'wormhole' ? chainStateOf(sig) : { kind: 'none' as const };
+                  if (sig.sigType === 'wormhole' && chainNumbering && chainReask && awaitingNumber && canEdit) {
+                    return (
+                      <td className="sig-td--bookmark">
+                        <button
+                          className="icon-btn sig-chain-btn sig-chain-btn--reserve"
+                          onClick={chainReask}
+                          data-tooltip={t('signatures.chainWhichHole')}
+                        >?</button>
+                      </td>
+                    );
+                  }
                   if (chain.kind === 'reserve' && canEdit && !isDraft(sig.id)) {
                     return (
                       <td className="sig-td--bookmark">

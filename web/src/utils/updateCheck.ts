@@ -78,6 +78,19 @@ async function reloadWhenSaved(): Promise<void> {
   freshReload();
 }
 
+// The map's live connection came back after dropping: usually the server
+// restarting for a deploy. The new page build may land a little before or
+// after the server does, so look a few times over the next couple of
+// minutes rather than waiting for the 10-minute check.
+const RECONNECT_CHECKS_MS = [5_000, 45_000, 120_000];
+let reconnectTimers: ReturnType<typeof setTimeout>[] = [];
+
+export function checkForUpdateAfterReconnect(): void {
+  if (offered) return;
+  for (const t of reconnectTimers) clearTimeout(t);
+  reconnectTimers = RECONNECT_CHECKS_MS.map((ms) => setTimeout(() => { void check(); }, ms));
+}
+
 export function startUpdateCheck(): void {
   dropFreshParam();
   void check(true);

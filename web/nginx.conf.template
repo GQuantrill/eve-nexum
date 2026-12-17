@@ -67,7 +67,13 @@ server {
     #                                       blob-URL worker
     # Audio plays via the Web Audio API from raw samples (no blob media element), so
     # no media-src relaxation is needed.
-    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://images.evetech.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; script-src 'self' __CSP_SCRIPT_HASHES__ 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com; worker-src 'self' blob:; connect-src 'self' https://esi.evetech.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; font-src 'self' data:; frame-src https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
+    # connect-src ipc: http://ipc.localhost: the desktop app (Tauri) talks to
+    # its own code over that channel (ipc: on macOS/Linux, ipc.localhost on
+    # Windows). Blocked, Tauri falls back to a slower path that can't carry
+    # raw bytes, and saving an export from the app did nothing. In a browser
+    # ipc: isn't a scheme at all and ipc.localhost is the pilot's own machine,
+    # so neither opens a way to send data off-site.
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https://images.evetech.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com; style-src 'self' 'unsafe-inline'; script-src 'self' __CSP_SCRIPT_HASHES__ 'unsafe-inline' 'wasm-unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost https://esi.evetech.net https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com; font-src 'self' data:; frame-src https://www.googletagmanager.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'" always;
 
     # Clickjacking + MIME-sniff defenses. frame-ancestors above is the
     # modern equivalent of X-Frame-Options, but legacy browsers still

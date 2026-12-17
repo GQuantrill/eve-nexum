@@ -69,7 +69,8 @@ export function FlowerRedraw({ canEdit, position }: { canEdit: boolean; position
   return (
     <Panel position={position} className="flower-redraw">
       {systemCount >= 2 && (
-        <button type="button" className="btn btn--sm" onClick={() => redraw()} data-tooltip={t('mapControls.redrawTooltip')}>
+        <button type="button" className="btn btn--sm" onClick={() => redraw()} data-tooltip={t(mapPattern ? 'mapControls.redrawTooltipMap' : 'mapControls.redrawTooltipOwn',
+            { direction: t(`mapControls.dir_${direction}`) })}>
           {t('mapControls.redraw')}
         </button>
       )}

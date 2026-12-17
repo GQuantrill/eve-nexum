@@ -3,6 +3,12 @@ const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 const $ = (id) => document.getElementById(id);
 
+// Esc closes the window without saving, like its close button.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  void window.__TAURI__.window.getCurrentWindow().close();
+});
+
 async function strings() {
   const all = await (await fetch('i18n.json')).json();
   const lang = (navigator.language || 'en').slice(0, 2).toLowerCase();
