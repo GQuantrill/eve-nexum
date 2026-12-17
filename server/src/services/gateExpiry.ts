@@ -83,7 +83,7 @@ async function expireMap(mapId: string, jumps: number, hours: number): Promise<v
       `SELECT id, is_home AS "isHome", locked, keep FROM map_systems WHERE map_id = $1`, [mapId]),
     db.query<{ id: string; sourceId: string; targetId: string; type: string; lastUsed: Date }>(
       `SELECT c.id, c.source_id AS "sourceId", c.target_id AS "targetId", c.connection_type AS type,
-              GREATEST(c.created_at, (SELECT MAX(j.jumped_at) FROM map_connection_jumps j WHERE j.connection_id = c.id)) AS "lastUsed"
+              GREATEST(c.created_at, c.last_used_at, (SELECT MAX(j.jumped_at) FROM map_connection_jumps j WHERE j.connection_id = c.id)) AS "lastUsed"
          FROM map_connections c WHERE c.map_id = $1 AND c.broken = FALSE`, [mapId]),
   ]);
   const plan = gateExpiryPlan(sysQ.rows,

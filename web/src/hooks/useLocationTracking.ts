@@ -714,11 +714,12 @@ export function useLocationTracking(enabled: boolean) {
       : readUserSetting<boolean>('nexum.tracking.skipKspace', false);
 
     // Log this pilot's own wormhole crossings to the connection jump log (shared
-    // intel). Only when we know their ship; attributed to the acting character
-    // (a pinned alt or this tab's own char), verified server-side. Fires only for
-    // a real mapped connection, and never mutates mass.
+    // intel), when we know their ship; attributed to the acting character (a
+    // pinned alt or this tab's own char), verified server-side. A gate crossing
+    // only marks the link used, so it doesn't expire. Fires only for a real
+    // mapped connection, and never mutates mass.
     const shipTypeId = location.ship?.typeId ?? null;
-    const onJump: OnConnectionJump | undefined = (canAdd && shipTypeId != null)
+    const onJump: OnConnectionJump | undefined = canAdd
       ? ({ connId, fromMapSystemId, toMapSystemId }) => recordConnectionJump({
           mapId: map.id, connId, fromMapSystemId, toMapSystemId, shipTypeId, actingCharId: followedId,
         })

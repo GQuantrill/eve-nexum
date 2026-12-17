@@ -58,6 +58,29 @@ describe.skipIf(!dbReady)('gate links far from home expire (integration)', () =>
     expect((await request(app).get(`/api/maps/${mapId}`)).body.gateExpiry).toBeNull();
   });
 
+  it('keeps a gate link a pilot crossed lately; an equally old unused one still goes', async () => {
+    const app = makeApp(me, 'full');
+    await request(app).patch(`/api/maps/${mapId}`).send({ gateExpiry: { jumps: 1, hours: 4 } });
+    // Both gate links are 10 hours old; b -> c was just flown.
+    const bc = (await db.query<{ id: string }>(
+      `SELECT id FROM map_connections WHERE source_id = $1 AND target_id = $2`, [ids.b, ids.c])).rows[0].id;
+    expect((await request(app).post(`/api/maps/${mapId}/connections/${bc}/used`)).status).toBe(200);
+
+    await sweepGateExpiry();
+    const conns = await db.query<{ id: string; type: string }>(
+      `SELECT id, connection_type AS type FROM map_connections WHERE map_id = $1`, [mapId]);
+    expect(conns.rows.map((r) => r.id).sort()).toEqual(
+      [bc, ...conns.rows.filter((r) => r.type === 'standard').map((r) => r.id)].sort());
+  });
+
+  it('marks a link used only on a map the pilot can edit', async () => {
+    const other = await seedUser({ characterId: 901, role: 'full' });
+    const bc = (await db.query<{ id: string }>(
+      `SELECT id FROM map_connections WHERE source_id = $1`, [ids.b])).rows[0].id;
+    expect((await request(makeApp(other, 'full')).post(`/api/maps/${mapId}/connections/${bc}/used`)).status).toBe(404);
+    expect((await db.query(`SELECT last_used_at FROM map_connections WHERE id = $1`, [bc])).rows[0].last_used_at).toBeNull();
+  });
+
   it('refuses nonsense', async () => {
     const app = makeApp(me, 'full');
     for (const gateExpiry of [{ jumps: 0, hours: 4 }, { jumps: 2.5, hours: 4 }, { jumps: 2, hours: 0 }, { jumps: 2, hours: 1000 }, 'x']) {
