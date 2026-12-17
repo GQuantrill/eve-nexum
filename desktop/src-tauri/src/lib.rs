@@ -92,8 +92,13 @@ fn attention(app: AppHandle) {
 #[tauri::command]
 async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<bool, String> {
     use tauri_plugin_dialog::DialogExt;
-    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
-        return Err("expected file bytes".into());
+    // Raw bytes normally. When the page's CSP blocks Tauri's IPC channel it
+    // falls back to postMessage, which sends them as a JSON list of numbers.
+    let bytes: Vec<u8> = match request.body() {
+        tauri::ipc::InvokeBody::Raw(b) => b.clone(),
+        tauri::ipc::InvokeBody::Json(v) => {
+            serde_json::from_value(v.clone()).map_err(|_| "expected file bytes".to_string())?
+        }
     };
     let name = request
         .headers()
@@ -114,7 +119,6 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
     dialog.save_file(move |p| {
         let _ = tx.send(p);
     });
-    let bytes = bytes.clone();
     tauri::async_runtime::spawn_blocking(move || {
         let Some(path) = rx.recv().ok().flatten() else { return Ok(false) };
         let path = path.into_path().map_err(|e| e.to_string())?;

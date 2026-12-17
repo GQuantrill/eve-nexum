@@ -13,6 +13,7 @@ import { copyWhenFocused } from '../utils/copyWhenFocused';
 import { connectionForSig, effectiveWhSize } from '../utils/whState';
 import {
   chainNumberSettled, forwardChainLabel, withChain, settleChainNumber, parentLabel, isChildLabel,
+  noteChainWait,
 } from '../utils/chainNumber';
 
 export const COPY_BOOKMARK_ON_JUMP = 'nexum.sig.copyBookmarkOnJump';
@@ -100,7 +101,9 @@ export async function maybeConfirmWhJump(ctx: WhJumpContext): Promise<void> {
   // waiting for it goes ahead now.
   const settle = () => { if (ctx.toMapSystemId) settleChainNumber(ctx.toMapSystemId); };
   const asked = await confirmWhJump(ctx, settle).catch(() => false);
-  if (!asked) settle();
+  if (!asked) { settle(); return; }
+  // Still waiting on the answer: the arrival's pane can ask again ("?").
+  if (ctx.toMapSystemId) noteChainWait({ ...ctx, toMapSystemId: ctx.toMapSystemId });
 }
 
 // True when it filled a hole or asked the pilot which one; those settle the

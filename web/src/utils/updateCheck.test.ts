@@ -47,4 +47,20 @@ describe('update check', () => {
     expect(replace).not.toHaveBeenCalled();
     expect(show).not.toHaveBeenCalled();
   });
+
+  it('after the live connection comes back, offers a new build within seconds', async () => {
+    vi.useFakeTimers();
+    try {
+      const { checkForUpdateAfterReconnect } = await import('./updateCheck');
+      checkForUpdateAfterReconnect();
+      expect(fetch).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(show).toHaveBeenCalledTimes(1);
+      expect(replace).not.toHaveBeenCalled(); // asks; never reloads mid-use
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(show).toHaveBeenCalledTimes(1); // offered once
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

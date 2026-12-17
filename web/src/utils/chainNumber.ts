@@ -6,6 +6,7 @@
 // home has no number.
 
 import { api } from '../api/client';
+import { create } from 'zustand';
 import { useMapStore, awaitConnectionType } from '../store/mapStore';
 
 /** A number a pilot may set by hand: digits, dots between parts past 9. Mirrors the server. */
@@ -52,10 +53,70 @@ const pending = new Map<string, Promise<string | null>>();
 // found there is none to match. Keyed by the arrival's map system id.
 const settleGates = new Map<string, () => void>();
 
+/** A jump whose arrival's number waits on which hole was jumped: enough to
+ *  ask the pilot again (whJumpConfirm's context). */
+export interface ChainWait {
+  mapId: string;
+  fromMapSystemId: string;
+  toMapSystemId: string;
+  toEveSystemId: number | null;
+  toClass: string;
+  toName: string;
+  connId: string | null;
+}
+
+// Kept for the browser session, so a reload doesn't lose the question.
+const WAIT_KEY = 'nexum.chainWait';
+
+function loadWaits(): Record<string, ChainWait> {
+  try {
+    const v: unknown = JSON.parse(sessionStorage.getItem(WAIT_KEY) ?? '{}');
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, ChainWait>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Systems whose number is still waiting on which hole was jumped to reach
+ * them. The jump helper's question is a toast that is easy to miss or close;
+ * until it's answered the arrival has no number, so its own holes can't be
+ * numbered either. Its signature pane shows "?" on them to ask again.
+ */
+export const useChainWait = create<{ waits: Record<string, ChainWait> }>(() => ({ waits: loadWaits() }));
+useChainWait.subscribe((s) => {
+  try { sessionStorage.setItem(WAIT_KEY, JSON.stringify(s.waits)); } catch { /* private mode: this tab only */ }
+});
+
+/** The jump helper asked which hole led to the arrival: remember the jump,
+ *  while the arrival's number is still waiting for the answer. */
+export function noteChainWait(w: ChainWait): void {
+  if (!settleGates.has(w.toMapSystemId)) return;
+  useChainWait.setState((s) => ({ waits: { ...s.waits, [w.toMapSystemId]: w } }));
+}
+
+function dropChainWait(toId: string): void {
+  if (!(toId in useChainWait.getState().waits)) return;
+  useChainWait.setState((s) => {
+    const rest = { ...s.waits };
+    delete rest[toId];
+    return { waits: rest };
+  });
+}
+
 /** Which signature was jumped into `toId` is now known (or never will be):
- *  finish numbering it, if that was waiting. */
+ *  finish numbering it, if that was waiting. After a reload the request that
+ *  was waiting is gone, so ask the server for the number straight away. */
 export function settleChainNumber(toId: string): void {
-  settleGates.get(toId)?.();
+  const gate = settleGates.get(toId);
+  if (gate) { gate(); return; }
+  const w = useChainWait.getState().waits[toId];
+  if (!w) return;
+  dropChainWait(toId);
+  api<{ chainLabel: string | null }>(`/api/maps/${w.mapId}/systems/${toId}/chain-number`,
+    { method: 'POST', body: JSON.stringify({ fromSystemId: w.fromMapSystemId, settle: true }) })
+    .then((r) => { if (r.chainLabel && useMapStore.getState().map.id === w.mapId) setSystemLabel(toId, r.chainLabel); })
+    .catch(() => { /* best-effort: a missed number can be set by hand */ });
 }
 
 /**
@@ -90,7 +151,7 @@ export function requestChainNumber(mapId: string, fromId: string, toId: string, 
       return null; // best-effort: a missed number can be set by hand
     } finally {
       pending.delete(toId);
-      if (settleGates.get(toId) === release) settleGates.delete(toId);
+      if (settleGates.get(toId) === release) { settleGates.delete(toId); dropChainWait(toId); }
     }
   })();
   pending.set(toId, p);
