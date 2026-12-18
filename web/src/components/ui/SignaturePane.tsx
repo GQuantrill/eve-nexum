@@ -1358,7 +1358,9 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       }
     }
 
-    for (const { id, updates } of toUpdate) updateSig(id, updates);
+    // A K162 a paste fills in (a Drifter hub's exits) is the scanner's name
+    // read, not a new hole someone spotted: no inbound K162 alert.
+    for (const { id, updates } of toUpdate) updateSig(id, updates, !!updates.whType);
 
     // Everything this paste lists is still there: restart its "not seen for
     // N days" clock (Map controls > Remove old signatures), changed or not.
@@ -1379,7 +1381,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         api<Signature>(
           `/api/maps/${activeMapId}/systems/${systemId}/signatures`,
           { method: 'POST', body: JSON.stringify({
-            sigId: p.sigId, sigType: p.sigType, name: p.name, whLeadsTo: p.whLeadsTo,
+            sigId: p.sigId, sigType: p.sigType, name: p.name, whLeadsTo: p.whLeadsTo, whType: p.whType,
             ...(p.sigType === 'wormhole' ? PASTED_WH_STATE : {}),
           }) },
         ).catch(() => null),

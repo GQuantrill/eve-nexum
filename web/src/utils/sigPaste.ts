@@ -1,12 +1,12 @@
 import type { Signature, SigType } from '../types';
 import { GHOST_SUFFIX } from './ghostSites';
-import { leadsToFromSigName } from './whDest';
+import { leadsToFromSigName, isDrifterHole } from './whDest';
 import { SITE_GROUPS, siteKind, ANOM_GROUPS, scanKey } from './scanLocale';
 
 // Reading a probe-scanner paste, and what it may change on a signature that is
 // already on the map. Kept out of SignaturePane so the rules can be tested.
 
-export interface ParsedSig { sigId: string; sigType: SigType; name: string; whLeadsTo: string; }
+export interface ParsedSig { sigId: string; sigType: SigType; name: string; whLeadsTo: string; whType: string; }
 
 export function parseSigClipboard(text: string): ParsedSig[] {
   return text
@@ -41,7 +41,7 @@ export function parseSigClipboard(text: string): ParsedSig[] {
       // leads-to cell isn't rendered for other types, so it would be storing a
       // value nobody could see or correct.
       const whLeadsTo = sigType === 'wormhole' ? leadsToFromSigName(name) : '';
-      return [{ sigId, sigType, name, whLeadsTo }];
+      return [{ sigId, sigType, name, whLeadsTo, whType: '' }];
     });
 }
 
@@ -75,15 +75,20 @@ export function pasteUpdatesFor(match: Signature, p: ParsedSig): Partial<Signatu
   if (p.name) updates.name = p.name;
   // Fill a blank only — never overwrite a destination someone scouted.
   if (p.whLeadsTo && !match.whLeadsTo) updates.whLeadsTo = p.whLeadsTo;
+  // Likewise the hole type: only ever into a blank (forScannedSystem).
+  if (p.whType && !match.whType) updates.whType = p.whType;
   return updates;
 }
 
 /**
  * Inside a Drifter system the "Unidentified Wormhole"s are the way OUT, to
  * k-space, not into Drifter space -- so the name says nothing about where they
- * lead and the leads-to it implied is dropped.
+ * lead and the leads-to it implied is dropped. They are the far end of a hole
+ * opened from outside, so each one is a K162: filled in (into a blank only).
+ * Outside the hub the name gives no type: the hole into each Drifter system
+ * has its own.
  */
 export function forScannedSystem(parsed: ParsedSig[], systemClass: string | null | undefined): ParsedSig[] {
   if (systemClass !== 'Drifter') return parsed;
-  return parsed.map((p) => (p.whLeadsTo === 'Drifter' ? { ...p, whLeadsTo: '' } : p));
+  return parsed.map((p) => (isDrifterHole(p) ? { ...p, whLeadsTo: '', whType: 'K162' } : p));
 }
