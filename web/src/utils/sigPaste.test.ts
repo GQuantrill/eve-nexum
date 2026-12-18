@@ -47,8 +47,10 @@ describe('pasting in a Drifter system', () => {
     row('DEF-456', 'Cosmic Signature', 'Wormhole', 'Unstable Wormhole', '100.0%', '3.4 AU'),
   ].join('\n');
 
-  it('elsewhere, an unidentified hole leads into Drifter space', () => {
-    expect(forScannedSystem(parseSigClipboard(paste), 'C3')[0].whLeadsTo).toBe('Drifter');
+  it('elsewhere, an unidentified hole leads into Drifter space, type unknown', () => {
+    const [drifter] = forScannedSystem(parseSigClipboard(paste), 'C3');
+    expect(drifter.whLeadsTo).toBe('Drifter');
+    expect(drifter.whType).toBe('');
   });
 
   it('inside a Drifter hub, the unidentified holes lead out, so no leads-to is guessed', () => {
@@ -56,6 +58,19 @@ describe('pasting in a Drifter system', () => {
     expect(drifter.whLeadsTo).toBe('');
     expect(drifter.name).toBe('Unidentified Wormhole'); // still marks it a Drifter hole
     expect(normal.whLeadsTo).toBe('');
+  });
+
+  it('inside a Drifter hub, the unidentified holes are K162s; the others stay untyped', () => {
+    const [drifter, normal] = forScannedSystem(parseSigClipboard(paste), 'Drifter');
+    expect(drifter.whType).toBe('K162');
+    expect(normal.whType).toBe('');
+  });
+
+  it('fills the K162 into a blank type only, on a re-paste', () => {
+    const [drifter] = forScannedSystem(parseSigClipboard(paste), 'Drifter');
+    const blank: Signature = { ...markedHole, whType: '', whLeadsTo: '', name: 'Unidentified Wormhole' };
+    expect(pasteUpdatesFor(blank, drifter)).toMatchObject({ whType: 'K162' });
+    expect(pasteUpdatesFor({ ...blank, whType: 'B735' }, drifter)).not.toHaveProperty('whType');
   });
 });
 
