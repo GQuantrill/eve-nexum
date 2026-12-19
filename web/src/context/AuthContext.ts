@@ -62,6 +62,8 @@ export interface AuthUser {
   characters: AccountCharacter[];
   /** The account's characters share one set of settings. */
   shareSettings?: boolean;
+  /** When the account's first character signed in (the welcome tour). */
+  firstSeenAt?: string | null;
   /** Where the pilot was last seen (updated as they jump). null until first ESI poll. */
   lastKnownSystem: LastKnownSystem | null;
   compactMode: boolean;

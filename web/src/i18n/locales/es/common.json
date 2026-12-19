@@ -3603,5 +3603,90 @@
     "hint": "Mantiene este enlace en sus lados actuales al mover sistemas o redibujar el mapa. Mayús + arrastrar un punto lateral mueve sus enlaces (selecciona antes un enlace para mover solo ese); Mayús + doble clic en un punto lateral bloquea ese lado.",
     "endLocked": "Extremo de conexión bloqueado aquí (punto naranja): esta conexión se queda en este lado. Shift + doble clic de nuevo para desbloquear.",
     "endUnlocked": "Extremo de conexión desbloqueado."
+  },
+  "tour": {
+    "take": "Hacer el recorrido",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "skip": "Saltar recorrido",
+    "done": "Hecho",
+    "more": "Ver más ({{count}})",
+    "moreHint": "Eso es lo básico. ¿Quieres ver cada herramienta más de cerca?",
+    "stepOf": "{{n}} de {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenido a nexum",
+        "body": "Un mapa de agujeros de gusano compartido para ti y tu corporación. Este recorrido muestra lo principal en un minuto aproximadamente. Usa los botones o las flechas; Esc lo termina en cualquier momento."
+      },
+      "map": {
+        "title": "Tu mapa",
+        "body": "Los sistemas y las conexiones entre ellos. Con el seguimiento de saltos activado, los sistemas se añaden mientras vuelas. Haz clic derecho en un espacio vacío para añadir uno a mano, y arrastra de un sistema a otro para unirlos."
+      },
+      "pilot": {
+        "title": "Tú",
+        "body": "Tu personaje, tu nave y tu sistema actual. Haz clic en el nombre del sistema para encontrarlo en el mapa. Aquí también puedes añadir y cambiar de personaje."
+      },
+      "maps": {
+        "title": "Tus mapas",
+        "body": "Cambia entre mapas y crea otros nuevos. Un mapa de corporación o alianza se comparte con todos sus miembros."
+      },
+      "signatures": {
+        "title": "Firmas",
+        "body": "Haz clic en un sistema para abrir su panel. En EVE, selecciona todo en el escáner de sondas (Ctrl+A), cópialo (Ctrl+C) y pégalo (Ctrl+V) con el sistema abierto para añadir todas las firmas a la vez.",
+        "missing": "Haz clic en cualquier sistema del mapa para ver sus firmas."
+      },
+      "panes": {
+        "title": "Paneles laterales",
+        "body": "Lista de vigilancia, inteligencia, planificador de rutas, cadenas y más. Arrastra un panel para reordenarlo o ábrelo en su propia ventana."
+      },
+      "tools": {
+        "title": "Herramientas",
+        "body": "Tipos de agujero de gusano, muertes recientes, planificador de saltos, d-scan, mapas de calor, salidas de la cadena y opciones del mapa."
+      },
+      "settings": {
+        "title": "Ajustes",
+        "body": "Diseño, colores, firmas y atajos de teclado. Desde aquí puedes repetir este recorrido."
+      },
+      "whChart": {
+        "title": "Tipos de agujero de gusano",
+        "body": "Consulta cualquier tipo: dónde aparece, adónde lleva, la nave más grande que admite, su masa y su duración."
+      },
+      "killLog": {
+        "title": "Muertes recientes",
+        "body": "Las muertes en los sistemas de este mapa, para ver dónde hay problemas."
+      },
+      "jumpPlanner": {
+        "title": "Planificador de saltos",
+        "body": "Planifica rutas de salto para capitales: alcance, atraque, sistemas a evitar o preferir y planes guardados."
+      },
+      "dscan": {
+        "title": "Analizador de d-scan",
+        "body": "Pega un escaneo direccional para ver qué hay ahí fuera, agrupado por tipo de nave, y compártelo con un enlace."
+      },
+      "heatmap": {
+        "title": "Mapas de calor",
+        "body": "Colorea el mapa según la actividad, como muertes o saltos, para ver de un vistazo los sistemas concurridos."
+      },
+      "exits": {
+        "title": "Salidas de la cadena",
+        "body": "Las salidas más cercanas de tu cadena y las rutas a tus sistemas favoritos."
+      },
+      "mapOptions": {
+        "title": "Opciones del mapa",
+        "body": "Ordenar y desenredar el diseño, controles del mapa, compartir, marcadores, importar y exportar."
+      },
+      "trackJumps": {
+        "title": "Seguimiento de saltos",
+        "body": "Activado, nexum sigue a tu personaje y añade los sistemas a los que saltas. Desactívalo para volar sin cambiar el mapa."
+      },
+      "search": {
+        "title": "Buscar",
+        "body": "Pulsa Ctrl+K (Cmd+K en Mac) para encontrar cualquier sistema en todos tus mapas."
+      },
+      "help": {
+        "title": "Ayuda",
+        "body": "La guía completa, con explicaciones de todo. ¡Fly safe!"
+      }
+    }
   }
 }

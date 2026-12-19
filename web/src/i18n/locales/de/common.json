@@ -3603,5 +3603,90 @@
     "hint": "Hält diese Verbindung an ihren jetzigen Seiten, wenn Systeme verschoben oder die Karte neu gezeichnet wird. Umschalt + Ziehen an einem Seitenpunkt verschiebt dessen Verbindungen (eine Verbindung vorher auswählen, um nur diese zu verschieben); Umschalt + Doppelklick auf einen Seitenpunkt sperrt diese Seite.",
     "endLocked": "Verbindungsende hier gesperrt (oranger Punkt): Diese Verbindung bleibt auf dieser Seite. Erneut Shift + Doppelklick entsperrt es.",
     "endUnlocked": "Verbindungsende entsperrt."
+  },
+  "tour": {
+    "take": "Tour starten",
+    "next": "Weiter",
+    "back": "Zurück",
+    "skip": "Tour überspringen",
+    "done": "Fertig",
+    "more": "Mehr zeigen ({{count}})",
+    "moreHint": "Das waren die Grundlagen. Möchtest du dir jedes Werkzeug genauer ansehen?",
+    "stepOf": "{{n}} von {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Willkommen bei nexum",
+        "body": "Eine gemeinsame Wurmloch-Karte für dich und deine Corp. Diese Tour zeigt dir die wichtigsten Teile in etwa einer Minute. Nutze die Buttons oder Pfeiltasten; Esc beendet sie jederzeit."
+      },
+      "map": {
+        "title": "Deine Karte",
+        "body": "Systeme und die Verbindungen zwischen ihnen. Mit Sprungverfolgung werden Systeme hinzugefügt, während du fliegst. Rechtsklick auf eine freie Stelle fügt eines von Hand hinzu; zieh von einem System zum anderen, um sie zu verbinden."
+      },
+      "pilot": {
+        "title": "Du",
+        "body": "Dein Charakter, dein Schiff und dein aktuelles System. Klick auf den Systemnamen, um es auf der Karte zu finden. Hier kannst du auch Charaktere hinzufügen und wechseln."
+      },
+      "maps": {
+        "title": "Deine Karten",
+        "body": "Wechsle zwischen Karten und erstelle neue. Eine Corp- oder Allianzkarte wird mit allen darauf geteilt."
+      },
+      "signatures": {
+        "title": "Signaturen",
+        "body": "Klick auf ein System, um sein Panel zu öffnen. Markiere in EVE alles im Sondenscanner (Strg+A), kopiere es (Strg+C) und füge es bei geöffnetem System ein (Strg+V), um alle Signaturen auf einmal hinzuzufügen.",
+        "missing": "Klick auf ein beliebiges System auf der Karte, um seine Signaturen zu sehen."
+      },
+      "panes": {
+        "title": "Seitenleisten",
+        "body": "Beobachtungsliste, Intel, Routenplaner, Ketten und mehr. Zieh eine Leiste, um sie umzusortieren, oder öffne sie in einem eigenen Fenster."
+      },
+      "tools": {
+        "title": "Werkzeuge",
+        "body": "Wurmlochtypen, letzte Kills, Sprungplaner, D-Scan, Heatmaps, Kettenausgänge und Kartenoptionen."
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "body": "Layout, Farben, Signaturen und Tastenkürzel. Von hier aus kannst du diese Tour erneut starten."
+      },
+      "whChart": {
+        "title": "Wurmlochtypen",
+        "body": "Schlag jeden Wurmlochtyp nach: wo er erscheint, wohin er führt, das größte Schiff, das durchpasst, seine Masse und Lebensdauer."
+      },
+      "killLog": {
+        "title": "Letzte Kills",
+        "body": "Kills in den Systemen dieser Karte, damit du siehst, wo es Ärger gibt."
+      },
+      "jumpPlanner": {
+        "title": "Sprungplaner",
+        "body": "Plane Capital-Sprungrouten: Reichweite, Andocken, zu meidende oder bevorzugte Systeme und gespeicherte Pläne."
+      },
+      "dscan": {
+        "title": "D-Scan-Analyse",
+        "body": "Füge einen Richtungsscan ein, um nach Schiffstyp gruppiert zu sehen, was da draußen ist, und teile ihn als Link."
+      },
+      "heatmap": {
+        "title": "Heatmaps",
+        "body": "Färbe die Karte nach Aktivität, etwa Kills oder Sprüngen, um belebte Systeme auf einen Blick zu sehen."
+      },
+      "exits": {
+        "title": "Kettenausgänge",
+        "body": "Die nächsten Wege aus deiner Kette und Routen zu deinen Lieblingssystemen."
+      },
+      "mapOptions": {
+        "title": "Kartenoptionen",
+        "body": "Layout aufräumen und entwirren, Kartensteuerung, Teilen, Lesezeichen, Import und Export."
+      },
+      "trackJumps": {
+        "title": "Sprungverfolgung",
+        "body": "Wenn aktiv, folgt nexum deinem Charakter und fügt die Systeme hinzu, in die du springst. Schalte sie aus, um zu fliegen, ohne die Karte zu ändern."
+      },
+      "search": {
+        "title": "Suche",
+        "body": "Drück Strg+K (Cmd+K auf dem Mac), um jedes System auf allen deinen Karten zu finden."
+      },
+      "help": {
+        "title": "Hilfe",
+        "body": "Die vollständige Anleitung mit Erklärungen zu allem. Fly safe!"
+      }
+    }
   }
 }

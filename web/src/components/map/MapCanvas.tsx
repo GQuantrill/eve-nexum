@@ -2204,7 +2204,7 @@ export function MapCanvas() {
   return (
     <HeatmapContext.Provider value={heatmapState}>
     <PilotSightContext.Provider value={pilotSights}>
-    <div className="map-canvas" ref={wrapperRef} style={{ background: bgColor }}>
+    <div className="map-canvas" data-tour="map" ref={wrapperRef} style={{ background: bgColor }}>
       {linkEndDrag && (
         <svg className="link-end-drag" aria-hidden="true">
           <line x1={linkEndDrag.x1} y1={linkEndDrag.y1} x2={linkEndDrag.x2} y2={linkEndDrag.y2} />

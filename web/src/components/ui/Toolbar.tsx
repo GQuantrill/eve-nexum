@@ -542,7 +542,7 @@ export function Toolbar() {
   const items: Record<string, ReactNode> = {
     map: (
       <div className="toolbar__group">
-        <div className="toolbar__map-switcher" ref={mapSwitcherRef}>
+        <div className="toolbar__map-switcher" ref={mapSwitcherRef} data-tour="maps">
           <button
             className="toolbar__map-name-btn"
             onClick={() => setShowMaps((v) => !v)}
@@ -736,10 +736,11 @@ export function Toolbar() {
 
     // All the explicit action buttons travel together as one movable block.
     tools: (
-      <div className="toolbar__group">
+      <div className="toolbar__group" data-tour="tools">
         <a
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           href="/help/"
+          data-tour="help"
           target="_blank"
           rel="noopener noreferrer"
           data-tooltip={t('toolbar.help')}
@@ -752,6 +753,7 @@ export function Toolbar() {
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           onClick={() => setShowWhChart(true)}
+          data-tour="whchart"
           data-tooltip={t('whChart.tooltip')}
           aria-label={t('whChart.title')}
         >
@@ -761,6 +763,7 @@ export function Toolbar() {
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           onClick={() => setShowKillLog(true)}
+          data-tour="kills"
           data-tooltip={t('killLog.tooltip')}
           aria-label={t('killLog.title')}
         >
@@ -770,6 +773,7 @@ export function Toolbar() {
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           onClick={() => setShowJumpPlanner(true)}
+          data-tour="jumpplanner"
           data-tooltip={t('jumpPlanner.title')}
           aria-label={t('jumpPlanner.title')}
         >
@@ -779,6 +783,7 @@ export function Toolbar() {
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           onClick={() => setShowDscan(true)}
+          data-tour="dscan"
           data-tooltip={t('dscan.title')}
           aria-label={t('dscan.title')}
         >
@@ -796,6 +801,7 @@ export function Toolbar() {
         <button
           className={`toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent${mapOptionsOpen ? ' toolbar__toggle--on' : ''}`}
           onClick={() => setMapOptionsOpen(!mapOptionsOpen)}
+          data-tour="mapoptions"
           aria-pressed={mapOptionsOpen}
           data-tooltip={t('toolbar.mapOptions')}
           aria-label={t('toolbar.mapOptions')}
@@ -862,7 +868,7 @@ export function Toolbar() {
     ),
 
     account: user ? (
-      <div className="toolbar__user">
+      <div className="toolbar__user" data-tour="pilot">
         <span
           className={`toolbar__online-dot${online === true ? ' toolbar__online-dot--on' : online === false ? ' toolbar__online-dot--off' : ''}`}
           title={onlineTooltip(t, online, lastLogin)}
@@ -968,6 +974,7 @@ export function Toolbar() {
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
           onClick={() => setMapSettingsOpen(true)}
+          data-tour="settings"
           data-tooltip={t('mapSidebar.settings')}
           aria-label={t('mapSidebar.settings')}
         >
@@ -976,6 +983,7 @@ export function Toolbar() {
         <button
           className={`toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent${trackJumps ? ' toolbar__toggle--on' : ''}`}
           onClick={() => setTrackJumps(!trackJumps)}
+          data-tour="trackjumps"
           aria-pressed={trackJumps}
           aria-label={trackJumps ? t('toolbar.trackJumpsOn') : t('toolbar.trackJumpsOff')}
           data-tooltip={trackJumps

@@ -140,7 +140,7 @@ export function ChainExitsMenu() {
   }, [exits]);
 
   return (
-    <div className="chain-exits-menu" ref={wrapRef}>
+    <div className="chain-exits-menu" ref={wrapRef} data-tour="exits">
       <button
         type="button"
         className={`toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent${exits.length > 0 ? ' toolbar__toggle--on' : ''}`}

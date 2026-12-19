@@ -1599,7 +1599,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         onDontAskAgain={pendingAction.onDontAskAgain}
       />
     )}
-    <div className="sig-pane">
+    <div className="sig-pane" data-tour="signatures">
       {!isShareMode && sigs.length === 0 && (
         <p className="sig-pane__hint">{t('signatures.pasteHint')}</p>
       )}

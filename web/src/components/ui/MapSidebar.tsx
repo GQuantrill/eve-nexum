@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { startTour } from '../../utils/tour';
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { TripwireImportModal } from "./TripwireImportModal";
@@ -2281,7 +2282,10 @@ export function MapSidebar() {
           <div className="settings-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="settings-modal__head">
               <h2 className="settings-modal__title">{t("mapSidebar.settings")}</h2>
-              <button type="button" className="icon-btn" onClick={() => setSettingsOpen(false)} title={t("actions.close")}>✕</button>
+              <span className="settings-modal__head-actions">
+                <button type="button" className="btn btn--ghost" onClick={startTour}>{t("tour.take")}</button>
+                <button type="button" className="icon-btn" onClick={() => setSettingsOpen(false)} title={t("actions.close")}>✕</button>
+              </span>
             </div>
 
             <div className="settings-modal__tabs">

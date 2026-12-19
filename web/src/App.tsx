@@ -17,6 +17,7 @@ import { Sidebar, PopoutView } from './components/ui/Sidebar';
 import { ProximityOptInModal } from './components/ui/ProximityOptInModal';
 import { AnnouncerOptInModal } from './components/ui/AnnouncerOptInModal';
 import { CommandPaletteModal } from './components/ui/CommandPaletteModal';
+import { WelcomeTour } from './components/ui/WelcomeTour';
 import { Toaster } from './components/ui/Toaster';
 import { toast } from './utils/toastStore';
 import { useRefreshLastKnown } from './hooks/useRefreshLastKnown';
@@ -249,6 +250,7 @@ function MapApp() {
       <ProximityOptInModal />
       <AnnouncerOptInModal />
       <CommandPaletteModal />
+      <WelcomeTour />
     </ReactFlowProvider>
   );
 }
