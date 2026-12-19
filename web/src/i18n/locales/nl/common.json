@@ -2468,7 +2468,7 @@
     "mapLayoutPilot": "Instelling van elke piloot",
     "mapLayoutHint": "Hoe nieuwe systemen op deze kaart worden geplaatst, voor iedereen erop. Anders geldt de instelling van elke piloot.",
     "autoRedraw": "Na elke sprong automatisch hertekenen",
-    "placementOverridden": "Deze kaart heeft een eigen indeling, die daar de jouwe vervangt.",
+    "placementOverridden": "Deze kaart gebruikt een eigen indeling ({{layout}}), ingesteld onder Kaartindeling in Kaartbediening. Je keuze hieronder geldt voor kaarten die het aan elke piloot overlaten.",
     "orgTheme": {
       "corp": "Corp-thema",
       "corpNamed": "Corp-thema: {{name}}",
@@ -3063,7 +3063,8 @@
     "add": "Aan volglijst toevoegen",
     "appeared": "Volglijst: {{name}} ({{marker}}) staat op de kaart",
     "notifTitle": "Overeenkomst in volglijst",
-    "duplicate": "Staat al in de volglijst"
+    "duplicate": "Staat al in de volglijst",
+    "noGroup": "Geen groep"
   },
   "waypoint": {
     "setDestination": "Bestemming instellen",
@@ -3669,8 +3670,8 @@
         "body": "Kleur de kaart naar activiteit, zoals kills of sprongen, om drukke systemen in één oogopslag te zien."
       },
       "exits": {
-        "title": "Chain-uitgangen",
-        "body": "De dichtstbijzijnde wegen uit je chain, en routes naar je favoriete systemen."
+        "title": "Nuttige systemen & ketenuitgangen",
+        "body": "De dichtstbijzijnde handelscentra, stations en andere nuttige systemen, en op het tweede tabblad de wegen uit je keten."
       },
       "mapOptions": {
         "title": "Kaartopties",

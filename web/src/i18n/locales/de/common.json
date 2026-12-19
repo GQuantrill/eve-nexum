@@ -2468,7 +2468,7 @@
     "mapLayoutPilot": "Einstellung jedes Piloten",
     "mapLayoutHint": "Wie neue Systeme auf dieser Karte platziert werden, für alle darauf. Sonst gilt die Einstellung jedes Piloten.",
     "autoRedraw": "Nach jedem Sprung automatisch neu zeichnen",
-    "placementOverridden": "Diese Karte legt ihr eigenes Layout fest, das dort deines ersetzt.",
+    "placementOverridden": "Diese Karte nutzt ihr eigenes Layout ({{layout}}), festgelegt unter Kartenlayout in der Kartensteuerung. Deine Auswahl unten gilt für Karten, die es jedem Piloten überlassen.",
     "orgTheme": {
       "corp": "Corp-Theme",
       "corpNamed": "Corp-Theme: {{name}}",
@@ -3063,7 +3063,8 @@
     "appeared": "Beobachtungsliste: {{name}} ({{marker}}) ist auf der Karte",
     "notifTitle": "Beobachtungslisten-Treffer",
     "duplicate": "Bereits auf der Beobachtungsliste",
-    "dropToUngroup": "Hierher ziehen, um aus der Gruppe zu entfernen"
+    "dropToUngroup": "Hierher ziehen, um aus der Gruppe zu entfernen",
+    "noGroup": "Keine Gruppe"
   },
   "waypoint": {
     "setDestination": "Ziel festlegen",
@@ -3669,8 +3670,8 @@
         "body": "Färbe die Karte nach Aktivität, etwa Kills oder Sprüngen, um belebte Systeme auf einen Blick zu sehen."
       },
       "exits": {
-        "title": "Kettenausgänge",
-        "body": "Die nächsten Wege aus deiner Kette und Routen zu deinen Lieblingssystemen."
+        "title": "Nützliche Systeme & Kettenausgänge",
+        "body": "Die nächsten Handelszentren, Stationen und andere nützliche Systeme, und im zweiten Tab die Wege aus deiner Kette."
       },
       "mapOptions": {
         "title": "Kartenoptionen",

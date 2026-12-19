@@ -7,6 +7,7 @@ import { useStandings } from './useStandings';
 import { ensureSovLoaded, getSovEntries } from './useSovData';
 import { useUserSetting, readUserSetting, writeUserSetting } from './useUserSetting';
 import { NOTIFY, notifyOn, alertGain, voiceMuted, voiceGain, INTEL_SOUND_NAME_KEY, soundsMuted } from '../utils/notificationPrefs';
+import { createProximityGate } from '../utils/proximityGate';
 import { useDebugFlag } from '../utils/debugFlags';
 import { desktopNotify, desktopAttention, desktopInvoke, isDesktop } from '../desktop/bridge';
 import { useIntelReports } from '../desktop/intel';
@@ -97,7 +98,8 @@ function fireBrowserNotification(kind: ThreatKind, jumps: number, sysName: strin
  * and the route graph. Returns the nearest reachable threat (if any) plus the
  * configured threshold. When jump distance to the nearest threat crosses below
  * the threshold, fires a browser notification + audio beep once. No re-alerts
- * until the user moves back out of the threat zone.
+ * for the same system until the user has been out of its range for a while
+ * (utils/proximityGate.ts).
  */
 export function useProximityAlerts(): {
   nearest:   NearestThreat | null;
@@ -179,22 +181,18 @@ export function useProximityAlerts(): {
   ], [routes, kindMap, nameMap]);
 
   // Fire-once-on-entry tracker
-  const inZoneRef = useRef(false);
+  const [gate] = useState(createProximityGate);
   useEffect(() => {
-    const inZone = !!nearestFixed && nearestFixed.jumps <= threshold;
-    if (inZone && !inZoneRef.current && nearestFixed) {
+    // Out of range only once we KNOW it: the nearest threat is beyond the
+    // threshold, or there are none. No location yet, or a route lookup that
+    // failed, says nothing either way.
+    const known = !!nearestFixed || targetIds.length === 0;
+    if (gate.update(nearestFixed, threshold, known, Date.now()) && nearestFixed) {
       const sysName = nameMap.get(nearestFixed.systemId) ?? String(nearestFixed.systemId);
       if (notifyOn(NOTIFY.proximityDesktop)) fireBrowserNotification(nearestFixed.kind, nearestFixed.jumps, sysName);
       if (notifyOn(NOTIFY.proximitySound)) playBeep();
-      inZoneRef.current = true;
-    } else if (!inZone && (nearestFixed || targetIds.length === 0)) {
-      // Only once we KNOW we're out of range: the nearest threat is beyond the
-      // threshold, or there are none. No location yet, or a route lookup that
-      // failed, says nothing either way — forgetting we'd alerted then would
-      // re-alert the same threat the moment the next lookup succeeds.
-      inZoneRef.current = false;
     }
-  }, [nearestFixed, threshold, nameMap, targetIds.length]);
+  }, [gate, nearestFixed, threshold, nameMap, targetIds.length]);
 
   // Intel, once per report (a fresh sighting of the same system alerts again),
   // within the proximity alert range, the one range for every alert: the

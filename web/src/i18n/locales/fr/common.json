@@ -2468,7 +2468,7 @@
     "mapLayoutPilot": "Réglage de chaque pilote",
     "mapLayoutHint": "Comment les nouveaux systèmes sont placés sur cette carte, pour tous. Sinon, le réglage de chaque pilote s'applique.",
     "autoRedraw": "Redessiner après chaque saut",
-    "placementOverridden": "Cette carte a sa propre disposition, qui y remplace la vôtre.",
+    "placementOverridden": "Cette carte utilise sa propre disposition ({{layout}}), définie sous Disposition dans Commandes de carte. Votre choix ci-dessous s'applique aux cartes qui laissent chaque pilote décider.",
     "orgTheme": {
       "corp": "Thème de la corpo",
       "corpNamed": "Thème de la corpo : {{name}}",
@@ -3063,7 +3063,8 @@
     "appeared": "Liste de surveillance : {{name}} ({{marker}}) est sur la carte",
     "notifTitle": "Correspondance de liste de surveillance",
     "duplicate": "Déjà dans la liste de surveillance",
-    "dropToUngroup": "Déposez ici pour retirer du groupe"
+    "dropToUngroup": "Déposez ici pour retirer du groupe",
+    "noGroup": "Aucun groupe"
   },
   "waypoint": {
     "setDestination": "Définir la destination",
@@ -3669,8 +3670,8 @@
         "body": "Colorez la carte selon l'activité, comme les destructions ou les sauts, pour repérer d'un coup d'œil les systèmes animés."
       },
       "exits": {
-        "title": "Sorties de chaîne",
-        "body": "Les sorties les plus proches de votre chaîne, et les itinéraires vers vos systèmes favoris."
+        "title": "Systèmes utiles et sorties de chaîne",
+        "body": "Les centres commerciaux, stations et autres systèmes utiles les plus proches et, dans le second onglet, les sorties de votre chaîne."
       },
       "mapOptions": {
         "title": "Options de carte",

@@ -15,7 +15,9 @@ import { useMapStore, getPlacementCell } from '../../store/mapStore';
 import { useAuth } from '../../context/AuthContext';
 import { useAccountLocations } from '../../hooks/useAccountLocations';
 import { useWatchlistAlerts } from '../../hooks/useWatchlistAlerts';
-import { useWatchlist } from '../../hooks/useWatchlist';
+import { v4 as uuid } from 'uuid';
+import { useWatchlist, MAX_WATCH } from '../../hooks/useWatchlist';
+import { watchSystems, unwatchSystems, watchEntryFor, watchGroups } from '../../utils/watchSystems';
 import { useExitAlerts } from '../../hooks/useExitAlerts';
 import { useMapSignatureIndex } from '../../hooks/useMapSignatureIndex';
 import { useUndivedWormholeIndex } from '../../hooks/useUndivedWormholeIndex';
@@ -50,6 +52,7 @@ import {
   PushPinIcon,
   NavigationArrowIcon,
   MapTrifoldIcon,
+  BinocularsIcon,
 } from '../../icons';
 import { PREDEFINED_LABELS } from '../../data/labels';
 
@@ -242,7 +245,14 @@ export function MapCanvas() {
   }, [kspaceIdsKey]);
   // Systems your own watchlist names (entries that match by name only), which
   // the cleanup actions leave alone.
-  const [watchEntries]       = useWatchlist();
+  const [watchEntries, setWatchEntries] = useWatchlist();
+  /** Systems waiting on the name of a new watchlist group. */
+  const [newWatchGroupFor, setNewWatchGroupFor] = useState<string[] | null>(null);
+  const addToWatchlist = (names: string[], group: string | undefined) => {
+    const r = watchSystems(watchEntries, names, group, MAX_WATCH, uuid);
+    setWatchEntries(r.items);
+    if (r.full) toast.error(t('watchlist.max', { count: MAX_WATCH }));
+  };
   const watchedNames = useMemo(() => new Set(watchEntries
     .filter((e) => e.match.by === 'system' && !e.criteria?.length)
     .map((e) => (e.match as { query: string }).query.trim().toUpperCase())
@@ -1883,6 +1893,30 @@ export function MapCanvas() {
         },
       ];
 
+      // Watchlist: put the system (or the selection) in a group of the pilot's
+      // own watchlist, or take it off. One already there moves.
+      const watchNames = [...new Set((multiSelected ? selectedNodes.map((n) => n.id) : [contextMenu.nodeId!])
+        .map((id) => systems.find((s) => s.id === id))
+        .filter((s) => s?.eveSystemId != null)
+        .map((s) => s!.name))];
+      const watched = watchNames.map((n) => watchEntryFor(watchEntries, n));
+      const inGroup = (g: string | undefined) => watched.every((e) => !!e && e.group === g);
+      const watchItem = watchNames.length > 0 ? [{
+        label: t('watchlist.add'),
+        icon:  <BinocularsIcon size={16} weight="regular" color="#f5a623" />,
+        submenu: [
+          { label: t('watchlist.noGroup'), checked: inGroup(undefined), action: () => addToWatchlist(watchNames, undefined) },
+          ...watchGroups(watchEntries).map((g) => ({
+            label: g, checked: inGroup(g), action: () => addToWatchlist(watchNames, g),
+          })),
+          { label: `${t('watchlist.newGroup')}…`, checked: false, action: () => setNewWatchGroupFor(watchNames) },
+          ...(watched.some(Boolean) ? [
+            { separator: true as const },
+            { label: t('watchlist.remove'), checked: false, action: () => setWatchEntries(unwatchSystems(watchEntries, watchNames)) },
+          ] : []),
+        ],
+      }] : [];
+
       // Tag: a single A-Z / 0-9 badge before the system name. The flyout is a
       // grid of characters plus a clear cell; picking one persists through the
       // same updateSystem path and closes the menu. Single-select only.
@@ -2051,7 +2085,7 @@ export function MapCanvas() {
         // Linking it to others
         [...connectItem, ...addConnectedItem, ...adjacentItem],
         // Naming and marking it
-        [...aliasItem, ...chainItem, ...tagItem, ...intelItem, ...labelItem],
+        [...aliasItem, ...chainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem],
         // Taking it elsewhere
         [...copyNameItem, ...copySystemsItem],
         // Travel
@@ -2442,6 +2476,16 @@ export function MapCanvas() {
           />
         );
       })()}
+
+      {newWatchGroupFor && (
+        <PromptModal
+          title={t('watchlist.newGroup')}
+          placeholder={t('watchlist.groupNamePlaceholder')}
+          confirmLabel={t('watchlist.add')}
+          onConfirm={(name) => { addToWatchlist(newWatchGroupFor, name); setNewWatchGroupFor(null); }}
+          onCancel={() => setNewWatchGroupFor(null)}
+        />
+      )}
 
       {aliasDialogFor && (() => {
         const sys = systems.find((s) => s.id === aliasDialogFor);

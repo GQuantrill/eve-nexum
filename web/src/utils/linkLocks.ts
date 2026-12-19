@@ -11,18 +11,43 @@
 //   With a link selected, Shift + double-click on the dot its end is on locks
 //   just that end (orange dot: some of the side's links are held).
 //   Right-click a link > Lock link ends pins that one link at both its ends.
+// With "Route links around systems" on, the router draws each unlocked end on
+// whichever side suits it. The gestures then go by the side a link is drawn
+// on, not the one saved, and an end moved by hand is locked where it was put,
+// or the router would take it straight back.
 import { useMapStore, type UndoCommand } from '../store/mapStore';
 import type { MapConnection } from '../types';
 import type { Side } from '../components/map/edgeUtils';
+import { routedSides } from './linkRouting';
 
 interface End { conn: MapConnection; end: 'source' | 'target' }
 
-/** The link ends attached to `side` of system `systemId`. */
+/** The side a link's end is drawn on: the router's pick for a routed link,
+ *  else the saved one. */
+function shownSide({ conn, end }: End): string | null | undefined {
+  return routedSides(conn.id)?.[end] ?? (end === 'source' ? conn.sourceHandle : conn.targetHandle);
+}
+
+/** The change that puts an end on `side`, locked there if given. */
+const endOn = (end: End['end'], side: string | null | undefined, locked?: boolean): Partial<MapConnection> => ({
+  ...(side ? (end === 'source' ? { sourceHandle: side } : { targetHandle: side }) : {}),
+  ...(locked === undefined ? {} : end === 'source' ? { sourceHandleLocked: locked } : { targetHandleLocked: locked }),
+});
+
+/** updateConnection pushes one undo entry each: fold the last `n` into one. */
+function foldUndo(n: number): void {
+  if (n < 2) return;
+  const stack = useMapStore.getState().undoStack;
+  const cmd: UndoCommand = { type: 'batch', commands: stack.slice(-n) };
+  useMapStore.setState({ undoStack: [...stack.slice(0, -n), cmd] });
+}
+
+/** The link ends shown on `side` of system `systemId`. */
 export function endsAt(connections: MapConnection[], systemId: string, side: Side): End[] {
   const out: End[] = [];
   for (const c of connections) {
-    if (c.sourceId === systemId && c.sourceHandle === side) out.push({ conn: c, end: 'source' });
-    if (c.targetId === systemId && c.targetHandle === side) out.push({ conn: c, end: 'target' });
+    if (c.sourceId === systemId && shownSide({ conn: c, end: 'source' }) === side) out.push({ conn: c, end: 'source' });
+    if (c.targetId === systemId && shownSide({ conn: c, end: 'target' }) === side) out.push({ conn: c, end: 'target' });
   }
   return out;
 }
@@ -33,11 +58,30 @@ const isLinkLocked = (e: End) => !!(e.end === 'source' ? e.conn.sourceHandleLock
 const lockedSidesOf = (systemId: string): string[] =>
   useMapStore.getState().map.systems.find((s) => s.id === systemId)?.lockedSides ?? [];
 
+/** Before `side` is locked: save the side each routed link is drawn on, so the
+ *  lock holds the links seen there and doesn't pull in ones drawn elsewhere. */
+function saveShownSides(systemId: string, side: Side): void {
+  const { map, updateConnection } = useMapStore.getState();
+  let n = 0;
+  for (const c of map.connections) {
+    for (const end of ['source', 'target'] as const) {
+      if ((end === 'source' ? c.sourceId : c.targetId) !== systemId) continue;
+      const saved = end === 'source' ? c.sourceHandle : c.targetHandle;
+      const shown = shownSide({ conn: c, end });
+      if (shown === saved || (shown !== side && saved !== side)) continue;
+      updateConnection(c.id, endOn(end, shown));
+      n++;
+    }
+  }
+  foldUndo(n);
+}
+
 /** Shift + double-click on a dot: lock or unlock that side. Returns true if
  *  it's now locked. */
 export function toggleSideLock(systemId: string, side: Side): boolean {
   const cur = lockedSidesOf(systemId);
   const locked = !cur.includes(side);
+  if (locked) saveShownSides(systemId, side);
   useMapStore.getState().updateSystem(systemId, {
     lockedSides: locked ? [...cur, side] : cur.filter((s) => s !== side),
   });
@@ -57,21 +101,17 @@ export function moveLinkEnd(systemId: string, from: Side, to: Side): number | 'l
   const selected = ends.filter((e) => e.conn.id === selectedConnectionId);
   const moving = selected.length ? selected : ends;
   for (const e of moving) {
-    updateConnection(e.conn.id, e.end === 'source' ? { sourceHandle: to } : { targetHandle: to });
+    updateConnection(e.conn.id, endOn(e.end, to, routedSides(e.conn.id) ? true : undefined));
   }
-  // updateConnection pushes one undo entry each: fold them into one.
-  if (moving.length > 1) {
-    const stack = useMapStore.getState().undoStack;
-    const cmd: UndoCommand = { type: 'batch', commands: stack.slice(-moving.length) };
-    useMapStore.setState({ undoStack: [...stack.slice(0, -moving.length), cmd] });
-  }
+  foldUndo(moving.length);
   return moving.length;
 }
 
 /** Shift + click on a dot with a link selected: move that link's end on this
  *  system to the clicked side. 'none' when no selected link ends here,
  *  'locked' when its end is held (the link, or the side it's on), 0 when it's
- *  already there, else 1. */
+ *  already there, else 1. A routed link's end can be moved while the link
+ *  holds it, as moving it is what locked it. */
 export function moveSelectedLinkTo(systemId: string, to: Side): number | 'none' | 'locked' {
   const { map, updateConnection, selectedConnectionId } = useMapStore.getState();
   const c = map.connections.find((x) => x.id === selectedConnectionId);
@@ -81,10 +121,12 @@ export function moveSelectedLinkTo(systemId: string, to: Side): number | 'none' 
   const end = c.sourceId === systemId && c.targetId !== systemId ? 'source'
     : c.targetId === systemId && c.sourceId !== systemId ? 'target' : null;
   if (!end) return 'none';
-  const from = end === 'source' ? c.sourceHandle : c.targetHandle;
-  if (from === to) return 0;
-  if (isLinkLocked({ conn: c, end }) || (from && lockedSidesOf(systemId).includes(from))) return 'locked';
-  updateConnection(c.id, end === 'source' ? { sourceHandle: to } : { targetHandle: to });
+  const from = shownSide({ conn: c, end });
+  const routed = !!routedSides(c.id);
+  const held = isLinkLocked({ conn: c, end });
+  if (from === to && (!routed || held)) return 0;
+  if ((held && !routed) || (from && lockedSidesOf(systemId).includes(from))) return 'locked';
+  updateConnection(c.id, endOn(end, to, routed ? true : undefined));
   return 1;
 }
 
@@ -96,11 +138,11 @@ export function toggleSelectedEndLock(systemId: string, side: Side): boolean | n
   const { map, updateConnection, selectedConnectionId } = useMapStore.getState();
   const c = map.connections.find((x) => x.id === selectedConnectionId);
   if (!c || c.sourceId === c.targetId) return null;
-  const end = c.sourceId === systemId && c.sourceHandle === side ? 'source'
-    : c.targetId === systemId && c.targetHandle === side ? 'target' : null;
+  const end = c.sourceId === systemId && shownSide({ conn: c, end: 'source' }) === side ? 'source'
+    : c.targetId === systemId && shownSide({ conn: c, end: 'target' }) === side ? 'target' : null;
   if (!end) return null;
   const locked = !isLinkLocked({ conn: c, end });
-  updateConnection(c.id, end === 'source' ? { sourceHandleLocked: locked } : { targetHandleLocked: locked });
+  updateConnection(c.id, endOn(end, routedSides(c.id)?.[end], locked));
   return locked;
 }
 
@@ -117,5 +159,8 @@ export function lockedEndSides(connections: MapConnection[], systemId: string): 
 
 /** Right-click on a link: lock or unlock both its ends. */
 export function setLinkLocked(connId: string, locked: boolean): void {
-  useMapStore.getState().updateConnection(connId, { sourceHandleLocked: locked, targetHandleLocked: locked });
+  const shown = locked ? routedSides(connId) : undefined;
+  useMapStore.getState().updateConnection(connId, {
+    ...endOn('source', shown?.source, locked), ...endOn('target', shown?.target, locked),
+  });
 }

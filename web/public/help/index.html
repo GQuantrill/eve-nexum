@@ -72,6 +72,12 @@
       .cta { background: var(--panel2); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 40px 0 0; text-align: center; }
       .cta a.btn { display: inline-block; margin-top: 8px; padding: 9px 18px; background: var(--accent); color: #04060c; border-radius: 8px; text-decoration: none; font-weight: 700; }
       footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted2); font-size: 13px; }
+      .shot { margin: 12px 0 4px; }
+      .shot a { display: block; }
+      .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+      .shot figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+      #cap_links, #cap_jump { max-width: 640px; }
+      .feat#linkSides .shot img, .feat#jumpPlan .shot img { max-width: 640px; }
     </style>
   </head>
   <body>
@@ -121,6 +127,10 @@
         <a class="feat__link" href="#maps" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_mapsH">Create a map</h3>
         <p data-i18n="f_mapsB">Open the map switcher (top-left) and choose <strong>+ New Map</strong>. Pick Personal, or Corp or Alliance if your role allows; a personal map is private to you unless you share it. You can <strong>seed it from an EVE region</strong>: every system is added with its stargate links, positioned by in-game coordinates. Leave the region blank for an empty map. You can also set the map's layout here.</p>
+        <figure class="shot">
+          <a href="/help/img/main-screen.webp" target="_blank" rel="noopener" aria-labelledby="cap_main"><img src="/help/img/main-screen.webp" width="1551" height="784" loading="lazy" alt=""></a>
+          <figcaption id="cap_main" data-i18n="cap_main">The main screen: <strong>1</strong> map switcher, <strong>2</strong> toolbar, <strong>3</strong> sidebar, <strong>4</strong> the map, <strong>5</strong> system panel, <strong>6</strong> signatures.</figcaption>
+        </figure>
       </div>
       <div class="feat" id="track">
         <a class="feat__link" href="#track" aria-label="Link to this section">#</a>
@@ -199,7 +209,11 @@
       <div class="feat" id="linkSides">
         <a class="feat__link" href="#linkSides" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_linkSidesH">Link sides &amp; locks</h3>
-        <p data-i18n="f_linkSidesB">Each system has four side dots where its links attach. Hold <kbd>Shift</kbd> and drag from a dot to another dot of the same system to move its links there (select a link first to move only that one). To pick out one link from many, click it so it shows moving dashes, then <kbd>Shift</kbd>+click a dot of either of its systems: just that link's end moves there. <kbd>Shift</kbd>+double-click a dot to lock that side: the dot turns red, and every link on it, including ones added later, stays there when systems move and through Optimize, Tidy, Untangle and Redraw. <kbd>Shift</kbd>+double-click it again to unlock it. To pin a single link, right-click it and choose <strong>Lock link ends</strong>. These are also listed under Shortcuts in the sidebar. With a link selected, <kbd>Shift</kbd>+double-click the dot its end is on to lock just that end: the dot turns orange, meaning some of the links there are held while the others stay free. Links locked from the right-click menu show orange dots too.</p>
+        <p data-i18n="f_linkSidesB">Each system has four side dots where its links attach. Hold <kbd>Shift</kbd> and drag from a dot to another dot of the same system to move its links there (select a link first to move only that one). To pick out one link from many, click it so it shows moving dashes, then <kbd>Shift</kbd>+click a dot of either of its systems: just that link's end moves there. <kbd>Shift</kbd>+double-click a dot to lock that side: the dot turns red, and every link on it, including ones added later, stays there when systems move and through Optimize, Tidy, Untangle and Redraw. <kbd>Shift</kbd>+double-click it again to unlock it. To pin a single link, right-click it and choose <strong>Lock link ends</strong>. These are also listed under Shortcuts in the sidebar. With a link selected, <kbd>Shift</kbd>+double-click the dot its end is on to lock just that end: the dot turns orange, meaning some of the links there are held while the others stay free. Links locked from the right-click menu show orange dots too. With <strong>Route links around systems</strong> on, Nexum picks the sides for you; moving a link by hand also locks that end, so it stays where you put it.</p>
+        <figure class="shot">
+          <a href="/help/img/link-sides.webp" target="_blank" rel="noopener" aria-labelledby="cap_links"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/help/img/link-sides-still.webp"><img src="/help/img/link-sides.webp" width="1068" height="904" loading="lazy" alt=""></picture></a>
+          <figcaption id="cap_links" data-i18n="cap_links">Click a link to select it, <kbd>Shift</kbd>+click another dot to move it there, then <kbd>Shift</kbd>+double-click the dot to lock that side (red).</figcaption>
+        </figure>
       </div>
       <div class="feat" id="flags">
         <a class="feat__link" href="#flags" aria-label="Link to this section">#</a>
@@ -249,6 +263,10 @@
         <a class="feat__link" href="#sigEdit" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_sigEditH">Identify &amp; age signatures</h3>
         <p data-i18n="f_sigEditB">Set each signature's group; for wormholes, pick the type and where it leads to connect it on the map. Wormhole rows tint as they age through the type's lifetime (yellow past half, orange near the end, red past expected close), and any signature's age turns red after three days. Marking a hole as a K162 can alert you with a toast, desktop notification and sound: turn on <strong>Inbound K162</strong> in Map options &rarr; <strong>Notifications</strong>.</p>
+        <figure class="shot">
+          <a href="/help/img/signatures.webp" target="_blank" rel="noopener" aria-labelledby="cap_sigs"><img src="/help/img/signatures.webp" width="1568" height="667" loading="lazy" alt=""></a>
+          <figcaption id="cap_sigs" data-i18n="cap_sigs">A scanned home system: wormhole rows tint as they age, a Drifter hole gets its own group, and <strong>+1</strong> reserves the next chain number.</figcaption>
+        </figure>
       </div>
       <div class="feat" id="sigCols">
         <a class="feat__link" href="#sigCols" aria-label="Link to this section">#</a>
@@ -279,6 +297,10 @@
         <a class="feat__link" href="#chainNum" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_chainNumH">Chain numbers (L+1)</h3>
         <p data-i18n="f_chainNumB">Turn on <strong>Number the chain from home (L+1)</strong> in the sidebar's <strong>Bookmarks</strong> section and each system gets a number on the first wormhole jump into it: 1, 2, 3 out of home, 51, 52 out of 5, and so on. The number shows on the system, and hole bookmarks start with the number of where they lead, so they sort into chain order in EVE. In the signatures panel, <strong>+1</strong> reserves the next number for a hole before anyone jumps it and <strong>Number all</strong> reserves one for every hole; right-click a system &rarr; <strong>Set chain number&hellip;</strong> to change one by hand. Map owners (and Full or Admin roles on corp and alliance maps) can turn it on.</p>
+        <figure class="shot">
+          <a href="/help/img/chain-numbers.webp" target="_blank" rel="noopener" aria-labelledby="cap_chain"><img src="/help/img/chain-numbers.webp" width="1568" height="783" loading="lazy" alt=""></a>
+          <figcaption id="cap_chain" data-i18n="cap_chain">Each number is the path from home: 121 is out of 12, which is out of 1.</figcaption>
+        </figure>
       </div>
       <div class="feat" id="jumpAsk">
         <a class="feat__link" href="#jumpAsk" aria-label="Link to this section">#</a>
@@ -303,6 +325,10 @@
         <a class="feat__link" href="#heatmap" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_heatmapH">Heatmaps</h3>
         <p data-i18n="f_heatmapB">The flame button in the toolbar colours systems by <strong>Ship kills</strong>, <strong>Pod kills</strong>, <strong>NPC kills</strong> or <strong>Jumps</strong>, by where your <strong>Fleet</strong> is, or by where a <strong>Watched pilot</strong> was seen. Busier systems run from yellow to red; drag <strong>Intensity</strong> to scale the colours, and click the percentage to reset it. Kill heatmaps follow the live kill feed, so they update within seconds of a kill.</p>
+        <figure class="shot">
+          <a href="/help/img/heatmap.webp" target="_blank" rel="noopener" aria-labelledby="cap_heat"><img src="/help/img/heatmap.webp" width="1568" height="783" loading="lazy" alt=""></a>
+          <figcaption id="cap_heat" data-i18n="cap_heat">The <strong>Jumps</strong> heatmap on a chain: the busiest system glows red, quieter ones orange.</figcaption>
+        </figure>
       </div>
       <div class="feat" id="dscan">
         <a class="feat__link" href="#dscan" aria-label="Link to this section">#</a>
@@ -313,11 +339,15 @@
         <a class="feat__link" href="#jumpPlan" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_jumpPlanH">Jump planner</h3>
         <p data-i18n="f_jumpPlanB">The <strong>Jump Planner</strong> button in the toolbar plots capital jump routes between low and null-sec systems. Pick the ship, your JDC level and <strong>Fewest jumps</strong> or <strong>Least fuel</strong>; add waypoints and systems to avoid, prefer station systems, or allow regional gates. You get the jumps, light years, an isotope estimate, jump fatigue and a route map, with a warning where your ship can't dock at a structure, and plans can be saved by name.</p>
+        <figure class="shot">
+          <a href="/help/img/jump-planner.webp" target="_blank" rel="noopener" aria-labelledby="cap_jump"><img src="/help/img/jump-planner.webp" width="1161" height="988" loading="lazy" alt=""></a>
+          <figcaption id="cap_jump" data-i18n="cap_jump">A planned route from Amamake to Tama: totals, fatigue, a route map and every jump.</figcaption>
+        </figure>
       </div>
       <div class="feat" id="chainExits">
         <a class="feat__link" href="#chainExits" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_chainExitsH">Chain exits</h3>
-        <p data-i18n="f_chainExitsB">The <strong>Chain exits</strong> button in the toolbar shows how many high, low and null-sec systems your chain opens into. Open it to see, for each system in your <strong>Closest Systems</strong> list, the exit that gets you there in fewest jumps, plus every exit by security; click one to centre the map on it. Jumps from an exit are counted by stargate only.</p>
+        <p data-i18n="f_chainExitsB">The <strong>Chain exits</strong> button in the toolbar shows how many high, low and null-sec systems your chain opens into. Open it to see, for each system in your <strong>Closest Systems</strong> list, the exit that gets you there in fewest jumps, plus every exit by security; click one to centre the map on it. Jumps from an exit are counted by stargate only. The same button's <strong>Useful Systems</strong> tab finds the nearest hubs, stations and more, as the sidebar pane does.</p>
       </div>
 
       <!-- ── System intelligence ── -->
@@ -460,7 +490,7 @@
       <div class="feat" id="watch">
         <a class="feat__link" href="#watch" aria-label="Link to this section">#</a>
         <h3 data-i18n="f_watchH">Watchlist</h3>
-        <p data-i18n="f_watchB">Open the <strong>Watchlist</strong> pane in the sidebar and add what you're hunting: a <strong>System</strong> (name or J-code), a <strong>Wormhole type</strong> (matched against statics, connections and scanned signatures anywhere in the chain), a <strong>System type</strong> (a class), what a hole <strong>Leads to</strong>, or a characteristic (shattered, an effect, frig holes) from <strong>Quick add</strong>. <strong>Add criteria</strong> combines conditions with <strong>Match all</strong> or <strong>Match any</strong>. Sort entries into groups, or use <strong>Import group</strong> to paste a list of J-codes; each entry has its own marker and an optional note.</p>
+        <p data-i18n="f_watchB">Open the <strong>Watchlist</strong> pane in the sidebar and add what you're hunting: a <strong>System</strong> (name or J-code), a <strong>Wormhole type</strong> (matched against statics, connections and scanned signatures anywhere in the chain), a <strong>System type</strong> (a class), what a hole <strong>Leads to</strong>, or a characteristic (shattered, an effect, frig holes) from <strong>Quick add</strong>. <strong>Add criteria</strong> combines conditions with <strong>Match all</strong> or <strong>Match any</strong>. Sort entries into groups, or use <strong>Import group</strong> to paste a list of J-codes; each entry has its own marker and an optional note. Or right-click a system on the map and choose <strong>Add to watchlist</strong>, then a group or a new one.</p>
       </div>
       <div class="feat" id="watchAlert">
         <a class="feat__link" href="#watchAlert" aria-label="Link to this section">#</a>

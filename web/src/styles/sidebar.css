@@ -641,6 +641,20 @@
   padding: var(--sp-10);
 }
 
+.chain-exits-menu__tabs { display: flex; gap: var(--sp-4); border-bottom: 1px solid var(--border); }
+.chain-exits-menu__tab {
+  flex: 1;
+  padding: var(--sp-4) var(--sp-6);
+  font: inherit;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-subtle);
+  background: none;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.chain-exits-menu__tab--on { color: var(--text-bright); border-bottom-color: var(--accent); }
+
 .chain-exits-menu__chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chain-exits-menu__chip {
   font-size: calc(11px * var(--font-scale, 1));

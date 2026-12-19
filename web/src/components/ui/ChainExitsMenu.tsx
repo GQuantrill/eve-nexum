@@ -9,6 +9,8 @@ import { jumps as jumpsLabel } from '../../i18n/format';
 import { SignOutIcon } from '../../icons';
 import type { SystemClass } from '../../types';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
+import { useUserSetting } from '../../hooks/useUserSetting';
+import { UsefulSystemsPane } from './UsefulSystemsPane';
 
 // Where your chain lets you out, and which exit gets you nearest the places you
 // care about.
@@ -21,6 +23,12 @@ import { useEscapeClose } from '../../hooks/useEscapeClose';
 // Now: the toolbar button carries the counts (no routing, so it costs nothing
 // to show), and the popover answers the real question per favourite system --
 // "Amarr: 9 jumps, via this hole".
+//
+// The popover has a second tab, Useful Systems: the same pane as the sidebar's,
+// for pilots who'd rather not give it sidebar room.
+
+type MenuTab = 'useful' | 'exits';
+const TAB_KEY = 'nexum.exitsMenu.tab';
 
 type ExitClass = 'HS' | 'LS' | 'NS';
 
@@ -96,6 +104,9 @@ export function ChainExitsMenu() {
   const selectSystem = useMapStore((s) => s.selectSystem);
   const requestCenterOnNode = useMapStore((s) => s.requestCenterOnNode);
   const [open, setOpen] = useState(false);
+  const [tabRaw, setTab] = useUserSetting<MenuTab>(TAB_KEY, 'useful');
+  const tab: MenuTab = tabRaw === 'exits' ? 'exits' : 'useful';
+  const title = `${t('sidebar.useful')} / ${t('chainExits.title')}`;
   const wrapRef = useRef<HTMLDivElement>(null);
 
   useClickOutside(open, wrapRef, () => setOpen(false));
@@ -146,8 +157,8 @@ export function ChainExitsMenu() {
         className={`toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent${exits.length > 0 ? ' toolbar__toggle--on' : ''}`}
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        data-tooltip={t('chainExits.title')}
-        aria-label={t('chainExits.title')}
+        data-tooltip={title}
+        aria-label={title}
       >
         <SignOutIcon size={18} weight="regular" />
         {/* The badge is the whole point of moving this to the toolbar: counts
@@ -165,9 +176,23 @@ export function ChainExitsMenu() {
         // reorder by the surrounding dnd-kit sortable toolbar item.
         <div
           className="chain-exits-menu__pop"
-          role="menu"
           onPointerDown={(e) => e.stopPropagation()}
         >
+          <div className="chain-exits-menu__tabs" role="tablist">
+            {(['useful', 'exits'] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={tab === id}
+                className={`chain-exits-menu__tab${tab === id ? ' chain-exits-menu__tab--on' : ''}`}
+                onClick={() => setTab(id)}
+              >
+                {t(id === 'useful' ? 'sidebar.useful' : 'chainExits.title')}
+              </button>
+            ))}
+          </div>
+          {tab === 'useful' ? <UsefulSystemsPane /> : <>
           <div className="chain-exits-menu__chips">
             {EXIT_CLASSES.map((c) => (
               <span
@@ -204,7 +229,6 @@ export function ChainExitsMenu() {
                         since jumping to it is the whole point of the click. */}
                     <button
                       type="button"
-                      role="menuitem"
                       className="chain-exits-menu__exit"
                       title={t('chains.centerOn', { system: e.name })}
                       onClick={() => {
@@ -221,6 +245,7 @@ export function ChainExitsMenu() {
               </ul>
             </>
           )}
+          </>}
         </div>
       )}
     </div>
