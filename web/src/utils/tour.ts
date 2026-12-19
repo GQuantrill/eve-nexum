@@ -20,34 +20,50 @@ export interface TourStep {
   /** data-tour value of the element to point at; none = a card in the middle.
    *  An element that isn't on screen (no system open, say) also gets the middle. */
   target?: string;
+  /** Where the help page covers it: /help/#<help> ("Learn more"). */
+  help?: string;
 }
 
 export const TOUR_STEPS: TourStep[] = [
-  { id: 'welcome' },
-  { id: 'map', target: 'map' },
-  { id: 'pilot', target: 'pilot' },
-  { id: 'maps', target: 'maps' },
-  { id: 'signatures', target: 'signatures' },
-  { id: 'panes', target: 'panes' },
-  { id: 'tools', target: 'tools' },
-  { id: 'settings', target: 'settings' },
+  { id: 'welcome', help: 'start' },
+  { id: 'map', target: 'map', help: 'mapping' },
+  { id: 'pilot', target: 'pilot', help: 'track' },
+  { id: 'maps', target: 'maps', help: 'multiMap' },
+  { id: 'signatures', target: 'signatures', help: 'sigPaste' },
+  { id: 'panes', target: 'panes', help: 'sidebar' },
+  { id: 'tools', target: 'tools', help: 'tools' },
+  { id: 'settings', target: 'settings', help: 'settings' },
 ];
 
 /** The longer tour, offered at the end of the short one: each tool in turn. */
 export const TOUR_MORE_STEPS: TourStep[] = [
-  { id: 'whChart', target: 'whchart' },
-  { id: 'killLog', target: 'kills' },
-  { id: 'jumpPlanner', target: 'jumpplanner' },
-  { id: 'dscan', target: 'dscan' },
-  { id: 'heatmap', target: 'heatmap' },
-  { id: 'exits', target: 'exits' },
-  { id: 'mapOptions', target: 'mapoptions' },
-  { id: 'trackJumps', target: 'trackjumps' },
-  { id: 'search' },
-  { id: 'help', target: 'help' },
+  { id: 'whChart', target: 'whchart', help: 'whChart' },
+  { id: 'killLog', target: 'kills', help: 'killLog' },
+  { id: 'jumpPlanner', target: 'jumpplanner', help: 'jumpPlan' },
+  { id: 'dscan', target: 'dscan', help: 'dscan' },
+  { id: 'heatmap', target: 'heatmap', help: 'heatmap' },
+  { id: 'exits', target: 'exits', help: 'chainExits' },
+  { id: 'mapOptions', target: 'mapoptions', help: 'layout' },
+  { id: 'trackJumps', target: 'trackjumps', help: 'track' },
+  { id: 'search', help: 'palette' },
+  { id: 'help', target: 'help', help: 'faq' },
 ];
 
 export const tourSteps = (long: boolean): TourStep[] => (long ? [...TOUR_STEPS, ...TOUR_MORE_STEPS] : TOUR_STEPS);
+
+/** Stops the tour can bring on screen itself even when their part isn't
+ *  showing (see WelcomeTour: it opens a system for the signatures stop). */
+const SHOWN_BY_TOUR = new Set(['map', 'signatures']);
+
+/**
+ * Is this stop worth showing? A stop for a toolbar button the pilot has
+ * hidden is left out rather than explained over empty screen. Stops with no
+ * target, or ones the tour opens itself, always count.
+ */
+export function stopPresent(s: TourStep): boolean {
+  if (!s.target || SHOWN_BY_TOUR.has(s.target) || typeof document === 'undefined') return true;
+  return !!document.querySelector(`[data-tour="${s.target}"]`);
+}
 
 /** Should the tour start by itself for this pilot? */
 export function shouldAutoStartTour(firstSeenAt: string | null | undefined, seen: boolean, now = Date.now()): boolean {
@@ -61,21 +77,26 @@ interface TourState {
   open: boolean;
   /** Carried on past the short tour. */
   long: boolean;
+  /** The stops this run shows: decided when it starts and when it carries on. */
+  steps: TourStep[];
   step: number;
-  start: () => void;
+  start: (present?: (s: TourStep) => boolean) => void;
   go: (step: number) => void;
   /** From the short tour's last stop into the longer one. */
-  more: () => void;
+  more: (present?: (s: TourStep) => boolean) => void;
   close: () => void;
 }
 
 export const useTour = create<TourState>((set) => ({
   open: false,
   long: false,
+  steps: TOUR_STEPS,
   step: 0,
-  start: () => set({ open: true, long: false, step: 0 }),
-  go: (step) => set((s) => ({ step: Math.max(0, Math.min(tourSteps(s.long).length - 1, step)) })),
-  more: () => set({ long: true, step: TOUR_STEPS.length }),
+  start: (present = stopPresent) => set({ open: true, long: false, step: 0, steps: TOUR_STEPS.filter(present) }),
+  go: (step) => set((s) => ({ step: Math.max(0, Math.min(s.steps.length - 1, step)) })),
+  more: (present = stopPresent) => set((s) => ({
+    long: true, step: s.steps.length, steps: [...s.steps, ...TOUR_MORE_STEPS.filter(present)],
+  })),
   close: () => set({ open: false }),
 }));
 

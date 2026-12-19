@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { useMapStore } from '../../store/mapStore';
-import { TOUR_MORE_STEPS, tourSteps, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, type Rect } from '../../utils/tour';
+import { TOUR_MORE_STEPS, stopPresent, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, type Rect } from '../../utils/tour';
 
 // The welcome tour (utils/tour.ts): the page dimmed but for the part being
 // explained, with a card beside it. Clicks outside the card do nothing, so a
@@ -38,8 +38,7 @@ export function WelcomeTour() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [seen, setSeen] = useUserSetting<boolean>(TOUR_SEEN_KEY, false);
-  const { open, long, step, start, go, more, close } = useTour();
-  const steps = tourSteps(long);
+  const { open, long, steps, step, start, go, more, close } = useTour();
 
   // Start by itself once, for a new pilot, when nothing else is on screen.
   const autoTried = useRef(false);
@@ -65,6 +64,27 @@ export function WelcomeTour() {
   useEffect(() => { if (open) setSettingsOpen(false); }, [open, setSettingsOpen]);
 
   const current = steps[step];
+
+  // The signatures stop points at the signature list, which only shows with a
+  // system open. With none open, the tour opens one -- where the pilot is,
+  // else home, else the first on the map -- and closes it again after.
+  const selectSystem = useMapStore((s) => s.selectSystem);
+  const openedForTour = useRef<string | null>(null);
+  useEffect(() => {
+    if (!open || current?.id !== 'signatures') return;
+    const st = useMapStore.getState();
+    if (st.selectedSystemId || document.querySelector('[data-tour="signatures"]')) return;
+    const systems = st.map?.systems ?? [];
+    const pick = systems.find((x) => x.id === st.currentSystemId) ?? systems.find((x) => x.isHome) ?? systems[0];
+    if (!pick) return;
+    openedForTour.current = pick.id;
+    selectSystem(pick.id);
+    return () => {
+      // Put it back only if the pilot didn't pick something else meanwhile.
+      if (useMapStore.getState().selectedSystemId === openedForTour.current) selectSystem(null);
+      openedForTour.current = null;
+    };
+  }, [open, current, selectSystem]);
   const [rect, setRect] = useState<Rect | null>(null);
   // Follows the element while it's shown: panels open, the window resizes.
   useEffect(() => {
@@ -97,8 +117,9 @@ export function WelcomeTour() {
 
   if (!open) return null;
   const last = step === steps.length - 1;
+  const moreCount = TOUR_MORE_STEPS.filter(stopPresent).length;
   // The short tour's end offers the longer one.
-  const offerMore = last && !long;
+  const offerMore = last && !long && moreCount > 0;
   // A stop whose part isn't on screen says where to find it instead.
   const missing = !!current.target && !rect;
 
@@ -116,6 +137,9 @@ export function WelcomeTour() {
         <h2 id="tour-title" className="tour__title">{t(`tour.steps.${current.id}.title`)}</h2>
         <p className="tour__body">{t(`tour.steps.${current.id}.body`)}</p>
         {offerMore && <p className="tour__body tour__body--hint">{t('tour.moreHint')}</p>}
+        {current.help && (
+          <a className="tour__more" href={`/help/#${current.help}`} target="_blank" rel="noopener noreferrer">{t('tour.learnMore')}</a>
+        )}
         {missing && <p className="tour__body tour__body--hint">{t(`tour.steps.${current.id}.missing`, { defaultValue: '' })}</p>}
         <div className="tour__dots" aria-hidden="true">
           {steps.map((s, i) => <span key={s.id} className={`tour__dot${i === step ? ' tour__dot--on' : ''}`} />)}
@@ -126,7 +150,7 @@ export function WelcomeTour() {
           {step > 0 && <button type="button" className="btn btn--ghost" onClick={() => go(step - 1)}>{t('tour.back')}</button>}
           {offerMore && <button type="button" className="btn btn--ghost" onClick={finish}>{t('tour.done')}</button>}
           {offerMore
-            ? <button type="button" className="btn btn--primary" onClick={more} autoFocus>{t('tour.more', { count: TOUR_MORE_STEPS.length })}</button>
+            ? <button type="button" className="btn btn--primary" onClick={() => more()} autoFocus>{t('tour.more', { count: moreCount })}</button>
             : last
             ? <button type="button" className="btn btn--primary" onClick={finish} autoFocus>{t('tour.done')}</button>
             : <button type="button" className="btn btn--primary" onClick={() => go(step + 1)} autoFocus>{t('tour.next')}</button>}

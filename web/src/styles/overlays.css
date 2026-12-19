@@ -450,3 +450,10 @@
   align-items: center;
   gap: var(--sp-8);
 }
+
+.tour__more {
+  display: inline-block;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--accent-light);
+  margin-bottom: var(--sp-4);
+}

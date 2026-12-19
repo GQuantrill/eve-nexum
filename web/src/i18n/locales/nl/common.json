@@ -3613,6 +3613,7 @@
     "more": "Meer laten zien ({{count}})",
     "moreHint": "Dat waren de basics. Wil je elk hulpmiddel beter bekijken?",
     "stepOf": "{{n}} van {{total}}",
+    "learnMore": "Meer weten",
     "steps": {
       "welcome": {
         "title": "Welkom bij nexum",
