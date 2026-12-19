@@ -128,6 +128,20 @@ function useDangerTick(enabled: boolean): number {
  * bunch together and the shortest-route sort separates them less than it did.
  * A number that describes the actual trip is worth more than a spread.
  */
+/** Targets per request. A big map (1,000+ k-space systems) made one address
+ *  too long for the proxy in front of the server (414), so the list is
+ *  split; each batch is the same single-source search, merged here. */
+export const ROUTE_BATCH = 400;
+
+export function routeUrls(from: number, targetsKey: string, rest: string): string[] {
+  const ids = targetsKey.split(',');
+  const out: string[] = [];
+  for (let i = 0; i < ids.length; i += ROUTE_BATCH) {
+    out.push(`/api/route?from=${from}&to=${ids.slice(i, i + ROUTE_BATCH).join(',')}${rest}`);
+  }
+  return out;
+}
+
 export function useRoute(
   from: number | null,
   targets: number[],
@@ -181,17 +195,20 @@ export function useRouteResult(
   const chainRevision = useChainRevision(wantWh || wantAnsi);
 
   // The request, as a pure function of the inputs; null when there's nothing to ask.
+  // `url` is the request's identity (all targets); it's sent in batches.
   let url: string | null = null;
+  let rest = '';
   if (from && targetsKey) {
-    url = `/api/route?from=${from}&to=${targetsKey}&mode=${routeMode}`;
-    if (routeMode === 'safer') url += `&dangerWeight=${cleanDangerWeight(local?.dangerWeight ?? globalDanger)}`;
-    if (wantThera)  url += '&includeThera=true';
-    if (wantTurnur) url += '&includeTurnur=true';
-    if (wantWh)     url += '&includeWormholes=true';
-    if (wantAnsi)   url += '&includeAnsiblex=true';
-    if (avoidEol && (wantThera || wantTurnur || wantWh)) url += '&avoidEol=true';
-    if (avoidKey)   url += `&avoid=${avoidKey}`;
-    if (wantWh || wantAnsi) url += allScope ? '&whScope=all' : `&mapId=${activeMapId}`;
+    rest = `&mode=${routeMode}`;
+    if (routeMode === 'safer') rest += `&dangerWeight=${cleanDangerWeight(local?.dangerWeight ?? globalDanger)}`;
+    if (wantThera)  rest += '&includeThera=true';
+    if (wantTurnur) rest += '&includeTurnur=true';
+    if (wantWh)     rest += '&includeWormholes=true';
+    if (wantAnsi)   rest += '&includeAnsiblex=true';
+    if (avoidEol && (wantThera || wantTurnur || wantWh)) rest += '&avoidEol=true';
+    if (avoidKey)   rest += `&avoid=${avoidKey}`;
+    if (wantWh || wantAnsi) rest += allScope ? '&whScope=all' : `&mapId=${activeMapId}`;
+    url = `/api/route?from=${from}&to=${targetsKey}${rest}`;
   }
 
   useEffect(() => {
@@ -203,11 +220,13 @@ export function useRouteResult(
     }
     let cancelled = false;
     const asked = url;
-    api<Record<string, RouteEntry>>(asked)
-      .then(r => { if (!cancelled) setData({ url: asked, routes: r }); })
+    Promise.all(routeUrls(from!, targetsKey, rest).map((u) => api<Record<string, RouteEntry>>(u)))
+      .then(rs => { if (!cancelled) setData({ url: asked, routes: Object.assign({}, ...rs) }); })
       .catch(() => { if (!cancelled) setData({ url: asked, routes: {} }); });
     return () => { cancelled = true; };
     // flagRevision / chainRevision: the server's inputs changed though the url didn't.
+  // from/targetsKey/rest are all inside url.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, flagRevision, chainRevision, dangerTick]);
 
   // Settled when the answer held is the one for the current request.

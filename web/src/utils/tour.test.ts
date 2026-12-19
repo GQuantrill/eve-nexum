@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { shouldAutoStartTour, placeCard, useTour, tourSteps, TOUR_STEPS, TOUR_MORE_STEPS } from './tour';
+import { shouldAutoStartTour, placeCard, useTour, TOUR_STEPS, TOUR_MORE_STEPS } from './tour';
 
 const DAY = 86_400_000;
 const now = Date.parse('2026-12-19T12:00:00Z');
@@ -19,7 +19,8 @@ describe('who the welcome tour starts for by itself', () => {
 });
 
 describe('carrying on into the longer tour', () => {
-  beforeEach(() => useTour.getState().start());
+  const all = () => true;
+  beforeEach(() => useTour.getState().start(all));
 
   it('the short tour stops at its own last stop', () => {
     useTour.getState().go(99);
@@ -28,18 +29,30 @@ describe('carrying on into the longer tour', () => {
 
   it('"show me more" goes on to the first extra stop, and can go back', () => {
     useTour.getState().go(TOUR_STEPS.length - 1);
-    useTour.getState().more();
+    useTour.getState().more(all);
     const s = useTour.getState();
     expect(s.long).toBe(true);
-    expect(tourSteps(s.long)[s.step]).toBe(TOUR_MORE_STEPS[0]);
+    expect(s.steps[s.step]).toBe(TOUR_MORE_STEPS[0]);
     s.go(s.step - 1);
     expect(useTour.getState().step).toBe(TOUR_STEPS.length - 1);
   });
 
   it('starting again is the short tour from the top', () => {
-    useTour.getState().more();
-    useTour.getState().start();
+    useTour.getState().more(all);
+    useTour.getState().start(all);
     expect(useTour.getState()).toMatchObject({ open: true, long: false, step: 0 });
+  });
+});
+
+describe('stops for hidden toolbar buttons', () => {
+  it('are left out, and the count follows', () => {
+    const hidden = new Set(['kills', 'dscan']);
+    useTour.getState().start((s) => !s.target || !hidden.has(s.target));
+    useTour.getState().more((s) => !s.target || !hidden.has(s.target));
+    const ids = useTour.getState().steps.map((s) => s.id);
+    expect(ids).not.toContain('killLog');
+    expect(ids).not.toContain('dscan');
+    expect(ids).toHaveLength(TOUR_STEPS.length + TOUR_MORE_STEPS.length - 2);
   });
 });
 
@@ -60,5 +73,16 @@ describe('where the card goes', () => {
   });
   it('over the map when it fills the screen', () => {
     expect(placeCard({ top: 0, left: 0, width: 1200, height: 800 }, card, view)).toEqual({ top: 300, left: 450 });
+  });
+});
+
+describe('"Learn more" links', () => {
+  it('each lands on a section of the help page', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const page = readFileSync(join(__dirname, '../../public/help/index.html'), 'utf8');
+    for (const s of [...TOUR_STEPS, ...TOUR_MORE_STEPS]) {
+      if (s.help) expect(page, `#${s.help}`).toContain(`id="${s.help}"`);
+    }
   });
 });

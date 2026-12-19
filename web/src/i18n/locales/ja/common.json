@@ -3604,6 +3604,7 @@
     "more": "さらに見る（{{count}}）",
     "moreHint": "基本は以上です。各ツールをもっと詳しく見ますか？",
     "stepOf": "{{n}} / {{total}}",
+    "learnMore": "詳しく見る",
     "steps": {
       "welcome": {
         "title": "nexum へようこそ",

@@ -3604,6 +3604,7 @@
     "more": "了解更多（{{count}}）",
     "moreHint": "以上是基础内容。想进一步了解每个工具吗？",
     "stepOf": "{{n}} / {{total}}",
+    "learnMore": "了解更多",
     "steps": {
       "welcome": {
         "title": "欢迎使用 nexum",

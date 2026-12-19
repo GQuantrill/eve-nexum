@@ -3613,6 +3613,7 @@
     "more": "Mehr zeigen ({{count}})",
     "moreHint": "Das waren die Grundlagen. Möchtest du dir jedes Werkzeug genauer ansehen?",
     "stepOf": "{{n}} von {{total}}",
+    "learnMore": "Mehr erfahren",
     "steps": {
       "welcome": {
         "title": "Willkommen bei nexum",
