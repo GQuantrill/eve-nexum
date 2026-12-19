@@ -2468,7 +2468,7 @@
     "mapLayoutPilot": "各飞行员自己的设置",
     "mapLayoutHint": "此地图上新星系的放置方式，对所有人生效。未设置时使用各飞行员自己的设置。",
     "autoRedraw": "每次跳跃后自动重绘",
-    "placementOverridden": "此地图有自己的布局，在该地图上会覆盖你的设置。",
+    "placementOverridden": "此地图使用自己的布局（{{layout}}），在“地图控制”的“地图布局”中设置。你在下方的选择适用于由每位飞行员自行决定的地图。",
     "orgTheme": {
       "corp": "军团主题",
       "corpNamed": "军团主题：{{name}}",
@@ -3061,7 +3061,8 @@
     "appeared": "关注列表：{{name}}（{{marker}}）已出现在地图上",
     "notifTitle": "监视列表匹配",
     "duplicate": "已在监视列表中",
-    "dropToUngroup": "拖放到此处以移出分组"
+    "dropToUngroup": "拖放到此处以移出分组",
+    "noGroup": "无分组"
   },
   "waypoint": {
     "setDestination": "设为目的地",
@@ -3660,8 +3661,8 @@
         "body": "按活动（如击杀或跳跃）为地图着色，一眼看出繁忙的星系。"
       },
       "exits": {
-        "title": "链路出口",
-        "body": "离开你的链路最近的出口，以及前往收藏星系的路线。"
+        "title": "实用星系和链路出口",
+        "body": "最近的贸易中心、空间站和其他实用星系，第二个标签页则是离开你的链路的出口。"
       },
       "mapOptions": {
         "title": "地图选项",

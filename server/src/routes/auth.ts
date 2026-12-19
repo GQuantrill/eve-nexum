@@ -1057,6 +1057,8 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.confirmKeyDelete',
   'nexum.ui.density',
   'nexum.toolbar.order',
+  // Which tab the toolbar's Useful Systems / Chain exits popover opens on.
+  'nexum.exitsMenu.tab',
   'nexum.minimap.position',
   'nexum.mapSidebar.openSection',
   'nexum.panelSideBySide',

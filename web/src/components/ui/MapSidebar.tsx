@@ -1051,7 +1051,8 @@ export function MapSidebar() {
   const [placement, setPlacement] = useUserSetting<string>("nexum.map.placement", "east");
   const [placementPattern, setPlacementPattern] = useUserSetting<string>(PLACEMENT_PATTERN_KEY, "clockwise");
   // The active map sets its own layout, which wins over these.
-  const mapSetsLayout = useMapStore((s) => !!s.map.placementPattern);
+  const mapLayoutPattern = useMapStore((s) => s.map.placementPattern || null);
+  const mapLayoutDirection = useMapStore((s) => s.map.placementDirection ?? "east");
   const [colorVision, setColorVision] = useUserSetting<string>("nexum.a11y.colorVision", "off");
   const [homeColor, setHomeColor] = useUserSetting<string>(HOME_COLOR_KEY, HOME_COLOR_DEFAULT);
   const [hereColor, setHereColor] = useUserSetting<string>(HERE_COLOR_KEY, HERE_COLOR_DEFAULT);
@@ -2353,6 +2354,13 @@ export function MapSidebar() {
                       ]} />
                     </div>
                   )}
+                  {mapLayoutPattern && (
+                    <div className="map-sidebar__hint">
+                      {t("mapSidebar.placementOverridden", {
+                        layout: `${t(`mapSidebar.placementPatternOptions.${mapLayoutPattern}`)}, ${t(`mapSidebar.placementOptions.${mapLayoutDirection}`)}`,
+                      })}
+                    </div>
+                  )}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="placement-dir">{t("mapSidebar.placement")}</label>
                     <Select id="placement-dir" value={normalizePlacement(placement)} onChange={(v) => setPlacement(v)} options={[
@@ -2371,9 +2379,6 @@ export function MapSidebar() {
                   </div>
                   {normalizePlacementPattern(placementPattern) === "flower" && (
                     <div className="map-sidebar__hint">{t("mapSidebar.placementPatternFlowerHint")}</div>
-                  )}
-                  {mapSetsLayout && (
-                    <div className="map-sidebar__hint">{t("mapSidebar.placementOverridden")}</div>
                   )}
                 </>
               )}

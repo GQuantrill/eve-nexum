@@ -30,50 +30,37 @@ interface DemoSys {
 
 // ── pre-populated chain ──────────────────────────────────────
 
-// Real systems, taken from the SDE the app itself runs on — J-codes, classes,
-// effects and statics all match live data. The invented ones this replaced had
-// static sets that can't occur: the wormhole catalogue records which class each
-// code originates FROM (`src`), and by that measure a C3 can hold neither C247
-// (src c4) nor Z971 (src hs/ls/ns), and a C2 can hold neither D364 (src c5) nor
-// N766 (src c4). Wormholers spot that instantly, so the demo read as fake.
-//
-// The chain is consistent end to end — every connection below is one of these
-// systems' actual statics:
-//
-//   Jita ──B274── J150137 (C2) ──Y683── J150026 (C4) ──C247── J150048 (C3) ──U210── Amamake
-//
-// J150026's second static (X877 → C4) is deliberately left unopened, which is
-// what a chain mid-scan actually looks like.
-const SEED_SYSTEMS: DemoSys[] = [
-  { id: 'ds1', name: 'Jita',     systemClass: 'HS', effect: 'none',       statics: [],               regionName: 'The Forge' },
-  { id: 'ds2', name: 'J150137',  systemClass: 'C2', effect: 'none',       statics: ['B274', 'Y683'], regionName: null },
-  { id: 'ds3', name: 'J150026',  systemClass: 'C4', effect: 'wolf_rayet', statics: ['C247', 'X877'], regionName: null },
-  { id: 'ds4', name: 'J150048',  systemClass: 'C3', effect: 'none',       statics: ['U210'],         regionName: null },
-  { id: 'ds5', name: 'Amamake',  systemClass: 'LS', effect: 'none',       statics: [],               regionName: 'Heimatar' },
+// Real systems, taken from the SDE the app itself runs on: J-codes, classes,
+// effects and statics all match live data, and every link below is one that can
+// occur. Wormholers spot an impossible hole instantly. It's the same chain as
+// the starter map new pilots get (server/src/services/demoMap.ts).
+const SEED: (DemoSys & { x: number; y: number })[] = [
+  { id: 'ds1',  name: 'J211936',      systemClass: 'C2', effect: 'none',                 statics: ['B274', 'O477'], regionName: null,          x: 0,    y: 0 },
+  { id: 'ds2',  name: 'J143513',      systemClass: 'C3', effect: 'cataclysmic_variable', statics: ['D845'],         regionName: null,          x: 240,  y: -170 },
+  { id: 'ds3',  name: 'Hek',          systemClass: 'HS', effect: 'none',                 statics: [],               regionName: 'Metropolis',  x: 240,  y: 20 },
+  { id: 'ds4',  name: 'J230047',      systemClass: 'C5', effect: 'black_hole',           statics: ['M267'],         regionName: null,          x: 240,  y: 170 },
+  { id: 'ds5',  name: 'Osmon',        systemClass: 'HS', effect: 'none',                 statics: [],               regionName: 'The Forge',   x: 480,  y: -250 },
+  { id: 'ds6',  name: 'J151520',      systemClass: 'C4', effect: 'pulsar',               statics: ['X877', 'P060'], regionName: null,          x: 480,  y: -90 },
+  { id: 'ds7',  name: 'J140050',      systemClass: 'C3', effect: 'red_giant',            statics: ['U210'],         regionName: null,          x: 480,  y: 170 },
+  { id: 'ds8',  name: 'J115738',      systemClass: 'C1', effect: 'pulsar',               statics: ['N110'],         regionName: null,          x: 720,  y: -90 },
+  { id: 'ds9',  name: 'Tama',         systemClass: 'LS', effect: 'none',                 statics: [],               regionName: 'The Citadel', x: 720,  y: 190 },
+  { id: 'ds10', name: 'Nourvukaiken', systemClass: 'HS', effect: 'none',                 statics: [],               regionName: 'Lonetrek',    x: 960,  y: -70 },
 ];
 
-const SEED_POSITIONS: { x: number; y: number }[] = [
-  { x: -80, y: 330 },
-  { x: 170, y: 300 },
-  { x: 420, y: 150 },
-  { x: 660, y: 310 },
-  { x: 880, y: 400 },
-];
-
-const INITIAL_NODES: Node[] = SEED_SYSTEMS.map((s, i) => ({
-  id: s.id,
+const INITIAL_NODES: Node[] = SEED.map(({ x, y, ...sys }) => ({
+  id: sys.id,
   type: 'demoSystem',
-  position: SEED_POSITIONS[i],
-  data: s as unknown as Record<string, unknown>,
+  position: { x, y },
+  data: sys as unknown as Record<string, unknown>,
 }));
 
-// One edge per opened static, in chain order.
-const INITIAL_EDGES: Edge[] = [
-  { id: 'de1', source: 'ds1', target: 'ds2', type: 'demoConnection', ...pickHandles(SEED_POSITIONS[0], SEED_POSITIONS[1]) },
-  { id: 'de2', source: 'ds2', target: 'ds3', type: 'demoConnection', ...pickHandles(SEED_POSITIONS[1], SEED_POSITIONS[2]) },
-  { id: 'de3', source: 'ds3', target: 'ds4', type: 'demoConnection', ...pickHandles(SEED_POSITIONS[2], SEED_POSITIONS[3]) },
-  { id: 'de4', source: 'ds4', target: 'ds5', type: 'demoConnection', ...pickHandles(SEED_POSITIONS[3], SEED_POSITIONS[4]) },
+const LINKS: [string, string][] = [
+  ['ds1', 'ds2'], ['ds1', 'ds3'], ['ds1', 'ds4'], ['ds2', 'ds5'], ['ds2', 'ds6'],
+  ['ds6', 'ds8'], ['ds8', 'ds10'], ['ds4', 'ds7'], ['ds7', 'ds9'],
 ];
+const INITIAL_EDGES: Edge[] = LINKS.map(([source, target], i) => ({
+  id: `de${i + 1}`, source, target, type: 'demoConnection', sourceHandle: 'right', targetHandle: 'left',
+}));
 
 // ── demo edge ────────────────────────────────────────────────
 
@@ -275,7 +262,7 @@ function DemoInfoHint() {
 
 // ── main inner component (needs to be inside ReactFlowProvider) ──
 
-const DEMO_MAX_SYSTEMS = 10;
+const DEMO_MAX_SYSTEMS = 15;
 
 let demoIdSeq = 200;
 
@@ -429,8 +416,8 @@ function DemoMapInner() {
           edgeTypes={EDGE_TYPES}
           connectionMode={ConnectionMode.Loose}
           fitView
-          fitViewOptions={{ padding: 0.25 }}
-          minZoom={0.4}
+          fitViewOptions={{ padding: 0.12 }}
+          minZoom={0.2}
           maxZoom={2}
           proOptions={{ hideAttribution: true }}
         >

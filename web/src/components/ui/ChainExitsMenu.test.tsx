@@ -29,6 +29,11 @@ vi.mock('../../store/mapStore', () => ({
 vi.mock('../../utils/systemName', () => ({ systemDisplayName: (s: { name: string }) => s.name }));
 vi.mock('../../i18n/format', () => ({ jumps: (_t: unknown, n: number) => `${n}j` }));
 
+vi.mock('./UsefulSystemsPane', () => ({ UsefulSystemsPane: () => <div>useful-pane</div> }));
+const setTab = vi.hoisted(() => vi.fn());
+const tab = vi.hoisted(() => ({ value: 'exits' }));
+vi.mock('../../hooks/useUserSetting', () => ({ useUserSetting: () => [tab.value, setTab] }));
+
 import { ChainExitsMenu } from './ChainExitsMenu';
 
 const JITA = 30000142, AMARR = 30002187;
@@ -66,6 +71,7 @@ function openMenu() {
 describe('ChainExitsMenu', () => {
   beforeEach(() => {
     useRoute.mockReset();
+    tab.value = 'exits';
     useClosestSystemsList.mockReset();
     selectSystem.mockReset();
     requestCenterOnNode.mockReset();
@@ -84,6 +90,16 @@ describe('ChainExitsMenu', () => {
     expect([...badge.querySelectorAll('span')].map((s) => s.textContent)).toEqual(['2', '0', '1']);
     // The whole justification for the badge is that it costs nothing.
     expect(useRoute).not.toHaveBeenCalled();
+  });
+
+  it('opens on Useful Systems, with the exits a tab away', () => {
+    tab.value = 'useful';
+    render(<ChainExitsMenu />);
+    openMenu();
+    expect(screen.getByText('useful-pane')).toBeTruthy();
+    expect(useRoute).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'chainExits.title' }));
+    expect(setTab).toHaveBeenCalledWith('exits');
   });
 
   it('routes only once the popover is opened', () => {
@@ -151,7 +167,7 @@ describe('ChainExitsMenu', () => {
     openMenu();
     const names = [...container.querySelectorAll('.chain-exits-menu__exit')].map((b) => b.textContent);
     expect(names).toEqual(['Exit-HS-1', 'Exit-HS-2', 'Exit-NS-1']);
-    fireEvent.click(screen.getByRole('menuitem', { name: /Exit-NS-1/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Exit-NS-1/ }));
     expect(selectSystem).toHaveBeenCalledWith('c');
     expect(requestCenterOnNode).toHaveBeenCalledWith('c');
   });

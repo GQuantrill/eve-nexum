@@ -28,6 +28,10 @@ export function useClickOutside<T extends HTMLElement>(
       // the popover that hosts the Select. Ignore it, or the host would close
       // (unmounting the Select) before the option's mousedown applies.
       if ((e.target as Element | null)?.closest?.('[data-select-dropdown]')) return;
+      // Nor is a click in a dialog the popover opened (portalled to <body>
+      // too): closing the host would take the dialog with it.
+      const overlay = (e.target as Element | null)?.closest?.('.modal-overlay');
+      if (overlay && !overlay.contains(ref.current)) return;
       cb.current();
     };
     document.addEventListener('pointerdown', onDown, true);
