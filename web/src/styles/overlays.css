@@ -366,3 +366,87 @@
   padding: var(--sp-1) var(--sp-4);
 }
 
+
+/* Welcome tour (components/ui/WelcomeTour.tsx). Above dialogs and menus; the
+   spotlight's huge shadow is the dimming, so the highlighted part stays clear. */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+}
+
+.tour__dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.tour__spot {
+  position: absolute;
+  border-radius: 8px;
+  border: 2px solid var(--theme-accent, var(--accent));
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);
+  transition: top 0.2s, left 0.2s, width 0.2s, height 0.2s;
+  pointer-events: none;
+}
+
+.tour__card {
+  position: absolute;
+  width: min(340px, calc(100vw - 24px));
+  background: var(--surface-raised);
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  padding: var(--sp-14) var(--sp-16);
+  color: var(--text-default);
+}
+
+.tour__step {
+  font-size: calc(11px * var(--font-scale, 1));
+  color: var(--text-muted);
+  margin-bottom: var(--sp-4);
+}
+
+.tour__title {
+  margin: 0 0 var(--sp-6);
+  font-size: calc(15px * var(--font-scale, 1));
+  color: var(--text-bright);
+}
+
+.tour__body {
+  margin: 0 0 var(--sp-8);
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1.45;
+}
+
+.tour__body--hint { color: var(--text-subtle); font-style: italic; }
+
+.tour__dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-4);
+  margin: var(--sp-8) 0 var(--sp-12);
+}
+
+.tour__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.tour__dot--on { background: var(--theme-accent, var(--accent)); }
+
+.tour__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}
+
+.tour__spacer { flex: 1; }
+
+.settings-modal__head-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+}

@@ -29,7 +29,7 @@ export function HeatmapMenu() {
   const active = metric !== 'none';
 
   return (
-    <div className="heatmap-menu" ref={wrapRef}>
+    <div className="heatmap-menu" ref={wrapRef} data-tour="heatmap">
       <button
         type="button"
         className={`toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent${active ? ' toolbar__toggle--on' : ''}`}

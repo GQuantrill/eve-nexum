@@ -198,7 +198,7 @@ export function Sidebar() {
 
   if (collapsed) {
     return (
-      <aside className={`sidebar sidebar--${side} sidebar--collapsed`}>
+      <aside className={`sidebar sidebar--${side} sidebar--collapsed`} data-tour="panes">
         <button
           type="button"
           className="sidebar__expand-tab"
@@ -232,7 +232,7 @@ export function Sidebar() {
 
 
   return (
-    <aside className={`sidebar sidebar--${side}`} style={{ width }}>
+    <aside className={`sidebar sidebar--${side}`} style={{ width }} data-tour="panes">
       <div
         className={`sidebar__resize-handle sidebar__resize-handle--${side}`}
         onPointerDown={startResize}

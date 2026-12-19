@@ -3603,5 +3603,90 @@
     "hint": "Mantém esta ligação nos lados atuais quando os sistemas se movem ou o mapa é redesenhado. Shift + arrastar um ponto lateral move as suas ligações (seleciona antes uma ligação para mover só essa); Shift + duplo clique num ponto lateral bloqueia esse lado.",
     "endLocked": "Ponta da conexão travada aqui (ponto laranja): esta conexão fica deste lado. Shift + duplo clique de novo para destravar.",
     "endUnlocked": "Ponta da conexão destravada."
+  },
+  "tour": {
+    "take": "Fazer o tour",
+    "next": "Próximo",
+    "back": "Voltar",
+    "skip": "Pular tour",
+    "done": "Concluir",
+    "more": "Mostrar mais ({{count}})",
+    "moreHint": "Esse é o básico. Quer ver cada ferramenta mais de perto?",
+    "stepOf": "{{n}} de {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Bem-vindo ao nexum",
+        "body": "Um mapa de wormholes compartilhado para você e sua corporação. Este tour mostra as partes principais em cerca de um minuto. Use os botões ou as setas; Esc encerra a qualquer momento."
+      },
+      "map": {
+        "title": "Seu mapa",
+        "body": "Os sistemas e as conexões entre eles. Com o rastreamento de saltos ligado, os sistemas são adicionados enquanto você voa. Clique com o botão direito num espaço vazio para adicionar um à mão, e arraste de um sistema para outro para ligá-los."
+      },
+      "pilot": {
+        "title": "Você",
+        "body": "Seu personagem, sua nave e seu sistema atual. Clique no nome do sistema para encontrá-lo no mapa. Aqui você também adiciona e troca de personagem."
+      },
+      "maps": {
+        "title": "Seus mapas",
+        "body": "Alterne entre mapas e crie novos. Um mapa de corporação ou aliança é compartilhado com todos que estão nele."
+      },
+      "signatures": {
+        "title": "Assinaturas",
+        "body": "Clique num sistema para abrir o painel dele. No EVE, selecione tudo no scanner de sondas (Ctrl+A), copie (Ctrl+C) e cole (Ctrl+V) com o sistema aberto para adicionar todas as assinaturas de uma vez.",
+        "missing": "Clique em qualquer sistema do mapa para ver as assinaturas dele."
+      },
+      "panes": {
+        "title": "Painéis laterais",
+        "body": "Lista de observação, inteligência, planejador de rotas, cadeias e mais. Arraste um painel para reordená-lo ou abra-o em uma janela própria."
+      },
+      "tools": {
+        "title": "Ferramentas",
+        "body": "Tipos de wormhole, abates recentes, planejador de saltos, d-scan, mapas de calor, saídas da cadeia e opções do mapa."
+      },
+      "settings": {
+        "title": "Configurações",
+        "body": "Layout, cores, assinaturas e atalhos de teclado. Você pode refazer este tour daqui."
+      },
+      "whChart": {
+        "title": "Tipos de wormhole",
+        "body": "Consulte qualquer tipo: onde surge, para onde leva, a maior nave que passa, sua massa e sua duração."
+      },
+      "killLog": {
+        "title": "Abates recentes",
+        "body": "Os abates nos sistemas deste mapa, para você ver onde há problemas."
+      },
+      "jumpPlanner": {
+        "title": "Planejador de saltos",
+        "body": "Planeje rotas de salto de capitais: alcance, atracação, sistemas a evitar ou preferir e planos salvos."
+      },
+      "dscan": {
+        "title": "Analisador de d-scan",
+        "body": "Cole um scan direcional para ver o que há por aí, agrupado por tipo de nave, e compartilhe como link."
+      },
+      "heatmap": {
+        "title": "Mapas de calor",
+        "body": "Pinte o mapa pela atividade, como abates ou saltos, para ver os sistemas movimentados num relance."
+      },
+      "exits": {
+        "title": "Saídas da cadeia",
+        "body": "As saídas mais próximas da sua cadeia e as rotas para seus sistemas favoritos."
+      },
+      "mapOptions": {
+        "title": "Opções do mapa",
+        "body": "Organizar e desembaraçar o layout, controles do mapa, compartilhamento, bookmarks, importar e exportar."
+      },
+      "trackJumps": {
+        "title": "Rastreamento de saltos",
+        "body": "Ligado, o nexum acompanha seu personagem e adiciona os sistemas para onde você salta. Desligue para voar sem alterar o mapa."
+      },
+      "search": {
+        "title": "Busca",
+        "body": "Pressione Ctrl+K (Cmd+K no Mac) para encontrar qualquer sistema em todos os seus mapas."
+      },
+      "help": {
+        "title": "Ajuda",
+        "body": "O guia completo, com explicações de tudo. Fly safe!"
+      }
+    }
   }
 }

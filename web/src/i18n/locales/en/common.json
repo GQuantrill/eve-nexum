@@ -3603,5 +3603,90 @@
     "hint": "Keeps this link on the sides it uses now when systems move or the map is redrawn. Shift + drag a side dot to move its links (select one link first to move just that one); Shift + double-click a side dot to lock that side.",
     "endLocked": "Link end locked here (orange dot): this link stays on this side. Shift + double-click again to unlock.",
     "endUnlocked": "Link end unlocked."
+  },
+  "tour": {
+    "take": "Take the tour",
+    "next": "Next",
+    "back": "Back",
+    "skip": "Skip tour",
+    "done": "Done",
+    "more": "Show me more ({{count}})",
+    "moreHint": "That's the basics. Want a closer look at each tool?",
+    "stepOf": "{{n}} of {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Welcome to nexum",
+        "body": "A shared wormhole map for you and your corp. This tour shows the main parts in about a minute. Use the buttons or arrow keys; Esc ends it any time."
+      },
+      "map": {
+        "title": "Your map",
+        "body": "Systems and the connections between them. With jump tracking on, systems are added as you fly. Right-click empty space to add one by hand, and drag from one system to another to link them."
+      },
+      "pilot": {
+        "title": "You",
+        "body": "Your character, ship and current system. Click the system name to find it on the map. You can add and switch characters here too."
+      },
+      "maps": {
+        "title": "Your maps",
+        "body": "Switch between maps and create new ones. A corp or alliance map is shared with everyone on it."
+      },
+      "signatures": {
+        "title": "Signatures",
+        "body": "Click a system to open its panel. In EVE, select everything in the probe scanner (Ctrl+A), copy it (Ctrl+C), then paste (Ctrl+V) with the system open to add every signature at once.",
+        "missing": "Click any system on the map to see its signatures."
+      },
+      "panes": {
+        "title": "Side panes",
+        "body": "Watchlist, intel, route planner, chains and more. Drag a pane to reorder it, or pop it out into its own window."
+      },
+      "tools": {
+        "title": "Tools",
+        "body": "Wormhole types, recent kills, jump planner, d-scan, heatmaps, chain exits and map options."
+      },
+      "settings": {
+        "title": "Settings",
+        "body": "Layout, colours, signatures and keyboard shortcuts. You can take this tour again from here."
+      },
+      "whChart": {
+        "title": "Wormhole types",
+        "body": "Look up any wormhole type: where it spawns, where it leads, the largest ship it takes, its mass and its lifetime."
+      },
+      "killLog": {
+        "title": "Recent kills",
+        "body": "Kills in the systems on this map, so you can see where there is trouble."
+      },
+      "jumpPlanner": {
+        "title": "Jump planner",
+        "body": "Plan capital jump routes: range, docking, systems to avoid or prefer, and saved plans."
+      },
+      "dscan": {
+        "title": "D-scan analyser",
+        "body": "Paste a directional scan to see what is out there, grouped by ship type, and share it as a link."
+      },
+      "heatmap": {
+        "title": "Heatmaps",
+        "body": "Colour the map by activity, such as kills or jumps, to spot busy systems at a glance."
+      },
+      "exits": {
+        "title": "Chain exits",
+        "body": "The nearest ways out of your chain, and routes to your favourite systems."
+      },
+      "mapOptions": {
+        "title": "Map options",
+        "body": "Tidy and untangle the layout, map controls, sharing, bookmarks, import and export."
+      },
+      "trackJumps": {
+        "title": "Jump tracking",
+        "body": "When on, nexum follows your character and adds the systems you jump into. Turn it off to fly without changing the map."
+      },
+      "search": {
+        "title": "Search",
+        "body": "Press Ctrl+K (Cmd+K on a Mac) to find any system on any of your maps."
+      },
+      "help": {
+        "title": "Help",
+        "body": "The full guide, with how-tos for everything. Fly safe!"
+      }
+    }
   }
 }

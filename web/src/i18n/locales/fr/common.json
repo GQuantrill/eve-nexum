@@ -3603,5 +3603,90 @@
     "hint": "Garde ce lien sur ses côtés actuels quand des systèmes bougent ou que la carte est redessinée. Maj + glisser un point de côté déplace ses liens (sélectionnez d'abord un lien pour ne déplacer que lui) ; Maj + double-clic sur un point de côté verrouille ce côté.",
     "endLocked": "Extrémité de liaison verrouillée ici (point orange) : cette liaison reste de ce côté. Shift + double-clic à nouveau pour déverrouiller.",
     "endUnlocked": "Extrémité de liaison déverrouillée."
+  },
+  "tour": {
+    "take": "Faire la visite",
+    "next": "Suivant",
+    "back": "Retour",
+    "skip": "Passer la visite",
+    "done": "Terminé",
+    "more": "En voir plus ({{count}})",
+    "moreHint": "Voilà l'essentiel. Envie de voir chaque outil de plus près ?",
+    "stepOf": "{{n}} sur {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Bienvenue sur nexum",
+        "body": "Une carte des trous de ver partagée pour vous et votre corporation. Cette visite présente l'essentiel en une minute environ. Utilisez les boutons ou les flèches ; Échap l'arrête à tout moment."
+      },
+      "map": {
+        "title": "Votre carte",
+        "body": "Les systèmes et les connexions entre eux. Avec le suivi des sauts activé, les systèmes s'ajoutent pendant que vous volez. Clic droit sur un espace vide pour en ajouter un à la main, et faites glisser d'un système à un autre pour les relier."
+      },
+      "pilot": {
+        "title": "Vous",
+        "body": "Votre personnage, votre vaisseau et votre système actuel. Cliquez sur le nom du système pour le trouver sur la carte. Vous pouvez aussi ajouter des personnages et en changer ici."
+      },
+      "maps": {
+        "title": "Vos cartes",
+        "body": "Passez d'une carte à l'autre et créez-en de nouvelles. Une carte de corporation ou d'alliance est partagée avec tous ses membres."
+      },
+      "signatures": {
+        "title": "Signatures",
+        "body": "Cliquez sur un système pour ouvrir son panneau. Dans EVE, sélectionnez tout dans le scanner de sondes (Ctrl+A), copiez (Ctrl+C), puis collez (Ctrl+V) avec le système ouvert pour ajouter toutes les signatures d'un coup.",
+        "missing": "Cliquez sur un système de la carte pour voir ses signatures."
+      },
+      "panes": {
+        "title": "Panneaux latéraux",
+        "body": "Liste de surveillance, renseignements, planificateur d'itinéraire, chaînes et plus. Faites glisser un panneau pour le réordonner, ou ouvrez-le dans sa propre fenêtre."
+      },
+      "tools": {
+        "title": "Outils",
+        "body": "Types de trous de ver, destructions récentes, planificateur de sauts, d-scan, cartes de chaleur, sorties de chaîne et options de carte."
+      },
+      "settings": {
+        "title": "Paramètres",
+        "body": "Disposition, couleurs, signatures et raccourcis clavier. Vous pouvez refaire cette visite d'ici."
+      },
+      "whChart": {
+        "title": "Types de trous de ver",
+        "body": "Consultez n'importe quel type : où il apparaît, où il mène, le plus gros vaisseau qu'il accepte, sa masse et sa durée de vie."
+      },
+      "killLog": {
+        "title": "Destructions récentes",
+        "body": "Les destructions dans les systèmes de cette carte, pour voir où ça chauffe."
+      },
+      "jumpPlanner": {
+        "title": "Planificateur de sauts",
+        "body": "Planifiez les sauts de capitaux : portée, amarrage, systèmes à éviter ou à privilégier, et plans enregistrés."
+      },
+      "dscan": {
+        "title": "Analyseur de d-scan",
+        "body": "Collez un scan directionnel pour voir ce qui traîne, regroupé par type de vaisseau, et partagez-le par lien."
+      },
+      "heatmap": {
+        "title": "Cartes de chaleur",
+        "body": "Colorez la carte selon l'activité, comme les destructions ou les sauts, pour repérer d'un coup d'œil les systèmes animés."
+      },
+      "exits": {
+        "title": "Sorties de chaîne",
+        "body": "Les sorties les plus proches de votre chaîne, et les itinéraires vers vos systèmes favoris."
+      },
+      "mapOptions": {
+        "title": "Options de carte",
+        "body": "Ranger et démêler la disposition, commandes de carte, partage, signets, import et export."
+      },
+      "trackJumps": {
+        "title": "Suivi des sauts",
+        "body": "Activé, nexum suit votre personnage et ajoute les systèmes où vous sautez. Désactivez-le pour voler sans modifier la carte."
+      },
+      "search": {
+        "title": "Recherche",
+        "body": "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour trouver n'importe quel système sur toutes vos cartes."
+      },
+      "help": {
+        "title": "Aide",
+        "body": "Le guide complet, avec des explications pour tout. Fly safe !"
+      }
+    }
   }
 }

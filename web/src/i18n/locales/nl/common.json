@@ -3603,5 +3603,90 @@
     "hint": "Houdt deze verbinding op de huidige kanten als systemen verschuiven of de kaart opnieuw wordt getekend. Shift + slepen van een zijpunt verplaatst de verbindingen ervan (selecteer eerst één verbinding om alleen die te verplaatsen); Shift + dubbelklik op een zijpunt vergrendelt die kant.",
     "endLocked": "Verbindingseinde hier vergrendeld (oranje punt): deze verbinding blijft aan deze kant. Shift + dubbelklik nogmaals om te ontgrendelen.",
     "endUnlocked": "Verbindingseinde ontgrendeld."
+  },
+  "tour": {
+    "take": "Rondleiding starten",
+    "next": "Volgende",
+    "back": "Terug",
+    "skip": "Rondleiding overslaan",
+    "done": "Klaar",
+    "more": "Meer laten zien ({{count}})",
+    "moreHint": "Dat waren de basics. Wil je elk hulpmiddel beter bekijken?",
+    "stepOf": "{{n}} van {{total}}",
+    "steps": {
+      "welcome": {
+        "title": "Welkom bij nexum",
+        "body": "Een gedeelde wormhole-kaart voor jou en je corp. Deze rondleiding laat in ongeveer een minuut de belangrijkste onderdelen zien. Gebruik de knoppen of pijltjestoetsen; Esc stopt hem altijd."
+      },
+      "map": {
+        "title": "Je kaart",
+        "body": "Systemen en de verbindingen ertussen. Met sprongregistratie aan worden systemen toegevoegd terwijl je vliegt. Klik met rechts op een lege plek om er zelf een toe te voegen, en sleep van het ene systeem naar het andere om ze te verbinden."
+      },
+      "pilot": {
+        "title": "Jij",
+        "body": "Je personage, schip en huidige systeem. Klik op de systeemnaam om het op de kaart te vinden. Hier voeg je ook personages toe en wissel je ertussen."
+      },
+      "maps": {
+        "title": "Je kaarten",
+        "body": "Wissel tussen kaarten en maak nieuwe aan. Een corp- of alliance-kaart wordt gedeeld met iedereen die erop zit."
+      },
+      "signatures": {
+        "title": "Signatures",
+        "body": "Klik op een systeem om het paneel te openen. Selecteer in EVE alles in de probe scanner (Ctrl+A), kopieer het (Ctrl+C) en plak het (Ctrl+V) met het systeem open om alle signatures in één keer toe te voegen.",
+        "missing": "Klik op een systeem op de kaart om de signatures te zien."
+      },
+      "panes": {
+        "title": "Zijpanelen",
+        "body": "Watchlist, intel, routeplanner, chains en meer. Sleep een paneel om de volgorde te wijzigen, of open het in een eigen venster."
+      },
+      "tools": {
+        "title": "Hulpmiddelen",
+        "body": "Wormhole-types, recente kills, sprongplanner, d-scan, heatmaps, chain-uitgangen en kaartopties."
+      },
+      "settings": {
+        "title": "Instellingen",
+        "body": "Indeling, kleuren, signatures en sneltoetsen. Hier kun je deze rondleiding opnieuw starten."
+      },
+      "whChart": {
+        "title": "Wormhole-types",
+        "body": "Zoek elk wormhole-type op: waar het verschijnt, waar het heen gaat, het grootste schip dat erdoor kan, de massa en de levensduur."
+      },
+      "killLog": {
+        "title": "Recente kills",
+        "body": "Kills in de systemen op deze kaart, zodat je ziet waar het onrustig is."
+      },
+      "jumpPlanner": {
+        "title": "Sprongplanner",
+        "body": "Plan sprongroutes voor capitals: bereik, docken, systemen om te vermijden of de voorkeur te geven, en opgeslagen plannen."
+      },
+      "dscan": {
+        "title": "D-scan-analyse",
+        "body": "Plak een directional scan om te zien wat er rondvliegt, gegroepeerd per scheepstype, en deel hem als link."
+      },
+      "heatmap": {
+        "title": "Heatmaps",
+        "body": "Kleur de kaart naar activiteit, zoals kills of sprongen, om drukke systemen in één oogopslag te zien."
+      },
+      "exits": {
+        "title": "Chain-uitgangen",
+        "body": "De dichtstbijzijnde wegen uit je chain, en routes naar je favoriete systemen."
+      },
+      "mapOptions": {
+        "title": "Kaartopties",
+        "body": "Indeling opruimen en ontwarren, kaartbediening, delen, bookmarks, importeren en exporteren."
+      },
+      "trackJumps": {
+        "title": "Sprongregistratie",
+        "body": "Als dit aan staat, volgt nexum je personage en voegt het de systemen toe waar je naartoe springt. Zet het uit om te vliegen zonder de kaart te wijzigen."
+      },
+      "search": {
+        "title": "Zoeken",
+        "body": "Druk op Ctrl+K (Cmd+K op een Mac) om elk systeem op al je kaarten te vinden."
+      },
+      "help": {
+        "title": "Help",
+        "body": "De volledige handleiding, met uitleg over alles. Fly safe!"
+      }
+    }
   }
 }

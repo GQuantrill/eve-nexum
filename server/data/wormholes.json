@@ -810,6 +810,17 @@
         "sibling_groups": null,
         "typeID": 92289
     },
+    "O753": {
+        "mass_regen": 0,
+        "dest": "pochven",
+        "src": [],
+        "static": false,
+        "max_mass_per_jump": 375000000,
+        "lifetime": 12,
+        "total_mass": 1000000000,
+        "sibling_groups": null,
+        "typeID": 97882
+    },
     "O883": {
         "mass_regen": 0,
         "dest": "c3",
@@ -907,6 +918,17 @@
         "total_mass": 750000000,
         "sibling_groups": null,
         "typeID": 35654
+    },
+    "R327": {
+        "mass_regen": 0,
+        "dest": "pochven",
+        "src": [],
+        "static": false,
+        "max_mass_per_jump": 375000000,
+        "lifetime": 12,
+        "total_mass": 1000000000,
+        "sibling_groups": null,
+        "typeID": 97881
     },
     "R474": {
         "mass_regen": 0,
