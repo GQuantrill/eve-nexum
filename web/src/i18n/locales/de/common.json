@@ -3098,7 +3098,7 @@
   },
   "whJump": {
     "confirmOne": "Sprung nach {{system}}. {{sig}} als Verbindung dorthin markieren?",
-    "confirmMany": "Sprung nach {{system}}. Welche Signatur warst du?",
+    "confirmMany": "Sprung nach {{system}}. Durch welche Signatur bist du gesprungen?",
     "confirm": "Bestätigen",
     "differentHole": "Anderes Loch",
     "unmapped": "Unbekanntes Loch",
