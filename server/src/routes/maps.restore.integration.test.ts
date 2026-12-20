@@ -139,4 +139,102 @@ describe.skipIf(!dbReady)('undo a delete (integration: real SQL)', () => {
     expect(res.body.connections).toHaveLength(0);
     expect(await count(`SELECT COUNT(*) n FROM map_connections WHERE map_id = $1`, [mapId])).toBe(1);
   });
+
+  // Reported: Remove orphans took the systems and left the signatures that led
+  // to them behind, still naming a system no longer on the map.
+  describe('signatures in other systems that led to it', () => {
+    const del = (id: string, body: object) => request(app).delete(`/api/maps/${mapId}/systems/${id}`).send(body).expect(200);
+    const undo = (id: string) => request(app).post(`/api/maps/${mapId}/systems/${id}/restore`).expect(200);
+    const leads = async (id: string) =>
+      (await db.query<{ l: string }>(`SELECT wh_leads_to AS l FROM map_signatures WHERE id = $1`, [id])).rows[0]?.l;
+    const addSig = async (sys: string, sigId: string, to: string) =>
+      (await db.query<{ id: string }>(
+        `INSERT INTO map_signatures (system_id, sig_id, sig_type, wh_type, wh_leads_to) VALUES ($1, $2, 'wormhole', 'H296', $3) RETURNING id`,
+        [sys, sigId, to])).rows[0].id;
+    beforeEach(async () => {
+      await db.query(`UPDATE map_systems SET eve_system_id = 31000001 WHERE id = $1`, [a]);
+      await db.query(`UPDATE map_systems SET eve_system_id = 31000002 WHERE id = $1`, [b]);
+    });
+
+    it('a sweep deletes the backing one and any that names it, and undo brings them back', async () => {
+      const named = await addSig(a, 'NAM-111', 'j222222');
+      const classOnly = await addSig(a, 'CLS-222', 'C3');
+      await del(b, { farSigs: 'delete' });
+      expect(await leads(sig)).toBeUndefined();
+      expect(await leads(named)).toBeUndefined();
+      expect(await leads(classOnly)).toBe('C3');
+      expect(await count(`SELECT COUNT(*) n FROM map_signatures WHERE system_id = $1`, [a])).toBe(2);
+
+      await undo(b);
+      expect(await leads(named)).toBe('j222222');
+      const { rows } = await db.query(`SELECT source_signature_id FROM map_connections WHERE id = $1`, [conn]);
+      expect(rows[0].source_signature_id).toBe(sig);
+    });
+
+    it('a delete by hand keeps it and clears where it leads; undo points it back', async () => {
+      const named = await addSig(a, 'NAM-111', 'J222222');
+      await del(b, { farSigs: 'clear' });
+      expect(await leads(named)).toBe('');
+      expect(await leads(sig)).toBe('');
+      await undo(b);
+      expect(await leads(named)).toBe('J222222');
+    });
+
+    it('undo leaves a destination someone has set since', async () => {
+      const named = await addSig(a, 'NAM-111', 'J222222');
+      await del(b, { farSigs: 'clear' });
+      await db.query(`UPDATE map_signatures SET wh_leads_to = 'C5' WHERE id = $1`, [named]);
+      await undo(b);
+      expect(await leads(named)).toBe('C5');
+    });
+
+    it('a sweep only clears one whose untyped hole was cut for its age and may still be open', async () => {
+      const cut = (made: number, broke: number, type: string | null = null) => db.query(
+        `UPDATE map_connections SET broken = TRUE, wh_type = $4, created_at = NOW() - make_interval(hours => $2),
+                broken_at = NOW() - make_interval(hours => $3) WHERE id = $1`, [conn, made, broke, type]);
+      await db.query(`UPDATE map_signatures SET wh_leads_to = 'J222222' WHERE id = $1`, [sig]);
+      await cut(30, 5);
+      await del(b, { farSigs: 'delete' });
+      expect(await leads(sig)).toBe('');
+      await undo(b);
+      expect(await leads(sig)).toBe('J222222');
+
+      for (const [made, broke, type] of [[50, 25, null], [10, 2, null], [30, 5, 'H296']] as const) {
+        await cut(made, broke, type);
+        await del(b, { farSigs: 'delete' });
+        expect(await leads(sig)).toBeUndefined();
+        await undo(b);
+      }
+    });
+
+    it('keeps a backing signature that names another system on the map', async () => {
+      await addSystem(mapId, 31000003, 'J333333');
+      await db.query(`UPDATE map_signatures SET wh_leads_to = 'J333333' WHERE id = $1`, [sig]);
+      await del(b, { farSigs: 'delete' });
+      expect(await leads(sig)).toBe('J333333');
+    });
+
+    it('touches nothing on another map', async () => {
+      const other = (await db.query<{ id: string }>(
+        `INSERT INTO maps (user_id, name) VALUES ($1, 'Other') RETURNING id`, [userId])).rows[0].id;
+      const there = await addSig(await addSystem(other, 31000004, 'J444444'), 'OTH-111', 'J222222');
+      await del(b, { farSigs: 'delete' });
+      expect(await leads(there)).toBe('J222222');
+    });
+
+    it('does nothing for a client that does not ask', async () => {
+      await request(app).delete(`/api/maps/${mapId}/systems/${b}`).expect(200);
+      expect(await leads(sig)).toBe('');
+      expect(await count(`SELECT COUNT(*) n FROM map_signatures WHERE id = $1`, [sig])).toBe(1);
+    });
+
+    it('two systems swept together both come back whole, in either order', async () => {
+      const body = (other: string) => ({ farSigs: 'delete', alsoRemoving: [other] });
+      await Promise.all([del(a, body(b)), del(b, body(a))]);
+      expect(await count(`SELECT COUNT(*) n FROM map_systems WHERE map_id = $1`, [mapId])).toBe(0);
+      await undo(b);
+      await undo(a);
+      expect(await count(`SELECT COUNT(*) n FROM map_signatures WHERE system_id = $1`, [a])).toBe(2);
+    });
+  });
 });

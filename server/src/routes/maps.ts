@@ -34,7 +34,7 @@ import { resolveEntityNames } from '../services/entityNames.js';
 import { audit } from '../services/audit.js';
 import { publishToMap } from '../services/mapEvents.js';
 import { streamMapEvents } from '../services/mapStream.js';
-import { trashSystem, trashConnection, restoreSystem, restoreConnection } from '../services/mapTrash.js';
+import { trashSystem, trashConnection, restoreSystem, restoreConnection, type FarSig } from '../services/mapTrash.js';
 import { listVisibleMaps, loadFullMap, loadSystemSignatures, loadSystemAnomalies, loadSystemStructures, CONNECTION_COLS } from '../services/mapRead.js';
 import {
   connectionTypeError, connectionEndpointEveIds, systemEveIds, isProtectedGate, PROTECTED_GATE_ERROR,
@@ -58,7 +58,7 @@ import { buildKillRow } from '../services/killFeed.js';
 import { recentKillsForSystems } from '../services/killBuffer.js';
 import { storedKills, windowSeconds } from './killboard.js';
 import { twNotesBySystem } from '../utils/tripwireNotes.js';
-import { recordMapAudit, auditActor, systemLabel, connectionLabel, chainLabel, MAP_AUDIT_RETENTION_DAYS } from '../services/mapAudit.js';
+import { recordMapAudit, auditActor, systemLabel, inSystemLabel, connectionLabel, chainLabel, MAP_AUDIT_RETENTION_DAYS } from '../services/mapAudit.js';
 import { W_MASS, W_SIZE, wandererSystemId, wandererLife, wandererSig, type WSystem, type WConn, type WSig } from '../services/wandererImport';
 
 const log = createLogger('maps');
@@ -3775,17 +3775,30 @@ async function publishOrphanDrop(mapId: string, label: string | null): Promise<v
   for (const systemId of sigSystems) publishToMap(mapId, { type: 'sig.changed', actor: null, systemId });
 }
 
+// Body (optional): `farSigs` says what happens to the signatures in other
+// systems that led here -- 'delete' (the cleanup sweeps; one whose hole may
+// still be open is only cleared, see mapTrash.ts) or 'clear' where they
+// lead (a delete by hand). Left alone without it. `alsoRemoving` lists the
+// other systems going in the same action, whose signatures go with them.
 mapsRouter.delete('/:mapId/systems/:systemId', async (req, res) => {
   const { mapId, systemId } = req.params;
   const access = await requireMapWrite(res, mapId, req);
   if (!access) return;
+  const body = (req.body ?? {}) as { farSigs?: unknown; alsoRemoving?: unknown };
+  const farMode = body.farSigs === 'delete' || body.farSigs === 'clear' ? body.farSigs : null;
+  const alsoGoing = Array.isArray(body.alsoRemoving)
+    ? body.alsoRemoving.filter((x): x is string => typeof x === 'string' && UUID_RE.test(x)) : [];
+  let farSigs: FarSig[] = [];
   // Keep a copy of the system and everything the delete takes with it, so
   // undo can put all of it back (services/mapTrash.ts).
   let removed: { name: string; alias: string | null; chainLabel: string | null }[] = [];
   const client = await db.connect();
   try {
     await client.query('BEGIN');
-    if (UUID_RE.test(systemId)) await trashSystem(client, mapId, systemId, req.session.userId ?? null);
+    if (UUID_RE.test(systemId)) {
+      farSigs = await trashSystem(client, mapId, systemId, req.session.userId ?? null,
+        farMode ? { mode: farMode, alsoGoing } : undefined) ?? [];
+    }
     ({ rows: removed } = await client.query<{ name: string; alias: string | null; chainLabel: string | null }>(
       `DELETE FROM map_systems WHERE id = $1 AND map_id = $2 RETURNING name, alias, chain_label AS "chainLabel"`, [systemId, mapId],
     ));
@@ -3812,6 +3825,16 @@ mapsRouter.delete('/:mapId/systems/:systemId', async (req, res) => {
       }
     }
     recordMapAudit(req, mapId, { action: 'system.remove', targetId: systemId, subject: systemLabel(removed[0]) });
+    // To everyone, the pilot who deleted it too: their signature pane may be
+    // showing one of these systems.
+    for (const id of new Set(farSigs.map((s) => s.systemId))) publishToMap(mapId, { type: 'sig.changed', actor: null, systemId: id });
+    for (const s of farSigs) {
+      inSystemLabel(mapId, s.systemId, s.sigId)
+        .then((subject) => recordMapAudit(req, mapId, s.deleted
+          ? { action: 'signature.remove', targetId: s.id, subject }
+          : { action: 'signature.update', targetId: s.id, subject, details: { fields: ['whLeadsTo'], values: { whLeadsTo: '' } } }))
+        .catch(console.error);
+    }
   }
   await touchMap(mapId);
   res.json({ ok: true });
@@ -3832,7 +3855,7 @@ mapsRouter.post('/:mapId/systems/:systemId/restore', async (req, res) => {
   // everyone's map, so only its contents changed.
   if (restored.systemId === systemId) publishToMap(mapId, { type: 'system.add', actor, system: restored.system });
   for (const connection of restored.connections) publishToMap(mapId, { type: 'connection.add', actor, connection });
-  publishToMap(mapId, { type: 'sig.changed', actor: null, systemId: restored.systemId });
+  for (const id of new Set([restored.systemId, ...restored.farSystems])) publishToMap(mapId, { type: 'sig.changed', actor: null, systemId: id });
   publishToMap(mapId, { type: 'anom.changed', actor: null, systemId: restored.systemId });
   publishToMap(mapId, { type: 'structure.changed', actor: null, systemId: restored.systemId });
   await touchMap(mapId);

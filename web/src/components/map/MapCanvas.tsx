@@ -312,6 +312,7 @@ export function MapCanvas() {
   const lockSystem           = useMapStore((s) => s.lockSystem);
   const updateSystem         = useMapStore((s) => s.updateSystem);
   const removeSystem         = useMapStore((s) => s.removeSystem);
+  const removeSystems        = useMapStore((s) => s.removeSystems);
   const removeConnection     = useMapStore((s) => s.removeConnection);
   const updateConnection     = useMapStore((s) => s.updateConnection);
   const selectConnection     = useMapStore((s) => s.selectConnection);
@@ -699,7 +700,7 @@ export function MapCanvas() {
 
         // A stray Delete or Backspace is easy to hit, so ask first unless the
         // user has said not to.
-        if (!confirmKeyDelete) { ids.forEach((id) => removeSystem(id)); return; }
+        if (!confirmKeyDelete) { removeSystems(ids); return; }
         const only = ids.length === 1 ? systems.find((s) => s.id === ids[0]) : undefined;
         setKeyDeleteConfirm({ ids, name: only ? systemDisplayName(only) : null });
         return;
@@ -735,7 +736,7 @@ export function MapCanvas() {
       window.removeEventListener('keyup',   onKeyUp);
       window.removeEventListener('blur',    onBlur);
     };
-  }, [nodes, selectedSystemId, systems, removeSystem, undo, setNodes, canEdit, centerOnSystem, confirmKeyDelete, keyDeleteConfirm]);
+  }, [nodes, selectedSystemId, systems, undo, setNodes, canEdit, centerOnSystem, confirmKeyDelete, keyDeleteConfirm, removeSystems]);
 
   const onSelectionChange = useCallback(({ nodes: sel }: { nodes: Node[] }) => {
     if (shiftHeld.current && sel.length > 0) pendingSelection.current = sel.map((n) => n.id);
@@ -2068,9 +2069,9 @@ export function MapCanvas() {
         icon: <XIcon size={16} weight="regular" color="#e25a5a" />,
         action: () => {
           if (multiSelected) {
-            selectedNodes
+            removeSystems(selectedNodes
               .filter((n) => !systems.find((s) => s.id === n.id)?.locked)
-              .forEach((n) => removeSystem(n.id));
+              .map((n) => n.id));
           } else {
             removeSystem(contextMenu.nodeId!);
           }
@@ -2210,7 +2211,7 @@ export function MapCanvas() {
         icon: <LinkBreakIcon size={15} weight="regular" color="#e25a5a" />,
         action: () => {
           if (orphanIds.length === 0) return;
-          if (shouldSkipConfirm()) orphanIds.forEach((id) => removeSystem(id));
+          if (shouldSkipConfirm()) removeSystems(orphanIds, 'delete');
           else setOrphanConfirm({ ids: orphanIds });
         },
         disabled: orphanIds.length === 0,
@@ -2227,7 +2228,7 @@ export function MapCanvas() {
           // Honours the same "don't ask again" preference as the orphan sweep —
           // the shared confirm offers that checkbox, so ignoring it here would
           // be a promise the dialog doesn't keep.
-          if (shouldSkipConfirm()) strandedIds.forEach((id) => removeSystem(id));
+          if (shouldSkipConfirm()) removeSystems(strandedIds, 'delete');
           else setStrandedConfirm({ ids: strandedIds, home: systemDisplayName(homeSystem) });
         },
         disabled: strandedIds.length === 0,
@@ -2511,7 +2512,7 @@ export function MapCanvas() {
           })}
           items={namesOf(strandedConfirm.ids)}
           onConfirm={() => {
-            strandedConfirm.ids.forEach((id) => removeSystem(id));
+            removeSystems(strandedConfirm.ids, 'delete');
             setStrandedConfirm(null);
           }}
           onCancel={() => setStrandedConfirm(null)}
@@ -2530,7 +2531,7 @@ export function MapCanvas() {
             ? t('ctxMenu.keyDeleteConfirmOne', { name: keyDeleteConfirm.name })
             : t('ctxMenu.keyDeleteConfirmMany', { count: keyDeleteConfirm.ids.length })}
           onConfirm={() => {
-            keyDeleteConfirm.ids.forEach((id) => removeSystem(id));
+            removeSystems(keyDeleteConfirm.ids);
             setKeyDeleteConfirm(null);
           }}
           onCancel={() => setKeyDeleteConfirm(null)}
@@ -2542,7 +2543,7 @@ export function MapCanvas() {
           message={t('ctxMenu.removeOrphansConfirm', { count: orphanConfirm.ids.length })}
           items={namesOf(orphanConfirm.ids)}
           onConfirm={() => {
-            orphanConfirm.ids.forEach((id) => removeSystem(id));
+            removeSystems(orphanConfirm.ids, 'delete');
             setOrphanConfirm(null);
           }}
           onCancel={() => setOrphanConfirm(null)}
