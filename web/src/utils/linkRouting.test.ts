@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 vi.mock('../api/client', () => ({ api: vi.fn().mockResolvedValue({}), apiUrl: (p: string) => p }));
 
 import { useMapStore } from '../store/mapStore';
-import { routeLinks, routedSides, clearLinkRoutes, sideAt, placeLabels, type RouteBox, type RouteLink } from './linkRouting';
+import { routeLinks, routedSides, clearLinkRoutes, sideAt, placeLabels, placeOnPaths, samplePath, type RouteBox, type RouteLink } from './linkRouting';
 import { moveLinkEnd, moveSelectedLinkTo, toggleSideLock, toggleSelectedEndLock, setLinkLocked } from './linkLocks';
 
 // The app loads the .wasm by URL; here it is read from disk.
@@ -74,8 +74,55 @@ describe('label spots', () => {
     const [p] = placeLabels([across(0)], [{ id: 's', x: 380, y: -20, w: 40, h: 40 }]);
     expect(p.x).not.toBe(400);
   });
+  const clash = (a: { x: number; y: number }, b: { x: number; y: number }, w: number, h: number) =>
+    Math.abs(a.x - b.x) < w && Math.abs(a.y - b.y) < h;
+  it('packs small labels closer than big ones', () => {
+    const small = { w: 24, h: 24 };
+    const spots = placeLabels(Array.from({ length: 8 }, () => across(0)), [], Array(8).fill(small));
+    spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => expect(clash(a, b, 24, 24)).toBe(false)));
+  });
+  it('lets the link with the least room choose first', () => {
+    const short = [{ x: 380, y: 0 }, { x: 420, y: 0 }];
+    const [long, tight] = placeLabels([across(0), short], []);
+    expect(clash(long, tight, 64, 100)).toBe(false);
+  });
+  it('ignores a link with nothing to show', () => {
+    const [a, b] = placeLabels([across(0), across(0)], [], [null, { w: 40, h: 40 }]);
+    expect(a).toEqual(b);
+  });
+  it('covers as little as it can when there is no clear spot', () => {
+    const run = [{ x: 0, y: 0 }, { x: 100, y: 0 }];
+    const [a, b] = placeLabels([run, run], []);
+    expect(Math.abs(a.x - b.x)).toBeGreaterThan(40);
+  });
   it('still gives every link a spot on a crowded map', () => {
     expect(placeLabels(Array.from({ length: 20 }, () => across(0)), []).every((p) => p.y === 0)).toBe(true);
+  });
+});
+
+describe('label spots on links drawn the normal way', () => {
+  const curve = { path: 'M0,0 C100,0 300,0 400,0', x: 200, y: 0 };
+  const size = { w: 40, h: 40 };
+  it('reads every kind of path', () => {
+    for (const d of ['M 0,0L 400,-20', 'M0,0 C100,0 300,0 400,-20', 'M 0,0 Q 200,50 400,-20', 'M0 0L 190,0Q 200,0 200,10L400 -20']) {
+      const pts = samplePath(d);
+      expect(pts[0]).toEqual({ x: 0, y: 0 });
+      expect(pts[pts.length - 1].x).toBeCloseTo(400);
+      expect(pts[pts.length - 1].y).toBeCloseTo(-20);
+    }
+  });
+  it('leaves a label alone where it is clear', () => {
+    const [p] = placeOnPaths([curve], [], [size]);
+    expect(p).toMatchObject({ x: 200, y: 0 });
+  });
+  it('slides labels that would cover each other along their lines', () => {
+    const [a, b, c] = placeOnPaths([curve, curve, curve], [], [size, size, size]);
+    expect(new Set([a, b, c].map((p) => p.y))).toEqual(new Set([0]));
+    const xs = [a.x, b.x, c.x].sort((m, n) => m - n);
+    expect(Math.min(xs[1] - xs[0], xs[2] - xs[1])).toBeGreaterThanOrEqual(40);
+  });
+  it('copes with a link of no length', () => {
+    expect(placeOnPaths([{ path: 'M5,5 C5,5 5,5 5,5', x: 5, y: 5 }], [], [size])[0]).toMatchObject({ x: 5, y: 5 });
   });
 });
 

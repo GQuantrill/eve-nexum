@@ -2,6 +2,7 @@ import type { PoolClient } from 'pg';
 import { db } from '../db.js';
 import { CONNECTION_COLS } from './mapRead.js';
 import { RESERVATION_HOURS } from './chainNumber.js';
+import { effectiveExpiryMs, MAX_WH_LIFETIME_HOURS, UNTYPED_SEVER_HOURS } from '../data/whLifetimes.js';
 
 // Recently deleted systems and connections.
 //
@@ -26,6 +27,9 @@ interface SystemPayload {
   structures: Row[];
   connections: Row[];
   jumps: Row[];
+  /** Signatures in OTHER systems that led here, as they were before the delete
+   *  took or cleared them (releaseFarSignatures). Absent on older copies. */
+  farSignatures?: Row[];
 }
 
 interface ConnectionPayload {
@@ -49,15 +53,86 @@ async function save(
   );
 }
 
-/** Copy a system and everything that goes with it into the trash. Call inside
- *  the transaction that deletes it, before the delete. False if it isn't on
- *  this map. */
+/** What a system's delete does to the signatures in other systems that lead to
+ *  it: 'delete' them (the cleanup sweeps: the hole is gone), or 'clear' where
+ *  they lead (a delete by hand: the hole may still be in space). */
+export type FarSigMode = 'delete' | 'clear';
+
+interface CutLink { otherId: string; whType: string | null; eolAt: Date | null; lifetimeExpiresAt: Date | null; createdAt: Date; brokenAt: Date | null }
+
+/** A hole that may still be open though its link is cut: nobody knows its type,
+ *  so it was cut for its age alone, and the longest-lived holes last longer. */
+export function mayStillBeOpen(link: Omit<CutLink, 'otherId'>, sigType: string, now: number): boolean {
+  if (effectiveExpiryMs({ ...link, whType: link.whType || sigType || null }) !== null) return false;
+  const made = new Date(link.createdAt).getTime();
+  const cutForAge = !link.brokenAt || new Date(link.brokenAt).getTime() - made >= UNTYPED_SEVER_HOURS * 3_600_000;
+  return cutForAge && now - made < MAX_WH_LIFETIME_HOURS * 3_600_000;
+}
+
+/** The signatures in other systems that lead to this one: those that name it,
+ *  and those backing a link to it. One that only says "C5" is neither, unless
+ *  it backs the link. Systems in `alsoGoing` are left out: theirs go with them.
+ *  `keep` are the ones only to clear: all of them by hand, and in a sweep those
+ *  whose hole may still be open. */
+async function farSignatures(
+  client: PoolClient, mapId: string, systemId: string, mode: FarSigMode, alsoGoing: string[],
+): Promise<{ list: Row[]; keep: Set<string> }> {
+  const found = await rows(client,
+    `SELECT to_jsonb(s) || jsonb_build_object('_named', n.named) AS j
+       FROM map_systems g
+       JOIN map_systems y ON y.map_id = g.map_id AND y.id <> g.id AND NOT (y.id = ANY($3::uuid[]))
+       JOIN map_signatures s ON s.system_id = y.id
+       CROSS JOIN LATERAL (
+         SELECT g.eve_system_id IS NOT NULL AND (s.sig_type = 'wormhole' OR s.wh_type <> '')
+                AND upper(trim(s.wh_leads_to)) = upper(trim(g.name)) AS named) n
+      WHERE g.id = $2 AND g.map_id = $1
+        AND (n.named OR (
+          EXISTS (SELECT 1 FROM map_connections c
+                   WHERE c.map_id = $1
+                     AND ((c.source_id = g.id AND c.target_id = y.id AND c.target_signature_id = s.id)
+                       OR (c.target_id = g.id AND c.source_id = y.id AND c.source_signature_id = s.id)))
+          -- A stale tie: it backs another live link, or names another system here.
+          AND NOT EXISTS (SELECT 1 FROM map_connections c
+                           WHERE c.map_id = $1 AND NOT c.broken AND c.source_id <> g.id AND c.target_id <> g.id
+                             AND s.id IN (c.source_signature_id, c.target_signature_id))
+          AND NOT EXISTS (SELECT 1 FROM map_systems z
+                           WHERE z.map_id = $1 AND z.id <> g.id AND trim(s.wh_leads_to) <> ''
+                             AND upper(trim(z.name)) = upper(trim(s.wh_leads_to)))))`,
+    [mapId, systemId, alsoGoing]);
+  const keep = new Set<string>();
+  if (mode === 'clear') for (const s of found) keep.add(String(s.id));
+  else if (found.length) {
+    const { rows: cut } = await client.query<CutLink>(
+      `SELECT CASE WHEN source_id = $2 THEN target_id ELSE source_id END AS "otherId", wh_type AS "whType",
+              eol_at AS "eolAt", lifetime_expires_at AS "lifetimeExpiresAt", created_at AS "createdAt", broken_at AS "brokenAt"
+         FROM map_connections
+        WHERE map_id = $1 AND (source_id = $2 OR target_id = $2) AND broken AND connection_type = 'standard'`,
+      [mapId, systemId]);
+    const now = Date.now();
+    for (const s of found) {
+      if (cut.some((c) => c.otherId === s.system_id && mayStillBeOpen(c, String(s.wh_type ?? ''), now))) keep.add(String(s.id));
+    }
+  }
+  // Kept with nothing to clear: not touched at all.
+  const list = found.filter((s) => s._named || !keep.has(String(s.id))).map(({ _named, ...s }) => s);
+  return { list, keep };
+}
+
+/** Copy a system and everything that goes with it into the trash, and release
+ *  the signatures elsewhere that led to it when `far` says how. Call inside the
+ *  transaction that deletes the system, before the delete. Null if it isn't on
+ *  this map; otherwise the far signatures it touched. */
 export async function trashSystem(
   client: PoolClient, mapId: string, systemId: string, userId: number | null,
-): Promise<boolean> {
+  far?: { mode: FarSigMode; alsoGoing: string[] },
+): Promise<FarSig[] | null> {
+  // A sweep deletes many systems at once, and each touches its neighbours'
+  // signatures: one at a time per map, or two deletes can deadlock.
+  if (far) await client.query(`SELECT 1 FROM maps WHERE id = $1 FOR NO KEY UPDATE`, [mapId]);
   const [system] = await rows(client,
     `SELECT to_jsonb(s) AS j FROM map_systems s WHERE s.id = $1 AND s.map_id = $2`, [systemId, mapId]);
-  if (!system) return false;
+  if (!system) return null;
+  const { list: farRows, keep } = far ? await farSignatures(client, mapId, systemId, far.mode, far.alsoGoing) : { list: [], keep: new Set<string>() };
   const bySystem = (table: string) => rows(client,
     `SELECT to_jsonb(t) AS j FROM ${table} t WHERE t.system_id = $1`, [systemId]);
   const payload: SystemPayload = {
@@ -72,9 +147,39 @@ export async function trashSystem(
       `SELECT to_jsonb(j) AS j FROM map_connection_jumps j
          JOIN map_connections c ON c.id = j.connection_id
         WHERE c.map_id = $1 AND (c.source_id = $2 OR c.target_id = $2)`, [mapId, systemId]),
+    farSignatures: farRows,
   };
   await save(client, mapId, 'system', systemId, userId, payload);
-  return true;
+  if (farRows.length) {
+    const ids = farRows.map((s) => String(s.id));
+    await client.query(`DELETE FROM map_signatures WHERE id = ANY($1::uuid[])`, [ids.filter((id) => !keep.has(id))]);
+    await client.query(
+      `UPDATE map_signatures SET wh_leads_to = '', updated_at = NOW() WHERE id = ANY($1::uuid[])`, [ids.filter((id) => keep.has(id))]);
+  }
+  return farRows.map((s) => ({ id: String(s.id), systemId: String(s.system_id), sigId: String(s.sig_id ?? ''), deleted: !keep.has(String(s.id)) }));
+}
+
+export interface FarSig { id: string; systemId: string; sigId: string; deleted: boolean }
+
+/** Put back the signatures elsewhere that led to a restored system. Returns
+ *  the systems they're in. */
+async function restoreFarSignatures(client: PoolClient, mapId: string, list: Row[]): Promise<string[]> {
+  if (!list.length) return [];
+  const { rows: here } = await client.query<{ id: string }>(
+    `SELECT id FROM map_systems WHERE map_id = $1 AND id = ANY($2::uuid[])`, [mapId, list.map((s) => s.system_id)]);
+  const onMap = new Set(here.map((r) => r.id));
+  const back = list.filter((s) => onMap.has(String(s.system_id)));
+  if (!back.length) return [];
+  // Without its reserved chain number, which went when the system did.
+  await insertRows(client, 'map_signatures', back.map((s) => ({ ...s, chain_label: null, chain_reserved_at: null })));
+  // One that was only cleared is still there: point it back, unless someone
+  // has since said where it leads.
+  await client.query(
+    `UPDATE map_signatures s SET wh_leads_to = v.leads
+       FROM unnest($1::uuid[], $2::text[]) AS v(id, leads)
+      WHERE s.id = v.id AND s.wh_leads_to = ''`,
+    [back.map((s) => s.id), back.map((s) => s.wh_leads_to ?? '')]);
+  return [...new Set(back.map((s) => String(s.system_id)))];
 }
 
 /** Copy a connection and its jump log into the trash, before deleting it. */
@@ -168,6 +273,8 @@ export interface RestoredSystem {
   systemId: string;
   system: Record<string, unknown> | null;
   connections: Record<string, unknown>[];
+  /** Other systems whose signatures changed with it. */
+  farSystems: string[];
 }
 
 async function canonicalSystem(client: PoolClient, mapId: string, id: string) {
@@ -253,6 +360,8 @@ export function restoreSystem(mapId: string, systemId: string, userId: number): 
     await insertRows(client, 'map_signatures', payload.signatures.map(move));
     await insertRows(client, 'map_anomalies', payload.anomalies.map(move));
     await insertRows(client, 'map_structures', payload.structures.map(move));
+    // Before the connections, which point at them.
+    const farSystems = await restoreFarSignatures(client, mapId, payload.farSignatures ?? []);
     const connIds = await restoreConnections(client, mapId, payload.connections, payload.jumps,
       (id) => (id === systemId ? target : id));
     await dropReusedChainNumbers(client, mapId, target);
@@ -261,6 +370,7 @@ export function restoreSystem(mapId: string, systemId: string, userId: number): 
       systemId: target,
       system: await canonicalSystem(client, mapId, target),
       connections: await canonicalConnections(client, mapId, connIds),
+      farSystems,
     };
   });
 }

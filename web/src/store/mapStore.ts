@@ -381,7 +381,11 @@ interface MapStore {
     opts?: { eveSystemId?: number | null; effect?: WormholeEffect; statics?: string[]; regionName?: string | null; npcType?: string | null },
   ) => string;
   updateSystem: (id: string, updates: Partial<Omit<MapSystem, 'id'>>, opts?: { skipUndo?: boolean }) => void;
-  removeSystem: (id: string) => void;
+  /** `farSigs`: what happens to the signatures in other systems that led here.
+   *  'clear' (default) blanks where they lead; 'delete' removes them. */
+  removeSystem: (id: string, opts?: { farSigs?: 'clear' | 'delete'; alsoRemoving?: string[] }) => void;
+  /** Remove several at once; signatures between them go with their own system. */
+  removeSystems: (ids: string[], farSigs?: 'clear' | 'delete') => void;
   lockSystem: (id: string) => void;
   moveSystem: (id: string, position: { x: number; y: number }, opts?: { skipUndo?: boolean }) => void;
 
@@ -1318,7 +1322,19 @@ export const useMapStore = create<MapStore>()((set, get) => {
       }
     },
 
-    removeSystem: (id) => {
+    removeSystems: (ids, farSigs = 'clear') => {
+      // Worked out before any goes: each removal takes its links off the map.
+      const going = new Set(ids);
+      const linked = new Map<string, string[]>(ids.map((id) => [id, []]));
+      for (const c of get().map.connections) {
+        if (!going.has(c.sourceId) || !going.has(c.targetId)) continue;
+        linked.get(c.sourceId)!.push(c.targetId);
+        linked.get(c.targetId)!.push(c.sourceId);
+      }
+      for (const id of going) get().removeSystem(id, { farSigs, alsoRemoving: linked.get(id) });
+    },
+
+    removeSystem: (id, { farSigs = 'clear', alsoRemoving = [] } = {}) => {
       placementFixes.delete(id);
       const { activeMapId, map } = get();
       const sys = map.systems.find((s) => s.id === id);
@@ -1337,8 +1353,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
       }));
       if (activeMapId) {
         const url = `/api/maps/${activeMapId}/systems/${id}`;
-        api(url, { method: 'DELETE' }).catch(() =>
-          enqueue(`removeSystem:${id}`, url, 'DELETE', ''),
+        const body = JSON.stringify({ farSigs, alsoRemoving });
+        api(url, { method: 'DELETE', body }).catch(() =>
+          enqueue(`removeSystem:${id}`, url, 'DELETE', body),
         );
       }
     },

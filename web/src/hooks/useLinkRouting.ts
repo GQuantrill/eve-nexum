@@ -3,7 +3,7 @@ import { useStore } from '@xyflow/react';
 import { useMapStore } from '../store/mapStore';
 import { useUserSetting } from './useUserSetting';
 import {
-  ROUTE_LINKS_KEY, routeLinks, clearLinkRoutes, sidePoint, type RouteBox, type RouteLink, type Side,
+  ROUTE_LINKS_KEY, routeLinks, clearLinkRoutes, setDrawnLabelBoxes, pauseDrawnLabels, sidePoint, type RouteBox, type RouteLink, type Side,
 } from '../utils/linkRouting';
 
 /** How long the map has to sit still before links are routed again. */
@@ -23,6 +23,7 @@ function sideOf(list: Handles, handleId: string | null | undefined): Side | null
  * Mounted once (in MapCanvas). With "Route links around systems" on, routes
  * every link around the systems whenever the layout settles: a drop, a
  * redraw, a corpmate's move, a link added. Not while anything is mid-drag.
+ * With it off, the links' labels are still kept off each other.
  */
 export function useLinkRouting(): void {
   const [on] = useUserSetting<boolean>(ROUTE_LINKS_KEY, false);
@@ -34,8 +35,9 @@ export function useLinkRouting(): void {
     .flatMap((sys) => (sys.lockedSides ?? []).map((side) => `${sys.id}:${side}`)).sort().join(','));
 
   useEffect(() => {
-    if (!on) { clearLinkRoutes(); return; }
-    if (nodes.some((n) => n.dragging)) return;
+    if (!on) clearLinkRoutes();
+    else setDrawnLabelBoxes(null);
+    if (nodes.some((n) => n.dragging)) { pauseDrawnLabels(); return; }
     let cancelled = false;
     const timer = setTimeout(() => {
       const boxes: RouteBox[] = [];
@@ -45,6 +47,8 @@ export function useLinkRouting(): void {
         const p = n.internals.positionAbsolute;
         boxes.push({ id: n.id, x: p.x, y: p.y, w, h });
       }
+      // Routing off: the links draw themselves, only their labels are placed.
+      if (!on) { setDrawnLabelBoxes(boxes); return; }
       // A handle sitting under another system (overlapping systems) can't be
       // reached without crossing that system, so that end is routed from the
       // uncovered side nearest the other end instead.
@@ -91,5 +95,5 @@ export function useLinkRouting(): void {
     return () => { cancelled = true; clearTimeout(timer); };
   }, [on, nodes, nodeLookup, connections, lockedSides]);
 
-  useEffect(() => () => clearLinkRoutes(), []);
+  useEffect(() => () => { clearLinkRoutes(); setDrawnLabelBoxes(null); }, []);
 }

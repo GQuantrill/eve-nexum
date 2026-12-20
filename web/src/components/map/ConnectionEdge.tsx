@@ -1,4 +1,4 @@
-import { memo, useState, type CSSProperties, type MouseEvent } from 'react';
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   getBezierPath, getStraightPath, getSmoothStepPath,
@@ -21,7 +21,7 @@ import { shortSigId, CONN_INFO_KEY, type ConnInfoMode, type LinkEndSigs } from '
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { InfoIcon } from '../../icons';
 import type { TFunction } from 'i18next';
-import { useLinkRoute, routeFits, routePath } from '../../utils/linkRouting';
+import { useLinkRoute, routeFits, routePath, reportLabelSize, reportDrawnLink, useDrawnLabel } from '../../utils/linkRouting';
 
 // CSS custom properties (resolved via the edge path's inline `style`) so the
 // colour-vision palettes (--cv-conn-* in styles/tokens.css) re-map connection colours.
@@ -162,6 +162,26 @@ export const ConnectionEdge = memo(({
       labelY = 0.25 * sourceY + 0.5 * cy + 0.25 * targetY;
     }
   }
+
+  // Its label's real size, so labels can be kept off each other. Not
+  // while it's lit, picked or unfolded: that can grow it, and the rest of the
+  // map's labels shouldn't move because of a hover.
+  const labelRef = useRef<HTMLDivElement>(null);
+  const measure = !highlighted && !selected && !open;
+  useLayoutEffect(() => {
+    const el = labelRef.current;
+    if (measure && el) reportLabelSize(id, el.offsetWidth, el.offsetHeight);
+  });
+
+  // Drawn the normal way: the label slides along the line when the middle is
+  // taken by another label or a system.
+  const isRouted = !!routed, midX = labelX, midY = labelY;
+  useLayoutEffect(() => {
+    reportDrawnLink(id, isRouted ? null : { path: edgePath, x: midX, y: midY });
+  }, [id, isRouted, edgePath, midX, midY]);
+  useEffect(() => () => reportDrawnLink(id, null), [id]);
+  const spot = useDrawnLabel(id, edgePath);
+  if (spot) [labelX, labelY] = [spot.x, spot.y];
 
   const isJumpgate = conn?.connectionType === 'jumpgate'; // player Ansiblex bridge
   const isGate     = conn?.connectionType === 'gate';     // in-game stargate
@@ -332,6 +352,7 @@ export const ConnectionEdge = memo(({
       <EdgeLabelRenderer>
         {broken && (
           <div
+            ref={labelRef}
             className="connection-break"
             title={t('mapEdge.broken')}
             // Lift above a highlighted edge (zIndex 10) so the marker isn't
@@ -409,7 +430,7 @@ export const ConnectionEdge = memo(({
           // is nothing to show). A flag stays out: it was set to be seen.
           if (folded && (count > 0 || firstSig || lastSig)) {
             return (
-              <div className="connection-label" style={labelStyle}>
+              <div ref={labelRef} className="connection-label" style={labelStyle}>
                 <div className="connection-label__row">
                   <button
                     type="button"
@@ -431,6 +452,7 @@ export const ConnectionEdge = memo(({
 
           return (
             <div
+              ref={labelRef}
               className="connection-label"
               // Lift above a highlighted edge (zIndex 10) — the edge-label
               // layer has no stacking context, so the label's own z-index wins
