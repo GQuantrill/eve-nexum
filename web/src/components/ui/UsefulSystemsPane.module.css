@@ -95,3 +95,20 @@
   color: var(--text-dim);
   font-size: calc(11px * var(--font-scale, 1));
 }
+
+/* A folder system's own label, and the edit/remove buttons on its row. */
+.label {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: calc(11px * var(--font-scale, 1));
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowTools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}

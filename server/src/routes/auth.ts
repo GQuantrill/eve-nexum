@@ -942,6 +942,13 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.activity.combined',
   'nexum.closestSystems.hiddenHome',
   'nexum.closestSystems.list',
+  // Useful Systems: the groups' order, which are open or hidden, the structure
+  // kind shown, and the pilot's own folders of systems.
+  'nexum.useful.order',
+  'nexum.useful.expanded',
+  'nexum.useful.hidden',
+  'nexum.useful.structureKind',
+  'nexum.useful.folders',
   'nexum.closestSystems.allMaps',
   'nexum.killboardIncludeNpc',
   'nexum.killboard.window',
