@@ -53,6 +53,7 @@ import {
   NavigationArrowIcon,
   MapTrifoldIcon,
   BinocularsIcon,
+  FolderSimpleIcon,
 } from '../../icons';
 import { PREDEFINED_LABELS } from '../../data/labels';
 
@@ -71,6 +72,8 @@ type AdjacentSystem = {
 };
 import { CustomLabelDialog } from '../ui/CustomLabelDialog';
 import { PromptModal } from '../ui/PromptModal';
+import { FolderAddModal } from '../ui/FolderAddModal';
+import { useUsefulFolders } from '../../hooks/useUsefulFolders';
 import type { MapSystem, SystemIntel, SystemClass } from '../../types';
 import { isDefiniteWormholeHop, isKnownStargateAdjacent, prefetchStargateNeighbors } from '../../utils/stargateAdjacency';
 import { isProtectedGate } from '../../utils/gateProtection';
@@ -248,6 +251,9 @@ export function MapCanvas() {
   const [watchEntries, setWatchEntries] = useWatchlist();
   /** Systems waiting on the name of a new watchlist group. */
   const [newWatchGroupFor, setNewWatchGroupFor] = useState<string[] | null>(null);
+  // Useful Systems folders: systems waiting to go in one (null folder = a new one).
+  const [usefulFolders] = useUsefulFolders();
+  const [folderAdd, setFolderAdd] = useState<{ systems: Array<{ id: number; name: string }>; folderId: string | null } | null>(null);
   const addToWatchlist = (names: string[], group: string | undefined) => {
     const r = watchSystems(watchEntries, names, group, MAX_WATCH, uuid);
     setWatchEntries(r.items);
@@ -1918,6 +1924,25 @@ export function MapCanvas() {
         ],
       }] : [];
 
+      // Useful Systems folders: the pilot's own lists of systems, each with a
+      // label. Picking one asks for the label (one system) before adding.
+      const folderSystems = [...new Map((multiSelected ? selectedNodes.map((n) => n.id) : [contextMenu.nodeId!])
+        .map((id) => systems.find((s) => s.id === id))
+        .filter((s) => s?.eveSystemId != null)
+        .map((s) => [s!.eveSystemId as number, { id: s!.eveSystemId as number, name: s!.name }])).values()];
+      const folderItem = folderSystems.length > 0 ? [{
+        label: t('useful.addToFolder'),
+        icon:  <FolderSimpleIcon size={16} weight="regular" color="#f5a623" />,
+        submenu: [
+          ...usefulFolders.map((f) => ({
+            label: f.name,
+            checked: folderSystems.every((x) => f.systems.some((s) => s.id === x.id)),
+            action: () => setFolderAdd({ systems: folderSystems, folderId: f.id }),
+          })),
+          { label: `${t('useful.newFolder')}…`, checked: false, action: () => setFolderAdd({ systems: folderSystems, folderId: null }) },
+        ],
+      }] : [];
+
       // Tag: a single A-Z / 0-9 badge before the system name. The flyout is a
       // grid of characters plus a clear cell; picking one persists through the
       // same updateSystem path and closes the menu. Single-select only.
@@ -2086,7 +2111,7 @@ export function MapCanvas() {
         // Linking it to others
         [...connectItem, ...addConnectedItem, ...adjacentItem],
         // Naming and marking it
-        [...aliasItem, ...chainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem],
+        [...aliasItem, ...chainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem, ...folderItem],
         // Taking it elsewhere
         [...copyNameItem, ...copySystemsItem],
         // Travel
@@ -2477,6 +2502,14 @@ export function MapCanvas() {
           />
         );
       })()}
+
+      {folderAdd && (
+        <FolderAddModal
+          systems={folderAdd.systems}
+          folderId={folderAdd.folderId}
+          onClose={() => setFolderAdd(null)}
+        />
+      )}
 
       {newWatchGroupFor && (
         <PromptModal

@@ -136,9 +136,12 @@ async function readRouteOptions(
 // list wanted, mapped to a server-known kind ('lowsec', 'blueloot',
 // 'service:cloning'...), to { kind, exclude } (the quiet-system list: every
 // k-space system but the ones with kills), or to the client's own candidate
-// ids (A0s, clones...). Answers { [set]: [{ id, jumps, path, usesSpecial, detail? }] }.
-const MAX_SETS = 24;
+// ids (A0s, clones...), or to { ids, limit } for a short list the client wants
+// whole (a pilot's own folder, the war HQs): up to MAX_LIST_LIMIT of them.
+// Answers { [set]: [{ id, jumps, path, usesSpecial, detail? }] }.
+const MAX_SETS = 48;
 const MAX_CLIENT_IDS = 5000;
+const MAX_LIST_LIMIT = 50;
 router.post('/nearest', async (req, res) => {
   const body = (req.body ?? {}) as Record<string, unknown>;
   const from = Number(body.from);
@@ -171,6 +174,7 @@ router.post('/nearest', async (req, res) => {
         continue;
       }
       let ids: Iterable<number>;
+      let setLimit = limit;
       let detail: ReadonlyMap<number, number[]> | undefined;
       let exclude: Set<number> | undefined;
       const kind = typeof spec === 'string' ? spec
@@ -183,13 +187,18 @@ router.post('/nearest', async (req, res) => {
           if (!ex) continue;
           exclude = new Set(ex);
         }
+      } else if (spec && typeof spec === 'object' && !Array.isArray(spec) && 'ids' in spec) {
+        const list = cleanIds((spec as { ids?: unknown }).ids);
+        if (!list || list.length > MAX_LIST_LIMIT) continue;
+        ids = list;
+        setLimit = Math.min(MAX_LIST_LIMIT, Math.max(1, Number((spec as { limit?: unknown }).limit) || limit));
       } else {
         const list = cleanIds(spec);
         if (!list) continue;
         ids = list;
       }
       const wanted = exclude?.size ? [...ids].filter((id) => !exclude.has(id)) : ids;
-      const found = await nearestRoutes(from, wanted, limit, opts.mode, overlay, opts.avoid, undefined, danger);
+      const found = await nearestRoutes(from, wanted, setLimit, opts.mode, overlay, opts.avoid, undefined, danger);
       out[name] = found.map((r) => (detail?.has(r.id) ? { ...r, detail: detail.get(r.id) } : r));
     }
     return res.json(out);

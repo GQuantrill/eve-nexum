@@ -1,12 +1,14 @@
 import { forwardRef, useEffect, useRef, useState } from 'react';
 import type { InputHTMLAttributes, KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { useEsiSearch, systemResultLabel } from '../../hooks/useEsiSearch';
+import { useEsiSearch, systemResultLabel, type SystemSearchResult } from '../../hooks/useEsiSearch';
 import { useSearchKeys } from '../../hooks/useSearchKeys';
 
 interface Props {
   value: string;
   onChange: (name: string) => void;
+  /** Told the whole result when one is picked from the list (its id too). */
+  onPick?: (result: SystemSearchResult) => void;
   placeholder?: string;
   maxLength?: number;
   className?: string;
@@ -21,7 +23,7 @@ interface Props {
 // The dropdown is portalled to <body> and follows scroll, so the watchlist
 // panel's own overflow can't clip it.
 export const SystemSearchSelect = forwardRef<HTMLInputElement, Props>(function SystemSearchSelect(
-  { value, onChange, placeholder, maxLength = 48, className, ...rest }, ref,
+  { value, onChange, onPick, placeholder, maxLength = 48, className, ...rest }, ref,
 ) {
   const { results, loading } = useEsiSearch(value);
   const [open, setOpen] = useState(false);
@@ -47,11 +49,12 @@ export const SystemSearchSelect = forwardRef<HTMLInputElement, Props>(function S
     };
   }, [showResults]);
 
-  function pick(name: string) {
-    onChange(name);
+  function pick(r: SystemSearchResult) {
+    onChange(r.name);
+    onPick?.(r);
     setOpen(false);
   }
-  const keys = useSearchKeys(showResults ? results : [], value, (r) => r.name, (r) => pick(r.name));
+  const keys = useSearchKeys(showResults ? results : [], value, (r) => r.name, (r) => pick(r));
 
   function onKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Escape') { if (open) { e.stopPropagation(); setOpen(false); } return; }
@@ -91,7 +94,7 @@ export const SystemSearchSelect = forwardRef<HTMLInputElement, Props>(function S
               className={`search-results__item${i === keys.active ? ' search-results__item--active' : ''}`}
               role="option"
               aria-selected={i === keys.active}
-              onMouseDown={(e) => { e.preventDefault(); pick(r.name); }}
+              onMouseDown={(e) => { e.preventDefault(); pick(r); }}
               onMouseEnter={() => keys.setActive(i)}
             >
               <span>{r.name}</span>

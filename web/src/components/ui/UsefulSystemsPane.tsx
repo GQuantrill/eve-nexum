@@ -5,7 +5,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors } from 
 import type { DragEndEvent, Modifier } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { GearIcon, MapPinSimpleIcon, PathIcon, PlusIcon, MinusIcon } from '../../icons';
+import { GearIcon, MapPinSimpleIcon, PathIcon, PlusIcon, MinusIcon, FolderPlusIcon, PencilSimpleIcon, TrashIcon, XIcon } from '../../icons';
 import { api } from '../../api/client';
 import { useRouteOptions, type RoutePathNode, type RouteEntry } from '../../hooks/useRoute';
 import { useRouteOrigin } from '../../hooks/useRouteOrigin';
@@ -25,23 +25,34 @@ import { jumps as jumpsLabel } from '../../i18n/format';
 import { Select } from './Select';
 import { RouteSquares, RouteOriginNote } from './routeUi';
 import { PanelVisibilityModal } from './PanelVisibilityModal';
+import { PromptModal } from './PromptModal';
+import { ConfirmModal } from './ConfirmModal';
+import { FolderAddModal } from './FolderAddModal';
+import { useUsefulFolders } from '../../hooks/useUsefulFolders';
+import {
+  addFolder, deleteFolder, folderGroup, removeFromFolder, renameFolder, MAX_FOLDERS, MAX_FOLDER_NAME, WAR_HQS,
+  type Folder,
+} from '../../utils/usefulFolders';
 import styles from './UsefulSystemsPane.module.css';
 
 // Useful Systems: the nearest few of each useful kind of system (hubs,
 // security bands, stations and their services, blue loot buyers, clones, corp
 // structures, Thera/Turnur entrances...), in groups the user can fold, reorder
-// and hide. The server finds every open group in one request
+// and hide, plus the empire war HQs and the pilot's own folders, which list
+// every system they hold. The server finds every open group in one request
 // (POST /api/route/nearest), routing from the same start as Closest Systems.
 
-type Group =
-  | 'hub' | 'hub2' | 'blueloot' | 'a0' | 'highsec' | 'lowsec' | 'nullsec' | 'region' | 'station'
+type BuiltIn =
+  | 'hub' | 'hub2' | 'blueloot' | 'warhq' | 'a0' | 'highsec' | 'lowsec' | 'nullsec' | 'region' | 'station'
   | 'service' | 'concord' | 'clone' | 'structure' | 'thera' | 'turnur' | 'incursion' | 'quiet';
+/** A built-in group, or one of the pilot's folders ("folder:<id>"). */
+type Group = BuiltIn | `folder:${string}`;
 
-const GROUPS: Group[] = [
-  'hub', 'hub2', 'blueloot', 'a0', 'highsec', 'lowsec', 'nullsec', 'region', 'station',
+const GROUPS: BuiltIn[] = [
+  'hub', 'hub2', 'blueloot', 'warhq', 'a0', 'highsec', 'lowsec', 'nullsec', 'region', 'station',
   'service', 'concord', 'clone', 'structure', 'thera', 'turnur', 'incursion', 'quiet',
 ];
-const VALID = new Set<string>(GROUPS);
+const isFolder = (g: Group): g is `folder:${string}` => g.startsWith('folder:');
 
 // A clone bay is also where jump clones are made, so there's no separate
 // "jump clone facility" choice; a saved one falls back to the clone bay.
@@ -81,16 +92,21 @@ interface CorpStructure { name: string; typeName: string; solarSystemId: number 
 const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
 
 /** A stored list of groups, cleaned: known ids only, no repeats. */
-function cleanGroups(raw: unknown): Group[] {
+function cleanGroups(raw: unknown, valid: ReadonlySet<string>): Group[] {
   if (!Array.isArray(raw)) return [];
-  return [...new Set(raw.filter((g): g is Group => typeof g === 'string' && VALID.has(g)))];
+  return [...new Set(raw.filter((g): g is Group => typeof g === 'string' && valid.has(g)))];
 }
 
-/** The saved order, with any group it doesn't know yet added at the end. */
-function sanitiseOrder(raw: unknown): Group[] {
-  const known = cleanGroups(raw);
-  return [...known, ...GROUPS.filter((g) => !known.includes(g))];
+/** The saved order, with any group it doesn't know yet added: a new folder
+ *  at the top, where it's seen; a group from a later release at the end. */
+function sanitiseOrder(raw: unknown, all: readonly Group[], valid: ReadonlySet<string>): Group[] {
+  const known = cleanGroups(raw, valid);
+  const unknown = all.filter((g) => !known.includes(g));
+  return [...unknown.filter(isFolder), ...known, ...unknown.filter((g) => !isFolder(g))];
 }
+
+/** A system a list group (war HQs, a folder) holds, with its label. */
+interface ListEntry { id: number; name: string; label?: string }
 
 export function UsefulSystemsPane() {
   const { t } = useTranslation();
@@ -102,14 +118,25 @@ export function UsefulSystemsPane() {
   const origin = useRouteOrigin(whScope);
   const { body: routeBody, revision } = useRouteOptions(whScope);
 
+  const [folders, setFolders] = useUsefulFolders();
+  const folderOf = useMemo(() => new Map<Group, Folder>(folders.map((f) => [folderGroup(f) as Group, f])), [folders]);
+  const allGroups = useMemo<Group[]>(() => [...GROUPS, ...folderOf.keys()], [folderOf]);
+  const valid = useMemo(() => new Set<string>(allGroups), [allGroups]);
+
   const [orderRaw, setOrder]         = useUserSetting<Group[]>(ORDER_KEY, GROUPS);
   const [expandedRaw, setExpanded]   = useUserSetting<Group[]>(EXPANDED_KEY, []);
   const [hiddenRaw, setHidden]       = useUserSetting<Group[]>(HIDDEN_KEY, ['quiet']);
-  const order     = useMemo(() => sanitiseOrder(orderRaw), [orderRaw]);
-  const expanded  = useMemo(() => new Set(cleanGroups(expandedRaw)), [expandedRaw]);
-  const hidden    = useMemo(() => new Set(cleanGroups(hiddenRaw)), [hiddenRaw]);
+  const order     = useMemo(() => sanitiseOrder(orderRaw, allGroups, valid), [orderRaw, allGroups, valid]);
+  const expanded  = useMemo(() => new Set(cleanGroups(expandedRaw, valid)), [expandedRaw, valid]);
+  const hidden    = useMemo(() => new Set(cleanGroups(hiddenRaw, valid)), [hiddenRaw, valid]);
   const shown     = order.filter((g) => !hidden.has(g));
   const [choosing, setChoosing] = useState(false);
+  // Folder dialogs: naming a new one, adding to one, renaming, deleting, a row's label.
+  const [naming, setNaming] = useState(false);
+  const [addingTo, setAddingTo] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState<Folder | null>(null);
+  const [deleting, setDeleting] = useState<Folder | null>(null);
+  const [labelling, setLabelling] = useState<{ folderId: string; system: { id: number; name: string } } | null>(null);
 
   const [service, setService] = useUserSetting<Service>(SERVICE_KEY, 'cloning');
   const shownService: Service = SERVICES.includes(service) ? service : 'cloning';
@@ -174,18 +201,25 @@ export function UsefulSystemsPane() {
         case 'incursion': return ids(incursions.map((i) => i.systemId));
         case 'service':   return `service:${shownService}`;
         case 'quiet':     return { kind: 'kspace', exclude: ids([...kills.values()].filter((k) => k.shipKills + k.podKills > 0).map((k) => k.systemId)) };
-        default:          return g;
+        case 'warhq':     return { ids: WAR_HQS.map((h) => h.id), limit: WAR_HQS.length };
+        default: {
+          if (!isFolder(g)) return g;
+          // A folder lists all it holds; an empty one needs no asking.
+          const f = folderOf.get(g);
+          return f && f.systems.length > 0 ? { ids: ids(f.systems.map((x) => x.id)), limit: f.systems.length } : null;
+        }
       }
     };
-    return Object.fromEntries(wanted.map((g) => [g, spec(g)]));
+    return Object.fromEntries(wanted.flatMap((g) => { const v = spec(g); return v === null ? [] : [[g, v]]; }));
   })();
+  const hasSets = Object.keys(sets).length > 0;
 
   const from = origin.systemId;
   const requestKey = JSON.stringify({ from, sets, routeBody, revision });
   const [result, setResult] = useState<{ key: string; data: Record<string, Found[]> } | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
-    if (from === null || !wantedKey) return;
+    if (from === null || !hasSets) return;
     let cancelled = false;
     // The client sets fill in over the first moments (clones, scout, kills),
     // so wait for them to settle rather than asking several times.
@@ -199,7 +233,7 @@ export function UsefulSystemsPane() {
         .catch(() => { if (!cancelled) setFailed(requestKey); });
     }, 400);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [requestKey, from, wantedKey]);
+  }, [requestKey, from, hasSets]);
   // Rows from the latest answer stay up while a newer one is worked out.
   const pending = result?.key !== requestKey && failed !== requestKey;
 
@@ -210,9 +244,10 @@ export function UsefulSystemsPane() {
     if (a !== -1 && b !== -1) setOrder(arrayMove(order, a, b));
   };
   const toggleCollapsed = (g: Group) =>
-    setExpanded((prev) => { const l = cleanGroups(prev); return l.includes(g) ? l.filter((x) => x !== g) : [...l, g]; });
+    setExpanded((prev) => { const l = cleanGroups(prev, valid); return l.includes(g) ? l.filter((x) => x !== g) : [...l, g]; });
   const toggleHidden = (g: Group) =>
-    setHidden((prev) => { const l = cleanGroups(prev); return l.includes(g) ? l.filter((x) => x !== g) : [...l, g]; });
+    setHidden((prev) => { const l = cleanGroups(prev, valid); return l.includes(g) ? l.filter((x) => x !== g) : [...l, g]; });
+  const openGroup = (g: Group) => setExpanded((prev) => [...cleanGroups(prev, valid).filter((x) => x !== g), g]);
 
   const [open, setOpen] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -226,7 +261,12 @@ export function UsefulSystemsPane() {
     );
   }
 
-  const title = (g: Group) => t(`closest.suggest.sections.${g}`);
+  const title = (g: Group) => (isFolder(g) ? folderOf.get(g)?.name ?? '' : t(`closest.suggest.sections.${g}`));
+  // The systems a list group holds, labelled: the war HQs by their empire.
+  const listOf = (g: Group): ListEntry[] | null => {
+    if (g === 'warhq') return WAR_HQS.map((h) => ({ id: h.id, name: h.name, label: t(`useful.empires.${h.empire}`) }));
+    return isFolder(g) ? folderOf.get(g)?.systems ?? [] : null;
+  };
 
   // The filter: a group whose name matches shows whole (the station services
   // and structure kinds count as its name, so "repair" finds stations with
@@ -243,12 +283,134 @@ export function UsefulSystemsPane() {
     return hit(name) || hit(aliasName(name)) || (!!r.regionName && hit(r.regionName))
       || (g === 'structure' && (structuresBySystem.get(r.id) ?? []).some(hit));
   };
+  const entryHit = (e: ListEntry) => hit(e.name) || hit(aliasName(e.name)) || (!!e.label && hit(e.label));
   const listed = shown.flatMap((g) => {
     const rows = result?.data[g];
-    if (!q || groupWords(g).some(hit)) return [{ g, rows }];
+    const list = listOf(g);
+    if (!q || groupWords(g).some(hit)) return [{ g, rows, list }];
+    if (list) {
+      const matching = list.filter(entryHit);
+      return matching.length > 0 ? [{ g, rows, list: matching }] : [];
+    }
     const matching = (rows ?? []).filter((r) => rowHit(g, r));
-    return matching.length > 0 ? [{ g, rows: matching }] : [];
+    return matching.length > 0 ? [{ g, rows: matching, list }] : [];
   });
+
+  // One row: the system, what's under it, how far, and its buttons. `extra`
+  // goes under the name (a label); `tools` after the name (a folder's edit/remove).
+  const routeRow = (g: Group, r: Found, extra?: React.ReactNode, tools?: React.ReactNode) => {
+    const end = r.path[r.path.length - 1];
+    const name = end?.name ?? String(r.id);
+    const rowKey = `${g}:${r.id}`;
+    const isOpen = open === rowKey;
+    const autopilot = canSetAutopilot(r);
+    const here = g === 'structure' ? structuresBySystem.get(r.id) ?? [] : [];
+    return (
+      <div key={r.id} className="scout-row">
+        <div className="scout-row__sys">
+          {/* A region row names the region; its nearest system goes under it. */}
+          <span className="scout-row__name">{r.regionName || aliasName(name)}</span>
+          {!r.regionName && end && end.kspace && (
+            <span className={styles.sec} style={{ color: truesecColor(end.security) }}>
+              {end.security.toFixed(1)}
+            </span>
+          )}
+          {tools}
+        </div>
+        {extra}
+        {r.regionName && (
+          <div className={styles.detail}>
+            {t('useful.regionVia', { system: aliasName(name) })}
+            {end && end.kspace && (
+              <span className={styles.sec} style={{ color: truesecColor(end.security) }}> {end.security.toFixed(1)}</span>
+            )}
+          </div>
+        )}
+        {here.length > 0 && (
+          <div className={styles.detail}>
+            {here[0]}{here.length > 1 && ` ${t('useful.moreHere', { count: here.length - 1 })}`}
+          </div>
+        )}
+        {/* Every buyer seen so far takes all four, so only say so when one doesn't. */}
+        {r.detail && r.detail.length > 0 && r.detail.length < Object.keys(BLUE_LOOT).length && (
+          <div className={styles.detail}>{r.detail.map((id) => BLUE_LOOT[id] ?? id).join(', ')}</div>
+        )}
+        <div className="scout-row__actions">
+          <span className="scout-row__jumps">{jumpsLabel(t, r.jumps)}</span>
+          <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
+            onClick={() => setWaypoint(r.id, name, true)} disabled={!autopilot}
+            aria-label={t('waypoint.setDestination')}
+            data-tooltip={autopilot ? t('waypoint.setDestination') : t('route.jspaceNoWaypoint')}>
+            <MapPinSimpleIcon size={14} weight="regular" color="#3ddc84" />
+          </button>
+          <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
+            onClick={() => setWaypoint(r.id, name, false)} disabled={!autopilot}
+            aria-label={t('waypoint.addWaypoint')}
+            data-tooltip={autopilot ? t('waypoint.addWaypoint') : t('route.jspaceNoWaypoint')}>
+            <PathIcon size={14} weight="regular" color="#5a9af8" />
+          </button>
+          <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
+            onClick={() => toggleOnList(r.id, name)}
+            aria-label={onList.has(r.id) ? t('useful.removeFromClosest') : t('useful.addToClosest')}
+            data-tooltip={onList.has(r.id) ? t('useful.removeFromClosest') : t('useful.addToClosest')}>
+            {onList.has(r.id) ? <MinusIcon size={12} weight="bold" /> : <PlusIcon size={12} weight="bold" />}
+          </button>
+          <button type="button" className="sys-btn scout-row__btn"
+            onClick={() => setOpen(isOpen ? null : rowKey)} aria-expanded={isOpen}>
+            {(() => {
+              const mode = routeModeLabel(t, routeMode);
+              return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
+            })()}
+          </button>
+        </div>
+        {isOpen && <RouteSquares route={r} />}
+      </div>
+    );
+  };
+
+  // A list group's rows: where you are first, then nearest first, then any
+  // with no route from here (a wormhole off the map), in the list's order.
+  const listRows = (g: Group, list: ListEntry[], rows: Found[] | undefined) => {
+    const folder = isFolder(g) ? folderOf.get(g) : undefined;
+    const found = new Map((rows ?? []).map((r) => [r.id, r]));
+    const byId = new Map(list.map((e) => [e.id, e]));
+    const ordered = [
+      ...list.filter((e) => e.id === from),
+      ...(rows ?? []).flatMap((r) => { const e = byId.get(r.id); return e ? [e] : []; }),
+      ...list.filter((e) => e.id !== from && !found.has(e.id)),
+    ];
+    return ordered.map((e) => {
+      const extra = e.label ? <div className={styles.label}>{e.label}</div> : null;
+      const tools = folder ? (
+        <span className={styles.rowTools}>
+          <button type="button" className="icon-btn" onClick={() => setLabelling({ folderId: folder.id, system: e })}
+            aria-label={t('useful.editLabel')} data-tooltip={t('useful.editLabel')}>
+            <PencilSimpleIcon size={12} weight="bold" />
+          </button>
+          <button type="button" className="icon-btn" onClick={() => setFolders((fs) => removeFromFolder(fs, folder.id, e.id))}
+            aria-label={t('useful.removeFromFolder')} data-tooltip={t('useful.removeFromFolder')}>
+            <XIcon size={12} weight="bold" />
+          </button>
+        </span>
+      ) : null;
+      const r = found.get(e.id);
+      if (r) return routeRow(g, r, extra, tools);
+      return (
+        <div key={e.id} className="scout-row">
+          <div className="scout-row__sys">
+            <span className="scout-row__name">{aliasName(e.name)}</span>
+            {tools}
+          </div>
+          {extra}
+          <div className="scout-row__actions">
+            <span className="scout-row__jumps">
+              {e.id === from ? t('useful.here') : pending ? t('closest.suggest.loading') : t('useful.noRoute')}
+            </span>
+          </div>
+        </div>
+      );
+    });
+  };
 
   return (
     <div className={`scout-pane ${styles.pane}`}>
@@ -267,6 +429,16 @@ export function UsefulSystemsPane() {
         <button
           type="button"
           className="icon-btn"
+          onClick={() => setNaming(true)}
+          disabled={folders.length >= MAX_FOLDERS}
+          aria-label={t('useful.newFolder')}
+          data-tooltip={folders.length >= MAX_FOLDERS ? t('useful.foldersFull', { n: MAX_FOLDERS }) : t('useful.newFolder')}
+        >
+          <FolderPlusIcon size={14} weight="bold" />
+        </button>
+        <button
+          type="button"
+          className="icon-btn"
           onClick={() => setChoosing(true)}
           aria-label={t('useful.chooseGroups')}
           data-tooltip={t('useful.chooseGroups')}
@@ -280,8 +452,9 @@ export function UsefulSystemsPane() {
 
       <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
         <SortableContext items={listed.map((l) => l.g)} strategy={verticalListSortingStrategy}>
-          {listed.map(({ g, rows }) => {
+          {listed.map(({ g, rows, list }) => {
             const isCollapsed = !expanded.has(g);
+            const folder = isFolder(g) ? folderOf.get(g) : undefined;
             return (
               <GroupSection
                 key={g}
@@ -295,82 +468,36 @@ export function UsefulSystemsPane() {
                 ) : g === 'structure' ? (
                   <Select id="useful-structure" value={structKind} onChange={(v) => setStructKind(v as StructureKind)}
                     options={STRUCTURE_KINDS.map((k) => ({ value: k, label: t(`useful.structureKinds.${k}`) }))} />
+                ) : folder ? (
+                  <span className={styles.rowTools}>
+                    <button type="button" className="icon-btn" onClick={() => setAddingTo(folder.id)}
+                      aria-label={t('useful.addSystem')} data-tooltip={t('useful.addSystem')}>
+                      <PlusIcon size={12} weight="bold" />
+                    </button>
+                    <button type="button" className="icon-btn" onClick={() => setRenaming(folder)}
+                      aria-label={t('useful.renameFolder')} data-tooltip={t('useful.renameFolder')}>
+                      <PencilSimpleIcon size={12} weight="bold" />
+                    </button>
+                    <button type="button" className="icon-btn" onClick={() => setDeleting(folder)}
+                      aria-label={t('useful.deleteFolder')} data-tooltip={t('useful.deleteFolder')}>
+                      <TrashIcon size={12} weight="bold" />
+                    </button>
+                  </span>
                 ) : null}
               >
                 {g === 'quiet' && <p className={styles.note}>{t('closest.suggest.quietHint')}</p>}
                 {g === 'concord' && <p className={styles.note}>{t('closest.suggest.concordHint')}</p>}
-                {!rows || rows.length === 0 ? (
+                {g === 'warhq' && <p className={styles.note}>{t('useful.warhqHint')}</p>}
+                {list ? (
+                  list.length === 0
+                    ? <p className={styles.empty}>{t('useful.folderEmpty')}</p>
+                    : listRows(g, list, rows)
+                ) : !rows || rows.length === 0 ? (
                   <p className={styles.empty}>
                     {pending ? t('closest.suggest.loading')
                       : t(emptyKey(g, clones.enabled, structures.length > 0, structuresBySystem.size > 0))}
                   </p>
-                ) : rows.map((r) => {
-                  const end = r.path[r.path.length - 1];
-                  const name = end?.name ?? String(r.id);
-                  const rowKey = `${g}:${r.id}`;
-                  const isOpen = open === rowKey;
-                  const autopilot = canSetAutopilot(r);
-                  const here = g === 'structure' ? structuresBySystem.get(r.id) ?? [] : [];
-                  return (
-                    <div key={r.id} className="scout-row">
-                      <div className="scout-row__sys">
-                        {/* A region row names the region; its nearest system goes under it. */}
-                        <span className="scout-row__name">{r.regionName || aliasName(name)}</span>
-                        {!r.regionName && end && end.kspace && (
-                          <span className={styles.sec} style={{ color: truesecColor(end.security) }}>
-                            {end.security.toFixed(1)}
-                          </span>
-                        )}
-                      </div>
-                      {r.regionName && (
-                        <div className={styles.detail}>
-                          {t('useful.regionVia', { system: aliasName(name) })}
-                          {end && end.kspace && (
-                            <span className={styles.sec} style={{ color: truesecColor(end.security) }}> {end.security.toFixed(1)}</span>
-                          )}
-                        </div>
-                      )}
-                      {here.length > 0 && (
-                        <div className={styles.detail}>
-                          {here[0]}{here.length > 1 && ` ${t('useful.moreHere', { count: here.length - 1 })}`}
-                        </div>
-                      )}
-                      {/* Every buyer seen so far takes all four, so only say so when one doesn't. */}
-                      {r.detail && r.detail.length > 0 && r.detail.length < Object.keys(BLUE_LOOT).length && (
-                        <div className={styles.detail}>{r.detail.map((id) => BLUE_LOOT[id] ?? id).join(', ')}</div>
-                      )}
-                      <div className="scout-row__actions">
-                        <span className="scout-row__jumps">{jumpsLabel(t, r.jumps)}</span>
-                        <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
-                          onClick={() => setWaypoint(r.id, name, true)} disabled={!autopilot}
-                          aria-label={t('waypoint.setDestination')}
-                          data-tooltip={autopilot ? t('waypoint.setDestination') : t('route.jspaceNoWaypoint')}>
-                          <MapPinSimpleIcon size={14} weight="regular" color="#3ddc84" />
-                        </button>
-                        <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
-                          onClick={() => setWaypoint(r.id, name, false)} disabled={!autopilot}
-                          aria-label={t('waypoint.addWaypoint')}
-                          data-tooltip={autopilot ? t('waypoint.addWaypoint') : t('route.jspaceNoWaypoint')}>
-                          <PathIcon size={14} weight="regular" color="#5a9af8" />
-                        </button>
-                        <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
-                          onClick={() => toggleOnList(r.id, name)}
-                          aria-label={onList.has(r.id) ? t('useful.removeFromClosest') : t('useful.addToClosest')}
-                          data-tooltip={onList.has(r.id) ? t('useful.removeFromClosest') : t('useful.addToClosest')}>
-                          {onList.has(r.id) ? <MinusIcon size={12} weight="bold" /> : <PlusIcon size={12} weight="bold" />}
-                        </button>
-                        <button type="button" className="sys-btn scout-row__btn"
-                          onClick={() => setOpen(isOpen ? null : rowKey)} aria-expanded={isOpen}>
-                          {(() => {
-                            const mode = routeModeLabel(t, routeMode);
-                            return isOpen ? t('a0.hideRoute', { mode }) : t('a0.showRoute', { mode });
-                          })()}
-                        </button>
-                      </div>
-                      {isOpen && <RouteSquares route={r} />}
-                    </div>
-                  );
-                })}
+                ) : rows.map((r) => routeRow(g, r))}
               </GroupSection>
             );
           })}
@@ -385,6 +512,41 @@ export function UsefulSystemsPane() {
           isVisible={(g) => !hidden.has(g)}
           onToggle={toggleHidden}
           onClose={() => setChoosing(false)}
+        />
+      )}
+      {naming && (
+        <PromptModal
+          title={t('useful.newFolder')}
+          placeholder={t('useful.folderNamePlaceholder')}
+          confirmLabel={t('useful.create')}
+          onConfirm={(name) => {
+            const made = addFolder(folders, name.slice(0, MAX_FOLDER_NAME));
+            if (made.folder) { setFolders(() => made.folders); openGroup(folderGroup(made.folder) as Group); }
+            setNaming(false);
+          }}
+          onCancel={() => setNaming(false)}
+        />
+      )}
+      {addingTo && <FolderAddModal folderId={addingTo} onClose={() => setAddingTo(null)} />}
+      {labelling && (
+        <FolderAddModal folderId={labelling.folderId} systems={[labelling.system]} onClose={() => setLabelling(null)} />
+      )}
+      {renaming && (
+        <PromptModal
+          title={t('useful.renameFolder')}
+          defaultValue={renaming.name}
+          placeholder={t('useful.folderNamePlaceholder')}
+          confirmLabel={t('actions.save')}
+          onConfirm={(name) => { setFolders((fs) => renameFolder(fs, renaming.id, name)); setRenaming(null); }}
+          onCancel={() => setRenaming(null)}
+        />
+      )}
+      {deleting && (
+        <ConfirmModal
+          message={t('useful.deleteFolderConfirm', { name: deleting.name })}
+          showDontAskAgain={false}
+          onConfirm={() => { setFolders((fs) => deleteFolder(fs, deleting.id)); setDeleting(null); }}
+          onCancel={() => setDeleting(null)}
         />
       )}
     </div>
