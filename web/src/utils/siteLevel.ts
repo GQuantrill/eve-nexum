@@ -65,9 +65,8 @@ const LEVELS: Record<string, Level> = {
   'minecore harvester depot': 2,
   // Data site in shattered holes only.
   'the silent battleground': 5,
-  // Drifter relic site (unguarded). Level 3 in a hole (IN_WH); elsewhere
-  // still the listed range.
-  'collapsed drifter cache': [2, 3],
+  // Drifter relic site (unguarded): level 3 wherever it's found.
+  'collapsed drifter cache': 3,
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
   // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are level 1-2,
@@ -207,9 +206,9 @@ for (const [n, l] of DED) LEVELS[siteKey(n)] = l;
 
 // Kinds with a known level in wormhole space only, as met in play. They win
 // over LEVELS there; anywhere else LEVELS still applies.
-const IN_WH: Record<string, number> = {
-  'collapsed drifter cache': 3,
-};
+// None at present (the Collapsed Drifter Cache was here before it was
+// confirmed level 3 everywhere).
+const IN_WH: Record<string, number> = {};
 
 /** The kind's level when it's in a hole and listed in IN_WH, else null. */
 function inWh(key: string, systemClass: string | null | undefined): number | null {
