@@ -121,10 +121,11 @@ const LEVELS: Record<string, Level> = {
   'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': 3,
   'provisional outpost': 2, 'outpost': 2,
   'minor annex': 2, 'annex': 2,
-  // Base (any faction): level 1 in play (listed at 3). Military Complex (any
-  // faction): level 2 in play (listed at 3). Provincial HQ (any faction):
-  // level 3 in play.
-  'base': 1, 'fortress': 3, 'military complex': 2, 'provincial hq': 3,
+  // Base (any faction): level 1 in play (listed at 3). Fortress (any
+  // faction; reported as Angel): level 1 in play (listed at 3). Military
+  // Complex (any faction): level 2 in play (listed at 3). Provincial HQ (any
+  // faction): level 3 in play.
+  'base': 1, 'fortress': 1, 'military complex': 2, 'provincial hq': 3,
   // Their rogue drone equivalents.
   'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
   'rogue trial yard': 2, 'dirty site': 2,
