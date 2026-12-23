@@ -99,6 +99,7 @@ describe('siteLevel', () => {
     expect(siteLevel("Blood Raider Base", 'NS')).toBe(1);
     expect(siteLevel("Sansha's Fortress", 'NS')).toBe(1);
     expect(siteLevel('Angel Fortress')).toBe(1);
+    expect(siteLevel('Eagle Nebula')).toBe(3);
     expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(2);
     expect(siteLevel('Angel Military Complex')).toBe(2);
     expect(siteLevel('Angel Provincial HQ', 'NS')).toBe(3);
