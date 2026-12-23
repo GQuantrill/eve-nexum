@@ -3308,6 +3308,9 @@
     "readOnly": "Du kannst diese Karte ansehen, aber nichts hinzufügen.",
     "locked": "Diese Karte ist gesperrt, daher wird nichts hinzugefügt.",
     "add": "Zur Karte hinzufügen",
+    "onOther": "Es ist auch auf: {{maps}}",
+    "switch": "Karte wechseln",
+    "switchTo": "Zu {{map}} wechseln",
     "hide": "Ausblenden"
   },
   "scanPaste": {

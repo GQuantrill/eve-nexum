@@ -1192,6 +1192,31 @@ mapsRouter.get('/homes', async (req, res) => {
   res.json({ homes: rows });
 });
 
+// GET /api/maps/with-system/:eveSystemId -- the caller's visible maps that have
+// this system on them, by name. The "isn't on this map" notice uses it to offer
+// a switch to a map that does have the system the pilot is in. Only maps the
+// caller can already see (visibleMapIds), so it reveals nothing new. Registered
+// above /:mapId so the literal path wins the match.
+mapsRouter.get('/with-system/:eveSystemId', async (req, res) => {
+  const eveSystemId = Number(req.params.eveSystemId);
+  if (!Number.isInteger(eveSystemId) || eveSystemId <= 0) {
+    return res.status(400).json({ error: 'Invalid system id' });
+  }
+  const mapIds = await visibleMapIds(req);
+  if (mapIds.length === 0) return res.json({ maps: [] });
+  const { rows } = await db.query<{ id: string; name: string }>(
+    `SELECT DISTINCT m.id, m.name
+       FROM map_systems ms
+       JOIN maps m ON m.id = ms.map_id
+      WHERE ms.map_id = ANY($1::uuid[])
+        AND ms.eve_system_id = $2
+      ORDER BY m.name
+      LIMIT 10`,
+    [mapIds, eveSystemId],
+  );
+  res.json({ maps: rows });
+});
+
 // POST /api/maps
 mapsRouter.post('/', async (req, res) => {
   // Scope is exclusive: alliance takes precedence over corp when both flags are

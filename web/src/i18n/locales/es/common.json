@@ -3308,6 +3308,9 @@
     "readOnly": "Puedes ver este mapa pero no añadir nada.",
     "locked": "Este mapa está bloqueado, así que no se le añade nada.",
     "add": "Añadir al mapa",
+    "onOther": "También está en: {{maps}}",
+    "switch": "Cambiar de mapa",
+    "switchTo": "Cambiar a {{map}}",
     "hide": "Ocultar"
   },
   "scanPaste": {

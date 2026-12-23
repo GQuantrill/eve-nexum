@@ -3303,6 +3303,9 @@
     "readOnly": "你可以查看此地图，但不能添加内容。",
     "locked": "此地图已锁定，因此不会添加任何内容。",
     "add": "添加到地图",
+    "onOther": "它也在：{{maps}}",
+    "switch": "切换地图",
+    "switchTo": "切换到 {{map}}",
     "hide": "隐藏"
   },
   "scanPaste": {
