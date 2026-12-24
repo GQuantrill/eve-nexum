@@ -97,9 +97,13 @@ describe('siteLevel', () => {
     expect(siteLevel('Minor Sansha Annex', 'NS')).toBe(2);
     expect(siteLevel('Sansha Base', 'NS')).toBe(1);
     expect(siteLevel("Blood Raider Base", 'NS')).toBe(1);
-    expect(siteLevel("Sansha's Fortress", 'NS')).toBe(3);
+    expect(siteLevel("Sansha's Fortress", 'NS')).toBe(1);
+    expect(siteLevel('Angel Fortress')).toBe(1);
+    expect(siteLevel('Eagle Nebula')).toBe(3);
     expect(siteLevel('Blood Raider Military Complex', 'NS')).toBe(2);
     expect(siteLevel('Angel Military Complex')).toBe(2);
+    expect(siteLevel('Angel Provincial HQ', 'NS')).toBe(3);
+    expect(siteLevel('Guristas Provincial HQ')).toBe(3);
     expect(siteLevel('Haunted Yard')).toBe(1);
     expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
@@ -133,10 +137,10 @@ describe('siteLevel', () => {
     expect(siteLevel('SCC Secure Key Storage', 'LS')).toBe(2);
     expect(siteLevel('Deepflow Rift', 'C3')).toBe(1);
     expect(siteLevel('Deepflow Rift', 'NS')).toBe(1);
-    expect(siteLevelLabel('Collapsed Drifter Cache')).toBe('2-3');
+    expect(siteLevelLabel('Collapsed Drifter Cache')).toBe('3');
     expect(siteLevelLabel('Collapsed Drifter Cache', 'C3')).toBe('3');
     expect(siteLevel('Collapsed Drifter Cache', 'C5')).toBe(3);
-    expect(siteLevelLabel('Collapsed Drifter Cache', 'NS')).toBe('2-3');
+    expect(siteLevelLabel('Collapsed Drifter Cache', 'NS')).toBe('3');
     expect(siteLevel('Fabricated Rogue Cache')).toBe(3);
     expect(siteLevel('Fabricated Drone Cache')).toBe(3);
     expect(siteLevel('Rogue Fabricated Cache')).toBe(3);

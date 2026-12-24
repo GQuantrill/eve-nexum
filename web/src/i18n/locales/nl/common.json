@@ -3308,6 +3308,9 @@
     "readOnly": "Je kunt deze kaart bekijken maar er niets aan toevoegen.",
     "locked": "Deze kaart is vergrendeld, dus er wordt niets aan toegevoegd.",
     "add": "Aan kaart toevoegen",
+    "onOther": "Het staat ook op: {{maps}}",
+    "switch": "Kaart wisselen",
+    "switchTo": "Naar {{map}} gaan",
     "hide": "Verbergen"
   },
   "scanPaste": {

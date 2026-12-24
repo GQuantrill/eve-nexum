@@ -287,6 +287,22 @@
   cursor: pointer;
 }
 .off-map__add:hover { background: var(--accent-bright); }
+/* Switch to another map that has the system: outlined, beside "Add to map". */
+.off-map__switch {
+  flex-shrink: 0;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 9px;
+  background: none;
+  border: 1px solid var(--border-accent);
+  border-radius: 4px;
+  color: var(--text-bright);
+  font-weight: 600;
+  cursor: pointer;
+}
+.off-map__switch:hover { border-color: var(--accent); }
 .off-map__close {
   flex-shrink: 0;
   display: flex;
