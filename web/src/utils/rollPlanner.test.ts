@@ -72,6 +72,22 @@ describe('plan bookkeeping', () => {
     expect(shipSides(r.plan).get('a')).toBe('far');
   });
 
+  it('drops ships lighter than any real hull', () => {
+    const p = readPlan({ ships: [ship, { id: 't', name: 'x', coldKg: 1, hotKg: 1 }], passes: [], obs: [] });
+    expect(p.ships.map((s) => s.id)).toEqual(['a']);
+  });
+
+  it('answers, without throwing, for the lightest fleet on the biggest hole', () => {
+    const light: SharedRollPlan = { ships: [
+      { id: 'l1', name: 'L1', coldKg: 100_000, hotKg: 110_000 },
+      { id: 'l2', name: 'L2', coldKg: 120_000, hotKg: 130_000 },
+    ], passes: [], obs: [] };
+    const t0 = Date.now();
+    const r = suggestNext(light, { totalMass: 5_000 * KT, maxJumpMass: 1_000 * KT, used: 0, now: 0 });
+    expect(['pass', 'stop']).toContain(r.kind);
+    expect(Date.now() - t0).toBeLessThan(5_000);
+  });
+
   it('keeps one state per mass', () => {
     let p = addObs(base, 100, 'fresh', iso(0));
     p = addObs(p, 100, 'reduced', iso(1));

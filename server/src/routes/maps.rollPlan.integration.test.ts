@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { db } from '../db.js';
 import { mapsRouter } from './maps.js';
+import { shareRouter } from './share.js';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -28,6 +29,7 @@ describe.skipIf(!dbReady)('roll plan on a connection', () => {
       next();
     });
     app.use('/api/maps', mapsRouter);
+    app.use('/api/share', shareRouter);
     mapId = (await db.query<{ id: string }>(`INSERT INTO maps (user_id, name) VALUES ($1, 'M') RETURNING id`, [me])).rows[0].id;
     const a = randomUUID(), b = randomUUID();
     for (const [id, n] of [[a, 1], [b, 2]] as const) {
@@ -67,6 +69,17 @@ describe.skipIf(!dbReady)('roll plan on a connection', () => {
   it('refuses something that is not a plan, or a plan with no save count', async () => {
     await patch({ rollPlan: 'drop table' }).expect(400);
     await patch({ rollPlan: { ...plan, rev: 0 } }).expect(400);
+  });
+
+  it('keeps the plan out of a public share link', async () => {
+    await patch({ rollPlan: plan, massUsed: 100e6 }).expect(200);
+    const token = randomUUID();
+    await db.query(`UPDATE maps SET share_token = $1, share_expires_at = NOW() + interval '1 hour' WHERE id = $2`, [token, mapId]);
+    const res = await request(app).get(`/api/share/${token}`).expect(200);
+    const conn = (res.body.connections as Array<Record<string, unknown>>).find((c) => c.id === connId);
+    expect(conn).toBeDefined();
+    expect(conn).not.toHaveProperty('rollPlan');
+    expect(conn?.massUsed).toBe(100e6);
   });
 
   it('refuses a save made from an out-of-date plan, and changes nothing', async () => {

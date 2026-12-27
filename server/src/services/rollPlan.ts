@@ -9,6 +9,10 @@ const MAX_SHIPS  = 12;
 const MAX_PASSES = 300;
 const MAX_OBS    = 300;
 const MAX_KG     = 1e10; // 10 million tonnes: far past any hole
+// The lightest ship that may roll: a capsule is ~32,000 kg, a shuttle over
+// 1,000,000. Ships far lighter than any real hull would make the planner's
+// search endless, so they are dropped.
+export const MIN_SHIP_KG = 100_000;
 const STATES = new Set(['fresh', 'reduced', 'crit', 'closed']);
 
 export interface RollPlanShip { id: string; name: string; coldKg: number; hotKg: number; expendable?: boolean }
@@ -56,6 +60,7 @@ export function sanitizeRollPlan(raw: unknown): RollPlan | null {
     const o = s as Record<string, unknown>;
     const id = str(o.id, 40), name = str(o.name, 40), cold = kg(o.coldKg), hot = kg(o.hotKg);
     if (!id || !name || cold == null || hot == null || ships.some((x) => x.id === id)) continue;
+    if (cold < MIN_SHIP_KG || hot < MIN_SHIP_KG) continue;
     ships.push({ id, name, coldKg: cold, hotKg: hot, ...(o.expendable === true ? { expendable: true } : {}) });
   }
   const ids = new Set(ships.map((s) => s.id));

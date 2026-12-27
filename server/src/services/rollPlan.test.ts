@@ -29,6 +29,10 @@ describe('sanitizeRollPlan', () => {
     expect(() => sanitizeRollPlan({ ships: 'no' })).toThrow();
     expect(() => sanitizeRollPlan({ ships: Array.from({ length: 13 }, (_, i) => ({ ...ship, id: `s${i}` })) })).toThrow();
   });
+  it('drops ships lighter than any real hull', () => {
+    const r = sanitizeRollPlan({ ships: [ship, { ...ship, id: 'tiny', coldKg: 1, hotKg: 1 }, { ...ship, id: 'b', hotKg: 99_999 }], rev: 1 });
+    expect(r?.ships.map((s) => s.id)).toEqual(['a']);
+  });
   it('keeps other traffic as a pass with no ship', () => {
     const r = sanitizeRollPlan({ ships: [ship], passes: [{ id: 'o1', shipId: 'zz', other: 'Frigate', hot: true, out: true, kg: 1.5e6, at: pass.at, usedAfter: 1.5e6 }] });
     expect(r?.passes).toEqual([{ id: 'o1', shipId: '', other: 'Frigate', hot: false, out: false, kg: 1.5e6, at: '2026-12-27T10:00:00.000Z', usedAfter: 1.5e6 }]);

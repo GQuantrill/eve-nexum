@@ -80,7 +80,8 @@ export function readPlan(raw: unknown): SharedRollPlan {
   const r = raw as Partial<SharedRollPlan>;
   const num = (n: unknown) => typeof n === 'number' && Number.isFinite(n) && n >= 0;
   const ships = (Array.isArray(r.ships) ? r.ships : []).filter((s): s is RollShip =>
-    !!s && typeof s.id === 'string' && typeof s.name === 'string' && num(s.coldKg) && num(s.hotKg));
+    !!s && typeof s.id === 'string' && typeof s.name === 'string' && num(s.coldKg) && num(s.hotKg)
+    && s.coldKg >= MIN_SHIP_KG && s.hotKg >= MIN_SHIP_KG);
   const ids = new Set(ships.map((s) => s.id));
   const passes = (Array.isArray(r.passes) ? r.passes : []).filter((p): p is FlownPass =>
     !!p && typeof p.id === 'string' && (ids.has(p.shipId) || (typeof p.other === 'string' && !!p.other))
@@ -214,9 +215,17 @@ function openBands(u: number, lo: number, hi: number): Array<{ p: number; lo: nu
 
 class OverBudget extends Error {}
 
+/** The lightest ship the planner takes (the server drops lighter ones too):
+ *  far lighter than any real hull would make its search endless. */
+export const MIN_SHIP_KG = 100_000;
+/** Deepest the search goes, in passes home, before it counts as too big:
+ *  well inside the browser's call stack. */
+const MAX_LEVEL = 400;
+
 class Search {
   private memo = new Map<string, number>();
   private nodes = 0;
+  private level = 0;
   private types: MassType[];
   private maxJump: number;
   private depth: number;
@@ -238,14 +247,19 @@ class Search {
     const key = `${Math.round(u / KG)}|${Math.round(lo / KG)}|${Math.round(hi / KG)}${depth === Infinity ? '' : `|${depth}`}`;
     const hit = this.memo.get(key);
     if (hit !== undefined) return hit;
-    if (++this.nodes > this.limit) throw new OverBudget();
+    if (++this.nodes > this.limit || this.level >= MAX_LEVEL) throw new OverBudget();
+    this.level++;
     let best = 0;
-    for (const t of this.types) {
-      for (const a of this.masses(t)) {
-        if (u + a >= lo) continue;                 // could close with the ship out
-        if (depth <= 0) { best = Math.max(best, LEAF); continue; }
-        best = Math.max(best, this.out(u, lo, hi, t, a, depth));
+    try {
+      for (const t of this.types) {
+        for (const a of this.masses(t)) {
+          if (u + a >= lo) continue;                 // could close with the ship out
+          if (depth <= 0) { best = Math.max(best, LEAF); continue; }
+          best = Math.max(best, this.out(u, lo, hi, t, a, depth));
+        }
       }
+    } finally {
+      this.level--;
     }
     this.memo.set(key, best);
     return best;
@@ -284,28 +298,47 @@ class Search {
 /** Searches kept between calls, by fleet and hole: the memo is keyed on
  *  absolute positions, so the next pass's suggestion reuses the last one's work. */
 const searches = new Map<string, Search>();
+/** Fleets and holes too big to search to the end: not tried again. */
+const tooBig = new Set<string>();
+/** Over budget, or out of call stack. */
+const tooMuch = (e: unknown) => e instanceof OverBudget || e instanceof RangeError;
 
 function withSearch<T>(types: MassType[], maxJump: number, run: (s: Search) => T): T {
   const key = `${maxJump}|${types.map((t) => `${t.coldKg}/${t.hotKg}`).sort().join(',')}`;
   const cached = searches.get(key);
   if (cached) {
-    try { return run(cached); } catch (e) { if (!(e instanceof OverBudget)) throw e; }
-  } else {
+    try { return run(cached); } catch (e) { if (!tooMuch(e)) throw e; }
+  } else if (!tooBig.has(key)) {
     const full = new Search(types, maxJump, Infinity);
     try {
       const r = run(full);
       if (searches.size >= 8) searches.delete(searches.keys().next().value as string);
       searches.set(key, full);
       return r;
-    } catch (e) { if (!(e instanceof OverBudget)) throw e; }
+    } catch (e) {
+      if (!tooMuch(e)) throw e;
+      if (tooBig.size >= 64) tooBig.clear();
+      tooBig.add(key);
+    }
   }
-  // Too big to search to the end: look a few round trips ahead instead.
-  return run(new Search(types, maxJump, SHORT_DEPTH, Infinity));
+  // Too big to search to the end: look a few round trips ahead instead. If
+  // even that is too much, the caller says stop (see suggestNext).
+  return run(new Search(types, maxJump, SHORT_DEPTH, BUDGET * 4));
 }
 
 const EPS = 1e-9;
 
 export function suggestNext(plan: SharedRollPlan, ctx: PlanContext): Suggestion {
+  // Never throw while drawing the panel: a plan too big to work out is a stop.
+  try {
+    return suggest(plan, ctx);
+  } catch (e) {
+    if (tooMuch(e)) return { kind: 'stop' };
+    throw e;
+  }
+}
+
+function suggest(plan: SharedRollPlan, ctx: PlanContext): Suggestion {
   const { totalMass, maxJumpMass, used, now } = ctx;
   if (!plan.ships.length) return { kind: 'noShips' };
   const sides = shipSides(plan);
