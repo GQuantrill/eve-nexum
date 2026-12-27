@@ -61,7 +61,8 @@ describe('siteLevel', () => {
 
   it('levels gas sites', () => {
     expect(siteLevelLabel('Calabash Nebula')).toBe('1-2');
-    expect(siteLevelLabel('Cheetah Nebula')).toBe('3-4');
+    expect(siteLevelLabel('Cheetah Nebula')).toBe('2');
+    expect(siteLevelLabel('Emerald Nebula')).toBe('3-4');
     expect(siteLevelLabel('Polar Bear Nebula')).toBe('3-4');
     // A gas site, not a Sleeper relic site, whatever the hole.
     expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3-4');
