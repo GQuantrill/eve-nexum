@@ -933,6 +933,7 @@
     "guidanceDangerHome": "Le prochain passage va probablement effondrer le trou — votre roller finit côté origine.",
     "undoPass": "Annuler le passage",
     "reset": "Réinitialiser",
+    "planInUse": "Le plan de rolling ci-dessous est utilisé : faites les passages depuis celui-ci, pour que tous ceux qui rollent voient chaque passage.",
     "otherShips": "Autres vaisseaux passés",
     "jumpLog": {
       "title": "Journal de sauts",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Calculateur de rolling",
         "desc": "Planifiez et suivez l'effondrement d'un trou depuis son panneau de connexion. Modélise la variance de masse de ±10 % et prévoit chaque passage sûr / peut-effondrer / va-effondrer face au pire cas. Définissez un vaisseau roller (masse à froid + prop activé, ou récupérez votre vaisseau piloté depuis l'ESI), parcourez les passages avec un suivi de côté qui vous avertit avant qu'un passage ne vous bloque de l'autre côté, et obtenez une estimation « ≈ N passages restants ». La masse cumulée se synchronise en direct pour tous ceux qui regardent le trou."
+      },
+      "rollPlanner": {
+        "title": "Planificateur de rolling partagé",
+        "desc": "Ajoutez les vaisseaux qui rollent un trou et il suggère chaque passage : quel vaisseau, aller ou retour, chaud ou froid. Il n'envoie jamais un vaisseau sur un passage qui pourrait fermer le trou derrière lui, apprend la masse réelle du trou d'après ce qu'il affiche après chaque passage (intact, réduit, crit), et tient un minuteur de polarisation de 5 minutes par vaisseau. Un plan par connexion, en direct pour tous ceux qui rollent. Testé sur des milliers de rolls simulés sans aucun vaisseau bloqué."
       },
       "whPicker": {
         "title": "Sélecteur de type de trou de ver",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Scan non collé : seuls les scans copiés dans la fenêtre EVE de {{name}} sont utilisés (paramètres de l'application Nexum)."
   },
   "rollPlan": {
-    "title": "Plan de passages",
+    "title": "Plan de rolling",
+    "shared": "Partagé avec tous ceux qui sont sur cette carte. Ajoutez les vaisseaux qui rollent, faites le passage suggéré, puis touchez ce que le trou affiche.",
     "addShip": "Ajouter un vaisseau",
     "myRoller": "Mon roller : {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Coller un fit…",
+    "fitHint": "Collez un fit copié depuis la fenêtre de fitting d'EVE ou pyfa",
+    "fitLoading": "Chargement des données des vaisseaux…",
+    "fitResult": "{{ship}} : {{cold}} à froid, {{hot}} à chaud.",
+    "fitNoProp": "Pas d'afterburner ni de microwarpdrive : le chaud est égal au froid.",
+    "fitNoHeader": "Commencez par la ligne du vaisseau, par exemple [Dominix, Roller].",
+    "fitUnknownShip": "nexum ne connaît aucun vaisseau nommé « {{ship}} ». Vérifiez que la première ligne est le vaisseau, par exemple [Dominix, Roller].",
+    "fitAdd": "Ajouter le vaisseau",
+    "fitCancel": "Annuler",
     "removeShip": "Retirer {{name}}",
-    "ship": "Vaisseau",
-    "toggleHeat": "Basculer entre froid et chaud",
-    "out": "aller",
-    "back": "retour",
-    "flown": "fait",
-    "removePass": "Retirer ce passage",
-    "outcome": {
-      "safe": "Masse utilisée après ce passage. Le trou ne peut pas se fermer dessus.",
-      "risky": "Masse utilisée après ce passage. Le trou pourrait se fermer dessus.",
-      "collapse": "Masse utilisée après ce passage. Le trou se ferme dessus."
+    "atHome": "Côté origine",
+    "atFar": "Côté opposé",
+    "polarized": "Polarisé : ce vaisseau ne peut pas repasser dans ce sens avant la fin du minuteur",
+    "flyOut": "{{ship}} sort {{heat}} : ajoute {{mass}}",
+    "flyBack": "{{ship}} revient {{heat}} : ajoute {{mass}}",
+    "finisher": "Sacrifiable",
+    "finisherTip": "Finisseur crit : un vaisseau que vous acceptez de laisser côté opposé. Le plan ne l'envoie que si rien d'autre n'est sûr.",
+    "range": "Total réel : {{lo}} à {{hi}} (annoncé ±10%)",
+    "rangeNarrowed": "Total réel : {{lo}} à {{hi}} (d'après ce que le trou a affiché)",
+    "conflict": "Ce que le trou a affiché ne colle pas (de la masse est passée sans être comptée, ou un état a été touché par erreur). Le ±10% annoncé s'applique jusqu'à correction : utilisez Revenir d'un pas.",
+    "saveConflict": "Quelqu'un d'autre a modifié le plan de rolling au même moment, votre modification n'a donc pas été enregistrée. Le plan affiche maintenant la sienne : vérifiez-le et réessayez.",
+    "next": "Suivant :",
+    "nextOut": "{{ship}} sort {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} revient {{heat}} ({{mass}})",
+    "cantClose": "Le trou ne peut pas se fermer sur ce passage.",
+    "mayClose": "Environ {{pct}}% de chances que le trou se ferme sur ce passage, avec tout le monde à l'origine.",
+    "willClose": "Le trou se ferme sur ce passage, avec tout le monde à l'origine.",
+    "finisherGo": "Rien d'autre n'est sûr : le finisseur part. Il peut rester côté opposé.",
+    "waitFor": "Polarisé : attendez {{time}}.",
+    "flown": "Fait",
+    "noShips": "Ajoutez les vaisseaux qui rollent ce trou pour obtenir un plan.",
+    "stop": "Stop : aucun passage n'est sûr avec ces vaisseaux. N'importe quel passage pourrait fermer le trou avec un vaisseau côté opposé. Ajoutez un vaisseau plus léger, ou un vaisseau sacrifiable.",
+    "check": "Plus de masse est passée que ce trou n'en supporte. Vérifiez le trou : touchez ce qu'il affiche.",
+    "closedHome": "Le trou s'est fermé, tout le monde est à l'origine.",
+    "closedStranded": "Le trou s'est fermé, avec {{ships}} côté opposé.",
+    "shows": "Le trou affiche :",
+    "state": {
+      "fresh": "Intact",
+      "reduced": "Réduit",
+      "crit": "Crit",
+      "closed": "Fermé"
     },
-    "strands": "Le passage {{n}} pourrait fermer le trou avec {{ship}} de l'autre côté.",
-    "addPass": "Ajouter un passage",
-    "flyNext": "Passer le suivant",
-    "flyNextTitle": "{{ship}} passe : ajoute {{mass}} à la masse utilisée",
-    "undoFlown": "Annuler le dernier passage",
-    "clear": "Vider le plan",
-    "tooHeavy": "Trop lourd pour ce trou (saut max. {{max}})"
+    "stateTip": {
+      "fresh": "Pas encore réduit : plus de la moitié de sa masse restante",
+      "reduced": "Réduit : la moitié de sa masse ou moins restante",
+      "crit": "Critique : un dixième de sa masse ou moins restant",
+      "closed": "Le trou a disparu"
+    },
+    "out": "sortie",
+    "back": "retour",
+    "otherShip": "Autre : {{ship}}",
+    "stepBack": "Revenir d'un pas",
+    "clear": "Effacer le plan"
   },
   "errorScreen": {
     "title": "Une erreur s'est produite",

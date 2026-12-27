@@ -25,6 +25,7 @@ export const CONNECTION_COLS = `
   flag_icon AS "flagIcon", flag_note AS "flagNote", flag_blink AS "flagBlink", flag_color AS "flagColor",
   source_signature_id AS "sourceSignatureId",
   target_signature_id AS "targetSignatureId",
+  roll_plan AS "rollPlan",
   created_at AS "createdAt"
 `;
 

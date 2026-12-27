@@ -933,6 +933,7 @@
     "guidanceDangerHome": "La próxima pasada probablemente colapse el agujero — tu roller termina en origen.",
     "undoPass": "Deshacer pasada",
     "reset": "Reiniciar",
+    "planInUse": "El plan de rolling de abajo está en uso: haz los pases desde ahí, para que todos los que cierran vean cada pase.",
     "otherShips": "Otras naves que pasaron",
     "jumpLog": {
       "title": "Registro de saltos",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Calculadora de rolling",
         "desc": "Planifica y haz seguimiento del colapso de un agujero desde su panel de conexión. Modela la varianza de masa de ±10% y prevé cada pasada como segura / puede-colapsar / colapsará frente al peor caso. Define una nave roller (masa en frío + propulsor activo, o trae tu nave pilotada desde la ESI), recorre las pasadas con un seguimiento de lado que te avisa antes de que una pasada te deje atrapado en el lado opuesto, y obtén una estimación de «≈ N pasadas restantes». La masa acumulada se sincroniza en vivo con todos los que miran el agujero."
+      },
+      "rollPlanner": {
+        "title": "Planificador de rolling compartido",
+        "desc": "Añade las naves que hacen rolling a un agujero y te sugiere cada pasada: qué nave, ida o vuelta, caliente o frío. Nunca envía una nave en una pasada que pueda cerrar el agujero tras ella, aprende la masa real del agujero con lo que muestra tras cada pasada (estable, desestabilizado, crítico) y lleva un temporizador de polarización de 5 minutos por nave. Un plan por conexión, en vivo para todos los que hacen rolling. Probado en miles de rollings simulados sin ninguna nave atrapada."
       },
       "whPicker": {
         "title": "Selector de tipo de agujero de gusano",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Escaneo no pegado: solo se usan los escaneos copiados en la ventana de EVE de {{name}} (ajustes de la aplicación Nexum)."
   },
   "rollPlan": {
-    "title": "Plan de pasadas",
-    "addShip": "Añadir una nave",
+    "title": "Plan de rolling",
+    "shared": "Compartido con todos en este mapa. Añade las naves que hacen rolling, vuela la pasada que sugiere y toca lo que muestra el agujero.",
+    "addShip": "Añadir nave",
     "myRoller": "Mi roller: {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Pegar un fit…",
+    "fitHint": "Pega un fit copiado de la ventana de fitting de EVE o de pyfa",
+    "fitLoading": "Cargando datos de naves…",
+    "fitResult": "{{ship}}: {{cold}} en frío, {{hot}} en caliente.",
+    "fitNoProp": "Sin afterburner ni microwarpdrive, así que en caliente es igual que en frío.",
+    "fitNoHeader": "Empieza con la línea de la nave, como [Dominix, Roller].",
+    "fitUnknownShip": "nexum no conoce ninguna nave llamada «{{ship}}». Comprueba que la primera línea sea la nave, como [Dominix, Roller].",
+    "fitAdd": "Añadir nave",
+    "fitCancel": "Cancelar",
     "removeShip": "Quitar {{name}}",
-    "ship": "Nave",
-    "toggleHeat": "Cambiar entre frío y caliente",
+    "atHome": "En el lado de origen",
+    "atFar": "En el lado opuesto",
+    "polarized": "Polarizada: esta nave no puede volver a pasar en este sentido hasta que acabe el temporizador",
+    "flyOut": "{{ship}} sale {{heat}}: suma {{mass}}",
+    "flyBack": "{{ship}} vuelve {{heat}}: suma {{mass}}",
+    "finisher": "Se puede dejar",
+    "finisherTip": "Remate crítico: una nave que no te importa dejar en el lado opuesto. El plan solo la envía cuando nada más es seguro.",
+    "range": "Total real: de {{lo}} a {{hi}} (listado ±10%)",
+    "rangeNarrowed": "Total real: de {{lo}} a {{hi}} (según lo que ha mostrado el agujero)",
+    "conflict": "Lo que ha mostrado el agujero no cuadra (pasó masa que no se contó, o se tocó un estado por error). Se usa el ±10% listado hasta que se arregle: usa Un paso atrás.",
+    "saveConflict": "Otra persona cambió el plan de rolling en el mismo momento, así que tu cambio no se guardó. Ahora muestra el suyo: revísalo y vuelve a intentarlo.",
+    "next": "Siguiente:",
+    "nextOut": "{{ship}} sale {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} vuelve {{heat}} ({{mass}})",
+    "cantClose": "El agujero no puede cerrarse en esta pasada.",
+    "mayClose": "Un {{pct}}% aprox. de probabilidad de que el agujero se cierre en esta pasada, con todos en casa.",
+    "willClose": "El agujero se cierra en esta pasada, con todos en casa.",
+    "finisherGo": "Nada más es seguro: sale la nave que se puede dejar. Puede quedarse en el lado opuesto.",
+    "waitFor": "Polarizada: espera {{time}}.",
+    "flown": "Volada",
+    "noShips": "Añade las naves que hacen rolling a este agujero para obtener un plan.",
+    "stop": "Alto: ninguna pasada es segura con estas naves. Cualquier pasada podría cerrar el agujero con una nave en el lado opuesto. Añade una nave más ligera, o una que se pueda dejar.",
+    "check": "Ha pasado más masa de la que aguanta este agujero. Revisa el agujero: toca lo que muestra.",
+    "closedHome": "El agujero se ha cerrado con todos en casa.",
+    "closedStranded": "El agujero se ha cerrado con {{ships}} en el lado opuesto.",
+    "shows": "El agujero muestra:",
+    "state": {
+      "fresh": "Estable",
+      "reduced": "Desestabilizado",
+      "crit": "Crítico",
+      "closed": "Cerrado"
+    },
+    "stateTip": {
+      "fresh": "Aún sin reducir: le queda más de la mitad de su masa",
+      "reduced": "Reducido: le queda la mitad o menos de su masa",
+      "crit": "Crítico: le queda una décima parte o menos de su masa",
+      "closed": "El agujero ha desaparecido"
+    },
     "out": "ida",
     "back": "vuelta",
-    "flown": "hecha",
-    "removePass": "Quitar esta pasada",
-    "outcome": {
-      "safe": "Masa usada tras esta pasada. El agujero no puede cerrarse en ella.",
-      "risky": "Masa usada tras esta pasada. El agujero podría cerrarse en ella.",
-      "collapse": "Masa usada tras esta pasada. El agujero se cierra en ella."
-    },
-    "strands": "La pasada {{n}} podría cerrar el agujero con {{ship}} al otro lado.",
-    "addPass": "Añadir pasada",
-    "flyNext": "Hacer la siguiente",
-    "flyNextTitle": "{{ship}} pasa: suma {{mass}} a la masa usada",
-    "undoFlown": "Deshacer la hecha",
-    "clear": "Vaciar el plan",
-    "tooHeavy": "Demasiado pesada para este agujero (salto máx. {{max}})"
+    "otherShip": "Otra: {{ship}}",
+    "stepBack": "Un paso atrás",
+    "clear": "Borrar plan"
   },
   "errorScreen": {
     "title": "Algo salió mal",

@@ -946,6 +946,7 @@
     "guidanceDangerHome": "De volgende passage laat het gat waarschijnlijk instorten — je roller eindigt thuis.",
     "undoPass": "Passage ongedaan maken",
     "reset": "Opnieuw instellen",
+    "planInUse": "Het rolplan hieronder is in gebruik: vlieg de passes van daaruit, zodat iedereen die rolt elke pass ziet.",
     "otherShips": "Andere schepen gepasseerd",
     "jumpLog": {
       "title": "Sprongenlogboek",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Rolcalculator",
         "desc": "Plan en volg het instorten van een gat vanuit het verbindingspaneel. De calculator modelleert de massamarge van ±10% en voorspelt per passage of die veilig is, het gat kan laten instorten of het zeker laat instorten, uitgaand van het slechtste geval. Definieer een rollerschip (massa koud en met prop aan, of haal het schip waarin je vliegt op uit ESI), loop de passages door met zijkantregistratie die waarschuwt voordat een passage je aan de overzijde achterlaat, en zie een schatting van \"nog ≈ N passages\". De cumulatieve massa wordt live gedeeld met iedereen die het gat bekijkt."
+      },
+      "rollPlanner": {
+        "title": "Gedeelde rolplanner",
+        "desc": "Voeg de schepen toe die een gat rollen en hij stelt elke pass voor: welk schip, naar buiten of terug, warm of koud. Hij stuurt nooit een schip op een pass die het gat achter hem kan sluiten, leert de echte massa van het gat uit wat het na elke pass laat zien (vers, gereduceerd, crit) en houdt per schip een polarisatietimer van 5 minuten bij. Eén plan per verbinding, live voor iedereen die rolt. Getest op duizenden gesimuleerde rolls zonder gestrand schip."
       },
       "whPicker": {
         "title": "Kiezer voor wormgattypes",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Scan niet geplakt: alleen scans uit het EVE-venster van {{name}} worden gebruikt (instellingen van de Nexum-app)."
   },
   "rollPlan": {
-    "title": "Sprongplan",
+    "title": "Rolplan",
+    "shared": "Gedeeld met iedereen op deze map. Voeg de schepen toe die rollen, vlieg de voorgestelde pass en tik dan aan wat het gat laat zien.",
     "addShip": "Schip toevoegen",
     "myRoller": "Mijn roller: {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Fit plakken…",
+    "fitHint": "Plak een fit uit het fittingvenster van EVE of uit pyfa",
+    "fitLoading": "Scheepsgegevens laden…",
+    "fitResult": "{{ship}}: {{cold}} koud, {{hot}} warm.",
+    "fitNoProp": "Geen afterburner of microwarpdrive, dus warm is gelijk aan koud.",
+    "fitNoHeader": "Begin met de scheepsregel, zoals [Dominix, Roller].",
+    "fitUnknownShip": "nexum kent geen schip met de naam \"{{ship}}\". Controleer of de eerste regel het schip is, zoals [Dominix, Roller].",
+    "fitAdd": "Schip toevoegen",
+    "fitCancel": "Annuleren",
     "removeShip": "{{name}} verwijderen",
-    "ship": "Schip",
-    "toggleHeat": "Wisselen tussen koud en heet",
-    "out": "heen",
-    "back": "terug",
-    "flown": "gevlogen",
-    "removePass": "Deze sprong verwijderen",
-    "outcome": {
-      "safe": "Gebruikte massa na deze sprong. Het gat kan hierbij niet dichtgaan.",
-      "risky": "Gebruikte massa na deze sprong. Het gat kan hierbij dichtgaan.",
-      "collapse": "Gebruikte massa na deze sprong. Het gat gaat hierbij dicht."
+    "atHome": "Aan de thuiszijde",
+    "atFar": "Aan de overzijde",
+    "polarized": "Gepolariseerd: dit schip kan pas weer deze kant op als de timer afloopt",
+    "flyOut": "{{ship}} gaat {{heat}} naar buiten: voegt {{mass}} toe",
+    "flyBack": "{{ship}} komt {{heat}} terug: voegt {{mass}} toe",
+    "finisher": "Mag achterblijven",
+    "finisherTip": "Crit-finisher: een schip dat je graag aan de overzijde achterlaat. Het plan stuurt het alleen als niets anders veilig is.",
+    "range": "Echt totaal: {{lo}} tot {{hi}} (opgegeven ±10%)",
+    "rangeNarrowed": "Echt totaal: {{lo}} tot {{hi}} (uit wat het gat heeft laten zien)",
+    "conflict": "Wat het gat heeft laten zien klopt niet (er is massa doorgegaan die niet is geteld, of er is per ongeluk een status aangetikt). Tot dat is opgelost gelden de opgegeven ±10%: gebruik Een stap terug.",
+    "saveConflict": "Iemand anders wijzigde het rolplan op hetzelfde moment, dus je wijziging is niet opgeslagen. Nu staat die van de ander erin: controleer het en probeer het opnieuw.",
+    "next": "Volgende:",
+    "nextOut": "{{ship}} naar buiten {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} terug {{heat}} ({{mass}})",
+    "cantClose": "Het gat kan bij deze pass niet sluiten.",
+    "mayClose": "Ongeveer {{pct}}% kans dat het gat bij deze pass sluit, met iedereen thuis.",
+    "willClose": "Het gat sluit bij deze pass, met iedereen thuis.",
+    "finisherGo": "Niets anders is veilig: de finisher gaat. Hij blijft misschien aan de overzijde achter.",
+    "waitFor": "Gepolariseerd: wacht {{time}}.",
+    "flown": "Gevlogen",
+    "noShips": "Voeg de schepen toe die dit gat rollen om een plan te krijgen.",
+    "stop": "Stop: met deze schepen is geen enkele pass veilig. Elke pass kan het gat sluiten met een schip aan de overzijde. Voeg een lichter schip toe, of een schip dat mag achterblijven.",
+    "check": "Er is meer massa doorgegaan dan dit gat aankan. Controleer het gat: tik aan wat het laat zien.",
+    "closedHome": "Het gat is gesloten, iedereen is thuis.",
+    "closedStranded": "Het gat is gesloten, met {{ships}} aan de overzijde.",
+    "shows": "Het gat laat zien:",
+    "state": {
+      "fresh": "Vers",
+      "reduced": "Gereduceerd",
+      "crit": "Crit",
+      "closed": "Dicht"
     },
-    "strands": "Sprong {{n}} kan het gat sluiten terwijl {{ship}} aan de overkant is.",
-    "addPass": "Sprong toevoegen",
-    "flyNext": "Volgende vliegen",
-    "flyNextTitle": "{{ship}} springt: {{mass}} erbij in de gebruikte massa",
-    "undoFlown": "Gevlogen ongedaan maken",
-    "clear": "Plan wissen",
-    "tooHeavy": "Te zwaar voor dit gat (max. sprongmassa {{max}})"
+    "stateTip": {
+      "fresh": "Nog niet gereduceerd: meer dan de helft van de massa over",
+      "reduced": "Gereduceerd: de helft van de massa of minder over",
+      "crit": "Kritiek: een tiende van de massa of minder over",
+      "closed": "Het gat is weg"
+    },
+    "out": "naar buiten",
+    "back": "terug",
+    "otherShip": "Ander: {{ship}}",
+    "stepBack": "Een stap terug",
+    "clear": "Plan wissen"
   },
   "errorScreen": {
     "title": "Er ging iets mis",

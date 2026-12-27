@@ -946,6 +946,7 @@
     "guidanceDangerHome": "Next pass will likely collapse the hole — your roller ends Home.",
     "undoPass": "Undo pass",
     "reset": "Reset",
+    "planInUse": "The roll plan below is in use: fly passes from there, so everyone rolling sees every pass.",
     "otherShips": "Other ships passed",
     "jumpLog": {
       "title": "Jump log",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Rolling calculator",
         "desc": "Plan and track collapsing a hole from its connection panel. Models the ±10% mass variance and forecasts each pass safe / may-collapse / will-collapse against the worst case. Define a roller ship (cold + prop-on mass, or pull your flown ship from ESI), step through passes with side-tracking that warns before a pass strands you on the far side, and see an \"≈ N passes left\" estimate. Cumulative mass syncs live to everyone viewing the hole."
+      },
+      "rollPlanner": {
+        "title": "Shared roll planner",
+        "desc": "Add the ships rolling a hole and it suggests every pass: which ship, out or back, hot or cold. It never sends a ship out on a pass that could close the hole behind it, learns the hole's real mass from what it shows after each pass (fresh, reduced, crit), and keeps a 5-minute polarization timer per ship. One plan per connection, live for everyone rolling. Tested on thousands of simulated rolls with no ship stranded."
       },
       "whPicker": {
         "title": "Wormhole type picker",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Scan not pasted: only scans copied in {{name}}'s EVE window are used (Nexum app settings)."
   },
   "rollPlan": {
-    "title": "Pass plan",
+    "title": "Roll plan",
+    "shared": "Shared with everyone on this map. Add the ships rolling, fly the pass it suggests, then tap what the hole shows.",
     "addShip": "Add a ship",
     "myRoller": "My roller: {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Paste a fit…",
+    "fitHint": "Paste a fit copied from EVE's fitting window or pyfa",
+    "fitLoading": "Loading ship data…",
+    "fitResult": "{{ship}}: {{cold}} cold, {{hot}} hot.",
+    "fitNoProp": "No afterburner or microwarpdrive, so hot is the same as cold.",
+    "fitNoHeader": "Start with the ship line, like [Dominix, Roller].",
+    "fitUnknownShip": "nexum doesn't know a ship called \"{{ship}}\". Check the first line is the ship, like [Dominix, Roller].",
+    "fitAdd": "Add ship",
+    "fitCancel": "Cancel",
     "removeShip": "Remove {{name}}",
-    "ship": "Ship",
-    "toggleHeat": "Switch between cold and hot",
+    "atHome": "On the home side",
+    "atFar": "On the far side",
+    "polarized": "Polarized: this ship can't go through this way again until the timer runs out",
+    "flyOut": "{{ship}} goes out {{heat}}: adds {{mass}}",
+    "flyBack": "{{ship}} comes back {{heat}}: adds {{mass}}",
+    "finisher": "Can be left",
+    "finisherTip": "Crit finisher: a ship you are happy to leave on the far side. The plan only sends it when nothing else is safe.",
+    "range": "Real total: {{lo}} to {{hi}} (listed ±10%)",
+    "rangeNarrowed": "Real total: {{lo}} to {{hi}} (from what the hole has shown)",
+    "conflict": "What the hole has shown doesn't add up (mass went through that wasn't counted, or a state was tapped by mistake). Using the listed ±10% until it's fixed: use Back a step.",
+    "saveConflict": "Someone else changed the roll plan at the same moment, so your change wasn't saved. It now shows theirs: check it and try again.",
+    "next": "Next:",
+    "nextOut": "{{ship}} out {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} back {{heat}} ({{mass}})",
+    "cantClose": "The hole can't close on this pass.",
+    "mayClose": "About {{pct}}% chance the hole closes on this pass, with everyone home.",
+    "willClose": "The hole closes on this pass, with everyone home.",
+    "finisherGo": "Nothing else is safe: the finisher goes. It may be left on the far side.",
+    "waitFor": "Polarized: wait {{time}}.",
+    "flown": "Flown",
+    "noShips": "Add the ships rolling this hole to get a plan.",
+    "stop": "Stop: no pass is safe with these ships. Any pass could close the hole with a ship on the far side. Add a lighter ship, or one that can be left.",
+    "check": "More mass has gone through than this hole can hold. Check the hole: tap what it shows.",
+    "closedHome": "The hole has closed with everyone home.",
+    "closedStranded": "The hole has closed with {{ships}} on the far side.",
+    "shows": "The hole shows:",
+    "state": {
+      "fresh": "Fresh",
+      "reduced": "Reduced",
+      "crit": "Crit",
+      "closed": "Closed"
+    },
+    "stateTip": {
+      "fresh": "Not yet reduced: more than half its mass left",
+      "reduced": "Reduced: half or less of its mass left",
+      "crit": "Critical: a tenth or less of its mass left",
+      "closed": "The hole is gone"
+    },
     "out": "out",
     "back": "back",
-    "flown": "flown",
-    "removePass": "Remove this pass",
-    "outcome": {
-      "safe": "Mass used after this pass. The hole can't close on it.",
-      "risky": "Mass used after this pass. The hole might close on it.",
-      "collapse": "Mass used after this pass. The hole closes on it."
-    },
-    "strands": "Pass {{n}} could close the hole with {{ship}} on the far side.",
-    "addPass": "Add pass",
-    "flyNext": "Fly next",
-    "flyNextTitle": "{{ship}} goes through: adds {{mass}} to the mass used",
-    "undoFlown": "Undo flown",
-    "clear": "Clear plan",
-    "tooHeavy": "Too heavy for this hole (max jump {{max}})"
+    "otherShip": "Other: {{ship}}",
+    "stepBack": "Back a step",
+    "clear": "Clear plan"
   },
   "errorScreen": {
     "title": "Something went wrong",

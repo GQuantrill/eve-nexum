@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { db } from '../db.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
+import { loadShipMasses } from '../services/shipMass.js';
 
 const router = Router();
 router.use(requireAuth);
@@ -207,6 +208,16 @@ router.get('/types', async (_req, res) => {
   } catch (err) {
     log.error('Failed to build wormhole specs:', err);
     res.status(500).json({ error: 'Wormhole specs unavailable' });
+  }
+});
+
+// Ship and module masses, for working out a pasted fit's cold and hot mass.
+router.get('/ship-masses', async (_req, res) => {
+  try {
+    res.json(await loadShipMasses());
+  } catch (err) {
+    log.error('Failed to load ship masses:', err);
+    res.status(500).json({ error: 'Ship masses unavailable' });
   }
 });
 

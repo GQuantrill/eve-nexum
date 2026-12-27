@@ -5,6 +5,7 @@ import { config } from '../config.js';
 import { loadRouteGraph } from './routeGraph.js';
 import { resetA0Cache, resetShatteredCache } from '../routes/systems.js';
 import { resetWormholeCache } from '../routes/wormholes.js';
+import { resetShipMassCache } from './shipMass.js';
 import { resetRegionBordersCache } from '../routes/systems.js';
 import { createLogger } from '../utils/logger.js';
 
@@ -143,6 +144,9 @@ export async function checkSde(): Promise<void> {
       log.error(`importer exited with code ${code}`);
       return;
     }
+    // The importer can back-fill ship names on an unchanged build, so the
+    // fit-reading table is reloaded after every run (it is cheap to rebuild).
+    resetShipMassCache();
     const after = await storedVersion();
     if (after && after !== before) {
       log.info(`SDE updated ${before ?? 'unknown'} -> ${after}; reloading caches`);

@@ -7,6 +7,7 @@ import { api } from '../api/client';
 import { inferredSize } from '../utils/wormholeSize';
 import { wormholeTypesSnapshot } from '../hooks/useWormholeTypes';
 import { enqueue, isPermanentRejection } from './pendingQueue';
+import { readPlan, nextSave } from '../utils/rollPlanner';
 import { toast } from '../utils/toastStore';
 import type { WormholeMap, MapSystem, MapConnection, SavedRoute, SystemClass, WormholeEffect } from '../types';
 import type { WhSig, UndivedHole } from '../utils/undivedWormholes';
@@ -531,7 +532,38 @@ function savePref(patch: Record<string, unknown>): void {
   prefsChannel?.postMessage(patch);
 }
 
+// Roll plan saves to one connection go one at a time, in order: each counts on
+// from the one before (utils/rollPlanner nextSave), so two sent together could
+// otherwise arrive swapped and the second be refused.
+const rollSaves = new Map<string, Promise<unknown>>();
+function inOrder<T>(connId: string, send: () => Promise<T>): Promise<T> {
+  const p = (rollSaves.get(connId) ?? Promise.resolve()).catch(() => {}).then(send);
+  rollSaves.set(connId, p);
+  const done = () => { if (rollSaves.get(connId) === p) rollSaves.delete(connId); };
+  p.then(done, done);
+  return p;
+}
+
+type RollCurrent = Pick<MapConnection, 'rollPlan' | 'massUsed' | 'massStatus' | 'broken'>;
+/** The connection as it is on the server, when a roll plan save was refused. */
+function rollConflict(err: unknown): RollCurrent | null {
+  const e = err as { status?: unknown; body?: { current?: unknown } } | null;
+  const cur = e?.status === 409 ? e.body?.current : undefined;
+  return cur && typeof cur === 'object' ? cur as RollCurrent : null;
+}
+
 export const useMapStore = create<MapStore>()((set, get) => {
+
+  // Someone else saved the roll plan first, so this save was refused: show
+  // the connection as it really is now, and say so.
+  function applyRollConflict(connId: string, cur: RollCurrent): void {
+    set((s) => ({
+      map: { ...s.map, connections: s.map.connections.map((c) => (c.id === connId ? {
+        ...c, rollPlan: cur.rollPlan, massUsed: cur.massUsed, massStatus: cur.massStatus, broken: cur.broken,
+      } : c)) },
+    }));
+    toast.show(i18n.t('rollPlan.saveConflict'), { kind: 'error', ttlMs: 7000, dedupeKey: `roll-conflict:${connId}` });
+  }
 
   async function applyUndo(cmd: UndoCommand): Promise<void> {
     const { activeMapId } = get();
@@ -692,18 +724,29 @@ export const useMapStore = create<MapStore>()((set, get) => {
 
       case 'update_connection': {
         if (cmd.prev.broken === false) void restoreScoutFor([cmd.connectionId], scoutDeps);
+        // Putting an older roll plan back is a new save of it.
+        let prev = cmd.prev;
+        if ('rollPlan' in prev) {
+          const now = get().map.connections.find((c) => c.id === cmd.connectionId);
+          prev = { ...prev, rollPlan: nextSave(readPlan(prev.rollPlan), readPlan(now?.rollPlan)) };
+        }
         set((s) => ({
           map: {
             ...s.map,
             connections: s.map.connections.map((c) =>
-              c.id === cmd.connectionId ? { ...c, ...cmd.prev } : c,
+              c.id === cmd.connectionId ? { ...c, ...prev } : c,
             ),
           },
         }));
-        await api(`/api/maps/${activeMapId}/connections/${cmd.connectionId}`, {
+        const send = () => api(`/api/maps/${activeMapId}/connections/${cmd.connectionId}`, {
           method: 'PATCH',
-          body: JSON.stringify(cmd.prev),
-        }).catch(console.error);
+          body: JSON.stringify(prev),
+        });
+        await ('rollPlan' in prev ? inOrder(cmd.connectionId, send) : send()).catch((err) => {
+          const cur = rollConflict(err);
+          if (cur) applyRollConflict(cmd.connectionId, cur);
+          else console.error(err);
+        });
         break;
       }
 
@@ -1519,7 +1562,11 @@ export const useMapStore = create<MapStore>()((set, get) => {
       if (activeMapId) {
         const url  = `/api/maps/${activeMapId}/connections/${id}`;
         const body = JSON.stringify(updates);
-        api(url, { method: 'PATCH', body }).catch((err) => {
+        const send = () => api(url, { method: 'PATCH', body });
+        ('rollPlan' in updates ? inOrder(id, send) : send()).catch((err) => {
+          // A roll plan save made from an out-of-date plan: nothing was saved.
+          const cur = rollConflict(err);
+          if (cur) { applyRollConflict(id, cur); return; }
           // A jump type the server won't accept (a protected stargate, or one
           // the SDE rules out): show the type it really has, don't retry.
           if (conn && updates.connectionType !== undefined && isPermanentRejection(err)) {
