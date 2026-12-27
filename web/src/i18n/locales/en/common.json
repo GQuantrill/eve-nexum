@@ -946,7 +946,7 @@
     "guidanceDangerHome": "Next pass will likely collapse the hole — your roller ends Home.",
     "undoPass": "Undo pass",
     "reset": "Reset",
-    "planInUse": "The roll plan below is in use: fly passes from there, so everyone rolling sees every pass.",
+    "planInUse": "The roll plan is in use: fly passes from there, so everyone rolling sees every pass.",
     "otherShips": "Other ships passed",
     "jumpLog": {
       "title": "Jump log",

@@ -50,6 +50,7 @@
    side by side and overflowing. */
 .system-panel--float .conn-col { flex: 1 1 220px; }
 .system-panel--float .conn-col--roller  { flex-basis: 280px; }
+.system-panel--float .conn-col--rollplan { flex-basis: 280px; }
 .system-panel--float .conn-col--jumplog { flex-basis: 240px; max-width: none; }
 /* The docked bar caps the jump log's height so a busy hole doesn't grow the
    bar. A floating window is resized by hand and its body scrolls, so let the
@@ -535,7 +536,12 @@
 }
 
 /* Pass plan (RollPlanPanel): the fleet's ships, then one line per pass,
-   cold green and hot red, with the mass used after it. */
+   cold green and hot red, with the mass used after it. Its own card now, with
+   the same text as when it sat in the calculator's fold-out. */
+.roll-plan {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-faint);
+}
 .roll-plan__ships {
   display: flex;
   flex-wrap: wrap;

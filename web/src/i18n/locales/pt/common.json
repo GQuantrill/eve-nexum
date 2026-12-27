@@ -933,7 +933,7 @@
     "guidanceDangerHome": "A próxima passagem provavelmente colapsará o buraco — o teu roller termina na origem.",
     "undoPass": "Anular passagem",
     "reset": "Reiniciar",
-    "planInUse": "O plano de rolling abaixo está em uso: faz as passagens a partir dele, para que todos os que fazem o rolling vejam cada passagem.",
+    "planInUse": "O plano de rolling está em uso: faz as passagens a partir dele, para que todos os que fazem o rolling vejam cada passagem.",
     "otherShips": "Outras naves que passaram",
     "jumpLog": {
       "title": "Registo de saltos",

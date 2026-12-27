@@ -933,7 +933,7 @@
     "guidanceDangerHome": "Le prochain passage va probablement effondrer le trou — votre roller finit côté origine.",
     "undoPass": "Annuler le passage",
     "reset": "Réinitialiser",
-    "planInUse": "Le plan de rolling ci-dessous est utilisé : faites les passages depuis celui-ci, pour que tous ceux qui rollent voient chaque passage.",
+    "planInUse": "Le plan de rolling est utilisé : faites les passages depuis celui-ci, pour que tous ceux qui rollent voient chaque passage.",
     "otherShips": "Autres vaisseaux passés",
     "jumpLog": {
       "title": "Journal de sauts",

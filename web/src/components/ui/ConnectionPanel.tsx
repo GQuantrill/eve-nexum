@@ -1013,8 +1013,19 @@ export function ConnectionPanel() {
                 ))}
             </div>
           </details>
+        </div>
+        );
+      })() : conn.type ? (
+        <div className="mass-tracker__hint">{t('connPanel.noMassData', { type: conn.type })}</div>
+      ) : (
+        <div className="mass-tracker__hint">{t('connPanel.enterWhType')}</div>
+      )}
+      </div>
 
-          {/* Plan several ships' passes, in order, hot or cold. */}
+      {/* The shared roll plan: its own column beside the calculator, so the two
+          sit side by side in a wide panel and stack in a narrow one. */}
+      {whSpec && (
+        <div className="conn-col conn-col--rollplan">
           <RollPlanPanel
             plan={rollPlan}
             totalMass={whSpec.totalMass}
@@ -1026,13 +1037,7 @@ export function ConnectionPanel() {
             massShort={massShort}
           />
         </div>
-        );
-      })() : conn.type ? (
-        <div className="mass-tracker__hint">{t('connPanel.noMassData', { type: conn.type })}</div>
-      ) : (
-        <div className="mass-tracker__hint">{t('connPanel.enterWhType')}</div>
       )}
-      </div>
 
       {/* Column 5 — jump log. Passive shared intel: which known ships have jumped
           through this hole (either way), so pilots can eyeball the mass that's

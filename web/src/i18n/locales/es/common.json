@@ -933,7 +933,7 @@
     "guidanceDangerHome": "La próxima pasada probablemente colapse el agujero — tu roller termina en origen.",
     "undoPass": "Deshacer pasada",
     "reset": "Reiniciar",
-    "planInUse": "El plan de rolling de abajo está en uso: haz los pases desde ahí, para que todos los que cierran vean cada pase.",
+    "planInUse": "El plan de rolling está en uso: haz los pases desde ahí, para que todos los que cierran vean cada pase.",
     "otherShips": "Otras naves que pasaron",
     "jumpLog": {
       "title": "Registro de saltos",

@@ -118,8 +118,12 @@ export function RollPlanPanel({ plan, totalMass, maxJumpMass, massUsed, roller, 
   const heat = (hot: boolean) => (hot ? t('connPanel.hot') : t('connPanel.cold'));
 
   return (
-    <details className="roll-other roll-plan" open={busy || undefined}>
-      <summary>{t('rollPlan.title')}{plan.passes.length ? ` (${plan.passes.length})` : ''}</summary>
+    <div className="mass-tracker roll-plan">
+      <div className="mass-tracker__header">
+        <span className="mass-tracker__label">
+          {t('rollPlan.title')}{plan.passes.length ? ` (${plan.passes.length})` : ''}
+        </span>
+      </div>
 
       <div className="roll-plan__hint">{t('rollPlan.shared')}</div>
 
@@ -268,6 +272,6 @@ export function RollPlanPanel({ plan, totalMass, maxJumpMass, massUsed, roller, 
           </button>
         </div>
       )}
-    </details>
+    </div>
   );
 }

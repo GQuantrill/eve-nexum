@@ -383,6 +383,7 @@
 .conn-col--status { min-width: 150px; }
 .conn-col--flag   { min-width: 150px; }
 .conn-col--roller { min-width: 300px; }
+.conn-col--rollplan { min-width: 300px; }
 /* The neighbouring rolling-calculator column wraps its content in a bordered
    .mass-tracker card (1px border + 8px pad), so its title sits ~9px below the
    column top. This column has no card, so pad the top the same amount to line
