@@ -42,7 +42,7 @@ interface LastCharacter { characterId: number; characterName: string; scopeGroup
 // live in the `landing` i18n namespace, keyed by these ids.
 type SectionId = 'mapping' | 'personalCorp' | 'sysIntel' | 'liveOps' | 'productivity';
 type FeatureId =
-  | 'interactiveMap' | 'seedRegion' | 'whIntel' | 'rollingCalc' | 'whPicker'
+  | 'interactiveMap' | 'seedRegion' | 'whIntel' | 'rollingCalc' | 'rollPlanner' | 'whPicker'
   | 'multiSelect' | 'pngExport' | 'sigAging' | 'brokenChain' | 'orphanCleanup' | 'lazyWhRemoval'
   | 'soloCorp' | 'multiCharacter' | 'multiMap' | 'mergeMaps' | 'crossMapSync' | 'realtime' | 'mapLocking' | 'rbac'
   | 'systemPanel' | 'sigMgmt' | 'labels' | 'structImport' | 'autoStruct' | 'activityCharts'
@@ -75,6 +75,7 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: MapTrifoldIcon,      id: 'seedRegion'     },
       { icon: GaugeIcon,           id: 'whIntel'        },
       { icon: ArrowsClockwiseIcon, id: 'rollingCalc'    },
+      { icon: TargetIcon,          id: 'rollPlanner'    },
       { icon: MagnifyingGlassIcon, id: 'whPicker'       },
       { icon: SelectionIcon,       id: 'multiSelect'    },
       { icon: LinkSimpleIcon,      id: 'addConnect'     },

@@ -82,6 +82,7 @@ async function main() {
       // full import was skipped and the table is empty. Top it up on its own
       // (never fatal — a failure here must not break boot).
       await topUpNpcStations(haveData);
+      await topUpTypeNames(haveData, storedVer);
       console.log('Set FORCE_SDE_IMPORT=1 to re-import anyway.');
       await db.end();
       return;
@@ -290,8 +291,11 @@ async function createTables() {
       mass        NUMERIC,
       volume      NUMERIC,
       description TEXT,
-      published   BOOLEAN  NOT NULL DEFAULT false
+      published   BOOLEAN  NOT NULL DEFAULT false,
+      names       JSONB
     );
+    -- Ship and module names in the other client languages (importTypes).
+    ALTER TABLE item_types ADD COLUMN IF NOT EXISTS names JSONB;
 
     CREATE TABLE IF NOT EXISTS dogma_attributes (
       id           INTEGER PRIMARY KEY,
@@ -882,6 +886,32 @@ async function topUpNpcStations(haveData: boolean): Promise<void> {
   }
 }
 
+// Targeted, NON-FATAL back-fill of item_types.names (ship and module names in
+// the other client languages, for reading pasted fits) on a DB whose SDE is
+// current but was imported before those names were kept. Tried once per SDE
+// build, so a build without the names can't make every boot re-download.
+async function topUpTypeNames(haveData: boolean, build: string | null): Promise<void> {
+  try {
+    await db.query('ALTER TABLE item_types ADD COLUMN IF NOT EXISTS names JSONB');
+    const { rows: [have] } = await db.query<{ ok: boolean }>(
+      'SELECT EXISTS (SELECT 1 FROM item_types WHERE names IS NOT NULL) AS ok');
+    if (have.ok) return;
+    const { rows: [tried] } = await db.query<{ value: string }>(
+      `SELECT value FROM sde_meta WHERE key = 'type_names_build'`);
+    if (tried && tried.value === (build ?? '')) return;
+    await db.query(
+      `INSERT INTO sde_meta (key, value, updated_at) VALUES ('type_names_build', $1, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`, [build ?? '']);
+    console.log('item_types has no other-language names — pulling the SDE to back-fill them...');
+    const resolved = await resolveZip(haveData);
+    const zip = await unzipper.Open.file(resolved.path);
+    await importTypes(zip);
+    if (resolved.path === SDE_ZIP) await rm(SDE_ZIP, { force: true }).catch(() => {});
+  } catch (err) {
+    console.warn(`item type names back-fill skipped (non-fatal): ${(err as Error).message}`);
+  }
+}
+
 async function importCategories(zip: Zip) {
   process.stdout.write('Importing item categories... ');
   const lines = await readJsonl(zip, 'categories.jsonl');
@@ -919,7 +949,20 @@ async function importGroups(zip: Zip) {
 async function importTypes(zip: Zip) {
   process.stdout.write('Importing item types... ');
   const lines = await readJsonl(zip, 'types.jsonl');
-  const rows: [number, string, number, number|null, number|null, string|null, boolean][] = [];
+  const rows: [number, string, number, number|null, number|null, string|null, boolean, string|null][] = [];
+  // Ships and modules keep their names in the other client languages too, so
+  // the roll planner can read a fit pasted from a non-English client.
+  const { rows: grp } = await db.query<{ id: number }>(
+    `SELECT id FROM item_groups WHERE category_id IN (6, 7)`);
+  const named = new Set(grp.map((g) => g.id));
+  const otherNames = (o: { name?: Record<string, unknown>; groupID: number; published?: boolean }): string | null => {
+    if (!o.published || !named.has(o.groupID) || !o.name) return null;
+    const out: Record<string, string> = {};
+    for (const [lang, v] of Object.entries(o.name)) {
+      if (lang !== 'en' && typeof v === 'string' && v && v !== o.name.en) out[lang] = v;
+    }
+    return Object.keys(out).length ? JSON.stringify(out) : null;
+  };
 
   for (const line of lines) {
     try {
@@ -933,6 +976,7 @@ async function importTypes(zip: Zip) {
         o.volume ?? null,
         o.description?.en ?? null,
         o.published ?? false,
+        otherNames(o),
       ]);
     } catch { /* skip */ }
   }
@@ -940,12 +984,12 @@ async function importTypes(zip: Zip) {
   const BATCH = 500;
   for (let i = 0; i < rows.length; i += BATCH) {
     const batch  = rows.slice(i, i + BATCH);
-    const cols   = 7;
+    const cols   = 8;
     const values = batch.map((_, j) =>
-      `($${j*cols+1},$${j*cols+2},$${j*cols+3},$${j*cols+4},$${j*cols+5},$${j*cols+6},$${j*cols+7})`
+      `($${j*cols+1},$${j*cols+2},$${j*cols+3},$${j*cols+4},$${j*cols+5},$${j*cols+6},$${j*cols+7},$${j*cols+8}::jsonb)`
     ).join(',');
     await db.query(
-      `INSERT INTO item_types (id, name, group_id, mass, volume, description, published)
+      `INSERT INTO item_types (id, name, group_id, mass, volume, description, published, names)
        VALUES ${values}
        ON CONFLICT (id) DO UPDATE SET
          name        = EXCLUDED.name,
@@ -953,7 +997,8 @@ async function importTypes(zip: Zip) {
          mass        = EXCLUDED.mass,
          volume      = EXCLUDED.volume,
          description = EXCLUDED.description,
-         published   = EXCLUDED.published`,
+         published   = EXCLUDED.published,
+         names       = EXCLUDED.names`,
       batch.flatMap(r => r),
     );
     process.stdout.write(`\r  ${Math.min(i + BATCH, rows.length)} / ${rows.length}  `);

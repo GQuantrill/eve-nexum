@@ -1,6 +1,7 @@
 import i18n from 'i18next';
 import { CLIENT_ID } from './clientId';
 import { isDesktop } from '../desktop/bridge';
+import { noteServerDate } from '../utils/serverClock';
 
 const BASE = import.meta.env.VITE_API_URL ?? '';
 
@@ -107,6 +108,7 @@ export async function api<T = unknown>(path: string, options?: ApiOptions): Prom
   const abortTimer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   let res: Response;
+  const sentAt = Date.now();
   try {
     res = await fetch(`${BASE}${path}`, {
       credentials: 'include',
@@ -119,6 +121,8 @@ export async function api<T = unknown>(path: string, options?: ApiOptions): Prom
   } finally {
     if (abortTimer) clearTimeout(abortTimer);
   }
+  // Test doubles may answer without headers.
+  noteServerDate(res.headers?.get('date') ?? null, sentAt, Date.now());
   if (!res.ok) {
     // Read the error body (JSON { error, message }) so callers can show the
     // real reason. Tolerant of non-JSON / empty error bodies.

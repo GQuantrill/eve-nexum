@@ -246,7 +246,8 @@ shareRouter.get('/:token', async (req, res) => {
         signatures: sigsBySystem[s.id] ?? [],
         structures: structuresBySystem[s.id] ?? [],
       })),
-      connections: connections.rows,
+      // The roll plan is the members' own (who is rolling, in what): not for a public link.
+      connections: connections.rows.map((c: Record<string, unknown>) => { const out = { ...c }; delete out.rollPlan; return out; }),
     });
   } catch (err) {
     log.error('Share lookup failed:', err);

@@ -1,3 +1,4 @@
+import { sanitizeRollPlan } from '../services/rollPlan.js';
 import express, { Router } from 'express';
 import { esiFetch } from '../utils/esi.js';
 import { getScoutConnections } from './scout.js';
@@ -4435,9 +4436,23 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
     eolAt: 'eol_at', lifetimeExpiresAt: 'lifetime_expires_at', broken: 'broken', brokenAt: 'broken_at',
     flagIcon: 'flag_icon', flagNote: 'flag_note', flagBlink: 'flag_blink', flagColor: 'flag_color',
     sourceSignatureId: 'source_signature_id', targetSignatureId: 'target_signature_id',
+    rollPlan: 'roll_plan',
   };
 
   const updates: Record<string, unknown> = { ...(req.body as Record<string, unknown>) };
+
+  // The shared roll plan: rebuilt field by field and capped (services/rollPlan.ts).
+  // Each save carries the next save count; it only lands on the plan it was
+  // made from, so two rollers tapping at once can't wipe out each other's pass.
+  let planRev: number | null = null;
+  if ('rollPlan' in updates) {
+    try { updates.rollPlan = sanitizeRollPlan(updates.rollPlan); }
+    catch (err) { res.status(400).json({ error: (err as Error).message }); return; }
+    if (updates.rollPlan) {
+      planRev = (updates.rollPlan as { rev: number }).rev;
+      if (planRev < 1) { res.status(400).json({ error: 'rollPlan needs a rev' }); return; }
+    }
+  }
 
   // Jump type: the same SDE rules the create route applies. Without this an edge
   // that couldn't be created as a gate could still be switched to one afterwards.
@@ -4587,11 +4602,23 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
 
   if (!sets.length) { res.status(400).json({ error: 'Nothing to update' }); return; }
 
+  const revCheck = planRev != null ? ` AND COALESCE((roll_plan->>'rev')::int, 0) = $${vals.length + 3}` : '';
   const { rows: updatedConn } = await db.query<{ sourceId: string; targetId: string }>(
-    `UPDATE map_connections SET ${sets.join(', ')} WHERE id = $${vals.length + 1} AND map_id = $${vals.length + 2}
+    `UPDATE map_connections SET ${sets.join(', ')} WHERE id = $${vals.length + 1} AND map_id = $${vals.length + 2}${revCheck}
      RETURNING source_id AS "sourceId", target_id AS "targetId"`,
-    [...vals, connectionId, mapId],
+    [...vals, connectionId, mapId, ...(planRev != null ? [planRev - 1] : [])],
   );
+  if (planRev != null && !updatedConn.length) {
+    // Someone saved the plan first: nothing was written. Send back what is
+    // there now so the client can show it.
+    const { rows: [current] } = await db.query(
+      `SELECT roll_plan AS "rollPlan", COALESCE(mass_used, 0)::float8 AS "massUsed", mass_status AS "massStatus", broken
+         FROM map_connections WHERE id = $1 AND map_id = $2`, [connectionId, mapId]);
+    if (current) {
+      res.status(409).json({ error: 'rollPlan changed', current });
+      return;
+    }
+  }
   await touchMap(mapId);
   publishToMap(mapId, { type: 'connection.update', actor: req.get('x-client-id') ?? null, id: connectionId, updates });
   // What the caller asked to change — not the fields derived from it above, and

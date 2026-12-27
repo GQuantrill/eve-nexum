@@ -933,6 +933,7 @@
     "guidanceDangerHome": "Nächster Durchflug wird das Loch wahrscheinlich kollabieren lassen — dein Roller endet auf der Heimat.",
     "undoPass": "Durchflug rückgängig",
     "reset": "Zurücksetzen",
+    "planInUse": "Der Roll-Plan unten ist aktiv: Fliege die Durchgänge von dort aus, damit alle Roller jeden Durchgang sehen.",
     "otherShips": "Andere Schiffe durchgeflogen",
     "jumpLog": {
       "title": "Sprungprotokoll",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Rolling-Rechner",
         "desc": "Plane und verfolge das Schließen eines Lochs direkt aus dem Verbindungspanel. Modelliert die ±10%-Massenvarianz und prognostiziert jeden Durchflug als sicher / könnte-schließen / wird-schließen gegen den schlimmsten Fall. Definiere ein Roller-Schiff (kalte Masse + Prop-an, oder hole dein geflogenes Schiff aus ESI), gehe Durchflüge mit Seitenverfolgung durch, die dich warnt, bevor ein Durchflug dich auf der anderen Seite strandet, und sieh eine Schätzung \"≈ N Durchflüge übrig\". Die kumulierte Masse wird live mit allen synchronisiert, die das Loch betrachten."
+      },
+      "rollPlanner": {
+        "title": "Geteilter Roll-Planer",
+        "desc": "Füge die Schiffe hinzu, die ein Loch rollen, und er schlägt jeden Durchgang vor: welches Schiff, raus oder zurück, heiß oder kalt. Er schickt nie ein Schiff auf einen Durchgang, der das Loch hinter ihm schließen könnte, lernt die echte Masse des Lochs aus dem, was es nach jedem Durchgang anzeigt (frisch, reduziert, crit), und führt pro Schiff einen 5-Minuten-Polarisations-Timer. Ein Plan pro Verbindung, live für alle, die rollen. An tausenden simulierten Rolls getestet, ohne dass ein Schiff gestrandet ist."
       },
       "whPicker": {
         "title": "Wurmlochtyp-Auswahl",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Scan nicht eingefügt: Nur Scans aus dem EVE-Fenster von {{name}} werden verwendet (Einstellungen der Nexum-App)."
   },
   "rollPlan": {
-    "title": "Sprungplan",
+    "title": "Roll-Plan",
+    "shared": "Für alle auf dieser Map geteilt. Füge die rollenden Schiffe hinzu, fliege den vorgeschlagenen Durchgang und tippe dann an, was das Loch anzeigt.",
     "addShip": "Schiff hinzufügen",
     "myRoller": "Mein Roller: {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Fit einfügen…",
+    "fitHint": "Fit aus dem EVE-Fitting-Fenster oder aus pyfa einfügen",
+    "fitLoading": "Schiffsdaten werden geladen…",
+    "fitResult": "{{ship}}: {{cold}} kalt, {{hot}} heiß.",
+    "fitNoProp": "Kein Afterburner oder Microwarpdrive, also ist heiß gleich kalt.",
+    "fitNoHeader": "Beginne mit der Schiffszeile, z. B. [Dominix, Roller].",
+    "fitUnknownShip": "nexum kennt kein Schiff namens „{{ship}}“. Prüfe, ob die erste Zeile das Schiff ist, z. B. [Dominix, Roller].",
+    "fitAdd": "Schiff hinzufügen",
+    "fitCancel": "Abbrechen",
     "removeShip": "{{name}} entfernen",
-    "ship": "Schiff",
-    "toggleHeat": "Zwischen kalt und heiß wechseln",
-    "out": "hin",
-    "back": "zurück",
-    "flown": "geflogen",
-    "removePass": "Diesen Sprung entfernen",
-    "outcome": {
-      "safe": "Verbrauchte Masse nach diesem Sprung. Das Loch kann dabei nicht kollabieren.",
-      "risky": "Verbrauchte Masse nach diesem Sprung. Das Loch könnte dabei kollabieren.",
-      "collapse": "Verbrauchte Masse nach diesem Sprung. Das Loch kollabiert dabei."
+    "atHome": "Auf der Heimat-Seite",
+    "atFar": "Auf der Fern-Seite",
+    "polarized": "Polarisiert: Dieses Schiff kann erst nach Ablauf des Timers wieder in diese Richtung springen",
+    "flyOut": "{{ship}} fliegt {{heat}} raus: fügt {{mass}} hinzu",
+    "flyBack": "{{ship}} kommt {{heat}} zurück: fügt {{mass}} hinzu",
+    "finisher": "Darf zurückbleiben",
+    "finisherTip": "Crit-Finisher: ein Schiff, das du gern auf der Fern-Seite zurücklässt. Der Plan schickt es nur, wenn nichts anderes sicher ist.",
+    "range": "Echte Gesamtmasse: {{lo}} bis {{hi}} (angegeben ±10%)",
+    "rangeNarrowed": "Echte Gesamtmasse: {{lo}} bis {{hi}} (aus dem, was das Loch angezeigt hat)",
+    "conflict": "Was das Loch angezeigt hat, passt nicht zusammen (Masse ist durchgegangen, die nicht gezählt wurde, oder ein Zustand wurde versehentlich angetippt). Es gelten die angegebenen ±10%, bis das behoben ist: nutze Einen Schritt zurück.",
+    "saveConflict": "Jemand anderes hat den Roll-Plan im selben Moment geändert, deshalb wurde deine Änderung nicht gespeichert. Jetzt wird seine Änderung angezeigt: prüfe sie und versuche es erneut.",
+    "next": "Als Nächstes:",
+    "nextOut": "{{ship}} raus {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} zurück {{heat}} ({{mass}})",
+    "cantClose": "Das Loch kann bei diesem Durchgang nicht kollabieren.",
+    "mayClose": "Etwa {{pct}}% Chance, dass das Loch bei diesem Durchgang kollabiert, wenn alle zu Hause sind.",
+    "willClose": "Das Loch kollabiert bei diesem Durchgang, wenn alle zu Hause sind.",
+    "finisherGo": "Nichts anderes ist sicher: Der Finisher geht. Er bleibt eventuell auf der Fern-Seite.",
+    "waitFor": "Polarisiert: warte {{time}}.",
+    "flown": "Geflogen",
+    "noShips": "Füge die Schiffe hinzu, die dieses Loch rollen, um einen Plan zu bekommen.",
+    "stop": "Stopp: Mit diesen Schiffen ist kein Durchgang sicher. Jeder Durchgang könnte das Loch schließen, während ein Schiff auf der Fern-Seite ist. Füge ein leichteres Schiff hinzu oder eines, das zurückbleiben darf.",
+    "check": "Es ist mehr Masse durchgegangen, als dieses Loch aushält. Prüfe das Loch: tippe an, was es anzeigt.",
+    "closedHome": "Das Loch ist kollabiert, alle sind zu Hause.",
+    "closedStranded": "Das Loch ist kollabiert, {{ships}} auf der Fern-Seite.",
+    "shows": "Das Loch zeigt:",
+    "state": {
+      "fresh": "Frisch",
+      "reduced": "Reduziert",
+      "crit": "Crit",
+      "closed": "Zu"
     },
-    "strands": "Sprung {{n}} könnte das Loch schließen, während {{ship}} auf der anderen Seite ist.",
-    "addPass": "Sprung hinzufügen",
-    "flyNext": "Nächsten fliegen",
-    "flyNextTitle": "{{ship}} springt: {{mass}} kommen zur verbrauchten Masse hinzu",
-    "undoFlown": "Geflogenen zurücknehmen",
-    "clear": "Plan leeren",
-    "tooHeavy": "Zu schwer für dieses Loch (max. Sprungmasse {{max}})"
+    "stateTip": {
+      "fresh": "Noch nicht reduziert: mehr als die Hälfte der Masse übrig",
+      "reduced": "Reduziert: die Hälfte der Masse oder weniger übrig",
+      "crit": "Kritisch: ein Zehntel der Masse oder weniger übrig",
+      "closed": "Das Loch ist weg"
+    },
+    "out": "raus",
+    "back": "zurück",
+    "otherShip": "Andere: {{ship}}",
+    "stepBack": "Einen Schritt zurück",
+    "clear": "Plan leeren"
   },
   "errorScreen": {
     "title": "Etwas ist schiefgelaufen",

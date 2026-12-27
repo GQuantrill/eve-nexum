@@ -1640,6 +1640,16 @@ export async function migrate() {
     );
     CREATE INDEX IF NOT EXISTS idx_pilot_sightings_char ON pilot_sightings (character_id, seen_at DESC);
     CREATE INDEX IF NOT EXISTS idx_pilot_sightings_seen ON pilot_sightings (seen_at);
+
+    -- The shared roll plan on a hole (services/rollPlan.ts): the fleet rolling
+    -- it, the passes flown and the states the hole showed, so everyone rolling
+    -- sees one plan. NULL when nobody is rolling it.
+    ALTER TABLE map_connections ADD COLUMN IF NOT EXISTS roll_plan JSONB;
+
+    -- Ship and module names in EVE's other client languages ({"de": ...}), so a
+    -- fit pasted from a German or Russian client is understood. item_types is
+    -- the SDE seed's table, so IF EXISTS; filled on the next SDE import.
+    ALTER TABLE IF EXISTS item_types ADD COLUMN IF NOT EXISTS names JSONB;
   `);
 
   await encryptLegacyTokens();

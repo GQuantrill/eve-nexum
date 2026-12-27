@@ -933,6 +933,7 @@
     "guidanceDangerHome": "A próxima passagem provavelmente colapsará o buraco — o teu roller termina na origem.",
     "undoPass": "Anular passagem",
     "reset": "Reiniciar",
+    "planInUse": "O plano de rolling abaixo está em uso: faz as passagens a partir dele, para que todos os que fazem o rolling vejam cada passagem.",
     "otherShips": "Outras naves que passaram",
     "jumpLog": {
       "title": "Registo de saltos",
@@ -1435,6 +1436,10 @@
       "rollingCalc": {
         "title": "Calculadora de rolling",
         "desc": "Planeia e acompanha o colapso de um buraco a partir do seu painel de conexão. Modela a variância de massa de ±10% e prevê cada passagem como segura / pode-colapsar / vai-colapsar face ao pior caso. Define uma nave roller (massa a frio + propulsor ligado, ou traz a tua nave pilotada da ESI), percorre as passagens com um seguimento de lado que te avisa antes de uma passagem te deixar preso no lado oposto, e obtém uma estimativa de «≈ N passagens restantes». A massa acumulada sincroniza em direto com todos os que veem o buraco."
+      },
+      "rollPlanner": {
+        "title": "Planeador de rolling partilhado",
+        "desc": "Adiciona as naves que fazem rolling a um buraco e ele sugere cada passagem: que nave, ida ou volta, quente ou frio. Nunca envia uma nave numa passagem que possa fechar o buraco atrás dela, aprende a massa real do buraco com o que ele mostra após cada passagem (estável, desestabilizado, crítico) e mantém um temporizador de polarização de 5 minutos por nave. Um plano por ligação, em direto para todos os que fazem rolling. Testado em milhares de rollings simulados sem nenhuma nave encalhada."
       },
       "whPicker": {
         "title": "Seletor de tipo de buraco de minhoca",
@@ -3317,28 +3322,63 @@
     "otherCharacter": "Scan não colado: só são usados scans copiados na janela do EVE de {{name}} (configurações do app Nexum)."
   },
   "rollPlan": {
-    "title": "Plano de passagens",
-    "addShip": "Adicionar uma nave",
-    "myRoller": "Meu roller: {{name}} ({{cold}}/{{hot}})",
+    "title": "Plano de rolling",
+    "shared": "Partilhado com todos neste mapa. Adiciona as naves que fazem rolling, voa a passagem que ele sugere e toca no que o buraco mostra.",
+    "addShip": "Adicionar nave",
+    "myRoller": "O meu roller: {{name}} ({{cold}}/{{hot}})",
+    "pasteFit": "Colar um fit…",
+    "fitHint": "Cola um fit copiado da janela de fitting do EVE ou do pyfa",
+    "fitLoading": "A carregar dados das naves…",
+    "fitResult": "{{ship}}: {{cold}} a frio, {{hot}} a quente.",
+    "fitNoProp": "Sem afterburner nem microwarpdrive, por isso a quente é igual a frio.",
+    "fitNoHeader": "Começa pela linha da nave, como [Dominix, Roller].",
+    "fitUnknownShip": "O nexum não conhece nenhuma nave chamada «{{ship}}». Confirma que a primeira linha é a nave, como [Dominix, Roller].",
+    "fitAdd": "Adicionar nave",
+    "fitCancel": "Cancelar",
     "removeShip": "Remover {{name}}",
-    "ship": "Nave",
-    "toggleHeat": "Alternar entre frio e quente",
+    "atHome": "No lado de origem",
+    "atFar": "No lado oposto",
+    "polarized": "Polarizada: esta nave não pode voltar a passar neste sentido até o temporizador acabar",
+    "flyOut": "{{ship}} sai {{heat}}: soma {{mass}}",
+    "flyBack": "{{ship}} volta {{heat}}: soma {{mass}}",
+    "finisher": "Pode ficar",
+    "finisherTip": "Finalizador crítico: uma nave que não te importas de deixar no lado oposto. O plano só a envia quando mais nada é seguro.",
+    "range": "Total real: de {{lo}} a {{hi}} (listado ±10%)",
+    "rangeNarrowed": "Total real: de {{lo}} a {{hi}} (pelo que o buraco mostrou)",
+    "conflict": "O que o buraco mostrou não bate certo (passou massa que não foi contada, ou tocaste num estado por engano). Usa-se o ±10% listado até estar corrigido: usa Recuar um passo.",
+    "saveConflict": "Outra pessoa alterou o plano de rolling no mesmo momento, por isso a tua alteração não foi guardada. Agora mostra a dela: verifica-o e tenta de novo.",
+    "next": "Seguinte:",
+    "nextOut": "{{ship}} sai {{heat}} ({{mass}})",
+    "nextBack": "{{ship}} volta {{heat}} ({{mass}})",
+    "cantClose": "O buraco não pode fechar nesta passagem.",
+    "mayClose": "Cerca de {{pct}}% de hipóteses de o buraco fechar nesta passagem, com todos em casa.",
+    "willClose": "O buraco fecha nesta passagem, com todos em casa.",
+    "finisherGo": "Mais nada é seguro: vai a nave que pode ficar. Pode ficar no lado oposto.",
+    "waitFor": "Polarizada: espera {{time}}.",
+    "flown": "Voada",
+    "noShips": "Adiciona as naves que fazem rolling a este buraco para obter um plano.",
+    "stop": "Pára: nenhuma passagem é segura com estas naves. Qualquer passagem pode fechar o buraco com uma nave no lado oposto. Adiciona uma nave mais leve, ou uma que possa ficar.",
+    "check": "Passou mais massa do que este buraco aguenta. Verifica o buraco: toca no que ele mostra.",
+    "closedHome": "O buraco fechou com todos em casa.",
+    "closedStranded": "O buraco fechou com {{ships}} no lado oposto.",
+    "shows": "O buraco mostra:",
+    "state": {
+      "fresh": "Estável",
+      "reduced": "Desestabilizado",
+      "crit": "Crítico",
+      "closed": "Fechado"
+    },
+    "stateTip": {
+      "fresh": "Ainda não reduzido: resta mais de metade da massa",
+      "reduced": "Reduzido: resta metade ou menos da massa",
+      "crit": "Crítico: resta um décimo ou menos da massa",
+      "closed": "O buraco desapareceu"
+    },
     "out": "ida",
     "back": "volta",
-    "flown": "feita",
-    "removePass": "Remover esta passagem",
-    "outcome": {
-      "safe": "Massa usada após esta passagem. O buraco não pode fechar nela.",
-      "risky": "Massa usada após esta passagem. O buraco pode fechar nela.",
-      "collapse": "Massa usada após esta passagem. O buraco fecha nela."
-    },
-    "strands": "A passagem {{n}} pode fechar o buraco com {{ship}} do outro lado.",
-    "addPass": "Adicionar passagem",
-    "flyNext": "Fazer a próxima",
-    "flyNextTitle": "{{ship}} passa: soma {{mass}} à massa usada",
-    "undoFlown": "Desfazer a feita",
-    "clear": "Limpar o plano",
-    "tooHeavy": "Pesada demais para este buraco (salto máx. {{max}})"
+    "otherShip": "Outra: {{ship}}",
+    "stepBack": "Recuar um passo",
+    "clear": "Limpar plano"
   },
   "errorScreen": {
     "title": "Algo deu errado",

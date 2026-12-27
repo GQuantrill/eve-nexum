@@ -233,6 +233,8 @@ export interface MapConnection {
   timeStatus: TimeStatus | null;
   size: ConnectionSize;
   massUsed: number; // kg — total mass jumped through this connection
+  /** The shared roll plan (utils/rollPlanner.ts), null when nobody is rolling it. */
+  rollPlan?: unknown;
   eolAt: string | null; // ISO timestamp when EOL was marked (null = fresh)
   /** Manual wormhole-lifetime override: the estimated ISO timestamp the hole
    *  collapses, driving its time bucket. Null = auto (derived from createdAt +

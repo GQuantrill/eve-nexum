@@ -12,6 +12,8 @@ import { useCharacterLocation } from '../../hooks/useCharacterLocation';
 import { WHTypeInfo } from './WHTypeInfo';
 import { Select } from './Select';
 import { RollPlanPanel } from './RollPlanPanel';
+import { readPlan, nextSave, pruneObs, addPass, type SharedRollPlan, type HoleState } from '../../utils/rollPlanner';
+import { serverNow } from '../../utils/serverClock';
 import { inferredSize } from '../../utils/wormholeSize';
 import { SIDE_KEY, clampSide, readSideWidth } from '../../utils/panelSideWidth';
 import { effectiveExpiryMs, lifeBucket, knownMaxLifeHours } from '../../utils/whLifetime';
@@ -372,9 +374,32 @@ export function ConnectionPanel() {
   const massUsed = conn.massUsed ?? 0;
 
   const addMass = (kg: number) => setMassUsed(massUsed + kg);
+  // Another ship through the hole. While the roll plan is in use it goes in
+  // the plan too, so its pass list adds up to the mass used.
+  const addTraffic = (label: string, kg: number) => {
+    if (!rollPlan.ships.length) { addMass(kg); return; }
+    const other = label.replace(/^\+\s*/, '').replace(/\s*\([^)]*\)$/, '');
+    commitRoll(addPass(rollPlan, {
+      shipId: '', other, hot: false, out: false, kg,
+      at: new Date(serverNow()).toISOString(), usedAfter: massUsed + kg,
+    }), kg);
+  };
+
+  // The shared roll plan. States the hole showed are tied to the mass through
+  // when they were seen, so anything that takes mass off or retypes it has to
+  // take back the states seen past it (they no longer describe the hole).
+  const rollPlan = readPlan(conn.rollPlan);
+  // Every save of the plan counts on from the one it was made from (see
+  // nextSave), even an emptied plan, so a stale save is always caught.
+  const saved = (p: SharedRollPlan) => nextSave(p, rollPlan);
+  const obsPatch = (next: number, clear = false): { rollPlan?: SharedRollPlan | null } => {
+    if (!rollPlan.obs.length) return {};
+    const p = clear ? { ...rollPlan, obs: [] } : pruneObs(rollPlan, next);
+    return p === rollPlan ? {} : { rollPlan: saved(p) };
+  };
 
   // The mass that has gone through, from a pass or typed in by the pilot.
-  const setMassUsed = (kg: number) => {
+  const setMassUsed = (kg: number, clearObs = false) => {
     if (!whSpec) return;
     const next = Math.max(0, kg);
     // Derive the status from the WORST-case remaining — the same basis as the
@@ -384,7 +409,29 @@ export function ConnectionPanel() {
     // destabilized.
     const r = massRange(whSpec.totalMass, next);
     const nextStatus = deriveStatus(r.worstRemaining / (r.worstTotal || 1));
-    update({ massUsed: next, massStatus: nextStatus, ...rollBrokenPatch(next) });
+    update({ massUsed: next, massStatus: nextStatus, ...rollBrokenPatch(next), ...obsPatch(next, clearObs) });
+  };
+
+  // A step of the shared roll plan: the plan, the mass it moved, and what the
+  // hole showed, in one update so everyone sees them land together. A state
+  // seen is the truth about the hole, so it sets the mass status; "closed"
+  // breaks the link like any collapse, and taking that back restores it.
+  const OBS_STATUS: Record<HoleState, MassStatus> = { fresh: 'stable', reduced: 'destabilized', crit: 'critical', closed: 'critical' };
+  const commitRoll = (plan: SharedRollPlan, kgDelta: number) => {
+    if (!whSpec) return;
+    const next = Math.max(0, massUsed + kgDelta);
+    const patch: Parameters<typeof updateConnection>[1] = { rollPlan: saved(plan) };
+    if (kgDelta !== 0) {
+      const r = massRange(whSpec.totalMass, next);
+      Object.assign(patch, { massUsed: next, massStatus: deriveStatus(r.worstRemaining / (r.worstTotal || 1)), ...rollBrokenPatch(next) });
+    }
+    const seen = plan.obs.filter((o) => o.used === next).pop();
+    if (seen) patch.massStatus = OBS_STATUS[seen.state];
+    const wasClosed = rollPlan.obs.some((o) => o.state === 'closed');
+    const isClosed = plan.obs.some((o) => o.state === 'closed');
+    if (isClosed && !conn.broken) patch.broken = true;
+    if (!isClosed && wasClosed && conn.broken && !('broken' in patch)) patch.broken = false;
+    update(patch);
   };
 
   // Past even the best-case total, the hole is gone: mark the link broken, the
@@ -440,7 +487,7 @@ export function ConnectionPanel() {
       setStack([]);
       saveSession(conn.id, { side, stack: [] });
     }
-    setMassUsed(kg);
+    setMassUsed(kg, true);
   };
 
   const resetRoll = () => {
@@ -448,7 +495,10 @@ export function ConnectionPanel() {
     setStack([]);
     setSide('home');
     saveSession(conn.id, { side: 'home', stack: [] });
-    update({ massUsed: 0, massStatus: 'stable', ...rollBrokenPatch(0) });
+    // The plan's ships stay; its passes and states start again with the mass.
+    const plan = rollPlan.passes.length || rollPlan.obs.length
+      ? { rollPlan: saved({ ships: rollPlan.ships, passes: [], obs: [] }) } : {};
+    update({ massUsed: 0, massStatus: 'stable', ...rollBrokenPatch(0), ...plan });
   };
 
   // Picking a mass status by hand also seeds massUsed to that band's boundary,
@@ -456,7 +506,7 @@ export function ConnectionPanel() {
   // (setting Critical drops "left" to ~10%, not the full bar). The previous
   // per-pass undo history no longer matches, so clear it (keep the roll side).
   const changeMassStatus = (status: MassStatus) => {
-    if (whSpec) update({ massStatus: status, massUsed: massUsedForStatus(status, whSpec.totalMass) });
+    if (whSpec) update({ massStatus: status, massUsed: massUsedForStatus(status, whSpec.totalMass), ...obsPatch(0, true) });
     else        update({ massStatus: status });
     if (conn && stack.length) {
       setStack([]);
@@ -892,6 +942,17 @@ export function ConnectionPanel() {
             <div className="mass-tracker__budget mass-tracker__budget--blocked">
               {t('connPanel.tooHeavyCold', { mass: fmtMass(roller.coldKg), max: fmtMass(whSpec.maxJumpMass) })}
             </div>
+          ) : rollPlan.ships.length > 0 ? (
+            // The shared roll plan is in use: passes are flown from there, so
+            // every one lands in the plan everyone sees.
+            <>
+              <div className="roll-guidance">{t('connPanel.planInUse')}</div>
+              <div className="roll-actions">
+                <button type="button" className="sys-btn mass-tracker__reset" disabled={!canEdit} onClick={resetRoll}>
+                  {t('connPanel.reset')}
+                </button>
+              </div>
+            </>
           ) : (
             <>
               <div className="roll-side">
@@ -946,7 +1007,7 @@ export function ConnectionPanel() {
                 .filter(p => p.kg <= whSpec.maxJumpMass || p.kg < 200_000_000)
                 .map(p => (
                   <button key={p.label} type="button" className="sys-btn mass-tracker__btn"
-                    disabled={!canEdit} onClick={() => addMass(p.kg)}>
+                    disabled={!canEdit} onClick={() => addTraffic(p.label, p.kg)}>
                     {p.label}
                   </button>
                 ))}
@@ -955,13 +1016,13 @@ export function ConnectionPanel() {
 
           {/* Plan several ships' passes, in order, hot or cold. */}
           <RollPlanPanel
-            connId={conn.id}
+            plan={rollPlan}
             totalMass={whSpec.totalMass}
             maxJumpMass={whSpec.maxJumpMass}
             massUsed={massUsed}
             roller={roller}
             canEdit={canEdit}
-            addMass={addMass}
+            commit={commitRoll}
             massShort={massShort}
           />
         </div>
