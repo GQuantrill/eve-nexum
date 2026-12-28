@@ -4,8 +4,8 @@
 // catches accounts that don't log in again.
 //
 // Two statements whatever the count (the public site had ~2,400 admins):
-// one for the accounts and one that sets the same role inside their live
-// sessions, so the change applies at once and nobody is logged out. Deleting
+// one for the accounts and one that brings their live sessions into line,
+// so the change applies at once and nobody is logged out. Deleting
 // sessions one account at a time read the whole sessions table per account,
 // before the server started listening.
 import { db } from '../db.js';
@@ -21,17 +21,23 @@ export async function applyOpenLoginRole(): Promise<number> {
       RETURNING id`,
     [role, config.adminCharId ?? null],
   );
-  if (!rows.length) return 0;
+  // Separate from the accounts above, and run on every start: any live
+  // session still saying admin for an account that no longer is one takes the
+  // account's role. So a failure here is put right at the next start, rather
+  // than leaving admin in a session for its 7-day life.
   try {
     await db.query(
-      `UPDATE sessions SET sess = jsonb_set(sess::jsonb, '{role}', to_jsonb($1::text))::json
-        WHERE sess->>'userId' = ANY($2::text[])`,
-      [role, rows.map((r) => String(r.id))],
+      `UPDATE sessions s
+          SET sess = jsonb_set(s.sess::jsonb, '{role}', to_jsonb(u.role))::json
+         FROM users u
+        WHERE u.id::text = s.sess->>'userId'
+          AND s.sess->>'role' IN ('admin', 'alliance_admin')
+          AND u.role NOT IN ('admin', 'alliance_admin')`,
     );
   } catch (err) {
-    // No sessions table yet (made on first request): nothing to update.
-    console.warn('[open-roles] could not update live sessions:', (err as Error).message);
+    // No sessions table yet (it is made on the first request): nothing to fix.
+    if ((err as { code?: string }).code !== '42P01') throw err;
   }
-  console.log(`[open-roles] lowered ${rows.length} admin(s) to '${role}' (OPEN_LOGIN_ROLE)`);
+  if (rows.length) console.log(`[open-roles] lowered ${rows.length} admin(s) to '${role}' (OPEN_LOGIN_ROLE)`);
   return rows.length;
 }

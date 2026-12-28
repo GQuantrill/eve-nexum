@@ -87,6 +87,16 @@ describe.skipIf(!dbReady)('OPEN_LOGIN_ROLE on an open install (integration)', ()
     expect((await sess(bossSid))?.role).toBe('admin');
   });
 
+  it('puts right a session left saying admin by an earlier run', async () => {
+    state.over = { restrictedMode: false, openLoginRole: 'full', adminCharId: 500 };
+    const other = await seedUser({ characterId: 501, role: 'full' }); // already lowered
+    await db.query(`INSERT INTO sessions (sid, sess, expire) VALUES ('left', $1::json, NOW() + INTERVAL '1 day')`,
+      [JSON.stringify({ userId: other, role: 'admin' })]);
+    expect(await applyOpenLoginRole()).toBe(0);
+    const { rows } = await db.query<{ sess: { role: string } }>(`SELECT sess FROM sessions WHERE sid = 'left'`);
+    expect(rows[0].sess.role).toBe('full');
+  });
+
   it('changes nothing by default', async () => {
     state.over = { restrictedMode: false, openLoginRole: 'admin', adminCharId: 500 };
     await seedUser({ characterId: 501, role: 'admin' });
