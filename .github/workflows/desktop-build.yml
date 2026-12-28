@@ -21,8 +21,8 @@ jobs:
         include:
           - os: windows-latest
             name: windows
-          # macOS is on hold (no Apple developer account yet). To bring it
-          # back: - os: macos-latest / name: macos
+          - os: macos-latest
+            name: macos
           # 22.04: the oldest supported Ubuntu, so the AppImage and .deb run
           # on older distributions too.
           - os: ubuntu-22.04
@@ -38,8 +38,9 @@ jobs:
           node-version: 20
           cache: yarn
           cache-dependency-path: desktop/yarn.lock
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      # Pinned to commits: the build step below holds the macOS certificate.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
       - name: Linux build libraries
@@ -51,8 +52,10 @@ jobs:
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: yarn install --frozen-lockfile
       - run: cargo test --manifest-path src-tauri/Cargo.toml
+      # Test builds are ad-hoc signed on macOS: the signing certificate is only
+      # given to desktop-release.yml (desktop-v* tags), never to a build of
+      # whatever branch this runs on.
       - run: yarn tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
-        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: nexum-desktop-${{ matrix.name }}

@@ -106,15 +106,22 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
         .and_then(|v| v.to_str().ok())
         .map(|v| percent_decode(v))
         .unwrap_or_default();
+    if bytes.len() > MAX_SAVE_BYTES {
+        return Err("file too large".into());
+    }
     let name = safe_file_name(&name);
-    let ext = name.rsplit_once('.').map(|(_, e)| e.to_string()).unwrap_or_default();
-    let mut dialog = app.dialog().file().set_file_name(&name);
-    if !ext.is_empty() {
-        dialog = dialog.add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    // Only the kinds of file the site exports: a page that went wrong (or a
+    // server that did) must not get the app's own save dialog to offer an
+    // .exe, .command or .desktop file.
+    let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    if !SAVE_TYPES.contains(&ext.as_str()) {
+        return Err("file type not allowed".into());
     }
-    if let Some(w) = app.get_webview_window("main") {
-        dialog = dialog.set_parent(&w);
-    }
+    let dialog = app.dialog().file().set_file_name(&name).add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    let dialog = match app.get_webview_window("main") {
+        Some(w) => dialog.set_parent(&w),
+        None => dialog,
+    };
     let (tx, rx) = std::sync::mpsc::channel();
     dialog.save_file(move |p| {
         let _ = tx.send(p);
@@ -128,6 +135,11 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
     .await
     .map_err(|e| e.to_string())?
 }
+
+/// What save_file writes: the site's exports (map JSON, settings JSON, map
+/// picture, admin CSVs) and plain text.
+const SAVE_TYPES: [&str; 4] = ["json", "csv", "png", "txt"];
+const MAX_SAVE_BYTES: usize = 64 * 1024 * 1024;
 
 /// "%20"-style escapes, as the page's encodeURIComponent sends the name.
 fn percent_decode(s: &str) -> String {
@@ -410,7 +422,7 @@ fn preview_intel_sound(app: AppHandle, name: String) {
 
 #[tauri::command]
 fn desktop_info(app: AppHandle) -> serde_json::Value {
-    serde_json::json!({ "version": app.package_info().version.to_string(), "store": STORE })
+    serde_json::json!({ "version": app.package_info().version.to_string(), "store": STORE, "os": std::env::consts::OS })
 }
 
 // ── Commands for the app's own settings window ────────────────────────────
@@ -450,6 +462,7 @@ fn save_settings(app: AppHandle, state: tauri::State<AppState>, settings: Settin
         let mut cur = state.settings.lock().unwrap();
         // Not on the settings form: kept as it is.
         next.zoom = cur.zoom;
+        next.linux_dmabuf = cur.linux_dmabuf;
         settings::normalise_pulse(&mut next);
         let changed = (cur.server_url != next.server_url, cur.start_at_login != next.start_at_login);
         *cur = next.clone();
@@ -465,7 +478,7 @@ fn save_settings(app: AppHandle, state: tauri::State<AppState>, settings: Settin
     // The site's permissions are tied to the server it was opened for, so a
     // new server means starting again.
     if server_changed {
-        app.restart();
+        restart(&app);
     }
     Ok(())
 }
@@ -557,7 +570,7 @@ fn allowed_in_window(target: &url::Url, server: &url::Url) -> bool {
     match target.scheme() {
         "http" | "https" => {
             target.origin() == server.origin()
-                || target.host_str() == Some(EVE_SSO_HOST)
+                || (target.scheme() == "https" && target.host_str() == Some(EVE_SSO_HOST))
                 || (target.scheme() == "https"
                     && target.host_str() == Some(STEAM_LOGIN_HOST)
                     && STEAM_LOGIN_PATHS.iter().any(|p| target.path().starts_with(p)))
@@ -591,7 +604,9 @@ pub(crate) fn tr(key: &str) -> String {
 /// - WebKit's DMA-BUF renderer: on some setups (seen on Debian, KDE Wayland,
 ///   AMD) GTK can't set up GL for it ("GTK failed to initialize GL") and the
 ///   window later goes white for good, with Reload not bringing it back. The
-///   older renderer has neither problem and is plenty for a map page.
+///   older renderer has neither problem, but pans the map less smoothly on
+///   setups where DMA-BUF works, so the pilot can turn it back on
+///   (Settings::linux_dmabuf, View menu and tray).
 /// A variable the pilot set themselves is left alone.
 #[cfg(target_os = "linux")]
 fn linux_env() {
@@ -605,11 +620,35 @@ fn linux_env() {
         std::env::set_var("GTK_OVERLAY_SCROLLING", "0");
         ours.push("GTK_OVERLAY_SCROLLING");
     }
-    if !set("WEBKIT_DISABLE_DMABUF_RENDERER") {
+    let own_dmabuf = set("WEBKIT_DISABLE_DMABUF_RENDERER");
+    let _ = DMABUF_SET_BY_PILOT.set(own_dmabuf);
+    if !own_dmabuf && !settings::read_early().linux_dmabuf {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
         ours.push("WEBKIT_DISABLE_DMABUF_RENDERER");
     }
     let _ = OUR_ENV.set(ours);
+}
+
+/// The pilot started Nexum with WEBKIT_DISABLE_DMABUF_RENDERER set: that wins,
+/// and the menu's graphics item is greyed out.
+#[cfg(target_os = "linux")]
+pub(crate) static DMABUF_SET_BY_PILOT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// Is WebKit's DMA-BUF renderer in use in this run (the menu's tick).
+#[cfg(target_os = "linux")]
+pub(crate) fn dmabuf_on() -> bool {
+    std::env::var("WEBKIT_DISABLE_DMABUF_RENDERER").map_or(true, |v| v.is_empty() || v == "0")
+}
+
+/// Start again. On Linux, first drop what linux_env set for this run: the new
+/// process inherits our environment and would take those values for the
+/// pilot's own, so a changed graphics setting would never apply.
+pub(crate) fn restart(app: &AppHandle) -> ! {
+    #[cfg(target_os = "linux")]
+    for key in OUR_ENV.get().map(|v| v.as_slice()).unwrap_or_default() {
+        std::env::remove_var(key);
+    }
+    app.restart()
 }
 
 /// What linux_env set for this app alone, to leave out of what it starts.
@@ -781,6 +820,7 @@ mod tests {
         let ok = |u: &str| allowed_in_window(&url::Url::parse(u).unwrap(), &server);
         assert!(ok("https://eve-nexum.com/map"));
         assert!(ok("https://login.eveonline.com/v2/oauth/authorize?x=1"));
+        assert!(!ok("http://login.eveonline.com/v2/oauth/authorize?x=1"));
         assert!(!ok("https://zkillboard.com/kill/1/"));
         // EVE's "Log in with Steam": only Steam's login pages stay in the app.
         assert!(ok("https://steamcommunity.com/oauth/login?response_type=code&client_id=x"));

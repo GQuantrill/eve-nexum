@@ -63,7 +63,19 @@ Translations for the tray and settings window live in `ui/i18n.json` (all
 Recorded so we come back to them:
 
 - **Code signing**: macOS (Apple Developer ID + notarisation) and Windows
-  (code-signing certificate). Until then installers warn when opened.
+  (code-signing certificate). Until then installers warn when opened. The
+  macOS build isn't notarised: the first launch needs Open Anyway in
+  System Settings > Privacy & Security, or
+  `xattr -cr /Applications/Nexum.app`. CI signs it with the project's
+  self-signed certificate (secrets MACOS_CERTIFICATE, a base64 .p12, and
+  MACOS_CERTIFICATE_PASSWORD; identity "Nexum Desktop"), so macOS keeps
+  its Documents-folder permission across updates; without those secrets it
+  is ad-hoc signed (`signingIdentity: "-"`) and asks again after each
+  update. Keep the .p12: a new certificate means one more ask. Scans
+  copied in EVE are pasted on macOS too (EVE's client is
+  com.ccpgames.eveonline); the character comes from the log files that
+  EVE process has open (lsof), as its window title needs the Screen
+  Recording permission.
 - **CI builds**: GitHub Actions matrix (macOS arm64/x64, Windows, Linux)
   producing installers on release.
 - **Real-log testing**: the Local-log parser is unit-tested against sample
@@ -78,7 +90,10 @@ Recorded so we come back to them:
   NEXUM_WAYLAND=1 keeps native Wayland. GTK overlay scrollbars are turned
   off (they covered the sidebar's switches), and so is WebKit's DMA-BUF
   renderer (WEBKIT_DISABLE_DMABUF_RENDERER=1; on some setups it left the
-  window white). Setting any of these yourself overrides. Known limits: no tray where the desktop has none (GNOME without an
+  window white). Where DMA-BUF works it pans the map more smoothly: View >
+  Smoother graphics (also in the tray, which still works if the window goes
+  white) turns it back on and restarts Nexum. Setting any of these
+  variables yourself overrides (the menu item is then greyed out). Known limits: no tray where the desktop has none (GNOME without an
   extension), and no spoken intel where WebKitGTK has no speech (the
   option is hidden then).
 
