@@ -1650,6 +1650,38 @@ export async function migrate() {
     -- fit pasted from a German or Russian client is understood. item_types is
     -- the SDE seed's table, so IF EXISTS; filled on the next SDE import.
     ALTER TABLE IF EXISTS item_types ADD COLUMN IF NOT EXISTS names JSONB;
+
+    -- ── Corp adverts (config.ads, services/corpAds.ts) ─────────────────────────
+    -- A corp pays from its corp wallet to the ISK-for-maps corp; the same wallet
+    -- reader sees the transfer. One row per journal entry, keyed on ESI's own
+    -- unique id, so re-reading a cached page can never pay twice. How long an
+    -- advert runs is worked out from these rows, never stored.
+    CREATE TABLE IF NOT EXISTS corp_ad_payments (
+      journal_id  BIGINT        PRIMARY KEY,
+      corp_id     INTEGER       NOT NULL,
+      amount      NUMERIC(20,2) NOT NULL,
+      reason      TEXT          NOT NULL DEFAULT '',
+      occurred_at TIMESTAMPTZ   NOT NULL,
+      credited_at TIMESTAMPTZ   NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_corp_ad_payments_corp ON corp_ad_payments (corp_id);
+
+    -- One row per advertising corp. The tagline shows only once an admin has
+    -- approved it: a member's suggestion waits in tagline_pending until then.
+    -- bonus_days is the admin's lever for goodwill or refunds; suspended takes
+    -- an advert off the banner without touching what was paid.
+    CREATE TABLE IF NOT EXISTS corp_ads (
+      corp_id            INTEGER     PRIMARY KEY,
+      name               TEXT        NOT NULL DEFAULT '',
+      ticker             TEXT        NOT NULL DEFAULT '',
+      tagline            TEXT        NOT NULL DEFAULT '',
+      tagline_pending    TEXT,
+      tagline_pending_by INTEGER,
+      tagline_pending_at TIMESTAMPTZ,
+      bonus_days         INTEGER     NOT NULL DEFAULT 0,
+      suspended          BOOLEAN     NOT NULL DEFAULT FALSE,
+      created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
   `);
 
   await encryptLegacyTokens();

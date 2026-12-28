@@ -1004,6 +1004,7 @@ function MapsTab() {
       )}
 
       <IskMapsSection />
+      <CorpAdsSection />
     </>
   );
 }
@@ -1144,6 +1145,141 @@ function IskMapsSection() {
           </table>
         </>
       )}
+    </>
+  );
+}
+
+// ── Corp adverts ────────────────────────────────────────────────────────────
+
+interface AdminAd {
+  corpId: number; name: string; ticker: string; tagline: string;
+  pending: string | null; pendingAt: string | null; suspended: boolean;
+  totalIsk: number; until: string | null; balance: number;
+}
+interface AdminAds { enabled: boolean; priceIsk?: number; days?: number; ads?: AdminAd[] }
+
+/**
+ * Every corp that has paid for adverts: how long its run lasts, and taglines
+ * waiting for approval (they show on the banner only once approved). Renders
+ * nothing when ads are off, which is every corp and alliance install.
+ */
+function CorpAdsSection() {
+  const { t, i18n } = useTranslation();
+  const [data, setData] = useState<AdminAds | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [grantId, setGrantId] = useState('');
+  const [now] = useState(() => Date.now());
+
+  const load = useCallback(async () => {
+    try { setData(await api<AdminAds>('/api/admin/ads')); }
+    catch { setData({ enabled: false }); }
+  }, []);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  useEffect(() => { void load(); }, [load]);
+
+  if (!data?.enabled) return null;
+
+  async function post(path: string, body: unknown) {
+    setBusy(true);
+    try {
+      await api(path, { method: 'POST', body: JSON.stringify(body) });
+      await load();
+    } catch { /* the row stays as it was */ }
+    finally { setBusy(false); }
+  }
+
+  const ads = data.ads ?? [];
+
+  return (
+    <>
+      <h2 className={styles.pgSectionTitle}>{t('admin.ads.title')}</h2>
+      <div className={styles.pgEmpty}>
+        {t('admin.ads.hint', { amount: Number(data.priceIsk ?? 0).toLocaleString(i18n.language), days: data.days ?? 30 })}
+      </div>
+
+      {ads.length === 0 ? (
+        <div className={styles.pgEmpty}>{t('admin.ads.none')}</div>
+      ) : (
+        <table className={styles.mTable}>
+          <thead>
+            <tr>
+              <th>{t('admin.ads.colCorp')}</th>
+              <th>{t('admin.ads.colUntil')}</th>
+              <th>{t('admin.ads.colPaid')}</th>
+              <th>{t('admin.ads.colTagline')}</th>
+              <th aria-label={t('actions.column')} />
+            </tr>
+          </thead>
+          <tbody>
+            {ads.map((a) => {
+              const running = !!a.until && new Date(a.until).getTime() > now;
+              return (
+                <tr key={a.corpId}>
+                  <td>
+                    <a href={`https://evewho.com/corporation/${a.corpId}`} target="_blank" rel="noopener noreferrer">
+                      {a.name || a.corpId}
+                    </a>
+                    {a.ticker && <span className={styles.mMono}> [{a.ticker}]</span>}
+                  </td>
+                  <td>
+                    {a.until ? new Date(a.until).toLocaleDateString(i18n.language) : '-'}
+                    {' '}
+                    {a.suspended ? t('admin.ads.suspended') : running ? t('admin.ads.running') : t('admin.ads.ended')}
+                  </td>
+                  <td>{Number(a.totalIsk).toLocaleString(i18n.language)}</td>
+                  <td>
+                    {a.tagline || <em>{t('admin.ads.noTagline')}</em>}
+                    {a.pending != null && (
+                      <div>
+                        <strong>{t('admin.ads.pending')}</strong> {a.pending}{' '}
+                        <button className="btn btn--ghost" disabled={busy}
+                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'approve' })}>
+                          {t('admin.ads.approve')}
+                        </button>
+                        <button className="btn btn--ghost" disabled={busy}
+                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'reject' })}>
+                          {t('admin.ads.reject')}
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                  <td>
+                    {a.tagline && (
+                      <button className="btn btn--ghost" disabled={busy}
+                        onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'clear' })}>
+                        {t('admin.ads.clearTagline')}
+                      </button>
+                    )}
+                    <button className="btn btn--ghost" disabled={busy}
+                      onClick={() => void post(`/api/admin/ads/${a.corpId}/suspend`, { suspended: !a.suspended })}>
+                      {a.suspended ? t('admin.ads.resume') : t('admin.ads.suspend')}
+                    </button>
+                    <button className="btn btn--ghost" disabled={busy}
+                      onClick={() => void post('/api/admin/ads/grant', { corpId: a.corpId })}>
+                      {t('admin.ads.grant', { days: data.days ?? 30 })}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+
+      <p>
+        <input
+          type="text"
+          inputMode="numeric"
+          placeholder={t('admin.ads.grantPlaceholder')}
+          value={grantId}
+          onChange={(e) => setGrantId(e.target.value)}
+        />
+        <button className="btn btn--ghost" disabled={busy || !/^\d+$/.test(grantId.trim())}
+          onClick={() => { void post('/api/admin/ads/grant', { corpId: Number(grantId.trim()) }); setGrantId(''); }}>
+          {t('admin.ads.grant', { days: data.days ?? 30 })}
+        </button>
+      </p>
     </>
   );
 }

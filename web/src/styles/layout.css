@@ -253,6 +253,79 @@
 }
 
 
+/* Corp adverts (AdBanner), bottom right of the map. No close button by design;
+   it slides left with the map options panel like the minimap does. 64px tall:
+   MapCanvas lifts the minimap / zoom buttons 72px when they share the corner. */
+.ad-banner {
+  position: absolute;
+  bottom: 8px;
+  z-index: 5;
+  width: 300px;
+  max-width: calc(100% - 16px);
+  height: 64px;
+  display: flex;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-accent);
+  border-radius: 6px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  transition: right 0.2s ease;
+}
+.ad-banner__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  background: none;
+  border: none;
+  color: var(--text-default);
+  text-align: left;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  animation: ad-banner-in 0.4s ease;
+}
+.ad-banner__body:hover { background: var(--surface-hover); }
+@keyframes ad-banner-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ad-banner__body { animation: none; } }
+.ad-banner__logo { flex-shrink: 0; width: 40px; height: 40px; border-radius: 4px; }
+.ad-banner__logo--icon {
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface-well); color: var(--accent);
+}
+.ad-banner__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ad-banner__name {
+  color: var(--text-bright);
+  font-weight: 600;
+  font-size: calc(13px * var(--font-scale, 1));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ad-banner__ticker { color: var(--text-muted); font-weight: 400; }
+.ad-banner__tagline {
+  color: var(--text-subtle);
+  font-size: calc(12px * var(--font-scale, 1));
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ad-banner .ad-banner__tag {
+  position: absolute; top: 3px; right: 4px; bottom: auto;
+  align-self: flex-start;
+  height: auto; min-height: 0; width: auto;
+  padding: 0 4px;
+  line-height: 14px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-faint);
+  font-size: calc(9px * var(--font-scale, 1));
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.ad-banner .ad-banner__tag:hover { color: var(--accent); border-color: var(--accent); }
+.advertise__heading { margin: 14px 0 6px; font-size: calc(14px * var(--font-scale, 1)); }
+
 /* Your system isn't on this map (OffMapNotice): why, and "Add to map". */
 .off-map {
   position: absolute;

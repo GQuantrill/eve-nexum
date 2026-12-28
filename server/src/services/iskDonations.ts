@@ -3,6 +3,7 @@ import { config } from '../config.js';
 import { esiFetch } from '../utils/esi.js';
 import { decryptToken, encryptToken } from '../utils/tokenCrypto.js';
 import { createLogger } from '../utils/logger.js';
+import { adsOn, isCorpPayment, recordAdPayment, fillAdNames } from './corpAds.js';
 
 const log = createLogger('isk-donations');
 
@@ -163,6 +164,12 @@ export async function pollDonations(): Promise<void> {
       const { entries, pages: total } = await fetchPage(token, page);
       pages = total;
       for (const e of entries) {
+        // A corp paying from its corp wallet buys adverts (services/corpAds.ts);
+        // only pilot donations count towards maps.
+        if (adsOn() && isCorpPayment(e)) {
+          if (new Date(e.date).getTime() >= cutoff) { await recordAdPayment(e); seen++; }
+          continue;
+        }
         if (e.ref_type !== 'player_donation') continue;
         if (e.second_party_id !== config.iskMaps.corpId) continue;   // paid out, not in
         if (!e.amount || e.amount <= 0) continue;
@@ -175,6 +182,7 @@ export async function pollDonations(): Promise<void> {
     } while (page <= pages);
 
     const rematched = await rematchOrphans();
+    if (adsOn()) await fillAdNames();
     await db.query(
       `UPDATE wallet_reader SET last_ok_at = NOW(), last_error = NULL WHERE character_id = $1`,
       [row.character_id],

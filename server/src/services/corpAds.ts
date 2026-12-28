@@ -1,0 +1,206 @@
+import { db } from '../db.js';
+import { config } from '../config.js';
+import { esiFetch } from '../utils/esi.js';
+import { createLogger } from '../utils/logger.js';
+import type { JournalEntry } from './iskDonations.js';
+
+const log = createLogger('corp-ads');
+
+/**
+ * Corp adverts: a corp pays from its corp wallet to the ISK-for-maps corp, and
+ * gets config.ads.days of adverts in the banner per config.ads.priceIsk.
+ *
+ * The ISK-for-maps wallet reader already polls that corp's journal, so ads ride
+ * on it: a corp-to-corp transfer shows up as `corporation_account_withdrawal`
+ * with the PAYING corp as first party. Pilot donations are `player_donation`
+ * and stay with maps, so the two can never be confused.
+ */
+export function adsOn(): boolean {
+  return config.ads.enabled
+    && config.iskMaps.enabled
+    && config.iskMaps.corpId > 0
+    && config.iskMaps.readerCharId > 0;
+}
+
+/** The longest tagline a corp may set. Short enough for the banner. */
+export const TAGLINE_MAX = 80;
+
+export const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface AdPayment { amount: number; at: Date }
+
+/**
+ * How long an advert runs, from its payments. Payments add up, as they do for
+ * maps: 300m then 200m buys one block. Each full block runs `days` from when it
+ * was bought, or from the end of the run before it if that is still going, so
+ * paying early never wastes days.
+ *
+ * Returns when the run ends (null if nothing was ever bought) and the ISK left
+ * over towards the next block.
+ */
+export function adRun(payments: AdPayment[], price: number, days: number): { until: Date | null; balance: number } {
+  const sorted = [...payments].sort((a, b) => a.at.getTime() - b.at.getTime());
+  let until: number | null = null;
+  let balance = 0;
+  for (const p of sorted) {
+    balance += p.amount;
+    while (balance >= price) {
+      const start = Math.max(until ?? 0, p.at.getTime());
+      until = start + days * DAY_MS;
+      balance -= price;
+    }
+  }
+  return { until: until == null ? null : new Date(until), balance };
+}
+
+/**
+ * Tidy a tagline a member typed: control characters out, runs of whitespace to
+ * one space, trimmed, cut to TAGLINE_MAX. React prints it as text, never HTML,
+ * and an admin reads it before it shows, so this is about neatness.
+ */
+export function cleanTagline(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  // eslint-disable-next-line no-control-regex
+  const s = raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return [...s].slice(0, TAGLINE_MAX).join('');
+}
+
+interface CorpInfo { name: string; ticker: string }
+
+/** Name and ticker from ESI. null if the id isn't a corporation at all. */
+async function corpInfo(corpId: number): Promise<CorpInfo | null | 'failed'> {
+  try {
+    const r = await esiFetch(`https://esi.evetech.net/v5/corporations/${corpId}/`);
+    if (r.status === 404 || r.status === 400) return null;
+    if (!r.ok) return 'failed';
+    const d = await r.json() as { name?: string; ticker?: string };
+    return d.name ? { name: d.name, ticker: d.ticker ?? '' } : null;
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Whether a journal entry is a corp paying the ISK-for-maps corp. */
+export function isCorpPayment(e: JournalEntry): boolean {
+  return e.ref_type === 'corporation_account_withdrawal'
+    && e.second_party_id === config.iskMaps.corpId
+    && !!e.first_party_id
+    && e.first_party_id !== config.iskMaps.corpId
+    && !!e.amount && e.amount > 0;
+}
+
+/**
+ * Record one corp payment. ON CONFLICT DO NOTHING against ESI's journal id makes
+ * re-reading the hourly-cached page harmless. The corp's name and ticker are
+ * stored with it so the banner never waits on ESI; if ESI is down they are
+ * filled in on a later poll.
+ */
+export async function recordAdPayment(e: JournalEntry): Promise<void> {
+  const corpId = e.first_party_id!;
+  const ins = await db.query(
+    `INSERT INTO corp_ad_payments (journal_id, corp_id, amount, reason, occurred_at)
+     VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (journal_id) DO NOTHING`,
+    [e.id, corpId, e.amount ?? 0, (e.reason ?? '').slice(0, 500), e.date],
+  );
+  await db.query(
+    `INSERT INTO corp_ads (corp_id) VALUES ($1) ON CONFLICT (corp_id) DO NOTHING`, [corpId],
+  );
+  if (ins.rowCount) {
+    log.info(`advert payment of ${e.amount} ISK from corp ${corpId}`);
+    invalidateAdsCache();
+  }
+}
+
+/** Fill in names for advertisers that don't have one yet (ESI was down). */
+export async function fillAdNames(): Promise<void> {
+  const { rows } = await db.query<{ corp_id: number }>(
+    `SELECT corp_id FROM corp_ads WHERE name = '' LIMIT 20`,
+  );
+  for (const r of rows) {
+    const info = await corpInfo(r.corp_id);
+    if (info && info !== 'failed') {
+      await db.query(`UPDATE corp_ads SET name = $1, ticker = $2 WHERE corp_id = $3`,
+        [info.name, info.ticker, r.corp_id]);
+      invalidateAdsCache();
+    }
+  }
+}
+
+export interface AdRow {
+  corpId: number;
+  name: string;
+  ticker: string;
+  tagline: string;
+  pending: string | null;
+  pendingBy: number | null;
+  pendingAt: string | null;
+  suspended: boolean;
+  firstPaidAt: string | null;
+  totalIsk: number;
+  until: string | null;
+  balance: number;
+}
+
+/** Every corp that has ever paid, with its run worked out. */
+export async function allAds(): Promise<AdRow[]> {
+  const { rows: ads } = await db.query<{
+    corp_id: number; name: string; ticker: string; tagline: string;
+    tagline_pending: string | null; tagline_pending_by: number | null;
+    tagline_pending_at: Date | null; suspended: boolean;
+  }>(`SELECT corp_id, name, ticker, tagline, tagline_pending, tagline_pending_by,
+             tagline_pending_at, suspended FROM corp_ads`);
+  if (ads.length === 0) return [];
+  const { rows: pays } = await db.query<{ corp_id: number; amount: string; occurred_at: Date }>(
+    `SELECT corp_id, amount, occurred_at FROM corp_ad_payments ORDER BY occurred_at`,
+  );
+  const byCorp = new Map<number, AdPayment[]>();
+  for (const p of pays) {
+    const list = byCorp.get(p.corp_id) ?? [];
+    list.push({ amount: Number(p.amount), at: new Date(p.occurred_at) });
+    byCorp.set(p.corp_id, list);
+  }
+  return ads.map((a) => {
+    const list = byCorp.get(a.corp_id) ?? [];
+    const run = adRun(list, config.ads.priceIsk, config.ads.days);
+    return {
+      corpId:      a.corp_id,
+      name:        a.name,
+      ticker:      a.ticker,
+      tagline:     a.tagline,
+      pending:     a.tagline_pending,
+      pendingBy:   a.tagline_pending_by,
+      pendingAt:   a.tagline_pending_at?.toISOString() ?? null,
+      suspended:   a.suspended,
+      firstPaidAt: list[0]?.at.toISOString() ?? null,
+      totalIsk:    list.reduce((s, p) => s + p.amount, 0),
+      until:       run.until?.toISOString() ?? null,
+      balance:     run.balance,
+    };
+  });
+}
+
+export interface PublicAd { corpId: number; name: string; ticker: string; tagline: string }
+
+let cache: { at: number; ads: PublicAd[] } | null = null;
+const CACHE_MS = 60_000;
+
+export function invalidateAdsCache(): void { cache = null; }
+
+/**
+ * The adverts the banner cycles: running, not suspended, named. Oldest
+ * advertiser first, so the order is stable from one minute to the next and
+ * every client shows the same corp at the same time. Cached a minute: every
+ * open app asks for this.
+ */
+export async function liveAds(now = Date.now()): Promise<PublicAd[]> {
+  if (cache && now - cache.at < CACHE_MS) return cache.ads;
+  const ads = (await allAds())
+    .filter((a) => !a.suspended && a.name && a.until && new Date(a.until).getTime() > now)
+    .sort((a, b) => (a.firstPaidAt ?? '').localeCompare(b.firstPaidAt ?? '') || a.corpId - b.corpId)
+    .map((a) => ({ corpId: a.corpId, name: a.name, ticker: a.ticker, tagline: a.tagline }));
+  cache = { at: now, ads };
+  return ads;
+}

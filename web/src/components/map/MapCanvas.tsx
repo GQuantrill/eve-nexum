@@ -128,6 +128,8 @@ import { ROUTE_LINKS_KEY } from '../../utils/linkRouting';
 import { useSeason } from '../../utils/seasonal';
 import { Snowfall } from './Snowfall';
 import { Bats } from './Bats';
+import { AdBanner } from './AdBanner';
+import { useAds } from '../../hooks/useAds';
 
 // Shared empties for the heatmap / sightings contexts: a fresh Map each render
 // would change the context value and re-render every system node.
@@ -377,6 +379,11 @@ export function MapCanvas() {
   const [markSightings] = useUserSetting<boolean>(HIGHLIGHT_KEY, true);
   // Share-link viewers have no session, so nothing to fetch.
   const shareView = useShareMode().isShareMode;
+  // Corp adverts, bottom right (AdBanner). Public installs that opted in only;
+  // never on a shared read-only link.
+  const adsInfo = useAds(!shareView);
+  // Whatever else sits in the bottom-right corner moves up above the banner.
+  const adLift = adsInfo ? 72 : 0;
   const watchedIds = shareView || markSightings === false ? [] : sanitiseWatched(watchedRaw).map((p) => p.id);
   const heatPilotId = heatMetric === 'pilot' && heatPilot && !shareView ? heatPilot.id : null;
   const pilotRows = usePilotSightings(heatPilotId != null ? [...watchedIds, heatPilotId] : watchedIds, pilotMapFilter);
@@ -2352,7 +2359,10 @@ export function MapCanvas() {
           offset={gridDots ? SNAP_DOT_SIZE / 2 : undefined}
           color={gridColor}
         />}
-        <Controls position={controlsPosition}>
+        <Controls
+          position={controlsPosition}
+          style={adLift && controlsPosition === 'bottom-right' ? { marginBottom: 15 + adLift } : undefined}
+        >
           <ControlButton
             onClick={centerOnMe}
             disabled={!currentSystemId}
@@ -2402,10 +2412,13 @@ export function MapCanvas() {
               ...(minimapDodgesSidebar
                 ? { right: mapOptionsOpen ? 228 : 8, transition: 'right 0.2s ease' }
                 : {}),
+              ...(adLift && minimapPosition === 'bottom-right' ? { marginBottom: 15 + adLift } : {}),
             }}
           />
         )}
       </ReactFlow>
+
+      {adsInfo && <AdBanner info={adsInfo} right={mapOptionsOpen ? 228 : 8} />}
 
       {showCanvasHint && <div className="map-canvas__hint">{t('ctxMenu.canvasHint')}</div>}
 
