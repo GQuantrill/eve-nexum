@@ -1884,7 +1884,7 @@
     "desktopSoonLink": "查看新功能",
     "desktopOut": "现已推出",
     "desktopDownloadLink": "下载",
-    "desktopMacNote": "macOS：应用尚未签名，安装后请在终端运行一次：",
+    "desktopMacNote": "macOS：Nexum 由其开发者签名，而非 Apple，因此 macOS 首次会阻止它。先打开一次，然后前往“系统设置 > 隐私与安全性”，点按“仍要打开”。如果 macOS 提示应用已损坏，请改为在终端中运行一次：",
     "desktopAllDownloads": "全部下载（.deb、.rpm）和更新说明",
     "desktopWinNote": "Windows：按钮会在 Microsoft Store 中打开 Nexum，安装时不会出现警告，并会自动保持更新。",
     "desktopHeroTitle": "Nexum 现已推出桌面应用",

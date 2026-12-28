@@ -65,8 +65,9 @@ Recorded so we come back to them:
 - **Code signing**: macOS (Apple Developer ID + notarisation) and Windows
   (code-signing certificate). Until then installers warn when opened. The
   macOS build isn't notarised: the first launch needs Open Anyway in
-  System Settings > Privacy & Security, or
-  `xattr -cr /Applications/Nexum.app`. CI signs it with the project's
+  System Settings > Privacy & Security (right-click > Open no longer
+  skips the check since macOS 15), or `xattr -cr /Applications/Nexum.app`
+  if macOS calls it damaged. The landing page and help say the same. CI signs it with the project's
   self-signed certificate (secrets MACOS_CERTIFICATE, a base64 .p12, and
   MACOS_CERTIFICATE_PASSWORD; identity "Nexum Desktop"), so macOS keeps
   its Documents-folder permission across updates; without those secrets it

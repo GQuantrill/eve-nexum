@@ -63,7 +63,7 @@ jobs:
             id=$(gh api -X POST "repos/$repo/releases" \
               -f tag_name="v$VERSION" -f target_commitish=main \
               -f name="Nexum desktop $VERSION" -F draft=true \
-              -f body="Windows: Nexum-Windows-setup.exe. macOS: Nexum-macOS.dmg (not notarised: the first time, Open Anyway in System Settings > Privacy & Security, or run xattr -cr /Applications/Nexum.app). Linux: Nexum-Linux.AppImage (updates itself), or the .deb / .rpm." \
+              -f body="Windows: Nexum-Windows-setup.exe. macOS: Nexum-macOS.dmg (signed by the Nexum project, not by Apple, so macOS blocks it the first time: open it once, then System Settings > Privacy & Security > Open Anyway; if macOS says it is damaged, run xattr -cr /Applications/Nexum.app in Terminal). Linux: Nexum-Linux.AppImage (updates itself), or the .deb / .rpm." \
               --jq .id)
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
