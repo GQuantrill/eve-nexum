@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import { saveFile, type SaveResult } from './saveFile';
 import { api } from '../api/client';
 import type { AuthUser } from '../context/AuthContext';
 import { SUPPORTED_LANGUAGES } from '../i18n';
@@ -127,20 +128,15 @@ export function settingsCount(f: SettingsFile): number {
   return Object.keys(f.settings).length + Object.keys(f.prefs).length + (f.lang ? 1 : 0);
 }
 
-/** Download this account's settings as a file. */
-export async function exportSettings(): Promise<void> {
+/** Save this account's settings as a file: a download in a browser, the
+ *  save dialog in the desktop app (whose window ignores download links). */
+export async function exportSettings(): Promise<{ name: string; result: SaveResult }> {
   const { user } = await api<{ user: AuthUser | null }>('/auth/me');
   if (!user) throw new Error('not signed in');
   const file = settingsFileFrom(user, i18n.resolvedLanguage);
   const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `nexum-settings-${file.exportedAt.slice(0, 10)}.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  const name = `nexum-settings-${file.exportedAt.slice(0, 10)}.json`;
+  return { name, result: await saveFile(name, blob) };
 }
 
 /** Take on a file's settings: saved to the server, then applied here. */

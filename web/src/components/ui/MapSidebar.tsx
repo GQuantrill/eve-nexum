@@ -31,7 +31,7 @@ import { useResettableState } from "../../hooks/useResettableState";
 import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT, SITE_BOOKMARK_TOKENS, K162_BOOKMARK_FORMAT_KEY } from "../../utils/signatureBookmark";
 import { COPY_BOOKMARK_ON_JUMP } from "../../hooks/whJumpConfirm";
 import { toBlob } from "html-to-image";
-import { saveFile } from "../../utils/saveFile";
+import { saveFile, toastSaved } from "../../utils/saveFile";
 import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
@@ -82,9 +82,12 @@ function SettingToggle({
   label,
   defaultOn = true,
   invert = false,
+  hint,
 }: {
   settingKey: string;
   label: string;
+  /** Shown on hover. */
+  hint?: string;
   defaultOn?: boolean;
   /** The setting stores the opposite of the box (a "skip" flag shown as
    *  "ask"). defaultOn is then the box's default, not the setting's. */
@@ -95,7 +98,7 @@ function SettingToggle({
   const value = (stored as unknown) === 'true' ? true : (stored as unknown) === 'false' ? false : !!stored;
   const enabled = invert ? !value : value;
   return (
-    <label className="map-sidebar__row map-sidebar__toggle-row">
+    <label className="map-sidebar__row map-sidebar__toggle-row" title={hint}>
       <span className="map-sidebar__label">{label}</span>
       <input
         type="checkbox"
@@ -1022,7 +1025,8 @@ export function MapSidebar() {
       if (!blob) throw new Error("empty image");
       const { map } = useMapStore.getState();
       const safeName = (map.name || "map").replace(/[^a-z0-9]/gi, "_");
-      await saveFile(`nexum_${safeName}_${new Date().toISOString().split("T")[0]}.png`, blob);
+      const name = `nexum_${safeName}_${new Date().toISOString().split("T")[0]}.png`;
+      toastSaved(name, await saveFile(name, blob));
     } catch (err) {
       toast.error(
         t("mapSidebar.exportFailed", { error: err instanceof Error ? err.message : String(err) }),
@@ -1195,7 +1199,8 @@ export function MapSidebar() {
     try {
       const backup = await api<unknown>(`/api/maps/${map.id}/export`);
       const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
-      await saveFile(`${map.name.replace(/[^a-z0-9]/gi, "_")}.json`, blob);
+      const name = `${map.name.replace(/[^a-z0-9]/gi, "_")}.json`;
+      toastSaved(name, await saveFile(name, blob));
     } catch (err) {
       toast.error(t("mapSidebar.exportFailed", { error: err instanceof Error ? err.message : String(err) }));
     }
@@ -1464,6 +1469,12 @@ export function MapSidebar() {
             settingKey="nexum.map.centerOnJump"
             label={t("mapSidebar.centerOnJump")}
             defaultOn={true}
+          />
+          <SettingToggle
+            settingKey="nexum.map.followAnyJump"
+            label={t("mapSidebar.followAnyJump")}
+            hint={t("mapSidebar.followAnyJumpHint")}
+            defaultOn={false}
           />
           <SettingToggle
             settingKey="nexum.map.centerOnSelect"

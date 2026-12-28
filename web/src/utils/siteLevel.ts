@@ -63,6 +63,7 @@ const LEVELS: Record<string, Level> = {
   'rampant drone fabricator': 2,
   'deepflow rift': 1,
   'minecore harvester depot': 2,
+  'pdw-09fx frentix production factory': 4,
   // Data site in shattered holes only.
   'the silent battleground': 5,
   // Drifter relic site (unguarded): level 3 wherever it's found.

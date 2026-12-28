@@ -1101,6 +1101,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.routePlanner.dangerWeight',
   'nexum.route.dangerWeight',
   'nexum.map.centerOnJump',
+  'nexum.map.followAnyJump',
   'nexum.map.centerOnSelect',
   'nexum.map.invertZoom',
   'nexum.map.showUndivedWh',

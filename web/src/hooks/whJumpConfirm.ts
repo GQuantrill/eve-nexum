@@ -183,9 +183,15 @@ async function confirmWhJump(ctx: WhJumpContext, settle: () => void): Promise<bo
       method: 'PATCH',
       body:   JSON.stringify(patch),
     }).catch(() => { /* best-effort; the user can still set it by hand */ })
-      // The hole jumped is known now: number the arrival (a reserved number
-      // is already taken by the write above).
-      .finally(() => { if (value === toName) settle(); });
+      .finally(() => {
+        // The pilot's own edits don't come back over the live feed, so a
+        // signature pane still showing the origin reloads to show the hole's
+        // leads-to (it used to need a click away and back).
+        useMapStore.getState().bumpSigRev(fromMapSystemId);
+        // The hole jumped is known now: number the arrival (a reserved number
+        // is already taken by the write above).
+        if (value === toName) settle();
+      });
     const updated = sigs.map((x) => (x.id === s.id ? { ...x, ...patch } : x));
     reevaluateConnectionsForSystem(fromMapSystemId, updated, oldSig, false, consumeStaged, s.id);
   };

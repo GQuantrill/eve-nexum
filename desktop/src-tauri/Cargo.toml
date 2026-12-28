@@ -32,13 +32,19 @@ tauri-plugin-dialog = "2"
 # Is EVE the window in front (foreground.rs): only a copy made in EVE is used.
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Threading", "Win32_System_Com", "Win32_System_DataExchange", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+# Settings > Clear cache (cache.rs): WebView2's profile, as wry uses it.
+webview2-com = "0.39"
+windows-core = "0.62"
 
 # Is EVE the app in front, and has anything been copied (foreground.rs). The
 # same AppKit bindings Tauri itself uses on macOS.
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSWorkspace", "NSRunningApplication", "NSPasteboard", "libc"] }
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSString", "NSSet", "NSDate"] }
+# Settings > Clear cache (cache.rs): the webview's data store, as wry uses it.
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "block2", "WKWebView", "WKWebViewConfiguration", "WKWebsiteDataStore", "WKWebsiteDataRecord", "objc2-app-kit"] }
+block2 = "0.6"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 x11rb = { version = "0.13", features = ["xfixes"] }

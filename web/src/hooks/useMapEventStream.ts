@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { followPilotJump } from '../utils/followJumps';
 import { useMapStore, type RemoteEvent } from '../store/mapStore';
 import { usePresenceStore, type PresenceViewer } from '../store/presenceStore';
 import { useKillStore, type KillRow } from '../store/killStore';
@@ -65,7 +66,14 @@ export function useMapEventStream(): void {
             presence.snapshot((data.viewers as PresenceViewer[] | undefined) ?? []);
             return;
           case 'presence.update':
-            if (data.actor !== CLIENT_ID) presence.upsert(data as unknown as PresenceViewer);
+            if (data.actor !== CLIENT_ID) {
+              const v = data as unknown as PresenceViewer;
+              const was = presence.viewers[v.characterId]?.eveSystemId;
+              presence.upsert(v);
+              // Known before and somewhere else now: a jump (not a pilot
+              // just opening the map).
+              if (was !== undefined) followPilotJump(was, v.eveSystemId);
+            }
             return;
           case 'presence.leave':
             presence.remove(data.characterId as number);

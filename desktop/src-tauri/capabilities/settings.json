@@ -11,6 +11,7 @@
     "allow-save-settings",
     "allow-default-chatlog-dir",
     "allow-intel-status",
-    "allow-preview-intel-sound"
+    "allow-preview-intel-sound",
+    "allow-clear-cache"
   ]
 }

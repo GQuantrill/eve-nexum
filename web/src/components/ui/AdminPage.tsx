@@ -35,7 +35,7 @@ import { useScopeHeld } from '../../hooks/useScopeHeld';
 import { encodeOrgBackground, reloadOrgBackgrounds, BgImageError } from '../../utils/mapBackground';
 import { promptForScope } from '../../utils/scopePrompt';
 import { useScopePickerStore } from '../../store/scopePickerStore';
-import { saveFile } from '../../utils/saveFile';
+import { saveFile, toastSaved } from '../../utils/saveFile';
 
 // Register only the chart pieces we actually use — keeps the bundle lean.
 ChartJS.register(ArcElement, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -1884,7 +1884,8 @@ function UsersReport() {
     });
     const csv = [header, ...rows].map((r) => r.map(csvEscape).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    void saveFile(`nexum_users_report_${new Date().toISOString().split('T')[0]}.csv`, blob);
+    const name = `nexum_users_report_${new Date().toISOString().split('T')[0]}.csv`;
+    void saveFile(name, blob).then((r) => toastSaved(name, r));
   }
 
   const controls = (
@@ -2460,7 +2461,8 @@ function AuditTab() {
     ]);
     const csv = [header, ...rows].map((r) => r.map(csvEscape).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    void saveFile(`nexum_audit_${new Date().toISOString().split('T')[0]}.csv`, blob);
+    const name = `nexum_audit_${new Date().toISOString().split('T')[0]}.csv`;
+    void saveFile(name, blob).then((r) => toastSaved(name, r));
   }
 
   return (

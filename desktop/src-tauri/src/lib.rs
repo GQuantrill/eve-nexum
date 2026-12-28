@@ -14,6 +14,7 @@ mod menus;
 mod overlay;
 mod foreground;
 mod scan_clip;
+mod cache;
 mod settings;
 mod updater;
 
@@ -88,9 +89,10 @@ fn attention(app: AppHandle) {
 /// Linux webview (a blob: address is never let into the window), so the page
 /// sends the bytes here instead. Only the name is suggested: the pilot picks
 /// the place in the system's save dialog, and nothing is written without it.
-/// Ok(false) when they cancel.
+/// Answers the path written, so the page can say where the file went;
+/// Ok(None) when they cancel. Apps before 0.1.15 answered true / false.
 #[tauri::command]
-async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<bool, String> {
+async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     // Raw bytes normally. When the page's CSP blocks Tauri's IPC channel it
     // falls back to postMessage, which sends them as a JSON list of numbers.
@@ -127,10 +129,10 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
         let _ = tx.send(p);
     });
     tauri::async_runtime::spawn_blocking(move || {
-        let Some(path) = rx.recv().ok().flatten() else { return Ok(false) };
+        let Some(path) = rx.recv().ok().flatten() else { return Ok(None) };
         let path = path.into_path().map_err(|e| e.to_string())?;
         std::fs::write(&path, &bytes).map_err(|e| e.to_string())?;
-        Ok(true)
+        Ok(Some(path.display().to_string()))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -699,7 +701,8 @@ pub fn run() {
             save_file,
             open_settings_window,
             attention,
-            open_external
+            open_external,
+            cache::clear_cache
         ])
         .setup(|app| {
             let handle = app.handle().clone();

@@ -23,7 +23,7 @@ vi.mock('../store/mapStore', () => ({
   useMapStore: { getState: () => ({ map: {
     bookmarkFormat: null, connections: [],
     systems: [{ name: 'J100001', systemClass: 'C2', alias: 'Home' }],
-  } }) },
+  }, bumpSigRev: () => {} }) },
 }));
 
 const { maybeConfirmWhJump } = await import('./whJumpConfirm');

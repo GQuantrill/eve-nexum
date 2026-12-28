@@ -2571,6 +2571,21 @@ select.sig-toolbar-btn option {
 .sig-td--bookmark .sig-chain-btn--reserve {
   color: var(--warning-gold);
 }
+/* Double-click a reserved number: it's edited in place, in the cell's own
+   space and the button's type. */
+.sig-td--bookmark .sig-chain-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 2px;
+  border: 1px solid var(--accent, currentColor);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
 
 /* Age / Updated. Left-aligned so the values sit directly under their headings.
    They used to be right-aligned, but only the CELL carried padding-right, so

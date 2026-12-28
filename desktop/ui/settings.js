@@ -97,6 +97,22 @@ async function strings() {
 
   $('resetServer').addEventListener('click', () => { $('serverUrl').value = 'https://eve-nexum.com'; });
 
+  // Cached files only: the login and settings stay. The main window reloads.
+  $('clearCache').addEventListener('click', async () => {
+    const status = $('status');
+    status.className = '';
+    $('clearCache').disabled = true;
+    try {
+      await invoke('clear_cache');
+      status.textContent = t.cacheCleared;
+    } catch {
+      status.className = 'bad';
+      status.textContent = t.cacheFailed;
+    } finally {
+      $('clearCache').disabled = false;
+    }
+  });
+
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     if ($('intelNew').value.trim()) addChannel();
