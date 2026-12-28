@@ -38,6 +38,7 @@ import { loadRouteGraph } from './services/routeGraph.js';
 import { startBlueLootRefresher } from './services/blueLoot.js';
 import { seedDiscordWebhooksFromEnv } from './services/discordSeed.js';
 import { seedAccessGrantsFromEnv } from './services/accessGrantsSeed.js';
+import { applyOpenLoginRole } from './services/openRoles.js';
 import { expireIdleOrgMaps, expireOrphanPersonalMaps } from './services/mapCleanup.js';
 import { startSdeAutoUpdate } from './services/sdeUpdate.js';
 import { startLocationPoller } from './services/locationPoll.js';
@@ -237,6 +238,10 @@ migrate()
   .then(async () => {
     await seedDiscordWebhooksFromEnv();
     await seedAccessGrantsFromEnv();
+    await applyOpenLoginRole().catch((err) => rootLog.warn('applyOpenLoginRole failed:', err));
+    if (!config.restrictedMode && config.openLoginRole === 'admin') {
+      rootLog.warn('Open install (no CORP_ID / ALLIANCE_ID): every login is an admin. A public install should set OPEN_LOGIN_ROLE=full and ADMIN_CHAR_ID.');
+    }
     await cleanupMaps();
     setInterval(cleanupMaps, 60 * 60 * 1000); // re-check hourly
     await initActivity();

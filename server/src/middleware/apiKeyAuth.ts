@@ -63,7 +63,9 @@ export async function apiKeyAuth(req: Request, res: Response, next: NextFunction
               u.character_name    AS "characterName",
               u.blocked
          FROM api_tokens t
-         LEFT JOIN users u ON u.id = t.context_user_id
+         -- Only while the character is still on the key's account: removed
+         -- (or then added to someone else's account), the key goes inert.
+         LEFT JOIN users u ON u.id = t.context_user_id AND u.owner_id = t.owner_id
         WHERE t.token_hash = $1`,
       [hashApiKey(raw)],
     );

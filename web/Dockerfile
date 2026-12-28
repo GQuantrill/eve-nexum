@@ -30,6 +30,14 @@ COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 RUN sed -i "s|__CSP_SCRIPT_HASHES__|$(cat /usr/share/nginx/html/csp-script-hashes.txt)|" \
       /etc/nginx/templates/default.conf.template \
  && rm /usr/share/nginx/html/csp-script-hashes.txt
+# Google Tag Manager / Analytics hosts stay in the CSP only for a build that
+# uses them (VITE_GTM_ID). Without it they are taken out: trusted script hosts
+# that load any container would only widen what an HTML injection could run.
+ARG VITE_GTM_ID=
+RUN if [ -z "$VITE_GTM_ID" ]; then \
+      sed -i -E 's# https://(www\.googletagmanager\.com|www\.google-analytics\.com|\*\.google-analytics\.com|\*\.analytics\.google\.com)##g; s#frame-src;#frame-src '"'"'none'"'"';#' \
+        /etc/nginx/templates/default.conf.template; \
+    fi
 ENV NGINX_ENVSUBST_TEMPLATE_SUFFIX=.template
 ENV NGINX_ENVSUBST_FILTER='^(API_PORT|NOINDEX)$'
 # Defined (empty) by default: envsubst leaves an UNSET var as literal text,

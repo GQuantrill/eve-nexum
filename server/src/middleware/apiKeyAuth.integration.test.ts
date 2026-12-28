@@ -26,6 +26,7 @@ async function seedKey(corpId = 98000001) {
   const userId = await seedUser({ characterId, name: `K${characterId}`, role: 'full' });
   await db.query(`UPDATE users SET corp_id = $1 WHERE id = $2`, [corpId, userId]);
   const owner = (await db.query<{ id: number }>(`INSERT INTO owners DEFAULT VALUES RETURNING id`)).rows[0].id;
+  await db.query(`UPDATE users SET owner_id = $1 WHERE id = $2`, [owner, userId]);
   const raw = `nxk_test_${characterId}`;
   await db.query(
     `INSERT INTO api_tokens (owner_id, context_user_id, token_hash, token_prefix, name, scope)
@@ -58,5 +59,13 @@ describe.skipIf(!dbReady)('API keys follow the account (integration)', () => {
     expect(config.restrictedMode).toBe(true);
     const k = await seedKey(98000002); // a corp with no access grant
     await request(app).get('/t').set('Authorization', `Bearer ${k.raw}`).expect(401);
+  });
+
+  it('stops working once its character is moved to another account', async () => {
+    const k = await seedKey();
+    const other = (await db.query<{ id: number }>(`INSERT INTO owners DEFAULT VALUES RETURNING id`)).rows[0].id;
+    await db.query(`UPDATE users SET owner_id = $1 WHERE id = $2`, [other, k.userId]);
+    const res = await request(app).get('/t').set('Authorization', `Bearer ${k.raw}`);
+    expect(res.status).toBe(401);
   });
 });

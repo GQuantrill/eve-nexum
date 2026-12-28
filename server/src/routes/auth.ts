@@ -363,7 +363,7 @@ authRouter.get('/callback', async (req, res) => {
       [characterId],
     );
     const invitedRole = invite[0]?.role ?? null;
-    const defaultRole = !config.restrictedMode ? 'admin'
+    const defaultRole = !config.restrictedMode ? (isAdminChar ? 'admin' : config.openLoginRole)
       : isAdminChar ? bootstrapRole
       : (invitedRole ?? config.defaultUserRole);
 
@@ -382,8 +382,9 @@ authRouter.get('/callback', async (req, res) => {
          role             = CASE
            -- ADMIN_CHAR_ID is always pinned to the deployment's top tier
            WHEN $7::int IS NOT NULL AND users.character_id = $7::int THEN $11
-           -- Solo mode: everyone is admin (roles are meaningless without scope)
-           WHEN $9::bool THEN 'admin'
+           -- Open install: everyone gets OPEN_LOGIN_ROLE ('admin' unless the
+           -- deployment chose 'full'; ADMIN_CHAR_ID is handled above)
+           WHEN $9::bool THEN $13
            ELSE users.role
          END,
          updated_at       = NOW()
@@ -395,7 +396,7 @@ authRouter.get('/callback', async (req, res) => {
        RETURNING id, role, blocked, (xmax = 0) AS inserted`,
       [characterId, jwtPayload.name, encryptToken(tokens.access_token), encryptToken(tokens.refresh_token), expiresAt,
        defaultRole, config.adminCharId, userCorpId, !config.restrictedMode, userAllianceId, bootstrapRole,
-       grantedScopes],
+       grantedScopes, config.openLoginRole],
     );
 
     const userId = rows[0].id;

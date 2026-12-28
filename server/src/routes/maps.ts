@@ -13,7 +13,7 @@ import type { Request, Response } from 'express';
 import { db } from '../db.js';
 import type { PoolClient } from 'pg';
 import { requireAuth } from '../middleware/requireAuth.js';
-import { authUser, isAdmin, isAllianceAdmin, canEditTopology } from '../middleware/authContext.js';
+import { authUser, isAdmin, isAllianceAdmin, canEditTopology, type Role } from '../middleware/authContext.js';
 import { config } from '../config.js';
 import { standingPermitsTarget, grantKindAllowedForInstall, requiresPositiveStanding } from '../services/accessGrants.js';
 import { getValidToken } from '../utils/eveToken.js';
@@ -2969,7 +2969,14 @@ mapsRouter.get('/:mapId', async (req, res) => {
   // Surface the caller's access so the client can hide edit UI it would 403 on.
   // Authoritative check still happens per-write server-side; this is UX only.
   // shareCanWrite is only meaningful for accessKind 'shared'.
-  res.json({ ...full, accessKind: access.accessKind, shareCanWrite: access.shareCanWrite ?? null });
+  // The public link is for those who can manage sharing: a view-only
+  // recipient or a plain member could otherwise keep the link after their
+  // own access is taken away.
+  const out: Record<string, unknown> = { ...full, accessKind: access.accessKind, shareCanWrite: access.shareCanWrite ?? null };
+  if (!canManageMap(access, req.session.role ?? 'readonly')) {
+    delete out.shareToken; delete out.shareExpiresAt;
+  }
+  res.json(out);
 });
 
 // GET /api/maps/:mapId/events — SSE stream of live edits for this map. Scoped
@@ -3365,6 +3372,11 @@ mapsRouter.delete('/:mapId', async (req, res) => {
   const isAllianceMap = access.allianceId !== null;
   const role          = req.session.role ?? 'readonly';
 
+  // A map someone shared with you is never yours to delete, whatever your
+  // role in your own org: the role checks below are about the caller's org.
+  if (access.accessKind === 'shared') {
+    res.status(403).json({ error: 'Not authorised' }); return;
+  }
   if (isAllianceMap && !isAllianceAdmin(role)) {
     res.status(403).json({ error: 'Only an alliance admin can delete alliance maps' }); return;
   }
@@ -4009,6 +4021,18 @@ mapsRouter.post('/:mapId/connections', async (req, res) => {
   );
   if (typeError) { res.status(400).json({ error: typeError }); return; }
 
+  // Both ends must be systems on THIS map. The foreign key only proves they
+  // exist somewhere, so a link to another map's system was accepted. Missing
+  // answers like the FK race below (409, the client retries).
+  const ends = await db.query(
+    `SELECT 1 FROM map_systems WHERE map_id = $1 AND id = ANY($2::uuid[])`,
+    [mapId, [...new Set([String(sourceId), String(targetId)])]],
+  ).catch(() => null);
+  if (!ends || (ends.rowCount ?? 0) !== new Set([String(sourceId), String(targetId)]).size) {
+    res.status(409).json({ error: 'Endpoint system missing — refresh and retry' });
+    return;
+  }
+
   let inserted = 0;
   try {
     // `type` (the wormhole code) is accepted on create as well as on update.
@@ -4363,6 +4387,19 @@ mapsRouter.patch('/:mapId/connections/:connectionId', async (req, res) => {
       const err = await connectionTypeError(next, ep);
       if (err) { res.status(400).json({ error: err }); return; }
     }
+  }
+
+  // A backing signature must be one on this map: any id was taken, so a link
+  // could point at (and the route overlay read) another map's signature.
+  for (const key of ['sourceSignatureId', 'targetSignatureId'] as const) {
+    if (!(key in updates) || updates[key] == null) continue;
+    const sigId = updates[key];
+    const ok = typeof sigId === 'string' && ((await db.query(
+      `SELECT 1 FROM map_signatures sg JOIN map_systems ms ON ms.id = sg.system_id
+        WHERE sg.id = $1::uuid AND ms.map_id = $2`,
+      [sigId, mapId],
+    ).catch(() => null))?.rowCount ?? 0) > 0;
+    if (!ok) { res.status(400).json({ error: `invalid ${key}` }); return; }
   }
 
   // Validate the two time-bucket fields. The whitelist below trusts values
@@ -5160,12 +5197,34 @@ async function requireShareAdmin(res: Response, mapId: string, req: Request): Pr
 // The map's administrators: its owner for a personal map, the corp admins for a
 // corp map, the alliance admins for an alliance map. Shared with sharing and the
 // audit log, which both answer to the same people.
+/** Who may share a map, mint its public link and read its audit log: the
+ *  owner of a personal map, an admin for a corp map, an alliance admin for an
+ *  alliance map; never someone it was shared with. */
+function canManageMap(access: MapMeta, role: Role): boolean {
+  if (access.accessKind === 'shared') return false;
+  const isCorpMap = access.corpId !== null
+    && ((config.corpMode && config.corpIds.includes(access.corpId)) || config.allianceMode);
+  const isAllianceMap = config.allianceMode
+    && access.allianceId !== null
+    && config.allianceIds.includes(access.allianceId);
+  if (isAllianceMap) return isAllianceAdmin(role);
+  if (isCorpMap) return isAdmin(role);
+  return access.accessKind === 'owner';
+}
+
 async function requireMapAdmin(
   res: Response, mapId: string, req: Request, purpose: 'share' | 'audit',
 ): Promise<MapMeta | null> {
   const access = await getMapAccess(mapId, req);
   if (!access) { res.status(404).json({ error: 'Map not found' }); return null; }
   const verb = purpose === 'share' ? 'share' : 'view the audit log of';
+  // Shared with you (by another account or org): you can use it, never
+  // reshare it, mint its public link or read its audit log, whatever your
+  // role in your own org.
+  if (access.accessKind === 'shared') {
+    res.status(403).json({ error: `Only the map's own owner or admins can ${verb} this map` });
+    return null;
+  }
 
   const role = req.session.role ?? 'readonly';
   const userId = req.session.userId!;

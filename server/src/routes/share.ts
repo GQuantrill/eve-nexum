@@ -98,6 +98,12 @@ export async function lookupShareToken(token: string): Promise<ShareTokenLookup>
 // "changed" ping; the client refetches GET /api/share/:token, which already
 // applies all the include-* filters. So all privacy filtering stays in one
 // place and nothing sensitive can leak through an event body.
+// Public streams, capped per address (a valid link must not let one client
+// pile up open connections); the oldest is closed first, and a real viewer
+// reconnects anyway.
+const MAX_SHARE_STREAMS_PER_IP = 10;
+const shareStreamsByIp = new Map<string, Set<import('express').Response>>();
+
 shareRouter.get('/:token/events', async (req, res) => {
   const lookup = await lookupShareToken(req.params.token);
   if (lookup.status !== 'valid' || !lookup.mapId) {
@@ -117,16 +123,40 @@ shareRouter.get('/:token/events', async (req, res) => {
   res.flushHeaders?.();
   res.write(': connected\n\n');
 
+  const ip = req.ip ?? 'unknown';
+  let mine = shareStreamsByIp.get(ip);
+  if (!mine) { mine = new Set(); shareStreamsByIp.set(ip, mine); }
+  mine.add(res);
+  if (mine.size > MAX_SHARE_STREAMS_PER_IP) {
+    const oldest = mine.values().next().value as import('express').Response;
+    mine.delete(oldest);
+    try { oldest.end(); } catch { /* already closed */ }
+  }
+
   const heartbeat = setInterval(() => { try { res.write(': ping\n\n'); } catch { /* closed */ } }, 25_000);
 
-  // Presence events (viewer dots, heartbeats) aren't shown in the shared view
-  // and would otherwise trigger a refetch every ~25s — skip them.
+  // Presence events (viewer dots, heartbeats) and kill-feed updates aren't
+  // shown in the shared view and would otherwise trigger a refetch, so skip
+  // them. The rest are folded: one "changed" at most every 2s, as each one
+  // makes every public viewer reload the whole snapshot (a bulk edit sends
+  // hundreds of events).
+  let pending: ReturnType<typeof setTimeout> | null = null;
   const unsubscribe = onMapEvent(mapId, (event) => {
-    if (event.type.startsWith('presence')) return;
-    try { res.write('data: {"type":"changed"}\n\n'); } catch { /* closed */ }
+    if (event.type.startsWith('presence') || event.type.startsWith('kill')) return;
+    if (pending) return;
+    pending = setTimeout(() => {
+      pending = null;
+      try { res.write('data: {"type":"changed"}\n\n'); } catch { /* closed */ }
+    }, 2_000);
   });
 
-  req.on('close', () => { clearInterval(heartbeat); unsubscribe(); });
+  req.on('close', () => {
+    clearInterval(heartbeat);
+    if (pending) clearTimeout(pending);
+    unsubscribe();
+    const set = shareStreamsByIp.get(ip);
+    if (set) { set.delete(res); if (set.size === 0) shareStreamsByIp.delete(ip); }
+  });
 });
 
 // GET /api/share/:token

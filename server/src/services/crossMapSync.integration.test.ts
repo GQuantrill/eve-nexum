@@ -57,6 +57,16 @@ describe.skipIf(!dbReady)('cross-map sync scoping (integration)', () => {
     owner = await newOwner();
     main = await userOn(101, owner, true);
     alt  = await userOn(102, owner, true);
+    // Both in the org whose maps the tests below sync.
+    await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2 WHERE id = ANY($3::int[])`, [CORP, ALLY, [main, alt]]);
+  });
+
+  it('does not sync an org map edited by someone outside that org (a share)', async () => {
+    const [src, srcSys] = await mapWithJ123({ userId: main, ownerId: owner, corpId: CORP, sync: true });
+    await mapWithJ123({ userId: main, ownerId: owner, corpId: CORP, sync: true });
+    const outsider = await userOn(103, await newOwner(), true);
+    await db.query(`UPDATE users SET corp_id = $1 WHERE id = $2`, [OTHER_CORP, outsider]);
+    expect(await syncTargets(src, srcSys, outsider)).toEqual([]);
   });
 
   it('syncs an alliance map only with that alliance\'s other opted-in maps', async () => {

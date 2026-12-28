@@ -216,11 +216,12 @@ adminRouter.patch('/users/:id/role', async (req, res) => {
     return;
   }
 
-  const targetRows = await db.query<{ character_id: number; role: string }>(
-    `SELECT character_id, role FROM users WHERE id = $1`,
+  const targetRows = await db.query<{ character_id: number; role: string; corp_id: number | null; alliance_id: number | null }>(
+    `SELECT character_id, role, corp_id, alliance_id FROM users WHERE id = $1`,
     [userId],
   );
-  if (!targetRows.rows.length) { res.status(404).json({ error: 'User not found' }); return; }
+  const t0 = targetRows.rows[0];
+  if (!t0 || !inCallersOrg(req, t0.corp_id, t0.alliance_id)) { res.status(404).json({ error: 'User not found' }); return; }
   const target = targetRows.rows[0];
 
   // Privilege-escalation guard: only an alliance admin can grant the
@@ -263,11 +264,11 @@ adminRouter.post('/users/:id/block', async (req, res) => {
     return;
   }
 
-  const { rows } = await db.query<{ character_id: number; blocked: boolean; role: string }>(
-    `SELECT character_id, blocked, role FROM users WHERE id = $1`,
+  const { rows } = await db.query<{ character_id: number; blocked: boolean; role: string; corp_id: number | null; alliance_id: number | null }>(
+    `SELECT character_id, blocked, role, corp_id, alliance_id FROM users WHERE id = $1`,
     [userId],
   );
-  if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }
+  if (!rows.length || !inCallersOrg(req, rows[0].corp_id, rows[0].alliance_id)) { res.status(404).json({ error: 'User not found' }); return; }
   const target = rows[0];
 
   // An alliance admin can only be blocked by another alliance admin — a corp
@@ -301,11 +302,11 @@ adminRouter.post('/users/:id/unblock', async (req, res) => {
     return;
   }
 
-  const { rows } = await db.query<{ character_id: number; blocked: boolean }>(
-    `SELECT character_id, blocked FROM users WHERE id = $1`,
+  const { rows } = await db.query<{ character_id: number; blocked: boolean; corp_id: number | null; alliance_id: number | null }>(
+    `SELECT character_id, blocked, corp_id, alliance_id FROM users WHERE id = $1`,
     [userId],
   );
-  if (!rows.length) { res.status(404).json({ error: 'User not found' }); return; }
+  if (!rows.length || !inCallersOrg(req, rows[0].corp_id, rows[0].alliance_id)) { res.status(404).json({ error: 'User not found' }); return; }
   const target = rows[0];
 
   if (!target.blocked) { res.json({ ok: true, unchanged: true }); return; }
@@ -951,6 +952,28 @@ adminRouter.get('/maps', async (_req, res) => {
   res.json({ maps });
 });
 
+// On a corp/alliance install an admin acts on their own org only: a corp admin
+// on their corp, an alliance admin on their alliance. The target's org is the
+// user's corp/alliance, or for a map its own corp/alliance scope, else its
+// owner's (a personal map). An open install has no orgs: no limit.
+function inCallersOrg(req: Request, corpId: number | null, allianceId: number | null): boolean {
+  if (!config.restrictedMode) return true;
+  const role = req.session.role ?? 'readonly';
+  const myCorp = req.session.userCorpId ?? null;
+  const myAlliance = req.session.userAllianceId ?? null;
+  if (config.allianceMode && isAllianceAdmin(role) && myAlliance != null && allianceId === myAlliance) return true;
+  return myCorp != null && corpId === myCorp;
+}
+
+const MAP_ORG_SQL = `
+    SELECT m.name, m.locked, m.user_id, u.character_id AS owner_char,
+           COALESCE(m.corp_id, CASE WHEN m.alliance_id IS NULL THEN u.corp_id END) AS corp_id,
+           COALESCE(m.alliance_id, u.alliance_id) AS alliance_id
+    FROM maps m JOIN users u ON u.id = m.user_id
+    WHERE m.id = $1
+  `;
+type MapOrgRow = { name: string; locked: boolean; user_id: number; owner_char: number; corp_id: number | null; alliance_id: number | null };
+
 // POST /api/admin/maps/:id/lock — admin-only "freeze topology" toggle. A
 // locked map keeps accepting signatures, structures, and system notes, but
 // rejects system / connection / rename mutations from non-admins. Used to
@@ -959,12 +982,10 @@ adminRouter.post('/maps/:id/lock', async (req, res) => {
   const mapId = req.params.id;
   if (!mapId) { res.status(400).json({ error: 'invalid map id' }); return; }
 
-  const { rows } = await db.query<{ name: string; locked: boolean; user_id: number; owner_char: number }>(`
-    SELECT m.name, m.locked, m.user_id, u.character_id AS owner_char
-    FROM maps m JOIN users u ON u.id = m.user_id
-    WHERE m.id = $1
-  `, [mapId]);
-  if (!rows.length) { res.status(404).json({ error: 'Map not found' }); return; }
+  const { rows } = await db.query<MapOrgRow>(MAP_ORG_SQL, [mapId]);
+  if (!rows.length || !inCallersOrg(req, rows[0].corp_id, rows[0].alliance_id)) {
+    res.status(404).json({ error: 'Map not found' }); return;
+  }
   const m = rows[0];
 
   if (m.locked) { res.json({ ok: true, unchanged: true }); return; }
@@ -981,12 +1002,10 @@ adminRouter.post('/maps/:id/unlock', async (req, res) => {
   const mapId = req.params.id;
   if (!mapId) { res.status(400).json({ error: 'invalid map id' }); return; }
 
-  const { rows } = await db.query<{ name: string; locked: boolean; user_id: number; owner_char: number }>(`
-    SELECT m.name, m.locked, m.user_id, u.character_id AS owner_char
-    FROM maps m JOIN users u ON u.id = m.user_id
-    WHERE m.id = $1
-  `, [mapId]);
-  if (!rows.length) { res.status(404).json({ error: 'Map not found' }); return; }
+  const { rows } = await db.query<MapOrgRow>(MAP_ORG_SQL, [mapId]);
+  if (!rows.length || !inCallersOrg(req, rows[0].corp_id, rows[0].alliance_id)) {
+    res.status(404).json({ error: 'Map not found' }); return;
+  }
   const m = rows[0];
 
   if (!m.locked) { res.json({ ok: true, unchanged: true }); return; }
@@ -1002,12 +1021,10 @@ adminRouter.delete('/maps/:id', async (req, res) => {
   const mapId = req.params.id;
   if (!mapId) { res.status(400).json({ error: 'invalid map id' }); return; }
 
-  const { rows } = await db.query<{ name: string; user_id: number; owner_char: number }>(`
-    SELECT m.name, m.user_id, u.character_id AS owner_char
-    FROM maps m JOIN users u ON u.id = m.user_id
-    WHERE m.id = $1
-  `, [mapId]);
-  if (!rows.length) { res.status(404).json({ error: 'Map not found' }); return; }
+  const { rows } = await db.query<MapOrgRow>(MAP_ORG_SQL, [mapId]);
+  if (!rows.length || !inCallersOrg(req, rows[0].corp_id, rows[0].alliance_id)) {
+    res.status(404).json({ error: 'Map not found' }); return;
+  }
   const m = rows[0];
 
   await db.query(`DELETE FROM maps WHERE id = $1`, [mapId]);
