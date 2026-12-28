@@ -69,10 +69,22 @@ describe.skipIf(!dbReady)('OPEN_LOGIN_ROLE on an open install (integration)', ()
     state.over = { restrictedMode: false, openLoginRole: 'full', adminCharId: 500 };
     const boss  = await seedUser({ characterId: 500, role: 'admin' });
     const other = await seedUser({ characterId: 501, role: 'admin' });
+    const sid = async (userId: number) => {
+      const id = `s-${userId}`;
+      await db.query(`INSERT INTO sessions (sid, sess, expire) VALUES ($1, $2::json, NOW() + INTERVAL '1 day')`,
+        [id, JSON.stringify({ userId, role: 'admin', characterId: userId })]);
+      return id;
+    };
+    const bossSid = await sid(boss), otherSid = await sid(other);
     expect(await applyOpenLoginRole()).toBe(1);
     const roles = (await db.query<{ id: number; role: string }>(`SELECT id, role FROM users`)).rows;
     expect(roles.find((r) => r.id === boss)?.role).toBe('admin');
     expect(roles.find((r) => r.id === other)?.role).toBe('full');
+    // Still logged in, with the new role in the session; the boss untouched.
+    const sess = async (id: string) =>
+      (await db.query<{ sess: Record<string, unknown> }>(`SELECT sess FROM sessions WHERE sid = $1`, [id])).rows[0]?.sess;
+    expect(await sess(otherSid)).toEqual({ userId: other, role: 'full', characterId: other });
+    expect((await sess(bossSid))?.role).toBe('admin');
   });
 
   it('changes nothing by default', async () => {
