@@ -1575,7 +1575,7 @@
       },
       "presence": {
         "title": "Piloten-Präsenz",
-        "desc": "Sieh, wo sich gerade alle befinden, die dieselbe Karte betrachten — ein blauer Punkt (Pilotenname beim Überfahren) markiert das aktuelle System jedes anderen Betrachters, live während sie springen. Erfasst jeden mit geöffneter Karte, nicht nur deine Flotte; optional und nichts wird gespeichert."
+        "desc": "Sieh, wo sich gerade alle befinden, die dieselbe Karte betrachten — ein blauer Punkt (Pilotenname beim Überfahren) markiert das aktuelle System jedes anderen Betrachters, live während sie springen. Erfasst jeden mit geöffneter Karte, nicht nur deine Flotte; optional und nichts wird gespeichert. Mit „Sprüngen aller folgen“ in den Kartensteuerungen wird das System dessen ausgewählt, der zuletzt springt."
       },
       "onlineStatus": {
         "title": "Online-Status",

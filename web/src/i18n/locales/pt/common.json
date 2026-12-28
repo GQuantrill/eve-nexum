@@ -1575,7 +1575,7 @@
       },
       "presence": {
         "title": "Presença de pilotos",
-        "desc": "Vê onde estão neste momento todos os que veem o mesmo mapa — um ponto azul (nome do piloto ao passar o rato) marca o sistema atual de cada outro espectador, em direto à medida que saltam. Cobre qualquer pessoa com o mapa aberto, não só a tua frota; opcional e nada é armazenado."
+        "desc": "Vê onde estão neste momento todos os que veem o mesmo mapa — um ponto azul (nome do piloto ao passar o rato) marca o sistema atual de cada outro espectador, em direto à medida que saltam. Cobre qualquer pessoa com o mapa aberto, não só a tua frota; opcional e nada é armazenado. Com «Seguir os saltos de todos» nos controlos do mapa, fica selecionado o sistema de quem saltar por último."
       },
       "onlineStatus": {
         "title": "Estado online",
