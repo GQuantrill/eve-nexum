@@ -1884,7 +1884,7 @@
     "desktopSoonLink": "Bekijk wat hij toevoegt",
     "desktopOut": "Nu beschikbaar",
     "desktopDownloadLink": "Downloaden",
-    "desktopMacNote": "macOS: de app is nog niet ondertekend, dus voer na installatie één keer dit uit in Terminal:",
+    "desktopMacNote": "macOS: Nexum is ondertekend door de makers, niet door Apple, dus macOS blokkeert het de eerste keer. Open het één keer, ga dan naar Systeeminstellingen > Privacy en beveiliging en klik op 'Open toch'. Zegt macOS dat de app beschadigd is, voer dan in plaats daarvan één keer dit uit in Terminal:",
     "desktopAllDownloads": "Alle downloads (.deb, .rpm) en release-opmerkingen",
     "desktopWinNote": "Windows: de knop opent Nexum in de Microsoft Store, die het zonder waarschuwing installeert en up-to-date houdt.",
     "desktopHeroTitle": "Nexum is nu een desktop-app",

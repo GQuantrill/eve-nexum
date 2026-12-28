@@ -1884,7 +1884,7 @@
     "desktopSoonLink": "무엇이 추가되는지 보기",
     "desktopOut": "지금 이용 가능",
     "desktopDownloadLink": "다운로드",
-    "desktopMacNote": "macOS: 앱이 아직 서명되지 않았으므로 설치 후 터미널에서 한 번 실행하세요:",
+    "desktopMacNote": "macOS: Nexum은 Apple이 아닌 제작자가 서명했기 때문에 macOS가 처음에 차단합니다. 한 번 연 다음 시스템 설정 > 개인정보 보호 및 보안으로 가서 '그래도 열기'를 클릭하세요. macOS가 앱이 손상되었다고 하면 대신 터미널에서 한 번 실행하세요:",
     "desktopAllDownloads": "모든 다운로드(.deb, .rpm)와 릴리스 노트",
     "desktopWinNote": "Windows: 버튼을 누르면 Microsoft Store에서 Nexum이 열리며, 경고 없이 설치되고 자동으로 최신 상태로 유지됩니다.",
     "desktopHeroTitle": "Nexum이 이제 데스크톱 앱으로 나왔습니다",

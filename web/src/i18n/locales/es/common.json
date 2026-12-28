@@ -1884,7 +1884,7 @@
     "desktopSoonLink": "Ver lo que añade",
     "desktopOut": "Ya disponible",
     "desktopDownloadLink": "Descargar",
-    "desktopMacNote": "macOS: la aplicación aún no está firmada; tras instalarla, ejecuta esto una vez en Terminal:",
+    "desktopMacNote": "macOS: Nexum está firmado por sus creadores, no por Apple, así que macOS lo bloquea la primera vez. Ábrelo una vez y luego ve a Ajustes del Sistema > Privacidad y seguridad y pulsa «Abrir igualmente». Si macOS dice que la app está dañada, ejecuta esto una vez en Terminal:",
     "desktopAllDownloads": "Todas las descargas (.deb, .rpm) y notas de versión",
     "desktopWinNote": "Windows: el botón abre Nexum en Microsoft Store, que lo instala sin avisos y lo mantiene al día.",
     "desktopHeroTitle": "Nexum ya es una aplicación de escritorio",
