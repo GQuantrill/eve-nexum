@@ -3624,12 +3624,16 @@
     "seenHere": "Pilotos vigilados vistos aquí: {{list}}",
     "suggestions": "Pilotos vistos en tus mapas"
   },
+  "saveFile": {
+    "savedTo": "Guardado en {{path}}",
+    "saved": "{{name}} guardado",
+    "downloaded": "{{name}} descargado (en la carpeta de descargas de tu navegador)"
+  },
   "settingsTransfer": {
     "title": "Tus ajustes",
     "hint": "Guarda todos tus ajustes en un archivo e impórtalo en otro nexum (el de tu corporación o uno autoalojado) para seguir donde lo dejaste. Los tamaños en píxeles y una imagen de fondo subida se quedan en este dispositivo.",
     "export": "Exportar ajustes",
     "import": "Importar ajustes",
-    "exported": "Ajustes guardados en un archivo.",
     "exportFailed": "No se pudieron exportar tus ajustes.",
     "bad": "Eso no es un archivo de ajustes de nexum.",
     "confirm_one": "Este archivo contiene {{count}} ajuste. Importar reemplaza el tuyo donde el archivo tiene uno.",

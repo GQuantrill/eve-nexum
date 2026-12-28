@@ -3624,12 +3624,16 @@
     "seenHere": "Watched pilots seen here: {{list}}",
     "suggestions": "Pilots seen on your maps"
   },
+  "saveFile": {
+    "savedTo": "Saved to {{path}}",
+    "saved": "Saved {{name}}",
+    "downloaded": "Downloaded {{name}} (to your browser's downloads folder)"
+  },
   "settingsTransfer": {
     "title": "Your settings",
     "hint": "Save all your settings to a file, then import it into another nexum (a corp's own, or a self-hosted one) to pick up where you left off. Pixel sizes and an uploaded background picture stay on this device.",
     "export": "Export settings",
     "import": "Import settings",
-    "exported": "Settings saved to a file.",
     "exportFailed": "Couldn't export your settings.",
     "bad": "That isn't a nexum settings file.",
     "confirm_one": "This file holds {{count}} setting. Importing replaces yours where the file has one.",

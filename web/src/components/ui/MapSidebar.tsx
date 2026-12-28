@@ -31,7 +31,7 @@ import { useResettableState } from "../../hooks/useResettableState";
 import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT, SITE_BOOKMARK_TOKENS, K162_BOOKMARK_FORMAT_KEY } from "../../utils/signatureBookmark";
 import { COPY_BOOKMARK_ON_JUMP } from "../../hooks/whJumpConfirm";
 import { toBlob } from "html-to-image";
-import { saveFile } from "../../utils/saveFile";
+import { saveFile, toastSaved } from "../../utils/saveFile";
 import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
@@ -1022,7 +1022,8 @@ export function MapSidebar() {
       if (!blob) throw new Error("empty image");
       const { map } = useMapStore.getState();
       const safeName = (map.name || "map").replace(/[^a-z0-9]/gi, "_");
-      await saveFile(`nexum_${safeName}_${new Date().toISOString().split("T")[0]}.png`, blob);
+      const name = `nexum_${safeName}_${new Date().toISOString().split("T")[0]}.png`;
+      toastSaved(name, await saveFile(name, blob));
     } catch (err) {
       toast.error(
         t("mapSidebar.exportFailed", { error: err instanceof Error ? err.message : String(err) }),
@@ -1195,7 +1196,8 @@ export function MapSidebar() {
     try {
       const backup = await api<unknown>(`/api/maps/${map.id}/export`);
       const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
-      await saveFile(`${map.name.replace(/[^a-z0-9]/gi, "_")}.json`, blob);
+      const name = `${map.name.replace(/[^a-z0-9]/gi, "_")}.json`;
+      toastSaved(name, await saveFile(name, blob));
     } catch (err) {
       toast.error(t("mapSidebar.exportFailed", { error: err instanceof Error ? err.message : String(err) }));
     }

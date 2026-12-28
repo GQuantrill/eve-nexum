@@ -3624,12 +3624,16 @@
     "seenHere": "Pilotes suivis vus ici : {{list}}",
     "suggestions": "Pilotes vus sur vos cartes"
   },
+  "saveFile": {
+    "savedTo": "Enregistré dans {{path}}",
+    "saved": "{{name}} enregistré",
+    "downloaded": "{{name}} téléchargé (dans le dossier de téléchargements de votre navigateur)"
+  },
   "settingsTransfer": {
     "title": "Vos paramètres",
     "hint": "Enregistrez tous vos paramètres dans un fichier, puis importez-le dans un autre nexum (celui de votre corpo ou un auto-hébergé) pour reprendre là où vous en étiez. Les tailles en pixels et une image de fond téléversée restent sur cet appareil.",
     "export": "Exporter les paramètres",
     "import": "Importer les paramètres",
-    "exported": "Paramètres enregistrés dans un fichier.",
     "exportFailed": "Impossible d'exporter vos paramètres.",
     "bad": "Ce n'est pas un fichier de paramètres nexum.",
     "confirm_one": "Ce fichier contient {{count}} paramètre. L'import remplace le vôtre là où le fichier en a un.",

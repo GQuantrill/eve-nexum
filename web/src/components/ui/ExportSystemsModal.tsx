@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { XIcon } from '../../icons';
 import { api } from '../../api/client';
 import { toast } from '../../utils/toastStore';
-import { saveFile } from '../../utils/saveFile';
+import { saveFile, toastSaved } from '../../utils/saveFile';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { exportRows, toDelimited, toJson, type Clip } from '../../utils/selectionExport';
 import { GROUP_MEANINGS, GROUP_MEANING_KEY, type GroupMeaning } from '../../utils/selectionImport';
@@ -49,7 +49,8 @@ export function ExportSystemsModal({ mapId, systemIds, onClose }: Props) {
   };
   const save = () => {
     const stamp = new Date().toISOString().slice(0, 10);
-    void saveFile(`nexum_systems_${stamp}.${format}`, new Blob([text], { type: MIME[format] }));
+    const name = `nexum_systems_${stamp}.${format}`;
+    void saveFile(name, new Blob([text], { type: MIME[format] })).then((r) => toastSaved(name, r));
     onClose();
   };
 

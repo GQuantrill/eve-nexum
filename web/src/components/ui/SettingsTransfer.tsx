@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiError } from '../../api/client';
 import { toast } from '../../utils/toastStore';
+import { toastSaved } from '../../utils/saveFile';
 import { europeanDate } from '../../i18n/format';
 import {
   exportSettings, importSettings, parseSettingsFile, settingsCount, MAX_FILE_BYTES, type SettingsFile,
@@ -19,7 +20,7 @@ export function SettingsTransfer() {
   const doExport = () => {
     setBusy(true);
     exportSettings()
-      .then(() => toast.info(t('settingsTransfer.exported')))
+      .then(({ name, result }) => toastSaved(name, result))
       .catch(() => toast.error(t('settingsTransfer.exportFailed')))
       .finally(() => setBusy(false));
   };

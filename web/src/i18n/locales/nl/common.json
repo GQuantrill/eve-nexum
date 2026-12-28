@@ -3624,12 +3624,16 @@
     "seenHere": "Gevolgde piloten hier gezien: {{list}}",
     "suggestions": "Piloten gezien op je kaarten"
   },
+  "saveFile": {
+    "savedTo": "Opgeslagen in {{path}}",
+    "saved": "{{name}} opgeslagen",
+    "downloaded": "{{name}} gedownload (naar de downloadmap van je browser)"
+  },
   "settingsTransfer": {
     "title": "Je instellingen",
     "hint": "Sla al je instellingen op in een bestand en importeer het in een andere nexum (die van je corp of een zelf gehoste) om verder te gaan waar je was. Pixelgroottes en een geüploade achtergrondafbeelding blijven op dit apparaat.",
     "export": "Instellingen exporteren",
     "import": "Instellingen importeren",
-    "exported": "Instellingen opgeslagen in een bestand.",
     "exportFailed": "Je instellingen konden niet worden geëxporteerd.",
     "bad": "Dat is geen nexum-instellingenbestand.",
     "confirm_one": "Dit bestand bevat {{count}} instelling. Importeren vervangt de jouwe waar het bestand er een heeft.",

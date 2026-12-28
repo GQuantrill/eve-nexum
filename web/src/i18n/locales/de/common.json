@@ -3624,12 +3624,16 @@
     "seenHere": "Hier gesehene beobachtete Piloten: {{list}}",
     "suggestions": "Auf deinen Karten gesehene Piloten"
   },
+  "saveFile": {
+    "savedTo": "Gespeichert unter {{path}}",
+    "saved": "{{name}} gespeichert",
+    "downloaded": "{{name}} heruntergeladen (in den Download-Ordner deines Browsers)"
+  },
   "settingsTransfer": {
     "title": "Deine Einstellungen",
     "hint": "Speichere alle deine Einstellungen in einer Datei und importiere sie in ein anderes nexum (das deiner Corp oder ein selbst gehostetes), um dort weiterzumachen. Pixelgrößen und ein hochgeladenes Hintergrundbild bleiben auf diesem Gerät.",
     "export": "Einstellungen exportieren",
     "import": "Einstellungen importieren",
-    "exported": "Einstellungen in einer Datei gespeichert.",
     "exportFailed": "Deine Einstellungen konnten nicht exportiert werden.",
     "bad": "Das ist keine nexum-Einstellungsdatei.",
     "confirm_one": "Diese Datei enthält {{count}} Einstellung. Beim Import wird deine ersetzt, wo die Datei eine hat.",

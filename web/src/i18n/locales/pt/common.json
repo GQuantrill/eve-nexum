@@ -3624,12 +3624,16 @@
     "seenHere": "Pilotos vigiados vistos aqui: {{list}}",
     "suggestions": "Pilotos vistos nos teus mapas"
   },
+  "saveFile": {
+    "savedTo": "Guardado em {{path}}",
+    "saved": "{{name}} guardado",
+    "downloaded": "{{name}} transferido (para a pasta de transferências do teu navegador)"
+  },
   "settingsTransfer": {
     "title": "As tuas configurações",
     "hint": "Guarda todas as tuas configurações num ficheiro e importa-o noutro nexum (o da tua corp ou um auto-alojado) para continuares de onde paraste. Tamanhos em píxeis e uma imagem de fundo enviada ficam neste dispositivo.",
     "export": "Exportar configurações",
     "import": "Importar configurações",
-    "exported": "Configurações guardadas num ficheiro.",
     "exportFailed": "Não foi possível exportar as tuas configurações.",
     "bad": "Isto não é um ficheiro de configurações do nexum.",
     "confirm_one": "Este ficheiro tem {{count}} configuração. Importar substitui a tua onde o ficheiro tiver uma.",
