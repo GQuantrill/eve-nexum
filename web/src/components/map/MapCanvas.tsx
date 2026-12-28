@@ -1051,6 +1051,16 @@ export function MapCanvas() {
   // objects (which would re-render every ConnectionEdge). `highlighted` here
   // reflects only the route-chain highlight; the transient hover highlight is
   // layered on below, touching just the edges under the cursor.
+  // Systems faded out by the J/K-space view, as a string: the edges below
+  // depend on this, not on the systems themselves, so a system change that
+  // doesn't touch the view (a move, a rename, an activity bump) no longer
+  // rebuilds every link on the map.
+  const outOfViewKey = useMemo(
+    () => (spaceView === 'all' ? ''
+      : systems.filter((s) => !inSpaceView(s.systemClass, spaceView)).map((s) => s.id).sort().join(',')),
+    [systems, spaceView],
+  );
+
   const baseEdges = useMemo(
     () => {
       // Group connections by unordered system pair so multiples between the
@@ -1066,8 +1076,7 @@ export function MapCanvas() {
       // While a saved chain is hovered, dim every edge that isn't on its route.
       const routeConns = routeHighlight ? new Set(routeHighlight.connectionIds) : null;
       // J-space / K-space view: a link fades when both its ends do.
-      const outOfView = spaceView === 'all' ? null
-        : new Set(systems.filter((s) => !inSpaceView(s.systemClass, spaceView)).map((s) => s.id));
+      const outOfView = spaceView === 'all' ? null : new Set(outOfViewKey ? outOfViewKey.split(',') : []);
       return connections.map((c) => {
         const ov = dragHandles.get(c.id);
         const key = c.sourceId < c.targetId ? `${c.sourceId}|${c.targetId}` : `${c.targetId}|${c.sourceId}`;
@@ -1093,7 +1102,7 @@ export function MapCanvas() {
         };
       });
     },
-    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, systems],
+    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, outOfViewKey],
   );
 
   // Layer the hover highlight on top of the base edges. Only edges touching the
