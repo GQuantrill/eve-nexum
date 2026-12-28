@@ -2973,7 +2973,7 @@ mapsRouter.get('/:mapId', async (req, res) => {
   // recipient or a plain member could otherwise keep the link after their
   // own access is taken away.
   const out: Record<string, unknown> = { ...full, accessKind: access.accessKind, shareCanWrite: access.shareCanWrite ?? null };
-  if (!canManageMap(access, req.session.role ?? 'readonly')) {
+  if (!canManageMap(access, req)) {
     delete out.shareToken; delete out.shareExpiresAt;
   }
   res.json(out);
@@ -3364,28 +3364,10 @@ mapsRouter.delete('/:mapId', async (req, res) => {
   const access = await getMapAccess(mapId, req);
   if (!access) { res.status(404).json({ error: 'Map not found' }); return; }
 
-  // Same as sharing: account-level ownership, not the creating character. An
-  // alt could not delete a map its own account made (admins were unaffected,
-  // which is what kept this hidden).
-  const isOwner       = access.accessKind === 'owner';
-  const isCorpMap     = access.corpId !== null;
-  const isAllianceMap = access.allianceId !== null;
-  const role          = req.session.role ?? 'readonly';
-
-  // A map someone shared with you is never yours to delete, whatever your
-  // role in your own org: the role checks below are about the caller's org.
-  if (access.accessKind === 'shared') {
-    res.status(403).json({ error: 'Not authorised' }); return;
-  }
-  if (isAllianceMap && !isAllianceAdmin(role)) {
-    res.status(403).json({ error: 'Only an alliance admin can delete alliance maps' }); return;
-  }
-  if (isCorpMap && !isAdmin(role)) {
-    res.status(403).json({ error: 'Only admins can delete corp maps' }); return;
-  }
-  if (!isOwner && !isAdmin(role)) {
-    res.status(403).json({ error: 'Not authorised' }); return;
-  }
+  // The same rule as sharing (manageRefusal): the owner of a personal map, an
+  // admin of the map's own corp or alliance; never a share recipient.
+  const refusal = manageRefusal(access, req, 'delete');
+  if (refusal) { res.status(403).json({ error: refusal }); return; }
 
   await db.query(`DELETE FROM maps WHERE id = $1`, [mapId]);
   res.json({ ok: true });
@@ -5197,19 +5179,35 @@ async function requireShareAdmin(res: Response, mapId: string, req: Request): Pr
 // The map's administrators: its owner for a personal map, the corp admins for a
 // corp map, the alliance admins for an alliance map. Shared with sharing and the
 // audit log, which both answer to the same people.
-/** Who may share a map, mint its public link and read its audit log: the
- *  owner of a personal map, an admin for a corp map, an alliance admin for an
- *  alliance map; never someone it was shared with. */
-function canManageMap(access: MapMeta, role: Role): boolean {
-  if (access.accessKind === 'shared') return false;
+/** Who may share or delete a map, mint its public link and read its audit
+ *  log: the owner of a personal map, an admin OF THAT CORP for a corp map, an
+ *  alliance admin OF THAT ALLIANCE for an alliance map; never someone it was
+ *  shared with. (CORP_MAP_SHARED / ALLIANCE_MAP_SHARED let other orgs SEE
+ *  each other's maps, not run them.) */
+function canManageMap(access: MapMeta, req: Request): boolean {
+  return manageRefusal(access, req, 'manage') === null;
+}
+
+/** Why the caller can't manage this map (see canManageMap), or null if they can. */
+function manageRefusal(access: MapMeta, req: Request, verb: string): string | null {
+  if (access.accessKind === 'shared') return `Only the map's own owner or admins can ${verb} this map`;
+  const role = req.session.role ?? 'readonly';
   const isCorpMap = access.corpId !== null
     && ((config.corpMode && config.corpIds.includes(access.corpId)) || config.allianceMode);
   const isAllianceMap = config.allianceMode
     && access.allianceId !== null
     && config.allianceIds.includes(access.allianceId);
-  if (isAllianceMap) return isAllianceAdmin(role);
-  if (isCorpMap) return isAdmin(role);
-  return access.accessKind === 'owner';
+  if (isAllianceMap) {
+    return isAllianceAdmin(role) && access.allianceId === (req.session.userAllianceId ?? null)
+      ? null : `Only an admin of this alliance can ${verb} an alliance map`;
+  }
+  if (isCorpMap) {
+    return isAdmin(role) && access.corpId === (req.session.userCorpId ?? null)
+      ? null : `Only an admin of this corp can ${verb} a corp map`;
+  }
+  // Ownership is decided ONCE, in getMapAccess, which treats every character
+  // on an account as the owner of that account's maps.
+  return access.accessKind === 'owner' ? null : `Only the owner can ${verb} this map`;
 }
 
 async function requireMapAdmin(
@@ -5218,41 +5216,8 @@ async function requireMapAdmin(
   const access = await getMapAccess(mapId, req);
   if (!access) { res.status(404).json({ error: 'Map not found' }); return null; }
   const verb = purpose === 'share' ? 'share' : 'view the audit log of';
-  // Shared with you (by another account or org): you can use it, never
-  // reshare it, mint its public link or read its audit log, whatever your
-  // role in your own org.
-  if (access.accessKind === 'shared') {
-    res.status(403).json({ error: `Only the map's own owner or admins can ${verb} this map` });
-    return null;
-  }
-
-  const role = req.session.role ?? 'readonly';
-  const userId = req.session.userId!;
-  const isCorpMap = access.corpId !== null
-    && ((config.corpMode && config.corpIds.includes(access.corpId)) || config.allianceMode);
-  const isAllianceMap = config.allianceMode
-    && access.allianceId !== null
-    && config.allianceIds.includes(access.allianceId);
-
-  if (isAllianceMap) {
-    if (!isAllianceAdmin(role)) {
-      res.status(403).json({ error: `Only an alliance admin can ${verb} an alliance map` });
-      return null;
-    }
-  } else if (isCorpMap) {
-    if (!isAdmin(role)) {
-      res.status(403).json({ error: `Only an admin can ${verb} a corp map` });
-      return null;
-    }
-  } else if (access.accessKind !== 'owner') {
-    // Ownership is decided ONCE, in getMapAccess, which treats every character
-    // on an account as the owner of that account's maps. Re-deriving it here by
-    // comparing the map's CREATING character against the session lost that:
-    // a map made by one of your characters could not be shared while logged in
-    // as another, even though you could edit and see it perfectly well.
-    res.status(403).json({ error: `Only the owner can ${verb} this map` });
-    return null;
-  }
+  const refusal = manageRefusal(access, req, verb);
+  if (refusal) { res.status(403).json({ error: refusal }); return null; }
   return access;
 }
 

@@ -968,7 +968,7 @@ function inCallersOrg(req: Request, corpId: number | null, allianceId: number | 
 const MAP_ORG_SQL = `
     SELECT m.name, m.locked, m.user_id, u.character_id AS owner_char,
            COALESCE(m.corp_id, CASE WHEN m.alliance_id IS NULL THEN u.corp_id END) AS corp_id,
-           COALESCE(m.alliance_id, u.alliance_id) AS alliance_id
+           COALESCE(m.alliance_id, CASE WHEN m.corp_id IS NULL THEN u.alliance_id END) AS alliance_id
     FROM maps m JOIN users u ON u.id = m.user_id
     WHERE m.id = $1
   `;
