@@ -106,15 +106,22 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
         .and_then(|v| v.to_str().ok())
         .map(|v| percent_decode(v))
         .unwrap_or_default();
+    if bytes.len() > MAX_SAVE_BYTES {
+        return Err("file too large".into());
+    }
     let name = safe_file_name(&name);
-    let ext = name.rsplit_once('.').map(|(_, e)| e.to_string()).unwrap_or_default();
-    let mut dialog = app.dialog().file().set_file_name(&name);
-    if !ext.is_empty() {
-        dialog = dialog.add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    // Only the kinds of file the site exports: a page that went wrong (or a
+    // server that did) must not get the app's own save dialog to offer an
+    // .exe, .command or .desktop file.
+    let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
+    if !SAVE_TYPES.contains(&ext.as_str()) {
+        return Err("file type not allowed".into());
     }
-    if let Some(w) = app.get_webview_window("main") {
-        dialog = dialog.set_parent(&w);
-    }
+    let dialog = app.dialog().file().set_file_name(&name).add_filter(ext.to_uppercase(), &[ext.as_str()]);
+    let dialog = match app.get_webview_window("main") {
+        Some(w) => dialog.set_parent(&w),
+        None => dialog,
+    };
     let (tx, rx) = std::sync::mpsc::channel();
     dialog.save_file(move |p| {
         let _ = tx.send(p);
@@ -128,6 +135,11 @@ async fn save_file(app: AppHandle, request: tauri::ipc::Request<'_>) -> Result<b
     .await
     .map_err(|e| e.to_string())?
 }
+
+/// What save_file writes: the site's exports (map JSON, settings JSON, map
+/// picture, admin CSVs) and plain text.
+const SAVE_TYPES: [&str; 4] = ["json", "csv", "png", "txt"];
+const MAX_SAVE_BYTES: usize = 64 * 1024 * 1024;
 
 /// "%20"-style escapes, as the page's encodeURIComponent sends the name.
 fn percent_decode(s: &str) -> String {
@@ -558,7 +570,7 @@ fn allowed_in_window(target: &url::Url, server: &url::Url) -> bool {
     match target.scheme() {
         "http" | "https" => {
             target.origin() == server.origin()
-                || target.host_str() == Some(EVE_SSO_HOST)
+                || (target.scheme() == "https" && target.host_str() == Some(EVE_SSO_HOST))
                 || (target.scheme() == "https"
                     && target.host_str() == Some(STEAM_LOGIN_HOST)
                     && STEAM_LOGIN_PATHS.iter().any(|p| target.path().starts_with(p)))
@@ -808,6 +820,7 @@ mod tests {
         let ok = |u: &str| allowed_in_window(&url::Url::parse(u).unwrap(), &server);
         assert!(ok("https://eve-nexum.com/map"));
         assert!(ok("https://login.eveonline.com/v2/oauth/authorize?x=1"));
+        assert!(!ok("http://login.eveonline.com/v2/oauth/authorize?x=1"));
         assert!(!ok("https://zkillboard.com/kill/1/"));
         // EVE's "Log in with Steam": only Steam's login pages stay in the app.
         assert!(ok("https://steamcommunity.com/oauth/login?response_type=code&client_id=x"));
