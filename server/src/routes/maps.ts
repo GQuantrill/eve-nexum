@@ -4212,7 +4212,7 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS }); return;
     }
 
-    const { placed, movable } = await runLayout(mapId, { kind: 'geographic', systems: sysQ.rows, connections: connQ.rows, onlyIds: only ? [...only] : null });
+    const { placed, movable } = await runLayout(mapId, req.session.userId ?? null, { kind: 'geographic', systems: sysQ.rows, connections: connQ.rows, onlyIds: only ? [...only] : null });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];
@@ -4278,7 +4278,7 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS });
       return;
     }
-    const { placed, movable } = await runLayout(mapId, { kind: 'untangle', systems: sysRows, connections: connQ.rows });
+    const { placed, movable } = await runLayout(mapId, req.session.userId ?? null, { kind: 'untangle', systems: sysRows, connections: connQ.rows });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];

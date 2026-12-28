@@ -5,8 +5,8 @@
  *
  * One worker per job (startup is a few tens of ms, next to a layout that
  * takes seconds), at most MAX_RUNNING at once and MAX_QUEUED waiting (past
- * that: LayoutBusyError), one per map at a time (a second ask while one is
- * queued or running: LayoutBusyError too), and a job not done within
+ * that: LayoutBusyError), one per map and one per pilot at a time (a second
+ * ask while one is queued or running: LayoutBusyError too), and a job not done within
  * JOB_TIMEOUT_MS of being asked for, waiting included, is dropped or stopped. Where no worker can start
  * (tests run the TypeScript source) the job runs on this thread as before.
  */
@@ -30,27 +30,28 @@ let workersUsable = !process.env.VITEST;
 
 let running = 0;
 const queue: Array<() => void> = [];
-/** Maps with a layout queued or running. */
-const busyMaps = new Set<string>();
+/** Maps and pilots ("map:<id>", "user:<id>") with a layout queued or running. */
+const busy = new Set<string>();
 
 export class LayoutTimeoutError extends Error {}
 export class LayoutBusyError extends Error {}
 
-function slot<T>(key: string, deadline: number, run: () => Promise<T>): Promise<T> {
-  if (busyMaps.has(key)) return Promise.reject(new LayoutBusyError('layout already running for this map'));
+function slot<T>(keys: string[], deadline: number, run: () => Promise<T>): Promise<T> {
+  if (keys.some((k) => busy.has(k))) return Promise.reject(new LayoutBusyError('layout already under way'));
   if (running >= MAX_RUNNING && queue.length >= MAX_QUEUED) return Promise.reject(new LayoutBusyError('layout queue full'));
-  busyMaps.add(key);
+  for (const k of keys) busy.add(k);
+  const release = () => { for (const k of keys) busy.delete(k); };
   return new Promise<T>((resolve, reject) => {
     const start = () => {
       // Waited past its deadline: dropped without running.
       if (Date.now() >= deadline) {
-        busyMaps.delete(key);
+        release();
         reject(new LayoutTimeoutError('layout timed out'));
         queue.shift()?.();
         return;
       }
       running++;
-      run().then(resolve, reject).finally(() => { running--; busyMaps.delete(key); queue.shift()?.(); });
+      run().then(resolve, reject).finally(() => { running--; release(); queue.shift()?.(); });
     };
     if (running < MAX_RUNNING) start(); else queue.push(start);
   });
@@ -76,10 +77,15 @@ function inWorker(job: LayoutJob, deadline: number): Promise<LayoutResult> {
   });
 }
 
-/** Lay out a map: in a worker thread where one can run, else on this thread. */
-export function runLayout(mapId: string, job: LayoutJob): Promise<LayoutResult> {
+/**
+ * Lay out a map: in a worker thread where one can run, else on this thread.
+ * Ids are lower-cased: Postgres takes a UUID in either case as the same map.
+ */
+export function runLayout(mapId: string, userId: string | number | null, job: LayoutJob): Promise<LayoutResult> {
   const deadline = Date.now() + JOB_TIMEOUT_MS;
-  return slot(mapId, deadline, async () => {
+  const keys = [`map:${mapId.toLowerCase()}`];
+  if (userId != null) keys.push(`user:${String(userId).toLowerCase()}`);
+  return slot(keys, deadline, async () => {
     if (workersUsable) {
       try {
         return await inWorker(job, deadline);

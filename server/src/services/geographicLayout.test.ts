@@ -48,15 +48,19 @@ describe('geographicLayout', () => {
 describe('runLayout', () => {
   it('gives the same answer as laying out directly', async () => {
     const direct = geographicLayout(systems, connections, null);
-    const run = await runLayout('m1', { kind: 'geographic', systems, connections, onlyIds: null });
+    const run = await runLayout('m1', null, { kind: 'geographic', systems, connections, onlyIds: null });
     expect(run.movable).toEqual(direct.movable);
   });
 
   it('refuses a second layout of the same map while one is under way', async () => {
     const job = { kind: 'geographic' as const, systems, connections, onlyIds: null };
-    const first = runLayout('m2', job);
-    await expect(runLayout('m2', job)).rejects.toBeInstanceOf(LayoutBusyError);
+    // All asked for before any finishes.
+    const first = runLayout('a2b3', 'u1', job);
+    const sameMapOtherCase = runLayout('A2B3', null, job);
+    const samePilotOtherMap = runLayout('other', 'u1', job);
+    await expect(sameMapOtherCase).rejects.toBeInstanceOf(LayoutBusyError);
+    await expect(samePilotOtherMap).rejects.toBeInstanceOf(LayoutBusyError);
     await first;
-    await expect(runLayout('m2', job)).resolves.toBeTruthy();
+    await expect(runLayout('a2b3', 'u1', job)).resolves.toBeTruthy();
   });
 });
