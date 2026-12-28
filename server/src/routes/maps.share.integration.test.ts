@@ -71,6 +71,38 @@ describe.skipIf(!dbReady)('sharing corp/alliance maps (integration — real SQL)
     admin    = await mkUser({ characterId: 903, corpId: 1000, role: 'admin' });
   });
 
+  it('an admin from another corp, given a share, cannot delete, reshare or read its link', async () => {
+    const mapId = await seedCorpMap(owner.id, 1000);
+    const otherAdmin = await mkUser({ characterId: 920, corpId: 2000, role: 'admin' });
+    await seedShare(mapId, 'target_character_id', otherAdmin.characterId, true, owner.id);
+    await db.query(`UPDATE maps SET share_token = gen_random_uuid(), share_expires_at = NOW() + interval '1 day' WHERE id = $1`, [mapId]);
+    const app = makeApp(otherAdmin);
+
+    await request(app).delete(`/api/maps/${mapId}`).expect(403);
+    await request(app).post(`/api/maps/${mapId}/shares`).send({ kind: 'corp', targetId: 2000, canWrite: true }).expect(403);
+    await request(app).get(`/api/maps/${mapId}/audit`).expect(403);
+    const got = await request(app).get(`/api/maps/${mapId}`).expect(200);
+    expect(got.body.shareToken).toBeUndefined();
+    expect((await db.query(`SELECT 1 FROM maps WHERE id = $1`, [mapId])).rowCount).toBe(1);
+
+    // The corp's own admin still sees the link.
+    const own = await request(makeApp(admin)).get(`/api/maps/${mapId}`).expect(200);
+    expect(typeof own.body.shareToken).toBe('string');
+  });
+
+  it('with corp maps visible across corps, another corp\'s admin still cannot delete or share one', async () => {
+    state.over = { ...state.over, corpIds: [1000, 2000], corpMapShared: true };
+    const mapId = await seedCorpMap(owner.id, 1000);
+    const otherAdmin = await mkUser({ characterId: 921, corpId: 2000, role: 'admin' });
+    expect((await getMapAccess(mapId, reqFor(otherAdmin)))?.accessKind).toBe('corp_member');
+    const app = makeApp(otherAdmin);
+    await request(app).delete(`/api/maps/${mapId}`).expect(403);
+    await request(app).post(`/api/maps/${mapId}/share`).send({}).expect(403);
+    expect((await db.query(`SELECT 1 FROM maps WHERE id = $1`, [mapId])).rowCount).toBe(1);
+    // Its own corp's admin can.
+    await request(makeApp(admin)).delete(`/api/maps/${mapId}`).expect(200);
+  });
+
   it('a non-member has NO access to a corp map until it is shared', async () => {
     const mapId = await seedCorpMap(owner.id, 1000);
     expect(await getMapAccess(mapId, reqFor(outsider))).toBeNull();

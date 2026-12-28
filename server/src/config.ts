@@ -70,6 +70,19 @@ export function parseDefaultRole(raw: string | undefined): DefaultRole {
 }
 const DEFAULT_USER_ROLE = parseDefaultRole(process.env.DEFAULT_USER_ROLE);
 
+// The role every login gets on an OPEN install (no CORP_ID / ALLIANCE_ID).
+// 'admin' (the default, as before) suits a private install for you and your
+// friends. A public install sets 'full': only ADMIN_CHAR_ID is an admin, and
+// admins left over from before are lowered at startup (services/openRoles.ts).
+function parseOpenRole(raw: string | undefined): 'admin' | 'full' {
+  const v = (raw ?? '').trim().toLowerCase();
+  if (v === '' || v === 'admin') return 'admin';
+  if (v === 'full') return 'full';
+  console.warn(`OPEN_LOGIN_ROLE="${raw}" is not 'admin' or 'full', using 'admin'`);
+  return 'admin';
+}
+const OPEN_LOGIN_ROLE = parseOpenRole(process.env.OPEN_LOGIN_ROLE);
+
 // When true, every member of any listed corp can see every corp map regardless
 // of which corp created it. When false (default), corp maps are visible only
 // to members of the corp that created them — Corp A's chain is invisible to
@@ -189,6 +202,7 @@ export const config = {
   adminCharId:         ADMIN_CHAR_ID,
   // Role new users start at on a restricted instance (default 'readonly').
   defaultUserRole:     DEFAULT_USER_ROLE,
+  openLoginRole:       OPEN_LOGIN_ROLE,
   reportsCharId:       REPORTS_CHAR_ID && Number.isInteger(REPORTS_CHAR_ID) && REPORTS_CHAR_ID > 0 ? REPORTS_CHAR_ID : null,
   corpMapExpireDays:   CORP_MAP_TIME,
   trustProxy:          TRUST_PROXY,

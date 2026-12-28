@@ -61,10 +61,21 @@ async function sourceScope(systemId: string): Promise<SourceScope | null> {
   };
 }
 
-// Does this edit propagate at all? Org maps: the map's own switch. Personal
-// maps: the editor's setting, and the editor must belong to the owning account.
+// Does this edit propagate at all? Org maps: the map's own switch, and the
+// editor must be in that org (an outsider editing through a share must not
+// reach the org's other maps). Personal maps: the editor's setting, and the
+// editor must belong to the owning account.
 async function editPropagates(scope: SourceScope, editorUserId: number): Promise<boolean> {
-  if (scope.allianceId !== null || scope.corpId !== null) return scope.mapSync;
+  if (scope.allianceId !== null || scope.corpId !== null) {
+    if (!scope.mapSync) return false;
+    const { rows } = await db.query<{ corp_id: number | null; alliance_id: number | null }>(
+      `SELECT corp_id, alliance_id FROM users WHERE id = $1`,
+      [editorUserId],
+    );
+    const me = rows[0];
+    if (!me) return false;
+    return scope.allianceId !== null ? me.alliance_id === scope.allianceId : me.corp_id === scope.corpId;
+  }
   if (!(await userSyncEnabled(editorUserId))) return false;
   if (scope.userId === editorUserId) return true;
   if (scope.ownerId === null) return false;
