@@ -7,11 +7,17 @@
 // (exefile.exe, or Steam's steam_app_8500). EVE under Proton is always an X11
 // (XWayland) window, and this app runs through XWayland too (lib.rs
 // linux_env). With no X server at all, nothing counts as EVE.
-// Anywhere else (macOS is on hold): nothing counts as EVE.
+// macOS: the app in front (NSWorkspace) is EVE's native client, bundle id
+// com.ccpgames.eveonline (not the launcher, com.ccpgames.evelauncher /
+// eve-online-launcher). Its window title can't be read without the Screen
+// Recording permission, so the character comes from the log files that EVE
+// process has open (lsof, which needs no permission for the pilot's own
+// apps): the "Listener:" line of its game or chat log.
+// Anywhere else: nothing counts as EVE.
 //
 // CopyCounter says that something was copied, without reading it: Windows'
-// clipboard sequence number, or on Linux a count of X11 clipboard owner
-// changes (XFixes). Copying the same scan twice is two copies, so a pilot who
+// clipboard sequence number, on Linux a count of X11 clipboard owner
+// changes (XFixes), on macOS the pasteboard's change count. Copying the same scan twice is two copies, so a pilot who
 // copies again after cancelling a paste gets it pasted (a fingerprint of the
 // text alone saw the second copy as nothing new).
 
@@ -247,7 +253,56 @@ mod imp {
     }
 }
 
-#[cfg(not(any(windows, target_os = "linux")))]
+#[cfg(target_os = "macos")]
+mod imp {
+    use objc2::rc::autoreleasepool;
+    use objc2_app_kit::{NSPasteboard, NSWorkspace};
+
+    #[derive(Default)]
+    pub struct Probe {
+        /// The EVE process found in front last time.
+        pid: Option<i32>,
+    }
+
+    impl Probe {
+        pub fn eve_in_front(&mut self) -> bool {
+            let pid = autoreleasepool(|_| {
+                let app = NSWorkspace::sharedWorkspace().frontmostApplication()?;
+                let id = app.bundleIdentifier()?;
+                super::is_eve_bundle(&id.to_string()).then(|| app.processIdentifier())
+            });
+            if pid.is_some() {
+                self.pid = pid;
+            }
+            pid.is_some()
+        }
+
+        /// The character in the EVE client found in front last time, from the
+        /// logs it has open. Only asked when a scan is about to be pasted.
+        pub fn character(&self) -> Option<String> {
+            let out = std::process::Command::new("/usr/sbin/lsof")
+                .args(["-n", "-P", "-F", "n", "-p", &self.pid?.to_string()])
+                .output()
+                .ok()?;
+            let text = String::from_utf8_lossy(&out.stdout);
+            let mut logs: Vec<&str> = super::open_logs(&text);
+            // Game logs first: one per character, plain text.
+            logs.sort_by_key(|p| !p.contains("/Gamelogs/"));
+            logs.into_iter().find_map(|p| crate::eve_logs::file_listener(std::path::Path::new(p)))
+        }
+    }
+
+    #[derive(Default)]
+    pub struct CopyCounter;
+
+    impl CopyCounter {
+        pub fn count(&mut self) -> Option<u64> {
+            autoreleasepool(|_| Some(NSPasteboard::generalPasteboard().changeCount() as u64))
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod imp {
     #[derive(Default)]
     pub struct Probe;
@@ -282,6 +337,21 @@ fn character_from_title(title: &str) -> Option<String> {
     (!name.is_empty()).then(|| name.to_string())
 }
 
+/// The EVE log files in lsof's "-F n" output (lines "n/path").
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn open_logs(lsof: &str) -> Vec<&str> {
+    lsof.lines()
+        .filter_map(|l| l.strip_prefix('n'))
+        .filter(|p| (p.contains("/logs/Gamelogs/") || p.contains("/logs/Chatlogs/")) && p.ends_with(".txt"))
+        .collect()
+}
+
+/// EVE's native macOS client, by bundle id.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+fn is_eve_bundle(id: &str) -> bool {
+    id.eq_ignore_ascii_case("com.ccpgames.eveonline")
+}
+
 /// EVE's client executable, from a full path.
 #[cfg_attr(not(windows), allow(dead_code))]
 fn is_eve_exe(path: &str) -> bool {
@@ -290,6 +360,24 @@ fn is_eve_exe(path: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn lsof_logs() {
+        let out = "p123\nfcwd\nn/\nf3\nn/Users/p/Documents/EVE/logs/Chatlogs/Local_20261216_231935_93955651.txt\nf4\nn/Users/p/Documents/EVE/logs/Gamelogs/20261216_231935_93955651.txt\nf5\nn/Users/p/Library/x.db\n";
+        assert_eq!(super::open_logs(out), vec![
+            "/Users/p/Documents/EVE/logs/Chatlogs/Local_20261216_231935_93955651.txt",
+            "/Users/p/Documents/EVE/logs/Gamelogs/20261216_231935_93955651.txt",
+        ]);
+    }
+
+    #[test]
+    fn mac_bundles() {
+        use super::is_eve_bundle as b;
+        assert!(b("com.ccpgames.eveonline"));
+        assert!(!b("com.ccpgames.evelauncher"));
+        assert!(!b("com.ccpgames.eve-online-launcher"));
+        assert!(!b("com.google.Chrome"));
+    }
+
     #[test]
     fn titles() {
         use super::character_from_title as c;

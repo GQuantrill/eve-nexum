@@ -72,7 +72,7 @@ pub async fn install(app: &AppHandle) {
     }
     .await;
     match result {
-        Ok(()) => app.restart(),
+        Ok(()) => crate::restart(app),
         Err(e) => {
             eprintln!("update install failed: {e}");
             notify(app, &tr("updateFailed"), &reason(&e));
