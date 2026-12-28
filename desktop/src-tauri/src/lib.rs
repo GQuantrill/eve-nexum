@@ -14,6 +14,7 @@ mod menus;
 mod overlay;
 mod foreground;
 mod scan_clip;
+mod cache;
 mod settings;
 mod updater;
 
@@ -700,7 +701,8 @@ pub fn run() {
             save_file,
             open_settings_window,
             attention,
-            open_external
+            open_external,
+            cache::clear_cache
         ])
         .setup(|app| {
             let handle = app.handle().clone();

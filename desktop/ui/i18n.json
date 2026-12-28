@@ -101,7 +101,11 @@
     "overlayInSystem": "here",
     "overlayJumps": "{n}j",
     "soundsMoved": "Intel alerts within your proximity range (Nexum: Map Options > Proximity Alerts). Sounds, the voice and their volume are set in Nexum too: Notifications and Announcer in the map sidebar.",
-    "smoothGraphics": "Smoother graphics (restarts Nexum)"
+    "smoothGraphics": "Smoother graphics (restarts Nexum)",
+    "clearCache": "Clear cache",
+    "clearCacheHint": "Clears the files Nexum keeps to load faster, then reloads it. Try this if a page looks broken or out of date. You stay logged in and keep your settings.",
+    "cacheCleared": "Cache cleared",
+    "cacheFailed": "Couldn't clear the cache"
   },
   "de": {
     "show": "Nexum anzeigen",
@@ -205,7 +209,11 @@
     "overlayInSystem": "hier",
     "overlayJumps": "{n}S",
     "soundsMoved": "Intel löst innerhalb deiner Näherungsreichweite Warnungen aus (Nexum: Kartenoptionen > Näherungswarnungen). Töne, Stimme und Lautstärke stellst du ebenfalls in Nexum ein: Benachrichtigungen und Sprachansage in der Kartenseitenleiste.",
-    "smoothGraphics": "Flüssigere Grafik (startet Nexum neu)"
+    "smoothGraphics": "Flüssigere Grafik (startet Nexum neu)",
+    "clearCache": "Cache leeren",
+    "clearCacheHint": "Löscht die Dateien, die Nexum zum schnelleren Laden speichert, und lädt es neu. Hilft, wenn eine Seite kaputt oder veraltet aussieht. Du bleibst angemeldet und behältst deine Einstellungen.",
+    "cacheCleared": "Cache geleert",
+    "cacheFailed": "Der Cache konnte nicht geleert werden"
   },
   "nl": {
     "show": "Nexum tonen",
@@ -309,7 +317,11 @@
     "overlayInSystem": "hier",
     "overlayJumps": "{n}s",
     "soundsMoved": "Intel geeft meldingen binnen je nabijheidsbereik (Nexum: Kaartopties > Nabijheidsmeldingen). Geluiden, de stem en hun volume stel je ook in Nexum in: Meldingen en Omroeper in de zijbalk van de kaart.",
-    "smoothGraphics": "Vloeiendere graphics (herstart Nexum)"
+    "smoothGraphics": "Vloeiendere graphics (herstart Nexum)",
+    "clearCache": "Cache wissen",
+    "clearCacheHint": "Wist de bestanden die Nexum bewaart om sneller te laden en laadt het daarna opnieuw. Probeer dit als een pagina kapot of verouderd lijkt. Je blijft ingelogd en houdt je instellingen.",
+    "cacheCleared": "Cache gewist",
+    "cacheFailed": "Kon de cache niet wissen"
   },
   "fr": {
     "show": "Afficher Nexum",
@@ -413,7 +425,11 @@
     "overlayInSystem": "ici",
     "overlayJumps": "{n}s",
     "soundsMoved": "L'intel déclenche une alerte dans votre portée de proximité (Nexum : Options de carte > Alertes de proximité). Les sons, la voix et leur volume se règlent aussi dans Nexum : Notifications et Annonces vocales dans la barre latérale de la carte.",
-    "smoothGraphics": "Graphismes plus fluides (redémarre Nexum)"
+    "smoothGraphics": "Graphismes plus fluides (redémarre Nexum)",
+    "clearCache": "Vider le cache",
+    "clearCacheHint": "Supprime les fichiers que Nexum garde pour se charger plus vite, puis le recharge. Utile si une page semble cassée ou pas à jour. Vous restez connecté et gardez vos réglages.",
+    "cacheCleared": "Cache vidé",
+    "cacheFailed": "Impossible de vider le cache"
   },
   "es": {
     "show": "Mostrar Nexum",
@@ -517,7 +533,11 @@
     "overlayInSystem": "aquí",
     "overlayJumps": "{n}s",
     "soundsMoved": "El intel avisa dentro de tu alcance de proximidad (Nexum: Opciones de mapa > Alertas de proximidad). Los sonidos, la voz y su volumen también se ajustan en Nexum: Notificaciones y Anuncios de voz en la barra lateral del mapa.",
-    "smoothGraphics": "Gráficos más fluidos (reinicia Nexum)"
+    "smoothGraphics": "Gráficos más fluidos (reinicia Nexum)",
+    "clearCache": "Borrar caché",
+    "clearCacheHint": "Borra los archivos que Nexum guarda para cargar más rápido y luego lo recarga. Pruébalo si una página parece rota o desactualizada. Sigues con la sesión iniciada y conservas tus ajustes.",
+    "cacheCleared": "Caché borrada",
+    "cacheFailed": "No se pudo borrar la caché"
   },
   "pt": {
     "show": "Mostrar Nexum",
@@ -621,7 +641,11 @@
     "overlayInSystem": "aqui",
     "overlayJumps": "{n}s",
     "soundsMoved": "O intel alerta dentro do seu alcance de proximidade (Nexum: Opções de mapa > Alertas de proximidade). Os sons, a voz e o volume também são definidos no Nexum: Notificações e Anúncios de voz na barra lateral do mapa.",
-    "smoothGraphics": "Gráficos mais fluidos (reinicia o Nexum)"
+    "smoothGraphics": "Gráficos mais fluidos (reinicia o Nexum)",
+    "clearCache": "Limpar cache",
+    "clearCacheHint": "Limpa os ficheiros que o Nexum guarda para carregar mais depressa e depois recarrega-o. Experimenta se uma página parecer estragada ou desatualizada. Continuas com a sessão iniciada e manténs as tuas definições.",
+    "cacheCleared": "Cache limpa",
+    "cacheFailed": "Não foi possível limpar a cache"
   },
   "zh": {
     "show": "显示 Nexum",
@@ -725,7 +749,11 @@
     "overlayInSystem": "此处",
     "overlayJumps": "{n}跳",
     "soundsMoved": "情报在你的接近范围内时发出提醒（Nexum：地图选项 > 接近警报）。提示音、语音及其音量也在 Nexum 中设置：地图侧边栏的“通知”和“语音播报”。",
-    "smoothGraphics": "更流畅的图形（重启 Nexum）"
+    "smoothGraphics": "更流畅的图形（重启 Nexum）",
+    "clearCache": "清除缓存",
+    "clearCacheHint": "清除 Nexum 为加快加载而保存的文件，然后重新加载。页面显示异常或内容过时时可以试试。你会保持登录，设置也会保留。",
+    "cacheCleared": "缓存已清除",
+    "cacheFailed": "无法清除缓存"
   },
   "ko": {
     "show": "Nexum 보기",
@@ -829,7 +857,11 @@
     "overlayInSystem": "여기",
     "overlayJumps": "{n}점프",
     "soundsMoved": "인텔은 근접 범위 안에서 경보를 울립니다(Nexum: 지도 옵션 > 근접 경보). 소리, 목소리, 볼륨도 Nexum에서 설정합니다: 지도 사이드바의 알림과 음성 안내.",
-    "smoothGraphics": "더 부드러운 그래픽 (Nexum 재시작)"
+    "smoothGraphics": "더 부드러운 그래픽 (Nexum 재시작)",
+    "clearCache": "캐시 지우기",
+    "clearCacheHint": "Nexum이 더 빨리 열리도록 저장해 둔 파일을 지우고 다시 불러옵니다. 페이지가 깨지거나 오래된 것처럼 보이면 사용해 보세요. 로그인과 설정은 그대로 유지됩니다.",
+    "cacheCleared": "캐시를 지웠습니다",
+    "cacheFailed": "캐시를 지우지 못했습니다"
   },
   "ja": {
     "show": "Nexum を表示",
@@ -933,7 +965,11 @@
     "overlayInSystem": "ここ",
     "overlayJumps": "{n}J",
     "soundsMoved": "インテルは近接範囲内でアラートを出します（Nexum：マップオプション > 近接アラート）。通知音、音声、音量も Nexum で設定します：マップのサイドバーの「通知」と「音声アナウンス」。",
-    "smoothGraphics": "より滑らかな描画（Nexum を再起動）"
+    "smoothGraphics": "より滑らかな描画（Nexum を再起動）",
+    "clearCache": "キャッシュを消去",
+    "clearCacheHint": "Nexum が速く読み込むために保存しているファイルを消去し、再読み込みします。ページが崩れていたり古かったりするときにお試しください。ログインと設定はそのまま残ります。",
+    "cacheCleared": "キャッシュを消去しました",
+    "cacheFailed": "キャッシュを消去できませんでした"
   },
   "ru": {
     "show": "Показать Nexum",
@@ -1037,6 +1073,10 @@
     "overlayInSystem": "здесь",
     "overlayJumps": "{n} пр.",
     "soundsMoved": "Интел оповещает в пределах радиуса близости (Nexum: Параметры карты > Оповещения о близости). Звуки, голос и их громкость тоже настраиваются в Nexum: «Уведомления» и «Голосовые оповещения» на боковой панели карты.",
-    "smoothGraphics": "Более плавная графика (перезапуск Nexum)"
+    "smoothGraphics": "Более плавная графика (перезапуск Nexum)",
+    "clearCache": "Очистить кэш",
+    "clearCacheHint": "Удаляет файлы, которые Nexum хранит для быстрой загрузки, и перезагружает его. Попробуйте, если страница выглядит сломанной или устаревшей. Вы останетесь в системе, настройки сохранятся.",
+    "cacheCleared": "Кэш очищен",
+    "cacheFailed": "Не удалось очистить кэш"
   }
 }
