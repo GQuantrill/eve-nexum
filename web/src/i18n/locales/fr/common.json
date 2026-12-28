@@ -1575,7 +1575,7 @@
       },
       "presence": {
         "title": "Présence des pilotes",
-        "desc": "Voyez où se trouvent en ce moment tous ceux qui regardent la même carte — un point bleu (nom du pilote au survol) marque le système actuel de chaque autre spectateur, en direct à mesure qu'ils sautent. Couvre quiconque a la carte ouverte, pas seulement votre flotte ; optionnel et rien n'est stocké."
+        "desc": "Voyez où se trouvent en ce moment tous ceux qui regardent la même carte — un point bleu (nom du pilote au survol) marque le système actuel de chaque autre spectateur, en direct à mesure qu'ils sautent. Couvre quiconque a la carte ouverte, pas seulement votre flotte ; optionnel et rien n'est stocké. Avec « Suivre les sauts de tous » dans les contrôles de carte, le système du dernier à sauter est sélectionné pour vous."
       },
       "onlineStatus": {
         "title": "Statut en ligne",

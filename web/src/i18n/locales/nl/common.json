@@ -1575,7 +1575,7 @@
       },
       "presence": {
         "title": "Aanwezigheid van pilots",
-        "desc": "Zie waar iedereen die dezelfde kaart bekijkt nu is — een blauwe stip (met de naam van de pilot bij zweven) markeert het huidige systeem van elke andere kijker, live terwijl ze springen. Dit geldt voor iedereen die de kaart open heeft, niet alleen je fleet; het is optioneel en er wordt niets opgeslagen."
+        "desc": "Zie waar iedereen die dezelfde kaart bekijkt nu is — een blauwe stip (met de naam van de pilot bij zweven) markeert het huidige systeem van elke andere kijker, live terwijl ze springen. Dit geldt voor iedereen die de kaart open heeft, niet alleen je fleet; het is optioneel en er wordt niets opgeslagen. Met 'Ieders sprongen volgen' in Kaartbediening wordt het systeem van wie het laatst sprong voor je geselecteerd."
       },
       "onlineStatus": {
         "title": "Online-status",
