@@ -3387,7 +3387,8 @@
     "back": "zurück",
     "otherShip": "Andere: {{ship}}",
     "stepBack": "Einen Schritt zurück",
-    "clear": "Plan leeren"
+    "clear": "Plan leeren",
+    "clearTip": "Entfernt die Schiffe. Durchflüge und Zustände bleiben, sodass du sie weiterhin zurücknehmen kannst."
   },
   "errorScreen": {
     "title": "Etwas ist schiefgelaufen",

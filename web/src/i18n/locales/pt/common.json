@@ -3387,7 +3387,8 @@
     "back": "volta",
     "otherShip": "Outra: {{ship}}",
     "stepBack": "Recuar um passo",
-    "clear": "Limpar plano"
+    "clear": "Limpar plano",
+    "clearTip": "Remove as naves. As passagens e os estados ficam, por isso ainda os podes anular."
   },
   "errorScreen": {
     "title": "Algo deu errado",

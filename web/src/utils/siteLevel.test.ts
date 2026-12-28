@@ -62,6 +62,7 @@ describe('siteLevel', () => {
   it('levels gas sites', () => {
     expect(siteLevelLabel('Calabash Nebula')).toBe('1-2');
     expect(siteLevelLabel('Cheetah Nebula')).toBe('2');
+    expect(siteLevelLabel('Leopard Nebula')).toBe('4');
     expect(siteLevelLabel('PDW-09FX Frentix Production Factory')).toBe('4');
     expect(siteLevelLabel('Emerald Nebula')).toBe('3-4');
     expect(siteLevelLabel('Polar Bear Nebula')).toBe('3-4');

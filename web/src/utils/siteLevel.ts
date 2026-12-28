@@ -84,7 +84,9 @@ const LEVELS: Record<string, Level> = {
   // Cheetah: level 2 in play, below the rest of its group.
   'cheetah nebula': 2,
   'emerald nebula': [3, 4], 'duo nebula': [3, 4],
-  'leopard nebula': [3, 4], 'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
+  // Leopard: level 4 in play.
+  'leopard nebula': 4,
+  'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
   'cobra nebula': [3, 4], 'crab spider nebula': [3, 4],
   'hazy nebula': [3, 4], 'hidden nebula': [3, 4], 'whirling nebula': [3, 4],
   'bandit nebula': [3, 4], 'fluttering nebula': [3, 4],

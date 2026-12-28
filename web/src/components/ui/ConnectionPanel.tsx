@@ -12,7 +12,8 @@ import { useCharacterLocation } from '../../hooks/useCharacterLocation';
 import { WHTypeInfo } from './WHTypeInfo';
 import { Select } from './Select';
 import { RollPlanPanel } from './RollPlanPanel';
-import { readPlan, nextSave, pruneObs, addPass, type SharedRollPlan, type HoleState } from '../../utils/rollPlanner';
+import { readPlan, nextSave, pruneObs, addPass, undoLastPass, calcRollerSide, passesFromLocalStack, type SharedRollPlan, type HoleState } from '../../utils/rollPlanner';
+import { useAuth } from '../../context/AuthContext';
 import { serverNow } from '../../utils/serverClock';
 import { inferredSize } from '../../utils/wormholeSize';
 import { SIDE_KEY, clampSide, readSideWidth } from '../../utils/panelSideWidth';
@@ -32,7 +33,7 @@ import { useOrgFlagPresets } from '../../hooks/useOrgFlagPresets';
 import type { MassStatus, TimeStatus, ConnectionSize, Signature, SystemClass } from '../../types';
 import {
   massRange, collapseState, passOutcome, safePassesLeft, flipSide,
-  loadRoller, saveRoller, loadSession, saveSession,
+  loadRoller, saveRoller, loadSession, clearSession,
   ROLLER_PRESETS, PROP_MASS,
   type RollerShip, type RollSide,
 } from '../../utils/rolling';
@@ -179,14 +180,15 @@ export function ConnectionPanel() {
   const canEdit = useCanEdit();
   const location = useCharacterLocation();
 
-  // Rolling state. The roller ship (cold/hot mass) is a per-pilot preference;
-  // the per-connection session (which side the roller is on + the stack of
-  // applied passes, for undo) is local to this pilot too — only the cumulative
-  // `massUsed` is shared/synced. See rolling_calc_feature.md.
+  // Rolling state. The roller ship (cold/hot mass) is a per-pilot preference.
+  // Every pass is recorded in the connection's shared roll plan (its pass
+  // list), so Undo pass works after a restart, on another device and for
+  // anyone on the map, and the plan's "Back a step" takes back the same
+  // passes. Which side this pilot's roller is on comes from their own passes
+  // in that list (calcRollerSide), so it follows an undo made by anyone.
   const [roller, setRoller] = useState<RollerShip>(() => loadRoller());
-  const [side,   setSide]   = useState<RollSide>('home');
-  const [stack,  setStack]  = useState<number[]>([]);
-  const [pendingPass, setPendingPass] = useState<{ kg: number; strand: boolean } | null>(null);
+  const me = useAuth().user?.characterId;
+  const [pendingPass, setPendingPass] = useState<{ kg: number; hot: boolean; strand: boolean } | null>(null);
   const [sessionConnId, setSessionConnId] = useState<string | undefined>(undefined);
   // "Custom" ship explicitly chosen from the preset dropdown. Needed because the
   // preset name is otherwise derived purely from the cold/hot masses — so picking
@@ -339,18 +341,34 @@ export function ConnectionPanel() {
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedConnectionId, flagPickerOpen, pendingPass, selectConnection]);
 
-  // Load the roll session (side + undo stack) when the selected connection
-  // changes. Done during render (React's "adjust state on prop change" pattern)
-  // rather than in an effect, so there's no extra commit. The pass handlers
-  // persist explicitly, so this only ever reads.
+  // A new connection selected: start its panel afresh. Done during render
+  // (React's "adjust state on prop change" pattern), so there's no extra commit.
   if (conn?.id !== sessionConnId) {
-    const s = loadSession(conn?.id);
     setSessionConnId(conn?.id);
-    setSide(s.side);
-    setStack(s.stack);
     setPendingPass(null);
     setRollerCustom(false);
   }
+
+  // Undo history this browser kept before passes were shared: added to the
+  // connection's pass list once, then dropped from the browser.
+  const connId = conn?.id;
+  const connPlan = conn?.rollPlan;
+  const connUsed = conn?.massUsed ?? 0;
+  const connType = conn?.type;
+  useEffect(() => {
+    if (!connId || !canEdit || me == null) return;
+    const s = loadSession(connId);
+    if (!s.stack.length) return;
+    clearSession(connId);
+    const spec = connType ? whTypes[connType.toUpperCase()] : undefined;
+    if (!spec || !(spec.totalMass > 0)) return;
+    const plan = readPlan(connPlan);
+    const next = passesFromLocalStack(plan, s.stack, {
+      name: roller.name, hotKg: roller.hotKg, coldKg: roller.coldKg, by: me, side: s.side,
+      massUsed: connUsed, at: new Date(serverNow()).toISOString(),
+    });
+    if (next) rawUpdate(connId, { rollPlan: nextSave(next, plan) });
+  }, [connId, connPlan, connUsed, connType, canEdit, me, roller, whTypes, rawUpdate]);
 
   if (!conn) return null;
 
@@ -373,11 +391,9 @@ export function ConnectionPanel() {
   const whSpec = rawSpec && rawSpec.totalMass > 0 ? rawSpec : undefined;
   const massUsed = conn.massUsed ?? 0;
 
-  const addMass = (kg: number) => setMassUsed(massUsed + kg);
-  // Another ship through the hole. While the roll plan is in use it goes in
-  // the plan too, so its pass list adds up to the mass used.
+  // Another ship through the hole: recorded in the roll plan's pass list like
+  // every pass, so it can be taken back later.
   const addTraffic = (label: string, kg: number) => {
-    if (!rollPlan.ships.length) { addMass(kg); return; }
     const other = label.replace(/^\+\s*/, '').replace(/\s*\([^)]*\)$/, '');
     commitRoll(addPass(rollPlan, {
       shipId: '', other, hot: false, out: false, kg,
@@ -389,6 +405,7 @@ export function ConnectionPanel() {
   // when they were seen, so anything that takes mass off or retypes it has to
   // take back the states seen past it (they no longer describe the hole).
   const rollPlan = readPlan(conn.rollPlan);
+  const side: RollSide = calcRollerSide(rollPlan, me);
   // Every save of the plan counts on from the one it was made from (see
   // nextSave), even an emptied plan, so a stale save is always caught.
   const saved = (p: SharedRollPlan) => nextSave(p, rollPlan);
@@ -447,54 +464,43 @@ export function ConnectionPanel() {
     return {};
   };
 
-  // A roller pass: add its mass, flip the side, push onto the undo stack.
-  const applyPass = (kg: number) => {
-    if (!conn) return;
-    const newStack = [...stack, kg];
-    const newSide  = flipSide(side);
-    setStack(newStack);
-    setSide(newSide);
-    saveSession(conn.id, { side: newSide, stack: newStack });
-    addMass(kg);
+  // A roller pass: recorded in the shared pass list (which also moves the
+  // roller to the other side, see calcRollerSide).
+  const applyPass = (kg: number, hot: boolean) => {
+    if (!conn || !whSpec) return;
+    commitRoll(addPass(rollPlan, {
+      shipId: '', other: roller.name.slice(0, 40) || '?', roller: true, by: me, hot, out: side === 'home', kg,
+      at: new Date(serverNow()).toISOString(), usedAfter: massUsed + kg,
+    }), kg);
   };
 
   // Click handler for a pass button — confirm first if it would collapse the hole.
-  const onPass = (kg: number) => {
+  const onPass = (kg: number, hot: boolean) => {
     if (!whSpec) return;
     if (passOutcome(whSpec.totalMass, massUsed, kg) === 'collapse') {
-      setPendingPass({ kg, strand: flipSide(side) === 'far' });
+      setPendingPass({ kg, hot, strand: flipSide(side) === 'far' });
       return;
     }
-    applyPass(kg);
+    applyPass(kg, hot);
   };
 
+  // Takes back the last pass, whoever flew it and from wherever. A calculator
+  // pass taken back puts its roller back where it was, for everyone.
   const undoPass = () => {
-    if (!conn || stack.length === 0) return;
-    const last     = stack[stack.length - 1];
-    const newStack = stack.slice(0, -1);
-    const newSide  = flipSide(side);
-    setStack(newStack);
-    setSide(newSide);
-    saveSession(conn.id, { side: newSide, stack: newStack });
-    addMass(-last);
+    if (!conn || !rollPlan.passes.length) return;
+    const r = undoLastPass(rollPlan);
+    commitRoll(r.plan, -r.kgOff);
   };
 
   // Typed in: what's known to have gone through (the jump log, the fleet's own
-  // count). The passes on the undo stack no longer add up to it, so they go.
+  // count). The passes stay, so they can still be taken back.
   const enterMassUsed = (kg: number) => {
     if (!conn) return;
-    if (stack.length) {
-      setStack([]);
-      saveSession(conn.id, { side, stack: [] });
-    }
     setMassUsed(kg, true);
   };
 
   const resetRoll = () => {
     if (!conn) return;
-    setStack([]);
-    setSide('home');
-    saveSession(conn.id, { side: 'home', stack: [] });
     // The plan's ships stay; its passes and states start again with the mass.
     const plan = rollPlan.passes.length || rollPlan.obs.length
       ? { rollPlan: saved({ ships: rollPlan.ships, passes: [], obs: [] }) } : {};
@@ -503,15 +509,11 @@ export function ConnectionPanel() {
 
   // Picking a mass status by hand also seeds massUsed to that band's boundary,
   // so the rolling calculator's remaining estimate reflects the chosen state
-  // (setting Critical drops "left" to ~10%, not the full bar). The previous
-  // per-pass undo history no longer matches, so clear it (keep the roll side).
+  // (setting Critical drops "left" to ~10%, not the full bar). The passes
+  // flown stay in the roll plan, so they can still be taken back.
   const changeMassStatus = (status: MassStatus) => {
     if (whSpec) update({ massStatus: status, massUsed: massUsedForStatus(status, whSpec.totalMass), ...obsPatch(0, true) });
     else        update({ massStatus: status });
-    if (conn && stack.length) {
-      setStack([]);
-      saveSession(conn.id, { side, stack: [] });
-    }
   };
 
   // Wormhole-only fields (type, sig link, mass / time / size, rolling calc)
@@ -967,7 +969,7 @@ export function ConnectionPanel() {
                   className={`sys-btn roll-pass__btn roll-pass__btn--${coldOutcome}`}
                   disabled={!canEdit}
                   title={t('connPanel.passTitle', { mass: fmtMass(roller.coldKg), side: nextEndsFar ? t('connPanel.far') : t('connPanel.home') })}
-                  onClick={() => onPass(roller.coldKg)}
+                  onClick={() => onPass(roller.coldKg, false)}
                 >
                   {t('connPanel.passCold', { mass: massShort(roller.coldKg) })}
                 </button>
@@ -976,7 +978,7 @@ export function ConnectionPanel() {
                   className={`sys-btn roll-pass__btn roll-pass__btn--${hotOutcome}`}
                   disabled={!canEdit || tooHeavyHot}
                   title={tooHeavyHot ? t('connPanel.tooHeavyHotTitle') : t('connPanel.passTitle', { mass: fmtMass(roller.hotKg), side: nextEndsFar ? t('connPanel.far') : t('connPanel.home') })}
-                  onClick={() => onPass(roller.hotKg)}
+                  onClick={() => onPass(roller.hotKg, true)}
                 >
                   {t('connPanel.passHot', { mass: massShort(roller.hotKg) })}
                 </button>
@@ -989,7 +991,7 @@ export function ConnectionPanel() {
               <div className={`roll-guidance roll-guidance--${guidanceLevel}`}>{guidanceText}</div>
 
               <div className="roll-actions">
-                <button type="button" className="sys-btn" disabled={!canEdit || stack.length === 0} onClick={undoPass}>
+                <button type="button" className="sys-btn" disabled={!canEdit || rollPlan.passes.length === 0} onClick={undoPass}>
                   {t('connPanel.undoPass')}
                 </button>
                 <button type="button" className="sys-btn mass-tracker__reset" disabled={!canEdit} onClick={resetRoll}>
@@ -1134,7 +1136,7 @@ export function ConnectionPanel() {
           message={t('connPanel.collapseConfirm', { mass: fmtMass(pendingPass.kg) }) + (pendingPass.strand ? t('connPanel.collapseConfirmStrand') : t('connPanel.collapseConfirmHome'))}
           confirmLabel={t('connPanel.rollIt')}
           showDontAskAgain={false}
-          onConfirm={() => { applyPass(pendingPass.kg); setPendingPass(null); }}
+          onConfirm={() => { applyPass(pendingPass.kg, pendingPass.hot); setPendingPass(null); }}
           onCancel={() => setPendingPass(null)}
         />
       )}

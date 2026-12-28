@@ -3382,7 +3382,8 @@
     "back": "돌아옴",
     "otherShip": "기타: {{ship}}",
     "stepBack": "한 단계 되돌리기",
-    "clear": "계획 지우기"
+    "clear": "계획 지우기",
+    "clearTip": "함선을 제거합니다. 통과와 상태 기록은 남으므로 나중에 되돌릴 수 있습니다."
   },
   "errorScreen": {
     "title": "문제가 발생했습니다",

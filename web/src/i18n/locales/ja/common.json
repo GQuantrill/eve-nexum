@@ -3382,7 +3382,8 @@
     "back": "戻る",
     "otherShip": "その他：{{ship}}",
     "stepBack": "一手戻す",
-    "clear": "プランを消去"
+    "clear": "プランを消去",
+    "clearTip": "艦船を外します。通過と状態の記録は残るので、あとから取り消せます。"
   },
   "errorScreen": {
     "title": "問題が発生しました",

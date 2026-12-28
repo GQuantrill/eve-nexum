@@ -17,7 +17,10 @@ const STATES = new Set(['fresh', 'reduced', 'crit', 'closed']);
 
 export interface RollPlanShip { id: string; name: string; coldKg: number; hotKg: number; expendable?: boolean }
 // A pass with `other` set is traffic that isn't one of the plan's ships (shipId '').
-export interface RollPlanPass { id: string; shipId: string; other?: string; hot: boolean; out: boolean; kg: number; at: string; usedAfter: number }
+// `roller` marks one flown with the rolling calculator's pass buttons: `other`
+// is the roller's name and its heat and direction are kept.
+// `by` is the character who flew a calculator pass (their roller's side comes from it).
+export interface RollPlanPass { id: string; shipId: string; other?: string; roller?: boolean; by?: number; hot: boolean; out: boolean; kg: number; at: string; usedAfter: number }
 export interface RollPlanObs  { used: number; state: string; at: string }
 // rev counts saves, so a save made from an out-of-date copy can be refused
 // (the route checks it against the stored plan).
@@ -72,7 +75,15 @@ export function sanitizeRollPlan(raw: unknown): RollPlan | null {
     const id = str(o.id, 40), m = kg(o.kg), after = kg(o.usedAfter), at = time(o.at);
     if (!id || m == null || after == null || !at) continue;
     const other = str(o.other, 40);
-    if (other) { passes.push({ id, shipId: '', other, hot: false, out: false, kg: m, at, usedAfter: after }); continue; }
+    if (other) {
+      if (o.roller === true && typeof o.hot === 'boolean' && typeof o.out === 'boolean') {
+        const by = typeof o.by === 'number' && Number.isSafeInteger(o.by) && o.by > 0 ? o.by : undefined;
+        passes.push({ id, shipId: '', other, roller: true, ...(by ? { by } : {}), hot: o.hot, out: o.out, kg: m, at, usedAfter: after });
+      } else {
+        passes.push({ id, shipId: '', other, hot: false, out: false, kg: m, at, usedAfter: after });
+      }
+      continue;
+    }
     const shipId = str(o.shipId, 40);
     if (!shipId || !ids.has(shipId)) continue;
     if (typeof o.hot !== 'boolean' || typeof o.out !== 'boolean') continue;

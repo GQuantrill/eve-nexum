@@ -3387,7 +3387,8 @@
     "back": "vuelta",
     "otherShip": "Otra: {{ship}}",
     "stepBack": "Un paso atrás",
-    "clear": "Borrar plan"
+    "clear": "Borrar plan",
+    "clearTip": "Quita las naves. Las pasadas y los estados se quedan, así que aún puedes deshacerlos."
   },
   "errorScreen": {
     "title": "Algo salió mal",

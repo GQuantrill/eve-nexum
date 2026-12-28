@@ -3387,7 +3387,8 @@
     "back": "retour",
     "otherShip": "Autre : {{ship}}",
     "stepBack": "Revenir d'un pas",
-    "clear": "Effacer le plan"
+    "clear": "Effacer le plan",
+    "clearTip": "Retire les vaisseaux. Les passages et les états restent, vous pouvez donc toujours les annuler."
   },
   "errorScreen": {
     "title": "Une erreur s'est produite",

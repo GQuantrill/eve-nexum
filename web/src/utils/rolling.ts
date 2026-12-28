@@ -101,9 +101,9 @@ export function saveRoller(r: RollerShip): void {
   try { localStorage.setItem(ROLLER_KEY, JSON.stringify(r)); } catch { /* ignore */ }
 }
 
-// Per-connection roll session: which side the roller is on and the stack of
-// applied pass masses (so a pass can be undone). Local to this pilot — side is
-// a property of the person rolling, not the shared hole.
+// Per-connection roll session, from before passes were shared: which side the
+// roller was on and the masses flown, kept in this browser. Only read now, to
+// move that history into the connection's roll plan (ConnectionPanel).
 export interface RollSession { side: RollSide; stack: number[]; }
 
 const sessionKey = (connId: string) => `nexum.roll.${connId}`;
@@ -124,4 +124,9 @@ export function loadSession(connId: string | undefined): RollSession {
 
 export function saveSession(connId: string, s: RollSession): void {
   try { localStorage.setItem(sessionKey(connId), JSON.stringify(s)); } catch { /* ignore */ }
+}
+
+/** Drop a connection's session once its history has moved to the server. */
+export function clearSession(connId: string): void {
+  try { localStorage.removeItem(sessionKey(connId)); } catch { /* ignore */ }
 }
