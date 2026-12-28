@@ -2369,6 +2369,7 @@
     "untangleLayoutBusy": "A desembaraçar…",
     "untangleLayoutDone": "{{n}} sistema(s) desembaraçado(s)",
     "untangleLayoutFailed": "Falha ao desembaraçar",
+    "layoutBusy": "Este mapa já está a ser reorganizado ou o servidor está ocupado. Tenta novamente daqui a pouco.",
     "untangleLayoutTooLarge": "Este mapa é grande demais para desembaraçar (mais de {{max}} sistemas)",
     "untangleLayoutTooltip": "Reorganizar por ligações (não por geografia) para aproximar os sistemas ligados e encurtar as linhas que se cruzam",
     "updateSettingFailed": "Falha ao atualizar a definição",

@@ -50,7 +50,7 @@ const cache = new TtlValue<InsurgencySystem[]>(60 * 60 * 1000);
 
 async function fetchAndBuild(): Promise<InsurgencySystem[]> {
   const [warzoneRes, factions] = await Promise.all([
-    fetch('https://www.eveonline.com/api/warzone/insurgency'),
+    fetch('https://www.eveonline.com/api/warzone/insurgency', { signal: AbortSignal.timeout(15_000) }),
     loadFactions(),
   ]);
   if (!warzoneRes.ok) throw new Error(`Warzone API ${warzoneRes.status}`);

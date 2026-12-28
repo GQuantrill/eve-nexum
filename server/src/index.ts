@@ -241,7 +241,13 @@ migrate()
     setInterval(cleanupMaps, 60 * 60 * 1000); // re-check hourly
     await initActivity();
     await loadRouteGraph();
-    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    const server = app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+    // Keep idle connections open longer than the proxy in front reuses them
+    // (Traefik/nginx/Cloudflare). Node's 5s default could close a connection
+    // just as the proxy sends the next request on it, and that request is lost
+    // (a proxy 502, or a hang until Cloudflare gives up with a 524).
+    server.keepAliveTimeout = 65_000;
+    server.headersTimeout   = 66_000;
     startSdeAutoUpdate();
     startLocationPoller();
     startWhSweeper();

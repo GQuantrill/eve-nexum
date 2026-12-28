@@ -2369,6 +2369,7 @@
     "untangleLayoutBusy": "Wird entwirrt…",
     "untangleLayoutDone": "{{n}} System(e) entwirrt",
     "untangleLayoutFailed": "Entwirren fehlgeschlagen",
+    "layoutBusy": "Diese Karte wird bereits angeordnet oder der Server ist ausgelastet. Versuche es gleich noch einmal.",
     "untangleLayoutTooLarge": "Diese Karte ist zu groß zum Entwirren (über {{max}} Systeme)",
     "untangleLayoutTooltip": "Nach Verbindungen (statt Geografie) neu anordnen, um verbundene Systeme zusammenzuziehen und kreuzende Linien zu verkürzen",
     "updateSettingFailed": "Einstellung konnte nicht aktualisiert werden",

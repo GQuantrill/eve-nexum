@@ -162,16 +162,52 @@ function scheduleUniformRecompute(): void {
 // maps don't clobber each other through a shared timer slot.
 const nameTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
+// System deletes run at most 3 at a time. Each one locks the map's row on the
+// server for its transaction, so removing a big selection at once held every
+// database connection and stalled everyone else's requests behind it.
+const DELETE_CONCURRENCY = 3;
+let deletesRunning = 0;
+const deleteQueue: Array<() => void> = [];
+function gatedDelete<T>(run: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const start = () => {
+      deletesRunning++;
+      run().then(resolve, reject).finally(() => {
+        deletesRunning--;
+        deleteQueue.shift()?.();
+      });
+    };
+    if (deletesRunning < DELETE_CONCURRENCY) start(); else deleteQueue.push(start);
+  });
+}
+
+// Moves are gathered per map and sent together half a second after the last
+// one, a few hundred per request (POST /positions): a redraw of a big map used
+// to send one PATCH per system, ran into the rate limit and lost the rest.
+const pendingMoves = new Map<string, Map<string, { x: number; y: number }>>();
+const MOVES_PER_REQUEST = 500;
+
 function syncMove(mapId: string, systemId: string, position: { x: number; y: number }) {
-  const key = `${mapId}:${systemId}`;
-  clearTimeout(moveTimers.get(key));
-  moveTimers.set(key, setTimeout(() => {
-    api(`/api/maps/${mapId}/systems/${systemId}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ position }),
+  let moves = pendingMoves.get(mapId);
+  if (!moves) { moves = new Map(); pendingMoves.set(mapId, moves); }
+  moves.set(systemId, position);
+  clearTimeout(moveTimers.get(mapId));
+  moveTimers.set(mapId, setTimeout(() => flushMoves(mapId), 500));
+}
+
+function flushMoves(mapId: string) {
+  clearTimeout(moveTimers.get(mapId));
+  moveTimers.delete(mapId);
+  const batch = pendingMoves.get(mapId);
+  pendingMoves.delete(mapId);
+  if (!batch?.size) return;
+  const all = [...batch].map(([id, p]) => ({ id, x: p.x, y: p.y }));
+  for (let i = 0; i < all.length; i += MOVES_PER_REQUEST) {
+    api(`/api/maps/${mapId}/positions`, {
+      method: 'POST',
+      body: JSON.stringify({ positions: all.slice(i, i + MOVES_PER_REQUEST) }),
     }).catch(console.error);
-    moveTimers.delete(key);
-  }, 500));
+  }
 }
 
 // Placeholder used before any map is loaded. `id: ''` is the unloaded
@@ -938,8 +974,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
       // rename or position-save fires against the next map after switch.
       for (const t of nameTimers.values()) clearTimeout(t);
       nameTimers.clear();
-      for (const t of moveTimers.values()) clearTimeout(t);
-      moveTimers.clear();
+      // Moves carry their own map's id, so send them now rather than drop
+      // them: a system moved just before the switch keeps its place.
+      for (const id of [...pendingMoves.keys()]) flushMoves(id);
 
       // Re-selecting the CURRENT map is a resync (SSE reconnect after the tab
       // was backgrounded, or the merge resync event), not a real switch. Keep
@@ -1397,7 +1434,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
       if (activeMapId) {
         const url = `/api/maps/${activeMapId}/systems/${id}`;
         const body = JSON.stringify({ farSigs, alsoRemoving });
-        api(url, { method: 'DELETE', body }).catch(() =>
+        gatedDelete(() => api(url, { method: 'DELETE', body })).catch(() =>
           enqueue(`removeSystem:${id}`, url, 'DELETE', body),
         );
       }
@@ -1796,8 +1833,14 @@ export const useMapStore = create<MapStore>()((set, get) => {
         }
         case 'map.resync': {
           // Bulk change (merge) — re-fetch the active map authoritatively.
+          // Every viewer gets this at once, so each waits a random moment
+          // (up to 2s) rather than all reloading the whole map together.
           const id = get().activeMapId;
-          if (id) void get().switchMap(id);
+          if (id) {
+            setTimeout(() => {
+              if (get().activeMapId === id) void get().switchMap(id);
+            }, Math.random() * 2_000);
+          }
           break;
         }
         case 'sig.changed': {

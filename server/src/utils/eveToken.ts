@@ -53,7 +53,26 @@ export async function getTokenAndScopes(
     return { token: decryptToken(row.access_token), scopes: row.esi_scopes };
   }
 
-  // Refresh the token
+  // Refresh the token: one refresh per character at a time. EVE refresh
+  // tokens rotate, so two refreshes racing would leave one with a dead token.
+  let flight = refreshing.get(userId);
+  if (!flight) {
+    flight = refreshToken(userId, row).finally(() => refreshing.delete(userId));
+    refreshing.set(userId, flight);
+  }
+  const { token: accessToken, scopes } = await flight;
+
+  // The first refresh after this shipped is when an existing character's
+  // scopes become known; check again so a scope it turns out to lack isn't used.
+  const nowMissing = missingScopes(scopes, required);
+  if (nowMissing.length) throw new ScopeMissingError(nowMissing);
+
+  return { token: accessToken, scopes };
+}
+
+const refreshing = new Map<number, Promise<{ token: string; scopes: string[] | null }>>();
+
+async function refreshToken(userId: number, row: TokenRow): Promise<{ token: string; scopes: string[] | null }> {
   const res = await fetch(EVE_TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -64,6 +83,8 @@ export async function getTokenAndScopes(
       grant_type:    'refresh_token',
       refresh_token: decryptToken(row.refresh_token),
     }),
+    // Never wait on EVE's login server longer than a request can live.
+    signal: AbortSignal.timeout(15_000),
   });
 
   if (!res.ok) throw new Error(`Token refresh failed: ${await res.text()}`);
@@ -78,11 +99,6 @@ export async function getTokenAndScopes(
      WHERE id = $4`,
     [encryptToken(tokens.access_token), encryptToken(tokens.refresh_token), expiresAt, userId, scopes],
   );
-
-  // The first refresh after this shipped is when an existing character's
-  // scopes become known; check again so a scope it turns out to lack isn't used.
-  const nowMissing = missingScopes(scopes, required);
-  if (nowMissing.length) throw new ScopeMissingError(nowMissing);
 
   return { token: tokens.access_token, scopes };
 }

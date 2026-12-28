@@ -54,7 +54,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 min — eve-scout updates frequently
 const cache = new TtlValue<ScoutConnection[]>(CACHE_TTL_MS);
 
 async function fetchAndBuild(): Promise<ScoutConnection[]> {
-  const res = await fetch('https://api.eve-scout.com/v2/public/signatures');
+  const res = await fetch('https://api.eve-scout.com/v2/public/signatures', { signal: AbortSignal.timeout(15_000) });
   if (!res.ok) throw new Error(`eve-scout ${res.status}`);
   const list = await res.json() as RawScoutEntry[];
   return list

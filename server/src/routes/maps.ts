@@ -23,9 +23,9 @@ import { resolveOwnerId } from '../utils/owner.js';
 import { mapCapFor, countPersonalMaps, mapAllowanceFor } from '../services/mapAllowance.js';
 import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS } from '../services/mapBackup.js';
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
-import { packRegions } from '../services/regionPack.js';
 import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
-import { untangleLayout, MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
+import { MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
+import { runLayout, LayoutTimeoutError, LayoutBusyError } from '../services/layoutRunner.js';
 import {
   assignChainNumber, reserveChainNumbers, clearChainReservation, dropStaleReservations, dropOrphanedChainNumbers,
   chainLabelCheck, moveChainNumbers, clearReservationsFor,
@@ -3584,6 +3584,49 @@ export function invalidSystemField(u: Record<string, unknown>): string | null {
   return null;
 }
 
+// POST /api/maps/:mapId/positions — move many systems in one request
+// ({ positions: [{ id, x, y }] }, up to 1,000). A redraw or a dragged selection
+// used to send one PATCH per system: on a big map that ran into the rate limit
+// (the rest were lost) and queued every other request behind them. Same rules
+// as a single move; viewers get the same system.update per system.
+const MAX_BULK_POSITIONS = 1000;
+mapsRouter.post('/:mapId/positions', async (req, res) => {
+  const { mapId } = req.params;
+  const list = (req.body as { positions?: unknown })?.positions;
+  if (!Array.isArray(list) || list.length === 0 || list.length > MAX_BULK_POSITIONS) {
+    res.status(400).json({ error: `positions must be 1-${MAX_BULK_POSITIONS} entries` }); return;
+  }
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6;
+  const ids: string[] = [], xs: number[] = [], ys: number[] = [];
+  const seen = new Set<string>();
+  for (const p of list as Array<{ id?: unknown; x?: unknown; y?: unknown }>) {
+    if (!p || typeof p.id !== 'string' || !UUID_RE.test(p.id) || !num(p.x) || !num(p.y)) {
+      res.status(400).json({ error: 'invalid position' }); return;
+    }
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    ids.push(p.id); xs.push(p.x as number); ys.push(p.y as number);
+  }
+  const access = await requireMapWrite(res, mapId, req);
+  if (!access) return;
+
+  const { rows } = await db.query<{ id: string; x: number; y: number }>(
+    `UPDATE map_systems ms
+        SET position_x = v.x, position_y = v.y, last_activity_at = NOW()
+       FROM unnest($2::uuid[], $3::float8[], $4::float8[]) AS v(id, x, y)
+      WHERE ms.id = v.id AND ms.map_id = $1
+      RETURNING ms.id, v.x, v.y`,
+    [mapId, ids, xs, ys],
+  );
+  if (rows.length) await touchMap(mapId);
+  const actor = req.get('x-client-id') ?? null;
+  for (const r of rows) {
+    publishToMap(mapId, { type: 'system.update', actor, id: r.id, updates: { position: { x: r.x, y: r.y } } });
+  }
+  res.json({ ok: true, moved: rows.length });
+});
+
 mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
   const { mapId, systemId } = req.params;
   const updates = { ...(req.body as Record<string, unknown>) };
@@ -4163,165 +4206,13 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     if (only && only.size < 2) { res.status(400).json({ error: 'systemIds needs two or more systems' }); return; }
     const sysRows = only ? sysQ.rows.map((r) => (only.has(r.id) ? r : { ...r, locked: true })) : sysQ.rows;
     if (sysRows.length < 2) { res.json({ ok: true, repositioned: 0 }); return; }
-    // The de-overlap below is O(n^2) per sweep on the server's only thread;
-    // same ceiling as untangle.
+    // The de-overlap is O(n^2) per sweep; same ceiling as untangle (it runs
+    // in a worker thread now, but still takes a core while it does).
     if (sysRows.length > MAX_UNTANGLE_SYSTEMS) {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS }); return;
     }
 
-    const PITCH  = 340;             // target gap between neighbouring systems
-    const BOX_W  = 270, BOX_H = 175; // nominal node footprint for de-overlap
-    const GAP    = 190;             // padding between packed region blobs
-    const MARGIN = 120;
-    type Pt = { id: string; x: number; y: number };
-
-    // Push apart any pair whose nominal boxes intersect, along the shallower
-    // axis. `fixed` ids never move (locked systems). O(n^2) per pass; n small.
-    const deOverlap = (nodes: Pt[], fixed?: Set<string>) => {
-      for (let iter = 0; iter < 400; iter++) {
-        let moved = false;
-        for (let a = 0; a < nodes.length; a++) {
-          for (let b = a + 1; b < nodes.length; b++) {
-            const dx = nodes[b].x - nodes[a].x;
-            const dy = nodes[b].y - nodes[a].y;
-            const ox = BOX_W - Math.abs(dx);
-            const oy = BOX_H - Math.abs(dy);
-            if (ox <= 0 || oy <= 0) continue;
-            const fa = fixed?.has(nodes[a].id) ?? false;
-            const fb = fixed?.has(nodes[b].id) ?? false;
-            if (fa && fb) continue;
-            const sa = fa ? 0 : (fb ? 1 : 0.5);
-            const sb = fb ? 0 : (fa ? 1 : 0.5);
-            if (ox < oy) {
-              const push = ox * (dx < 0 ? -1 : 1);
-              nodes[a].x -= push * sa; nodes[b].x += push * sb;
-            } else {
-              const push = oy * (dy < 0 ? -1 : 1);
-              nodes[a].y -= push * sa; nodes[b].y += push * sb;
-            }
-            moved = true;
-          }
-        }
-        if (!moved) break;
-      }
-    };
-
-    // Partition: anchored (resolved K-space with a real SDE position -> region
-    // layout), locked (user-pinned, never moved), floating (wormhole / unresolved
-    // -> placed by their connections).
-    const anchored = sysRows.filter((r) => !r.locked && r.eveId != null && r.eveId < 31000000 && r.px != null && r.py != null && r.regionId != null);
-    const anchoredIds = new Set(anchored.map((r) => r.id));
-    const lockedPos = new Map<string, Pt>();
-    for (const r of sysRows) if (r.locked && r.curX != null && r.curY != null) lockedPos.set(r.id, { id: r.id, x: r.curX, y: r.curY });
-
-    // Level 1 — lay out each region in its true local shape.
-    const byRegion = new Map<number, typeof anchored>();
-    for (const r of anchored) {
-      const g = byRegion.get(r.regionId!);
-      if (g) g.push(r); else byRegion.set(r.regionId!, [r]);
-    }
-    // cx/cy: the region's middle on the star map (screen-oriented), where its blob goes.
-    type Blob = { pos: Map<string, Pt>; w: number; h: number; cx: number; cy: number };
-    const blobs: Blob[] = [];
-    for (const members of byRegion.values()) {
-      const cx = members.reduce((n, m) => n + m.px!, 0) / members.length;
-      const cy = -members.reduce((n, m) => n + m.py!, 0) / members.length;
-      if (members.length === 1) {
-        blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H, cx, cy });
-        continue;
-      }
-      const minX = Math.min(...members.map((m) => m.px!));
-      const maxY = Math.max(...members.map((m) => m.py!));
-      const nn: number[] = [];
-      for (let a = 0; a < members.length; a++) {
-        let best = Infinity;
-        for (let b = 0; b < members.length; b++) {
-          if (a === b) continue;
-          const d = Math.hypot(members[a].px! - members[b].px!, members[a].py! - members[b].py!);
-          if (d > 0 && d < best) best = d;
-        }
-        if (best < Infinity) nn.push(best);
-      }
-      nn.sort((a, b) => a - b);
-      const med = nn.length ? nn[Math.floor(nn.length / 2)] : 0;
-      const scale = med > 0 ? PITCH / med : PITCH;
-      const nodes: Pt[] = members.map((m, k) => ({
-        id: m.id,
-        x: (m.px! - minX) * scale + (k % 5) - 2,
-        y: (maxY - m.py!) * scale + (Math.floor(k / 5) % 5) - 2, // flip Y: SDE grows up, screen grows down
-      }));
-      deOverlap(nodes);
-      const nx = Math.min(...nodes.map((n) => n.x)), ny = Math.min(...nodes.map((n) => n.y));
-      const pos = new Map<string, Pt>();
-      for (const n of nodes) pos.set(n.id, { id: n.id, x: n.x - nx, y: n.y - ny });
-      const w = Math.max(...nodes.map((n) => n.x)) - nx + BOX_W;
-      const h = Math.max(...nodes.map((n) => n.y)) - ny + BOX_H;
-      blobs.push({ pos, w, h, cx, cy });
-    }
-
-    // Level 2 — put each region where it lies in New Eden relative to the
-    // others, pushed apart where two would overlap (services/regionPack.ts).
-    const placed = new Map<string, Pt>();
-    const corners = packRegions(blobs, GAP);
-    blobs.forEach((bl, k) => {
-      for (const p of bl.pos.values()) {
-        placed.set(p.id, { id: p.id, x: p.x + corners[k].x + MARGIN, y: p.y + corners[k].y + MARGIN });
-      }
-    });
-    // Tidying a selection: put the laid-out regions where the selection was
-    // (its top-left corner), not at the map's top left.
-    if (only && placed.size) {
-      const was = sysRows.filter((r) => placed.has(r.id) && r.curX != null && r.curY != null);
-      if (was.length) {
-        const dx = Math.min(...was.map((r) => r.curX!)) - Math.min(...[...placed.values()].map((p) => p.x));
-        const dy = Math.min(...was.map((r) => r.curY!)) - Math.min(...[...placed.values()].map((p) => p.y));
-        for (const p of placed.values()) { p.x += dx; p.y += dy; }
-      }
-    }
-    for (const p of lockedPos.values()) placed.set(p.id, p); // fixed reference points
-
-    // Floating — place wormhole / unresolved systems by their connections,
-    // repeating so multi-hop chains settle next to their entry point.
-    const neighbors = new Map<string, string[]>();
-    const addNb = (a: string, b: string) => { const l = neighbors.get(a); if (l) l.push(b); else neighbors.set(a, [b]); };
-    for (const c of connQ.rows) { addNb(c.sourceId, c.targetId); addNb(c.targetId, c.sourceId); }
-    const floating = sysRows.filter((r) => !r.locked && !anchoredIds.has(r.id));
-    for (let pass = 0; pass < 12; pass++) {
-      let progressed = false;
-      for (const f of floating) {
-        if (placed.has(f.id)) continue;
-        const known = (neighbors.get(f.id) ?? []).map((n) => placed.get(n)).filter((p): p is Pt => !!p);
-        if (!known.length) continue;
-        const mx = known.reduce((s, p) => s + p.x, 0) / known.length;
-        const my = known.reduce((s, p) => s + p.y, 0) / known.length;
-        placed.set(f.id, { id: f.id, x: mx + BOX_W, y: my + 40 });
-        progressed = true;
-      }
-      if (!progressed) break;
-    }
-    // Anything still unplaced (disconnected, or a map with no K-space anchors at
-    // all) drops into a grid below everything so it's never lost off-canvas.
-    const leftover = floating.filter((f) => !placed.has(f.id));
-    if (leftover.length) {
-      const ref = only ? [...placed.values()].filter((p) => only.has(p.id)) : [...placed.values()];
-      // A selection with nothing placed to sit below (no K-space, nothing
-      // linked outside it) stays where it was: its grid starts at its old top
-      // left, not the map's.
-      const was = only && !ref.length ? leftover.filter((f) => f.curX != null && f.curY != null) : [];
-      const baseY = was.length ? Math.min(...was.map((f) => f.curY!))
-        : (ref.length ? Math.max(...ref.map((p) => p.y)) : 0) + BOX_H + GAP;
-      const baseX = was.length ? Math.min(...was.map((f) => f.curX!))
-        : only && ref.length ? Math.min(...ref.map((p) => p.x)) : MARGIN;
-      const cols = Math.max(1, Math.ceil(Math.sqrt(leftover.length)));
-      leftover.forEach((f, k) => placed.set(f.id, { id: f.id, x: baseX + (k % cols) * BOX_W, y: baseY + Math.floor(k / cols) * BOX_H }));
-    }
-
-    // Final de-overlap over everything (locked stay fixed), then persist the
-    // non-locked systems we positioned.
-    const all = [...placed.values()];
-    deOverlap(all, new Set(lockedPos.keys()));
-    const movable = all.filter((p) => !lockedPos.has(p.id));
-    for (const p of movable) { p.x = Math.round(p.x); p.y = Math.round(p.y); }
+    const { placed, movable } = await runLayout(mapId, req.session.userId ?? null, { kind: 'geographic', systems: sysQ.rows, connections: connQ.rows, onlyIds: only ? [...only] : null });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];
@@ -4348,6 +4239,8 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     await optimizeConnectionHandles(mapId, placed, connQ.rows);
     res.json({ ok: true, repositioned: movable.length });
   } catch (err) {
+    if (err instanceof LayoutTimeoutError) { res.status(503).json({ error: 'layout_timeout' }); return; }
+    if (err instanceof LayoutBusyError) { res.status(429).json({ error: 'layout_busy' }); return; }
     log.error(`geographic-layout failed for map ${mapId}:`, err);
     res.status(500).json({ error: 'Layout failed' });
   }
@@ -4385,7 +4278,7 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS });
       return;
     }
-    const { placed, movable } = untangleLayout(sysRows, connQ.rows);
+    const { placed, movable } = await runLayout(mapId, req.session.userId ?? null, { kind: 'untangle', systems: sysRows, connections: connQ.rows });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];
@@ -4412,6 +4305,8 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
     await optimizeConnectionHandles(mapId, placed, connQ.rows);
     res.json({ ok: true, repositioned: movable.length });
   } catch (err) {
+    if (err instanceof LayoutTimeoutError) { res.status(503).json({ error: 'layout_timeout' }); return; }
+    if (err instanceof LayoutBusyError) { res.status(429).json({ error: 'layout_busy' }); return; }
     log.error(`untangle-layout failed for map ${mapId}:`, err);
     res.status(500).json({ error: 'Layout failed' });
   }
@@ -5744,6 +5639,13 @@ mapsRouter.delete('/:mapId/shares/:shareId', async (req, res) => {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// At most once every 5s per map: every edit calls this, and an UPDATE of the
+// one maps row made every write to a busy map queue behind the others on its
+// row lock. The times are used in days (idle-map sweep) and for ordering.
 async function touchMap(mapId: string) {
-  await db.query(`UPDATE maps SET updated_at = NOW(), last_active_at = NOW() WHERE id = $1`, [mapId]);
+  await db.query(
+    `UPDATE maps SET updated_at = NOW(), last_active_at = NOW()
+      WHERE id = $1 AND (updated_at IS NULL OR updated_at < NOW() - interval '5 seconds')`,
+    [mapId],
+  );
 }
