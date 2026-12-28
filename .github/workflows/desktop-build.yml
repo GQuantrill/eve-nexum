@@ -52,10 +52,11 @@ jobs:
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: yarn install --frozen-lockfile
       - run: cargo test --manifest-path src-tauri/Cargo.toml
-      # Tauri only signs with an identity macOS calls valid, and a
-      # self-signed certificate isn't until it is trusted for code signing.
-      # Trust its public half on this (throwaway) build machine only.
-      - name: Trust the macOS signing certificate
+      # Tauri looks only for Apple-issued certificates when given one, so the
+      # project's self-signed one is put in a keychain here (and trusted for
+      # code signing, on this throwaway build machine only), and Tauri is
+      # given just its name, which it hands to codesign.
+      - name: Set up the macOS signing certificate
         if: runner.os == 'macOS'
         shell: bash
         env:
@@ -64,28 +65,36 @@ jobs:
         run: |
           [ -n "$CERT" ] || exit 0
           p12="$RUNNER_TEMP/sign.p12"; pem="$RUNNER_TEMP/sign.pem"
+          kc="$RUNNER_TEMP/nexum-sign.keychain-db"
+          kpw=$(/usr/bin/openssl rand -hex 16)
           printf %s "$CERT" | base64 --decode > "$p12"
+          # Into a keychain of its own, which codesign may use unprompted.
+          security create-keychain -p "$kpw" "$kc"
+          security set-keychain-settings -lut 21600 "$kc"
+          security unlock-keychain -p "$kpw" "$kc"
+          security import "$p12" -k "$kc" -P "$PASS" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$kpw" "$kc" > /dev/null
+          security list-keychains -d user -s "$kc" \
+            $(security list-keychains -d user | tr -d '"')
+          # And trusted for code signing, so macOS calls it a valid identity.
           /usr/bin/openssl pkcs12 -in "$p12" -passin env:PASS \
             -nokeys -clcerts -out "$pem"
           rm -f "$p12"
           sudo security add-trusted-cert -d -r trustRoot -p codeSign \
             -k /Library/Keychains/System.keychain "$pem"
           rm -f "$pem"
-      # macOS: sign with the project's self-signed certificate when it is set
-      # (see desktop-release.yml); otherwise ad-hoc. The certificate is in
-      # this step's environment only, never the job's.
+          security find-identity -v -p codesigning "$kc"
+      # macOS: signed as "Nexum Desktop" when the certificate is set up above
+      # (see desktop-release.yml); otherwise ad-hoc.
       - run: |
-          if [ "$RUNNER_OS" = macOS ] && [ -n "$CERT" ]; then
-            export APPLE_CERTIFICATE="$CERT"
-            export APPLE_CERTIFICATE_PASSWORD="$PASS"
+          if [ "$RUNNER_OS" = macOS ] && [ "$HAS_CERT" = yes ]; then
             export APPLE_SIGNING_IDENTITY="Nexum Desktop"
           fi
-          unset CERT PASS
           yarn tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
         shell: bash
         env:
-          CERT: ${{ secrets.MACOS_CERTIFICATE }}
-          PASS: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          HAS_CERT: ${{ secrets.MACOS_CERTIFICATE != '' && 'yes' || 'no' }}
       - uses: actions/upload-artifact@v4
         with:
           name: nexum-desktop-${{ matrix.name }}
