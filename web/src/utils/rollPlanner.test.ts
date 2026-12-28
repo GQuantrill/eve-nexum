@@ -133,7 +133,8 @@ describe('suggestNext', () => {
 // planner only the state the hole shows. A roll that closes the hole with a
 // roller on the far side is a strand, and fails the test.
 
-describe('simulated rolls', () => {
+// Each case simulates many rolls; on a slow CI machine one took ~6s.
+describe('simulated rolls', { timeout: 30_000 }, () => {
   for (const [name, fleet] of Object.entries(FLEETS)) {
     for (const [total, maxJump] of HOLES) {
       // A hole the fleet can't fit through at all is skipped.
