@@ -3382,7 +3382,8 @@
     "back": "回来",
     "otherShip": "其他：{{ship}}",
     "stepBack": "退回一步",
-    "clear": "清除计划"
+    "clear": "清除计划",
+    "clearTip": "移除舰船。通过和状态记录会保留，你仍可撤回它们。"
   },
   "errorScreen": {
     "title": "出错了",

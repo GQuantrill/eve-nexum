@@ -47,6 +47,9 @@ export interface FlownPass {
   /** Another ship through the hole, not one of the plan's rollers ("Frigate"):
    *  it adds mass, nothing else. */
   other?: string;
+  /** Flown with the rolling calculator's pass buttons: `other` is the roller's
+   *  name, and `hot` and `out` are real. */
+  roller?: boolean;
   hot: boolean;
   /** Home to far side. */
   out: boolean;
@@ -416,10 +419,43 @@ function suggest(plan: SharedRollPlan, ctx: PlanContext): Suggestion {
 
 // ── Recording what happened ──────────────────────────────────────────────────
 
-/** Flying a pass: it goes on the end of the plan. */
+/** Passes the server keeps (services/rollPlan.ts MAX_PASSES). */
+export const MAX_PASSES = 300;
+
+/** Flying a pass: it goes on the end of the plan. Every pass through the hole
+ *  is recorded here, from the plan, the calculator or other traffic, so any
+ *  of them can be taken back later, from any device. Past MAX_PASSES the
+ *  oldest history pass (not one of the plan's ships) makes room. */
 export function addPass(plan: SharedRollPlan, p: Omit<FlownPass, 'id'> & { id?: string }): SharedRollPlan {
   const id = p.id ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-  return { ...plan, passes: [...plan.passes, { ...p, id }] };
+  let passes = plan.passes;
+  if (passes.length >= MAX_PASSES) {
+    const i = passes.findIndex((x) => !!x.other);
+    passes = i >= 0 ? [...passes.slice(0, i), ...passes.slice(i + 1)] : passes.slice(1);
+  }
+  return { ...plan, passes: [...passes, { ...p, id }] };
+}
+
+/** "Undo pass": the last pass is taken back, with any state seen past the
+ *  mass before it. Returns the plan, the mass to take off and the pass. */
+export function undoLastPass(plan: SharedRollPlan): { plan: SharedRollPlan; kgOff: number; pass?: FlownPass } {
+  const last = plan.passes[plan.passes.length - 1];
+  if (!last) return { plan, kgOff: 0 };
+  const before = last.usedAfter - last.kg;
+  return {
+    plan: { ...plan, passes: plan.passes.slice(0, -1), obs: plan.obs.filter((o) => o.used <= before) },
+    kgOff: last.kg,
+    pass: last,
+  };
+}
+
+/** "Clear plan": the ships go, the history stays. Their passes are kept under
+ *  the ship's name, so they still add up to the mass through and can still be
+ *  taken back. */
+export function clearShips(plan: SharedRollPlan): SharedRollPlan {
+  const names = new Map(plan.ships.map((s) => [s.id, s.name]));
+  const passes = plan.passes.map((p) => (p.other ? p : { ...p, shipId: '', other: names.get(p.shipId) ?? '?', roller: true }));
+  return { ...plan, ships: [], passes };
 }
 
 /** What the hole shows now, with `used` through it. One state per mass:

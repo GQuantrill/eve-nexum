@@ -5,7 +5,7 @@ import { RollFitPaste } from './RollFitPaste';
 import { XIcon } from '../../icons';
 import { ROLLER_PRESETS, type RollerShip } from '../../utils/rolling';
 import {
-  suggestNext, totalBounds, shipSides, readyAt, addPass, addObs, stepBack, VARIANCE,
+  suggestNext, totalBounds, shipSides, readyAt, addPass, addObs, stepBack, clearShips, VARIANCE,
   type SharedRollPlan, type RollShip, type HoleState,
 } from '../../utils/rollPlanner';
 import { serverNow } from '../../utils/serverClock';
@@ -109,7 +109,9 @@ export function RollPlanPanel({ plan, totalMass, maxJumpMass, massUsed, roller, 
     const r = stepBack(plan);
     commit(r.plan, -r.kgOff);
   };
-  const clear = () => commit({ ships: [], passes: [], obs: [] }, 0);
+  // The ships go; the passes and states stay, so they can still be taken back
+  // (with Back a step here or Undo pass in the calculator).
+  const clear = () => commit(clearShips(plan), 0);
 
   const busy = plan.ships.length > 0 || plan.passes.length > 0;
   // Only say the range came from the hole once a state has actually moved it.
@@ -240,7 +242,15 @@ export function RollPlanPanel({ plan, totalMass, maxJumpMass, massUsed, roller, 
             return (
               <li key={p.id} className="roll-plan__line">
                 <span className="roll-plan__n">{i + 1}</span>
-                {p.other ? (
+                {p.other && p.roller ? (
+                  <>
+                    <span className="roll-plan__shipname">{p.other}</span>
+                    <span className={`roll-plan__heat roll-plan__heat--${p.hot ? 'hot' : 'cold'}`}>
+                      {heat(p.hot)} {massShort(p.kg)}
+                    </span>
+                    <span className="roll-plan__dir">{p.out ? t('rollPlan.out') : t('rollPlan.back')}</span>
+                  </>
+                ) : p.other ? (
                   <>
                     <span className="roll-plan__shipname">{t('rollPlan.otherShip', { ship: p.other })}</span>
                     <span className="roll-plan__muted">+{massShort(p.kg)}</span>
@@ -267,7 +277,8 @@ export function RollPlanPanel({ plan, totalMass, maxJumpMass, massUsed, roller, 
           <button type="button" className="sys-btn" disabled={!plan.passes.length && !plan.obs.length} onClick={back}>
             {t('rollPlan.stepBack')}
           </button>
-          <button type="button" className="sys-btn mass-tracker__reset" onClick={clear}>
+          <button type="button" className="sys-btn mass-tracker__reset" disabled={!plan.ships.length}
+            data-tooltip={t('rollPlan.clearTip')} onClick={clear}>
             {t('rollPlan.clear')}
           </button>
         </div>

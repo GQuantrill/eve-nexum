@@ -3387,7 +3387,8 @@
     "back": "back",
     "otherShip": "Other: {{ship}}",
     "stepBack": "Back a step",
-    "clear": "Clear plan"
+    "clear": "Clear plan",
+    "clearTip": "Removes the ships. The passes and states stay, so you can still take them back."
   },
   "errorScreen": {
     "title": "Something went wrong",

@@ -3387,7 +3387,8 @@
     "back": "terug",
     "otherShip": "Ander: {{ship}}",
     "stepBack": "Een stap terug",
-    "clear": "Plan wissen"
+    "clear": "Plan wissen",
+    "clearTip": "Verwijdert de schepen. De passages en toestanden blijven, zodat je ze nog kunt terugnemen."
   },
   "errorScreen": {
     "title": "Er ging iets mis",

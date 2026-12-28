@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   totalBounds, stateAt, suggestNext, addPass, addObs, stepBack, shipSides, readyAt, readPlan,
+  undoLastPass, clearShips, MAX_PASSES,
   POLARIZATION_MS, EMPTY_SHARED_PLAN, type SharedRollPlan, type RollShip,
 } from './rollPlanner';
 import { simulate, FLEETS, HOLES } from './rollSim';
@@ -154,3 +155,40 @@ describe('simulated rolls', { timeout: 30_000 }, () => {
   });
 });
 
+
+describe('pass history', () => {
+  const at = '2026-12-28T10:00:00.000Z';
+  const bs = { id: 'b', name: 'BS 1', coldKg: 1e8, hotKg: 2e8 };
+  const calc = { id: 'c1', shipId: '', other: 'Battleship', roller: true, hot: true, out: true, kg: 2e8, at, usedAfter: 2e8 };
+
+  it('Undo pass takes back the last pass and the states seen past it', () => {
+    const plan = { ships: [], passes: [calc], obs: [{ used: 2e8, state: 'fresh' as const, at }] };
+    const r = undoLastPass(plan);
+    expect(r.kgOff).toBe(2e8);
+    expect(r.pass).toEqual(calc);
+    expect(r.plan.passes).toEqual([]);
+    expect(r.plan.obs).toEqual([]);
+    expect(undoLastPass(r.plan).kgOff).toBe(0);
+  });
+
+  it('Clear plan drops the ships but keeps their passes under the ship name', () => {
+    const flown = { id: 'p1', shipId: 'b', hot: false, out: true, kg: 1e8, at, usedAfter: 1e8 };
+    const plan = { ships: [bs], passes: [flown], obs: [{ used: 1e8, state: 'fresh' as const, at }] };
+    const c = clearShips(plan);
+    expect(c.ships).toEqual([]);
+    expect(c.passes).toEqual([{ ...flown, shipId: '', other: 'BS 1', roller: true }]);
+    expect(c.obs).toEqual(plan.obs);
+    // It survives the trip through readPlan, so it's still there after a reload.
+    expect(readPlan(c).passes).toHaveLength(1);
+    expect(undoLastPass(readPlan(c)).kgOff).toBe(1e8);
+  });
+
+  it('keeps no more than the server holds, dropping the oldest history first', () => {
+    const shipPass = { id: 's', shipId: 'b', hot: false, out: true, kg: 1, at, usedAfter: 1 };
+    let plan: SharedRollPlan = { ships: [bs], passes: [shipPass], obs: [] };
+    for (let i = 0; i < MAX_PASSES + 5; i++) plan = addPass(plan, { ...calc, id: `x${i}` });
+    expect(plan.passes).toHaveLength(MAX_PASSES);
+    expect(plan.passes[0]).toEqual(shipPass);
+    expect(plan.passes[plan.passes.length - 1].id).toBe(`x${MAX_PASSES + 4}`);
+  });
+});
