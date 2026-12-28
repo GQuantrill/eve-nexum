@@ -443,6 +443,11 @@ export function LandingPage() {
                 <a className="landing__download" href={DESKTOP_STORE_URL} target="_blank" rel="noopener noreferrer">
                   <WindowsLogoIcon size="1.2em" weight="fill" /> Windows
                 </a>
+                {DESKTOP_MAC_AVAILABLE && (
+                  <a className="landing__download" href={DESKTOP_DOWNLOADS.macos}>
+                    <AppleLogoIcon size="1.2em" weight="fill" /> macOS
+                  </a>
+                )}
                 <a className="landing__download" href={DESKTOP_DOWNLOADS.linux}>
                   <LinuxLogoIcon size="1.2em" weight="fill" /> Linux
                 </a>
