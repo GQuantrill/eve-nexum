@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   totalBounds, stateAt, suggestNext, addPass, addObs, stepBack, shipSides, readyAt, readPlan,
-  undoLastPass, clearShips, MAX_PASSES,
+  undoLastPass, clearShips, MAX_PASSES, calcRollerSide, passesFromLocalStack,
   POLARIZATION_MS, EMPTY_SHARED_PLAN, type SharedRollPlan, type RollShip,
 } from './rollPlanner';
 import { simulate, FLEETS, HOLES } from './rollSim';
@@ -190,5 +190,50 @@ describe('pass history', () => {
     expect(plan.passes).toHaveLength(MAX_PASSES);
     expect(plan.passes[0]).toEqual(shipPass);
     expect(plan.passes[plan.passes.length - 1].id).toBe(`x${MAX_PASSES + 4}`);
+  });
+});
+
+describe('calculator roller side', () => {
+  const at = '2026-12-28T10:00:00.000Z';
+  const pass = (by: number, out: boolean, kg = 1e8) =>
+    ({ id: `${by}${out}${Math.random()}`, shipId: '', other: 'Battleship', roller: true, by, hot: false, out, kg, at, usedAfter: kg });
+
+  it("comes from the pilot's own last calculator pass", () => {
+    const plan = { ships: [], passes: [pass(1, true), pass(2, true), pass(1, false), pass(2, false), pass(2, true)], obs: [] };
+    expect(calcRollerSide(plan, 1)).toBe('home');
+    expect(calcRollerSide(plan, 2)).toBe('far');
+    expect(calcRollerSide(plan, 3)).toBe('home');
+    expect(calcRollerSide(plan, undefined)).toBe('home');
+  });
+
+  it('goes back when anyone takes the pass back', () => {
+    const plan = { ships: [], passes: [pass(1, true)], obs: [] };
+    expect(calcRollerSide(plan, 1)).toBe('far');
+    expect(calcRollerSide(undoLastPass(plan).plan, 1)).toBe('home');
+  });
+});
+
+describe('old browser undo history', () => {
+  const o = { name: 'Battleship', coldKg: 1e8, hotKg: 2e8, by: 7, side: 'home' as const, massUsed: 5e8, at: '2026-12-28T10:00:00.000Z' };
+
+  it('becomes calculator passes, oldest first, ending on the side the roller is on', () => {
+    const p = passesFromLocalStack(EMPTY_SHARED_PLAN, [2e8, 1e8], o)!;
+    expect(p.passes.map((x) => [x.kg, x.hot, x.out, x.usedAfter, x.by])).toEqual([
+      [2e8, true, true, 4e8, 7],
+      [1e8, false, false, 5e8, 7],
+    ]);
+    expect(calcRollerSide(p, 7)).toBe('home');
+    expect(undoLastPass(p).kgOff).toBe(1e8);
+  });
+
+  it("goes before the plan's own passes", () => {
+    const later = { id: 'l', shipId: '', other: 'Dread', hot: false, out: false, kg: 1e8, at: o.at, usedAfter: 5e8 };
+    const p = passesFromLocalStack({ ships: [], passes: [later], obs: [] }, [1e8], o)!;
+    expect(p.passes.map((x) => x.usedAfter)).toEqual([4e8, 5e8]);
+  });
+
+  it("is dropped when it can't fit under the mass through", () => {
+    expect(passesFromLocalStack(EMPTY_SHARED_PLAN, [6e8], o)).toBeNull();
+    expect(passesFromLocalStack(EMPTY_SHARED_PLAN, [], o)).toBeNull();
   });
 });

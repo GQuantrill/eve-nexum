@@ -34,8 +34,8 @@ describe('sanitizeRollPlan', () => {
     expect(r?.ships.map((s) => s.id)).toEqual(['a']);
   });
   it("keeps the calculator's roller passes with their heat and direction", () => {
-    const r = sanitizeRollPlan({ ships: [], passes: [{ id: 'c1', shipId: '', other: 'Battleship', roller: true, hot: true, out: true, kg: 2e8, at: pass.at, usedAfter: 2e8 }] });
-    expect(r?.passes).toEqual([{ id: 'c1', shipId: '', other: 'Battleship', roller: true, hot: true, out: true, kg: 2e8, at: '2026-12-27T10:00:00.000Z', usedAfter: 2e8 }]);
+    const r = sanitizeRollPlan({ ships: [], passes: [{ id: 'c1', shipId: '', other: 'Battleship', roller: true, by: 90000001, hot: true, out: true, kg: 2e8, at: pass.at, usedAfter: 2e8 }] });
+    expect(r?.passes).toEqual([{ id: 'c1', shipId: '', other: 'Battleship', roller: true, by: 90000001, hot: true, out: true, kg: 2e8, at: '2026-12-27T10:00:00.000Z', usedAfter: 2e8 }]);
   });
 
   it('keeps other traffic as a pass with no ship', () => {

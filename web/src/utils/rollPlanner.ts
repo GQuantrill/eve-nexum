@@ -50,6 +50,9 @@ export interface FlownPass {
   /** Flown with the rolling calculator's pass buttons: `other` is the roller's
    *  name, and `hot` and `out` are real. */
   roller?: boolean;
+  /** The character who flew it with the calculator: their roller's side
+   *  comes from their own passes. */
+  by?: number;
   hot: boolean;
   /** Home to far side. */
   out: boolean;
@@ -447,6 +450,46 @@ export function undoLastPass(plan: SharedRollPlan): { plan: SharedRollPlan; kgOf
     kgOff: last.kg,
     pass: last,
   };
+}
+
+/** Which side a pilot's calculator roller is on: worked out from their own
+ *  calculator passes, so it follows an undo made by anyone, anywhere. */
+export function calcRollerSide(plan: SharedRollPlan, by: number | undefined): Side {
+  if (by == null) return 'home';
+  for (let i = plan.passes.length - 1; i >= 0; i--) {
+    const p = plan.passes[i];
+    if (p.roller && p.by === by) return p.out ? 'far' : 'home';
+  }
+  return 'home';
+}
+
+/** Undo history kept in the browser before passes were shared (a list of the
+ *  masses flown with the calculator, oldest first), as passes. They go before
+ *  the plan's own passes; null if they can't fit under the mass through. The
+ *  roller ended up on `side`, so the directions are worked out backwards. */
+export function passesFromLocalStack(
+  plan: SharedRollPlan, stack: number[],
+  o: { name: string; hotKg: number; coldKg: number; by: number; side: Side; massUsed: number; at: string },
+): SharedRollPlan | null {
+  const kgs = stack.filter((k) => Number.isFinite(k) && k > 0);
+  if (!kgs.length) return null;
+  const first = plan.passes[0];
+  const base = first ? first.usedAfter - first.kg : o.massUsed;
+  const total = kgs.reduce((a, b) => a + b, 0);
+  if (total > base + 1) return null;
+  let used = base - total;
+  // After the last one the roller is on `side`; each pass flips it.
+  let outLast = o.side === 'far';
+  const outs: boolean[] = [];
+  for (let i = kgs.length - 1; i >= 0; i--) { outs[i] = outLast; outLast = !outLast; }
+  const passes: FlownPass[] = kgs.map((kg, i) => {
+    used += kg;
+    return {
+      id: `local${i}${Math.random().toString(36).slice(2, 6)}`, shipId: '', other: o.name.slice(0, 40) || '?',
+      roller: true, by: o.by, hot: kg === o.hotKg && o.hotKg !== o.coldKg, out: outs[i], kg, at: o.at, usedAfter: used,
+    };
+  });
+  return { ...plan, passes: [...passes, ...plan.passes].slice(-MAX_PASSES) };
 }
 
 /** "Clear plan": the ships go, the history stays. Their passes are kept under

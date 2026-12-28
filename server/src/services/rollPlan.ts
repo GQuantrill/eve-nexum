@@ -19,7 +19,8 @@ export interface RollPlanShip { id: string; name: string; coldKg: number; hotKg:
 // A pass with `other` set is traffic that isn't one of the plan's ships (shipId '').
 // `roller` marks one flown with the rolling calculator's pass buttons: `other`
 // is the roller's name and its heat and direction are kept.
-export interface RollPlanPass { id: string; shipId: string; other?: string; roller?: boolean; hot: boolean; out: boolean; kg: number; at: string; usedAfter: number }
+// `by` is the character who flew a calculator pass (their roller's side comes from it).
+export interface RollPlanPass { id: string; shipId: string; other?: string; roller?: boolean; by?: number; hot: boolean; out: boolean; kg: number; at: string; usedAfter: number }
 export interface RollPlanObs  { used: number; state: string; at: string }
 // rev counts saves, so a save made from an out-of-date copy can be refused
 // (the route checks it against the stored plan).
@@ -76,7 +77,8 @@ export function sanitizeRollPlan(raw: unknown): RollPlan | null {
     const other = str(o.other, 40);
     if (other) {
       if (o.roller === true && typeof o.hot === 'boolean' && typeof o.out === 'boolean') {
-        passes.push({ id, shipId: '', other, roller: true, hot: o.hot, out: o.out, kg: m, at, usedAfter: after });
+        const by = typeof o.by === 'number' && Number.isSafeInteger(o.by) && o.by > 0 ? o.by : undefined;
+        passes.push({ id, shipId: '', other, roller: true, ...(by ? { by } : {}), hot: o.hot, out: o.out, kg: m, at, usedAfter: after });
       } else {
         passes.push({ id, shipId: '', other, hot: false, out: false, kg: m, at, usedAfter: after });
       }
