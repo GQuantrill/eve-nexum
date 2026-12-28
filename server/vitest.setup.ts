@@ -6,6 +6,7 @@
 // makes it impossible to point them at a real database by accident: if the
 // resolved name doesn't end in `_test`, we refuse to start.
 import { config as loadDotenv } from 'dotenv';
+import { bindSupertestToLoopback } from './src/test/supertestLoopback.js';
 
 loadDotenv({ quiet: true });
 
@@ -25,3 +26,7 @@ if (!testDb.endsWith('_test')) {
   throw new Error(`Refusing to run tests against non-test database "${testDb}" — the test DB name must end in _test`);
 }
 process.env.PG_DB = testDb;
+
+// supertest's servers bind 127.0.0.1 only, so a request can't reach another
+// program on the same port (see the file).
+bindSupertestToLoopback();
