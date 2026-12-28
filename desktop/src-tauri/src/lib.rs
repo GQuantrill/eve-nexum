@@ -410,7 +410,7 @@ fn preview_intel_sound(app: AppHandle, name: String) {
 
 #[tauri::command]
 fn desktop_info(app: AppHandle) -> serde_json::Value {
-    serde_json::json!({ "version": app.package_info().version.to_string(), "store": STORE })
+    serde_json::json!({ "version": app.package_info().version.to_string(), "store": STORE, "os": std::env::consts::OS })
 }
 
 // ── Commands for the app's own settings window ────────────────────────────
@@ -450,6 +450,7 @@ fn save_settings(app: AppHandle, state: tauri::State<AppState>, settings: Settin
         let mut cur = state.settings.lock().unwrap();
         // Not on the settings form: kept as it is.
         next.zoom = cur.zoom;
+        next.linux_dmabuf = cur.linux_dmabuf;
         settings::normalise_pulse(&mut next);
         let changed = (cur.server_url != next.server_url, cur.start_at_login != next.start_at_login);
         *cur = next.clone();
@@ -465,7 +466,7 @@ fn save_settings(app: AppHandle, state: tauri::State<AppState>, settings: Settin
     // The site's permissions are tied to the server it was opened for, so a
     // new server means starting again.
     if server_changed {
-        app.restart();
+        restart(&app);
     }
     Ok(())
 }
@@ -591,7 +592,9 @@ pub(crate) fn tr(key: &str) -> String {
 /// - WebKit's DMA-BUF renderer: on some setups (seen on Debian, KDE Wayland,
 ///   AMD) GTK can't set up GL for it ("GTK failed to initialize GL") and the
 ///   window later goes white for good, with Reload not bringing it back. The
-///   older renderer has neither problem and is plenty for a map page.
+///   older renderer has neither problem, but pans the map less smoothly on
+///   setups where DMA-BUF works, so the pilot can turn it back on
+///   (Settings::linux_dmabuf, View menu and tray).
 /// A variable the pilot set themselves is left alone.
 #[cfg(target_os = "linux")]
 fn linux_env() {
@@ -605,11 +608,35 @@ fn linux_env() {
         std::env::set_var("GTK_OVERLAY_SCROLLING", "0");
         ours.push("GTK_OVERLAY_SCROLLING");
     }
-    if !set("WEBKIT_DISABLE_DMABUF_RENDERER") {
+    let own_dmabuf = set("WEBKIT_DISABLE_DMABUF_RENDERER");
+    let _ = DMABUF_SET_BY_PILOT.set(own_dmabuf);
+    if !own_dmabuf && !settings::read_early().linux_dmabuf {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
         ours.push("WEBKIT_DISABLE_DMABUF_RENDERER");
     }
     let _ = OUR_ENV.set(ours);
+}
+
+/// The pilot started Nexum with WEBKIT_DISABLE_DMABUF_RENDERER set: that wins,
+/// and the menu's graphics item is greyed out.
+#[cfg(target_os = "linux")]
+pub(crate) static DMABUF_SET_BY_PILOT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+
+/// Is WebKit's DMA-BUF renderer in use in this run (the menu's tick).
+#[cfg(target_os = "linux")]
+pub(crate) fn dmabuf_on() -> bool {
+    std::env::var("WEBKIT_DISABLE_DMABUF_RENDERER").map_or(true, |v| v.is_empty() || v == "0")
+}
+
+/// Start again. On Linux, first drop what linux_env set for this run: the new
+/// process inherits our environment and would take those values for the
+/// pilot's own, so a changed graphics setting would never apply.
+pub(crate) fn restart(app: &AppHandle) -> ! {
+    #[cfg(target_os = "linux")]
+    for key in OUR_ENV.get().map(|v| v.as_slice()).unwrap_or_default() {
+        std::env::remove_var(key);
+    }
+    app.restart()
 }
 
 /// What linux_env set for this app alone, to leave out of what it starts.

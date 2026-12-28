@@ -66,6 +66,10 @@ pub struct Settings {
     pub intel_alert_range: Option<u32>,
     /// Page zoom of the Nexum window (View > Zoom), 1.0 = 100%.
     pub zoom: f64,
+    /// Linux: let WebKit use its DMA-BUF renderer (smoother map panning).
+    /// Off by default: on some setups it leaves the window white (#781).
+    /// Read before GTK starts (read_early), so a change needs a restart.
+    pub linux_dmabuf: bool,
 }
 
 impl Default for Settings {
@@ -94,12 +98,25 @@ impl Default for Settings {
             intel_speak_voice: None,
             intel_alert_range: None,
             zoom: 1.0,
+            linux_dmabuf: false,
         }
     }
 }
 
 fn path(app: &AppHandle) -> Option<PathBuf> {
     app.path().app_config_dir().ok().map(|d| d.join("settings.json"))
+}
+
+/// The settings file read before Tauri starts (no AppHandle yet), for what
+/// must be settled before GTK does. Tauri's app_config_dir is the system
+/// config folder plus the bundle identifier (tauri.conf.json).
+#[cfg(target_os = "linux")]
+pub fn read_early() -> Settings {
+    dirs::config_dir()
+        .map(|d| d.join("com.evenexum.desktop").join("settings.json"))
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .and_then(|s| serde_json::from_str::<Settings>(&s).ok())
+        .unwrap_or_default()
 }
 
 pub fn load(app: &AppHandle) -> Settings {

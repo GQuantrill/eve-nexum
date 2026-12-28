@@ -31,10 +31,11 @@ async function strings() {
   $('startAtLogin').checked = s.startAtLogin;
   // The Store build has no "start at login" (see lib.rs, STORE).
   const info = await invoke('desktop_info');
-  if (info.store) {
-    $('startAtLogin').closest('label').style.display = 'none';
-    $('startAtLogin').closest('label').nextElementSibling.style.display = 'none';
-  }
+  const hide = (id) => {
+    $(id).closest('label').style.display = 'none';
+    $(id).closest('label').nextElementSibling.style.display = 'none';
+  };
+  if (info.store) hide('startAtLogin');
   $('chatlogDir').value = s.chatlogDir || '';
   // The toggles the menus and tray can change while this window is open.
   listen('nexum://settings', ({ payload: n }) => {

@@ -63,7 +63,7 @@ jobs:
             id=$(gh api -X POST "repos/$repo/releases" \
               -f tag_name="v$VERSION" -f target_commitish=main \
               -f name="Nexum desktop $VERSION" -F draft=true \
-              -f body="Windows: Nexum-Windows-setup.exe. Linux: Nexum-Linux.AppImage (updates itself), or the .deb / .rpm." \
+              -f body="Windows: Nexum-Windows-setup.exe. macOS: Nexum-macOS.dmg (not notarised: the first time, Open Anyway in System Settings > Privacy & Security, or run xattr -cr /Applications/Nexum.app). Linux: Nexum-Linux.AppImage (updates itself), or the .deb / .rpm." \
               --jq .id)
           fi
           echo "id=$id" >> "$GITHUB_OUTPUT"
@@ -76,9 +76,11 @@ jobs:
         include:
           - os: windows-latest
             args: ''
-          # macOS is on hold (no Apple developer account yet). To bring it
-          # back: - os: macos-latest / args: '--target universal-apple-darwin'
-          # and the .dmg lines in the publish job.
+          # One build for Apple silicon and Intel. Ad-hoc signed only
+          # (tauri.conf.json, no Apple developer account): not notarised, so
+          # macOS asks the pilot to allow it the first time.
+          - os: macos-latest
+            args: '--target universal-apple-darwin'
           - os: ubuntu-22.04
             args: ''
     runs-on: ${{ matrix.os }}
@@ -103,6 +105,27 @@ jobs:
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: yarn install --frozen-lockfile
         working-directory: desktop
+      # macOS: sign with the project's self-signed certificate when it is
+      # set (MACOS_CERTIFICATE, base64 .p12, + MACOS_CERTIFICATE_PASSWORD).
+      # Not notarised either way, but one certificate for every build means
+      # macOS sees an update as the same app, so the Documents-folder
+      # permission (EVE's logs) isn't asked again. Without it: ad-hoc.
+      - name: macOS signing certificate
+        if: runner.os == 'macOS'
+        env:
+          CERT: ${{ secrets.MACOS_CERTIFICATE }}
+          PASS: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -n "$CERT" ]; then
+            {
+              echo "APPLE_CERTIFICATE=$CERT"
+              echo "APPLE_CERTIFICATE_PASSWORD=$PASS"
+              echo "APPLE_SIGNING_IDENTITY=Nexum Desktop"
+            } >> "$GITHUB_ENV"
+          else
+            echo "No MACOS_CERTIFICATE: ad-hoc signing."
+          fi
       - uses: tauri-apps/tauri-action@84b9d35b5fc46c1e45415bdb6144030364f7ebc5 # v0.6.2
         env:
           GITHUB_TOKEN: ${{ secrets.NEXUM_DESKTOP_TOKEN }}
@@ -132,8 +155,9 @@ jobs:
           # (web/src/data/links.ts) always fetch the newest version.
           mkdir fixed && cd fixed
           gh release download "$tag" --repo "$repo" \
-            -p '*-setup.exe' -p '*.AppImage' -p '*.deb' -p '*.rpm'
+            -p '*-setup.exe' -p '*.dmg' -p '*.AppImage' -p '*.deb' -p '*.rpm'
           mv *-setup.exe Nexum-Windows-setup.exe
+          mv *.dmg Nexum-macOS.dmg
           mv *.AppImage Nexum-Linux.AppImage
           mv *.deb Nexum-Linux.deb
           mv *.rpm Nexum-Linux.rpm

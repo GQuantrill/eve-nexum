@@ -70,6 +70,8 @@ pub fn build_bar(app: &AppHandle, s: &Settings) -> tauri::Result<Menu<Wry>> {
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "fullscreen", tr("fullscreen"), true, Some("F11"))?,
     ])?;
+    #[cfg(target_os = "linux")]
+    view.append_items(&[&PredefinedMenuItem::separator(app)?, &graphics_item(app)?])?;
 
     let tools = Submenu::with_items(app, tr("menuTools"), true, &[
         &CheckMenuItem::with_id(app, "logs", tr("logs"), true, s.read_logs, None::<&str>)?,
@@ -119,6 +121,8 @@ pub fn build_tray(app: &AppHandle, s: &Settings) -> tauri::Result<Menu<Wry>> {
         &CheckMenuItem::with_id(app, "clipboard", tr("clip"), true, s.watch_clipboard, None::<&str>)?,
         &CheckMenuItem::with_id(app, "combat", tr("combatAlerts"), true, s.combat_alerts, None::<&str>)?,
         &CheckMenuItem::with_id(app, "start_at_login", tr("startAtLogin"), true, s.start_at_login, None::<&str>)?,
+        #[cfg(target_os = "linux")]
+        &graphics_item(app)?,
         &PredefinedMenuItem::separator(app)?,
         &MenuItem::with_id(app, "settings", tr("settings"), true, None::<&str>)?,
         &MenuItem::with_id(app, "reload", tr("reload"), true, None::<&str>)?,
@@ -154,6 +158,16 @@ pub fn install_bar(app: &AppHandle, s: &Settings) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.set_menu(menu);
     }
+}
+
+/// Linux: WebKit's DMA-BUF renderer on or off, ticked as it is in this run.
+/// In the tray as well as the menu bar: the tray is not drawn by WebKit, so it
+/// still works if the renderer leaves the window white. Greyed out when the
+/// pilot set WEBKIT_DISABLE_DMABUF_RENDERER themselves.
+#[cfg(target_os = "linux")]
+fn graphics_item(app: &AppHandle) -> tauri::Result<CheckMenuItem<Wry>> {
+    let own = *crate::DMABUF_SET_BY_PILOT.get().unwrap_or(&false);
+    CheckMenuItem::with_id(app, "smooth_graphics", tr("smoothGraphics"), !own, crate::dmabuf_on(), None::<&str>)
 }
 
 fn set_zoom(app: &AppHandle, zoom: impl FnOnce(f64) -> f64) {
@@ -217,6 +231,12 @@ pub fn handle(app: &AppHandle, id: &str) {
         "install_update" => {
             let app = app.clone();
             tauri::async_runtime::spawn(async move { updater::install(&app).await });
+        }
+        #[cfg(target_os = "linux")]
+        "smooth_graphics" => {
+            let on = !crate::dmabuf_on();
+            update(app, |s| s.linux_dmabuf = on);
+            crate::restart(app);
         }
         "quit" => app.exit(0),
         _ => {}

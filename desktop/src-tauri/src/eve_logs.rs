@@ -219,6 +219,18 @@ fn character_id(file_name: &str) -> Option<u64> {
     re.captures(file_name)?.get(1)?.as_str().parse().ok()
 }
 
+/// The character an EVE log file belongs to, from its "Listener:" header line.
+/// Chat logs are UTF-16LE, game logs UTF-8: either is read.
+#[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+pub(crate) fn file_listener(path: &std::path::Path) -> Option<String> {
+    use std::io::Read;
+    let mut head = Vec::new();
+    std::fs::File::open(path).ok()?.take(4096).read_to_end(&mut head).ok()?;
+    let utf16 = head.starts_with(&[0xFF, 0xFE]) || head.iter().take(64).filter(|b| **b == 0).count() > 16;
+    let text = if utf16 { decode_utf16le(&head) } else { String::from_utf8_lossy(&head).into_owned() };
+    listener(&text)
+}
+
 fn listener(text: &str) -> Option<String> {
     text.lines()
         .find_map(|l| l.trim().strip_prefix("Listener:").map(|v| v.trim().to_string()))
