@@ -1,5 +1,6 @@
 import {
-  withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, type SigChainState,
+  withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, setChainReservation,
+  type SigChainState,
   useChainWait,
 } from '../../utils/chainNumber';
 import { maybeConfirmWhJump } from '../../hooks/whJumpConfirm';
@@ -893,6 +894,25 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }
   }, [activeMapId, systemId, applyReserved, t]);
 
+  // Double-click a reserved number: type another in its place (right-click
+  // still gives it back). The row's id while its number is being edited.
+  const [chainEdit, setChainEdit] = useState<{ id: string; value: string } | null>(null);
+  const saveChainEdit = useCallback(async (sig: Signature, value: string) => {
+    setChainEdit(null);
+    const label = value.trim();
+    if (!activeMapId || !label || label === sig.chainLabel) return;
+    try {
+      await setChainReservation(activeMapId, systemId, sig.id, label);
+      applyReserved([{ id: sig.id, chainLabel: label }]);
+      toast.success(t('signatures.chainChanged', { label }));
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : undefined;
+      toast.error(code === 'inUse' ? t('signatures.chainInUse', { label })
+        : code === 'notChild' || code === 'badLabel' ? t('signatures.chainNotChild', { label })
+        : code === 'notReserved' ? t('signatures.chainJumped')
+        : t('signatures.chainChangeFailed'));
+    }
+  }, [activeMapId, systemId, applyReserved, t]);
   const copySiteBookmark = useCallback((sig: Signature) => {
     const name = formatSiteBookmarkName(siteBookmarkFormat, sig, Date.now(),
       bookmarkSystemName(mapSystems.find((x) => x.id === systemId)));
@@ -2030,11 +2050,42 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   }
                   if (chain.kind === 'number') {
                     const clearable = chain.reserved && canEdit;
+                    if (clearable && chainEdit?.id === sig.id) {
+                      return (
+                        <td className="sig-td--bookmark">
+                          <input
+                            className="sig-chain-input"
+                            value={chainEdit.value}
+                            inputMode="decimal"
+                            maxLength={40}
+                            autoFocus
+                            onFocus={(e) => e.currentTarget.select()}
+                            onChange={(e) => setChainEdit({ id: sig.id, value: e.target.value.replace(/[^0-9.]/g, '') })}
+                            onKeyDown={(e) => {
+                              // Both leave the box; leaving it saves, unless Esc.
+                              if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur(); }
+                              else if (e.key === 'Escape') {
+                                e.preventDefault(); e.stopPropagation();
+                                e.currentTarget.dataset.cancel = '1';
+                                e.currentTarget.blur();
+                              }
+                            }}
+                            onBlur={(e) => {
+                              if (e.currentTarget.dataset.cancel) setChainEdit(null);
+                              else void saveChainEdit(sig, e.currentTarget.value);
+                            }}
+                            aria-label={t('signatures.chainEditLabel')}
+                          />
+                        </td>
+                      );
+                    }
                     return (
                       <td className="sig-td--bookmark">
                         <button
                           className="icon-btn sig-chain-btn"
-                          onClick={() => copyBookmark(sig)}
+                          // The second click of a double-click doesn't copy again.
+                          onClick={(e) => { if (e.detail < 2) copyBookmark(sig); }}
+                          onDoubleClick={clearable ? () => setChainEdit({ id: sig.id, value: chain.label }) : undefined}
                           onContextMenu={clearable ? (e) => { e.preventDefault(); void clearReserved(sig); } : undefined}
                           data-tooltip={t(clearable ? 'signatures.chainReservedClear' : 'signatures.chainNumbered', { label: chain.label })}
                         >{chain.label}</button>

@@ -242,6 +242,43 @@ export async function clearChainReservation(mapId: string, systemId: string, sig
 }
 
 /**
+ * Change the number reserved on an unjumped hole by hand. The new number
+ * must be one straight out of the system the hole is in (in 2: 21, 23, 2.10),
+ * and nothing else on the map may hold it or a number beneath it: no system,
+ * no other live reservation. While a system holds the old number (the hole
+ * was jumped) it is no longer a reservation: renumber that system instead.
+ */
+export async function setReservedNumber(
+  mapId: string, systemId: string, sigRowId: string, label: string,
+): Promise<'ok' | 'notReserved' | 'notChild' | 'inUse'> {
+  return withClient(async (client) => {
+    const { rows: [sig] } = await client.query<{ label: string; isHome: boolean; parent: string | null }>(
+      `SELECT s.chain_label AS label, y.is_home AS "isHome", y.chain_label AS parent
+         FROM map_signatures s JOIN map_systems y ON y.id = s.system_id
+        WHERE s.id = $1 AND s.system_id = $2 AND y.map_id = $3 AND ${LIVE}
+        FOR UPDATE OF s`, [sigRowId, systemId, mapId]);
+    if (!sig || (await labelTaken(client, mapId, sig.label))) return 'notReserved';
+    const parent = sig.isHome ? '' : sig.parent;
+    if (parent == null || childIndex(parent, label) == null) return 'notChild';
+    if (label === sig.label) return 'ok';
+    // The same lock reserving takes, so two pilots can't land on one number.
+    await client.query(
+      `INSERT INTO map_chain_counters (map_id, parent, last_index) VALUES ($1, $2, 0)
+       ON CONFLICT (map_id, parent) DO NOTHING`, [mapId, parent]);
+    await client.query(
+      `SELECT 1 FROM map_chain_counters WHERE map_id = $1 AND parent = $2 FOR UPDATE`, [mapId, parent]);
+    const { rows } = await client.query<{ label: string }>(
+      `SELECT chain_label AS label FROM map_systems WHERE map_id = $1 AND chain_label IS NOT NULL
+       UNION ALL
+       SELECT s.chain_label FROM map_signatures s JOIN map_systems y ON y.id = s.system_id
+        WHERE y.map_id = $1 AND s.id <> $2 AND ${LIVE}`, [mapId, sigRowId]);
+    if (rows.some((r) => r.label === label || isBeneath(r.label, label))) return 'inUse';
+    await client.query(`UPDATE map_signatures SET chain_label = $1 WHERE id = $2`, [label, sigRowId]);
+    return 'ok';
+  });
+}
+
+/**
  * A reserved signature now says where it leads (set by hand, or matched after
  * a jump): give that system the number if it has none. Returns the system's
  * id when it was numbered.

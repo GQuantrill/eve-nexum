@@ -27,7 +27,7 @@ import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
 import { MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
 import { runLayout, LayoutTimeoutError, LayoutBusyError } from '../services/layoutRunner.js';
 import {
-  assignChainNumber, reserveChainNumbers, clearChainReservation, dropStaleReservations, dropOrphanedChainNumbers,
+  assignChainNumber, reserveChainNumbers, clearChainReservation, setReservedNumber, dropStaleReservations, dropOrphanedChainNumbers,
   chainLabelCheck, moveChainNumbers, clearReservationsFor,
   CHAIN_LABEL_RE, MAX_CHAIN_LABEL_LEN,
 } from '../services/chainNumber.js';
@@ -3542,6 +3542,29 @@ mapsRouter.delete('/:mapId/systems/:systemId/signatures/:sigId/chain-number', as
   const cleared = await clearChainReservation(mapId, systemId, sigId);
   if (cleared) publishToMap(mapId, { type: 'sig.changed', actor: null, systemId });
   res.status(cleared ? 200 : 409).json({ ok: cleared });
+});
+
+// PUT /api/maps/:mapId/systems/:systemId/signatures/:sigId/chain-number { label }
+// -- change the number reserved on an unjumped hole (double-click in the
+// signature pane). 409 notReserved / inUse, 400 notChild or a bad label.
+mapsRouter.put('/:mapId/systems/:systemId/signatures/:sigId/chain-number', async (req, res) => {
+  const { mapId, systemId, sigId } = req.params;
+  const label = (req.body as { label?: unknown }).label;
+  if (!UUID_RE.test(mapId) || !UUID_RE.test(systemId) || !UUID_RE.test(sigId)) {
+    res.status(400).json({ error: 'invalid ids' }); return;
+  }
+  if (typeof label !== 'string' || !label || label.length > MAX_CHAIN_LABEL_LEN || !CHAIN_LABEL_RE.test(label)) {
+    res.status(400).json({ error: 'badLabel' }); return;
+  }
+  const access = await requireMapContentWrite(res, mapId, req);
+  if (!access) return;
+  if (!(await verifySystemInMap(res, systemId, mapId))) return;
+  const out = await setReservedNumber(mapId, systemId, sigId, label);
+  if (out === 'ok') {
+    publishToMap(mapId, { type: 'sig.changed', actor: null, systemId });
+    res.json({ ok: true, chainLabel: label }); return;
+  }
+  res.status(out === 'notChild' ? 400 : 409).json({ error: out });
 });
 
 // Custom labels: '<kind>:<color>:<value>', kind t|i, color '#RRGGBB' or empty;

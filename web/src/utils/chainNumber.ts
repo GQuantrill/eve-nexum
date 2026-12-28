@@ -227,6 +227,12 @@ export async function clearChainReservation(mapId: string, systemId: string, sig
   await api(`/api/maps/${mapId}/systems/${systemId}/signatures/${sigRowId}/chain-number`, { method: 'DELETE' });
 }
 
+/** Change the number reserved on an unjumped hole (double-click in the pane). */
+export async function setChainReservation(mapId: string, systemId: string, sigRowId: string, label: string): Promise<void> {
+  await api(`/api/maps/${mapId}/systems/${systemId}/signatures/${sigRowId}/chain-number`,
+    { method: 'PUT', body: JSON.stringify({ label }) });
+}
+
 /** Wait (briefly) for a number being asked for, then answer the system's number. */
 export async function chainNumberSettled(systemId: string, timeoutMs = 4000): Promise<void> {
   const p = pending.get(systemId);

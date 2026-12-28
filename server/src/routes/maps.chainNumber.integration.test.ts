@@ -217,6 +217,31 @@ describe.skipIf(!dbReady)('chain numbers (integration)', () => {
     expect((await del(s2)).status).toBe(409);
   });
 
+  it('a reserved number can be changed by hand until the hole is jumped', async () => {
+    const home = await system(true);
+    const a = await system();
+    await link(home, a);
+    const s1 = await sig(home), s2 = await sig(home);
+    await reserve(home, [s1, s2]);
+    const put = (id: string, label: unknown) =>
+      request(app).put(`/api/maps/${mapId}/systems/${home}/signatures/${id}/chain-number`).send({ label });
+    // To a free number straight out of home: fine.
+    expect((await put(s1, '4')).body).toEqual({ ok: true, chainLabel: '4' });
+    expect(await sigLabel(s1)).toBe('4');
+    // Another hole's number, or one not straight out of home, or nonsense: no.
+    expect((await put(s1, '2')).body.error).toBe('inUse');
+    expect((await put(s1, '41')).body.error).toBe('notChild');
+    expect((await put(s1, 'x')).status).toBe(400);
+    // The jump through it takes the edited number.
+    await leadTo(s1, home, a);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(await sysLabel(a)).toBe('4');
+    // Jumped: it's the system's number now, not a reservation.
+    expect((await put(s1, '5')).body.error).toBe('notReserved');
+    // A number a system holds can't be taken by another hole.
+    expect((await put(s2, '4')).body.error).toBe('inUse');
+  });
+
   it('reservations older than 48 hours are ignored', async () => {
     const home = await system(true);
     const a = await system();
