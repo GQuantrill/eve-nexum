@@ -38,8 +38,9 @@ jobs:
           node-version: 20
           cache: yarn
           cache-dependency-path: desktop/yarn.lock
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: Swatinem/rust-cache@v2
+      # Pinned to commits: the build step below holds the macOS certificate.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: desktop/src-tauri
       - name: Linux build libraries
@@ -50,30 +51,22 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file \
             libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev patchelf
       - run: yarn install --frozen-lockfile
-      # macOS: sign with the project's self-signed certificate when it is
-      # set (MACOS_CERTIFICATE, base64 .p12, + MACOS_CERTIFICATE_PASSWORD).
-      # Not notarised either way, but one certificate for every build means
-      # macOS sees an update as the same app, so the Documents-folder
-      # permission (EVE's logs) isn't asked again. Without it: ad-hoc.
-      - name: macOS signing certificate
-        if: runner.os == 'macOS'
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      # macOS: sign with the project's self-signed certificate when it is set
+      # (see desktop-release.yml); otherwise ad-hoc. The certificate is in
+      # this step's environment only, never the job's.
+      - run: |
+          if [ "$RUNNER_OS" = macOS ] && [ -n "$CERT" ]; then
+            export APPLE_CERTIFICATE="$CERT"
+            export APPLE_CERTIFICATE_PASSWORD="$PASS"
+            export APPLE_SIGNING_IDENTITY="Nexum Desktop"
+          fi
+          unset CERT PASS
+          yarn tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+        shell: bash
         env:
           CERT: ${{ secrets.MACOS_CERTIFICATE }}
           PASS: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
-        shell: bash
-        run: |
-          if [ -n "$CERT" ]; then
-            {
-              echo "APPLE_CERTIFICATE=$CERT"
-              echo "APPLE_CERTIFICATE_PASSWORD=$PASS"
-              echo "APPLE_SIGNING_IDENTITY=Nexum Desktop"
-            } >> "$GITHUB_ENV"
-          else
-            echo "No MACOS_CERTIFICATE: ad-hoc signing."
-          fi
-      - run: cargo test --manifest-path src-tauri/Cargo.toml
-      - run: yarn tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
-        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: nexum-desktop-${{ matrix.name }}

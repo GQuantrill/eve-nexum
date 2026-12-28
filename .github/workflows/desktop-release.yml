@@ -107,6 +107,11 @@ jobs:
         working-directory: desktop
       # macOS: sign with the project's self-signed certificate when it is
       # set (MACOS_CERTIFICATE, base64 .p12, + MACOS_CERTIFICATE_PASSWORD).
+      # Through GITHUB_ENV because tauri-action is an action (no shell to
+      # leave the variables unset when the secret is empty, and Tauri takes
+      # an empty one as set). Every later step in this job is GitHub's own
+      # or pinned to a commit, and tauri-action already holds the updater
+      # key, a far more sensitive secret.
       # Not notarised either way, but one certificate for every build means
       # macOS sees an update as the same app, so the Documents-folder
       # permission (EVE's logs) isn't asked again. Without it: ad-hoc.
