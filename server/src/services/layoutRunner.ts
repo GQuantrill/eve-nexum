@@ -4,8 +4,10 @@
  * request, live update and kill feed waited behind them.
  *
  * One worker per job (startup is a few tens of ms, next to a layout that
- * takes seconds), at most MAX_RUNNING at once with the rest queued, and a
- * job that runs past JOB_TIMEOUT_MS is stopped. Where no worker can start
+ * takes seconds), at most MAX_RUNNING at once and MAX_QUEUED waiting (past
+ * that: LayoutBusyError), one per map at a time (a second ask while one is
+ * queued or running: LayoutBusyError too), and a job not done within
+ * JOB_TIMEOUT_MS of being asked for, waiting included, is dropped or stopped. Where no worker can start
  * (tests run the TypeScript source) the job runs on this thread as before.
  */
 import { Worker } from 'node:worker_threads';
@@ -16,6 +18,7 @@ import { createLogger } from '../utils/logger.js';
 const log = createLogger('layout');
 
 const MAX_RUNNING = 2;
+const MAX_QUEUED = 8;
 const JOB_TIMEOUT_MS = 60_000;
 
 // The worker sits beside this file: layoutWorker.js when built, and the .ts
@@ -27,20 +30,33 @@ let workersUsable = !process.env.VITEST;
 
 let running = 0;
 const queue: Array<() => void> = [];
+/** Maps with a layout queued or running. */
+const busyMaps = new Set<string>();
 
-function slot<T>(run: () => Promise<T>): Promise<T> {
+export class LayoutTimeoutError extends Error {}
+export class LayoutBusyError extends Error {}
+
+function slot<T>(key: string, deadline: number, run: () => Promise<T>): Promise<T> {
+  if (busyMaps.has(key)) return Promise.reject(new LayoutBusyError('layout already running for this map'));
+  if (running >= MAX_RUNNING && queue.length >= MAX_QUEUED) return Promise.reject(new LayoutBusyError('layout queue full'));
+  busyMaps.add(key);
   return new Promise<T>((resolve, reject) => {
     const start = () => {
+      // Waited past its deadline: dropped without running.
+      if (Date.now() >= deadline) {
+        busyMaps.delete(key);
+        reject(new LayoutTimeoutError('layout timed out'));
+        queue.shift()?.();
+        return;
+      }
       running++;
-      run().then(resolve, reject).finally(() => { running--; queue.shift()?.(); });
+      run().then(resolve, reject).finally(() => { running--; busyMaps.delete(key); queue.shift()?.(); });
     };
     if (running < MAX_RUNNING) start(); else queue.push(start);
   });
 }
 
-export class LayoutTimeoutError extends Error {}
-
-function inWorker(job: LayoutJob): Promise<LayoutResult> {
+function inWorker(job: LayoutJob, deadline: number): Promise<LayoutResult> {
   return new Promise<LayoutResult>((resolve, reject) => {
     let settled = false;
     const worker = new Worker(workerUrl, { workerData: job });
@@ -51,7 +67,7 @@ function inWorker(job: LayoutJob): Promise<LayoutResult> {
       fn();
       void worker.terminate();
     };
-    const timer = setTimeout(() => done(() => reject(new LayoutTimeoutError('layout timed out'))), JOB_TIMEOUT_MS);
+    const timer = setTimeout(() => done(() => reject(new LayoutTimeoutError('layout timed out'))), Math.max(0, deadline - Date.now()));
     worker.once('message', (msg: { ok: boolean; result?: LayoutResult; error?: string }) => {
       done(() => (msg.ok && msg.result ? resolve(msg.result) : reject(new Error(msg.error ?? 'layout failed'))));
     });
@@ -61,11 +77,12 @@ function inWorker(job: LayoutJob): Promise<LayoutResult> {
 }
 
 /** Lay out a map: in a worker thread where one can run, else on this thread. */
-export function runLayout(job: LayoutJob): Promise<LayoutResult> {
-  return slot(async () => {
+export function runLayout(mapId: string, job: LayoutJob): Promise<LayoutResult> {
+  const deadline = Date.now() + JOB_TIMEOUT_MS;
+  return slot(mapId, deadline, async () => {
     if (workersUsable) {
       try {
-        return await inWorker(job);
+        return await inWorker(job, deadline);
       } catch (err) {
         if (!(err as { workerFailed?: boolean }).workerFailed) throw err;
         // The worker itself couldn't run (not the layout failing): use this

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { geographicLayout, type GeoSystem } from './geographicLayout.js';
-import { runLayout } from './layoutRunner.js';
+import { runLayout, LayoutBusyError } from './layoutRunner.js';
 
 const sys = (id: string, o: Partial<GeoSystem> = {}): GeoSystem => ({
   id, eveId: null, regionId: null, px: null, py: null, locked: false, curX: 0, curY: 0, ...o,
@@ -48,7 +48,15 @@ describe('geographicLayout', () => {
 describe('runLayout', () => {
   it('gives the same answer as laying out directly', async () => {
     const direct = geographicLayout(systems, connections, null);
-    const run = await runLayout({ kind: 'geographic', systems, connections, onlyIds: null });
+    const run = await runLayout('m1', { kind: 'geographic', systems, connections, onlyIds: null });
     expect(run.movable).toEqual(direct.movable);
+  });
+
+  it('refuses a second layout of the same map while one is under way', async () => {
+    const job = { kind: 'geographic' as const, systems, connections, onlyIds: null };
+    const first = runLayout('m2', job);
+    await expect(runLayout('m2', job)).rejects.toBeInstanceOf(LayoutBusyError);
+    await first;
+    await expect(runLayout('m2', job)).resolves.toBeTruthy();
   });
 });

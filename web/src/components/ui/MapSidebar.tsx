@@ -1145,7 +1145,9 @@ export function MapSidebar() {
         ? (err.body as { max?: unknown }).max : undefined;
       toast.error(typeof max === "number"
         ? t("mapSidebar.tidyLayoutTooLarge", { max })
-        : t("mapSidebar.tidyLayoutFailed"));
+        : err instanceof ApiError && err.code === "layout_busy"
+          ? t("mapSidebar.layoutBusy")
+          : t("mapSidebar.tidyLayoutFailed"));
     } finally {
       setTimeout(() => setTidyingLayout(false), 450);
     }
@@ -1169,7 +1171,9 @@ export function MapSidebar() {
         ? (err.body as { max?: unknown }).max : undefined;
       toast.error(typeof max === "number"
         ? t("mapSidebar.untangleLayoutTooLarge", { max })
-        : t("mapSidebar.untangleLayoutFailed"));
+        : err instanceof ApiError && err.code === "layout_busy"
+          ? t("mapSidebar.layoutBusy")
+          : t("mapSidebar.untangleLayoutFailed"));
     } finally {
       setTimeout(() => setUntangling(false), 450);
     }

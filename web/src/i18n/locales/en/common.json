@@ -2369,6 +2369,7 @@
     "untangleLayoutBusy": "Untangling…",
     "untangleLayoutDone": "Untangled {{n}} system(s)",
     "untangleLayoutFailed": "Untangle failed",
+    "layoutBusy": "This map is already being laid out, or the server is busy. Try again in a moment.",
     "untangleLayoutTooLarge": "This map is too big to untangle (over {{max}} systems)",
     "untangleLayoutTooltip": "Rearrange by connections (not geography) to pull linked systems together and shorten crossing lines",
     "updateSettingFailed": "Failed to update setting",

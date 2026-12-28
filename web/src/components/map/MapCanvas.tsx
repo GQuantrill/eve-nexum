@@ -1750,7 +1750,8 @@ export function MapCanvas() {
               method: 'POST', body: JSON.stringify({ systemIds: selectedNodes.map((n) => n.id) }),
             })
               .then((r) => toast.success(t('mapSidebar.tidyLayoutDone', { n: r.repositioned })))
-              .catch(() => toast.error(t('mapSidebar.tidyLayoutFailed')));
+              .catch((err) => toast.error(err instanceof ApiError && err.code === 'layout_busy'
+                ? t('mapSidebar.layoutBusy') : t('mapSidebar.tidyLayoutFailed')));
           },
         },
       ] : [];

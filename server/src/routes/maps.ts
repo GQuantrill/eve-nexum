@@ -25,7 +25,7 @@ import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACK
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
 import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
 import { MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
-import { runLayout, LayoutTimeoutError } from '../services/layoutRunner.js';
+import { runLayout, LayoutTimeoutError, LayoutBusyError } from '../services/layoutRunner.js';
 import {
   assignChainNumber, reserveChainNumbers, clearChainReservation, dropStaleReservations, dropOrphanedChainNumbers,
   chainLabelCheck, moveChainNumbers, clearReservationsFor,
@@ -4212,7 +4212,7 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS }); return;
     }
 
-    const { placed, movable } = await runLayout({ kind: 'geographic', systems: sysQ.rows, connections: connQ.rows, onlyIds: only ? [...only] : null });
+    const { placed, movable } = await runLayout(mapId, { kind: 'geographic', systems: sysQ.rows, connections: connQ.rows, onlyIds: only ? [...only] : null });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];
@@ -4240,6 +4240,7 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
     res.json({ ok: true, repositioned: movable.length });
   } catch (err) {
     if (err instanceof LayoutTimeoutError) { res.status(503).json({ error: 'layout_timeout' }); return; }
+    if (err instanceof LayoutBusyError) { res.status(429).json({ error: 'layout_busy' }); return; }
     log.error(`geographic-layout failed for map ${mapId}:`, err);
     res.status(500).json({ error: 'Layout failed' });
   }
@@ -4277,7 +4278,7 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
       res.status(413).json({ error: 'too_large', max: MAX_UNTANGLE_SYSTEMS });
       return;
     }
-    const { placed, movable } = await runLayout({ kind: 'untangle', systems: sysRows, connections: connQ.rows });
+    const { placed, movable } = await runLayout(mapId, { kind: 'untangle', systems: sysRows, connections: connQ.rows });
     if (!movable.length) { res.json({ ok: true, repositioned: 0 }); return; }
 
     const values: string[] = [];
@@ -4305,6 +4306,7 @@ mapsRouter.post('/:mapId/untangle-layout', async (req, res) => {
     res.json({ ok: true, repositioned: movable.length });
   } catch (err) {
     if (err instanceof LayoutTimeoutError) { res.status(503).json({ error: 'layout_timeout' }); return; }
+    if (err instanceof LayoutBusyError) { res.status(429).json({ error: 'layout_busy' }); return; }
     log.error(`untangle-layout failed for map ${mapId}:`, err);
     res.status(500).json({ error: 'Layout failed' });
   }
