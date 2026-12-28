@@ -38,13 +38,14 @@ const SHAPES: Record<SigType, ReactNode> = {
       <polygon points={hex(17.2, 16.6, 8.4, 5.2)} />
     </>
   ),
+  // Drawn from y 4.2 to 17.4, so it sat 1.2 high: moved down to centre on 12.
   relic: (
-    <>
+    <g transform="translate(0 1.2)">
       <circle cx="12" cy="8.5" r="4.3" />
       <path d="M4.2 7.6C4.2 20.6 19.8 20.6 19.8 7.6" fill="none" />
       <circle cx="4.2" cy="6.6" r="1.6" fill="currentColor" fillOpacity={1} stroke="none" />
       <circle cx="19.8" cy="6.6" r="1.6" fill="currentColor" fillOpacity={1} stroke="none" />
-    </>
+    </g>
   ),
   wormhole: (
     <>
