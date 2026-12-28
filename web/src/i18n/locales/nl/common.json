@@ -1840,7 +1840,7 @@
       }
     },
     "footer": "EVE Online en het EVE-logo zijn geregistreerde handelsmerken van CCP hf. Alle rechten wereldwijd voorbehouden. Nexum is een tool van derden en is niet verbonden met of goedgekeurd door CCP hf. · <license>Licentie en EVE IP-vermelding</license>",
-    "desktopBody": "Nexum bestaat ook als desktop-app voor Windows en Linux. Het is dezelfde Nexum, met je login, kaarten en instellingen, plus functies die een browser niet kan bieden: de app kan EVE's eigen logbestanden op je computer lezen en boven het spel blijven. Alles in dit deel vraagt de desktop-app; alles hierboven werkt in beide.",
+    "desktopBody": "Nexum bestaat ook als desktop-app voor Windows, macOS en Linux. Het is dezelfde Nexum, met je login, kaarten en instellingen, plus functies die een browser niet kan bieden: de app kan EVE's eigen logbestanden op je computer lezen en boven het spel blijven. Alles in dit deel vraagt de desktop-app; alles hierboven werkt in beide.",
     "desktopFeatures": {
       "logJumps": {
         "title": "Directe sprongvolging",
@@ -1880,7 +1880,7 @@
       }
     },
     "desktopSoon": "Binnenkort",
-    "desktopSoonBody": "De Nexum-desktop-app voor Windows en Linux: directe sprongvolging uit de logs van EVE, intelkanalen op je kaart, dreigingswaarschuwingen en meer.",
+    "desktopSoonBody": "De Nexum-desktop-app voor Windows, macOS en Linux: directe sprongvolging uit de logs van EVE, intelkanalen op je kaart, dreigingswaarschuwingen en meer.",
     "desktopSoonLink": "Bekijk wat hij toevoegt",
     "desktopOut": "Nu beschikbaar",
     "desktopDownloadLink": "Downloaden",
@@ -1888,7 +1888,7 @@
     "desktopAllDownloads": "Alle downloads (.deb, .rpm) en release-opmerkingen",
     "desktopWinNote": "Windows: de knop opent Nexum in de Microsoft Store, die het zonder waarschuwing installeert en up-to-date houdt.",
     "desktopHeroTitle": "Nexum is nu een desktop-app",
-    "desktopHeroBody": "Een enorme stap voor verkenning: je sprongen vastgelegd uit de eigen logs van EVE zodra ze gebeuren, je intelkanalen op de kaart, dreigingsmeldingen met geluid en stem, een overlay boven het spel, en scans die geplakt worden zodra je ze kopieert. Gratis, voor Windows en Linux.",
+    "desktopHeroBody": "Een enorme stap voor verkenning: je sprongen vastgelegd uit de eigen logs van EVE zodra ze gebeuren, je intelkanalen op de kaart, dreigingsmeldingen met geluid en stem, een overlay boven het spel, en scans die geplakt worden zodra je ze kopieert. Gratis, voor Windows, macOS en Linux.",
     "desktopHeroMore": "Bekijk alles wat ze toevoegt",
     "desktopWinInstaller": "Of download het installatieprogramma (niet ondertekend: Windows kan zeggen dat het je pc heeft beschermd; kies Meer informatie, dan Toch uitvoeren)."
   },
