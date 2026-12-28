@@ -66,6 +66,7 @@ async function readerRow(): Promise<ReaderRow | null> {
  */
 async function readerAccessToken(row: ReaderRow): Promise<string> {
   const res = await fetch(EVE_TOKEN_URL, {
+    signal: AbortSignal.timeout(15_000),
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',

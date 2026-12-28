@@ -40,8 +40,15 @@ export function useMapEventStream(): void {
       // First 'open' is the initial connect — the map was just loaded, so no
       // resync needed. Any later 'open' is a reconnect → resync.
       if (openedOnce.current) {
-        const { activeMapId: id, switchMap } = useMapStore.getState();
-        if (id) void switchMap(id);
+        // After a server restart every viewer reconnects at once: spread the
+        // reloads over up to 3s instead of all fetching the whole map together.
+        const id = useMapStore.getState().activeMapId;
+        if (id) {
+          setTimeout(() => {
+            const st = useMapStore.getState();
+            if (st.activeMapId === id) void st.switchMap(id);
+          }, Math.random() * 3_000);
+        }
         checkForUpdateAfterReconnect();
       }
       openedOnce.current = true;

@@ -149,12 +149,29 @@ export function toggleSelectedEndLock(systemId: string, side: Side): boolean | n
 /** The sides of `systemId` holding at least one locked link end, as a
  *  sorted, comma-joined string (stable for a store selector). */
 export function lockedEndSides(connections: MapConnection[], systemId: string): string {
-  const sides = new Set<string>();
+  return lockedSidesIndex(connections).get(systemId) ?? '';
+}
+
+// Every node asks this on every store change, so it is worked out once per
+// connections list (the store replaces the array whenever a link changes) for
+// all systems together, instead of each node scanning every link each time.
+const lockedSidesCache = new WeakMap<MapConnection[], Map<string, string>>();
+function lockedSidesIndex(connections: MapConnection[]): Map<string, string> {
+  let index = lockedSidesCache.get(connections);
+  if (index) return index;
+  const sides = new Map<string, Set<string>>();
+  const add = (id: string, side: string) => {
+    let set = sides.get(id);
+    if (!set) { set = new Set(); sides.set(id, set); }
+    set.add(side);
+  };
   for (const c of connections) {
-    if (c.sourceId === systemId && c.sourceHandleLocked && c.sourceHandle) sides.add(c.sourceHandle);
-    if (c.targetId === systemId && c.targetHandleLocked && c.targetHandle) sides.add(c.targetHandle);
+    if (c.sourceHandleLocked && c.sourceHandle) add(c.sourceId, c.sourceHandle);
+    if (c.targetHandleLocked && c.targetHandle) add(c.targetId, c.targetHandle);
   }
-  return [...sides].sort().join(',');
+  index = new Map([...sides].map(([id, set]) => [id, [...set].sort().join(',')]));
+  lockedSidesCache.set(connections, index);
+  return index;
 }
 
 /** Right-click on a link: lock or unlock both its ends. */

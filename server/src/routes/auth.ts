@@ -158,6 +158,7 @@ authRouter.get('/wallet-reader', async (req, res) => {
 // anyone else) by accident, and a stolen admin session can't attach a wallet.
 async function completeWalletReaderAuth(code: string, res: Response): Promise<void> {
   const tokenRes = await fetch(EVE_TOKEN_URL, {
+    signal: AbortSignal.timeout(15_000),
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -250,6 +251,7 @@ authRouter.get('/callback', async (req, res) => {
   try {
     // Exchange code for tokens
     const tokenRes = await fetch(EVE_TOKEN_URL, {
+    signal: AbortSignal.timeout(15_000),
       method: 'POST',
       headers: {
         'Content-Type':  'application/x-www-form-urlencoded',

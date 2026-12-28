@@ -59,11 +59,11 @@ let latestCache: { build: string | null; at: number } | null = null;
 
 async function fetchRemoteBuild(): Promise<string | null> {
   try {
-    const res = await fetch(SDE_URL, { method: 'HEAD', redirect: 'manual' });
+    const res = await fetch(SDE_URL, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(30_000) });
     const build = parseBuild(res.headers.get('location') ?? '');
     if (build) return build;
     // URL shape changed — fall back to a stable content identifier.
-    const head = await fetch(SDE_URL, { method: 'HEAD' });
+    const head = await fetch(SDE_URL, { method: 'HEAD', signal: AbortSignal.timeout(30_000) });
     return head.headers.get('etag') ?? head.headers.get('last-modified');
   } catch (err) {
     log.warn(`could not determine latest SDE build: ${(err as Error).message}`);

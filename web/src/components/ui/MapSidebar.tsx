@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { startTour } from '../../utils/tour';
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -45,7 +45,8 @@ import { useAccountLocations } from "../../hooks/useAccountLocations";
 import { MergeMapModal } from "./MergeMapModal";
 import { CustomIntelBlock } from "./CustomIntelBlock";
 import { FlagPresetsBlock } from "./FlagPresetsBlock";
-import { PatchNotesModal } from "./PatchNotesModal";
+// Loaded when opened: it pulls in the markdown renderer.
+const PatchNotesModal = lazy(() => import("./PatchNotesModal").then((m) => ({ default: m.PatchNotesModal })));
 import { ContentFilterBlock } from "./ContentFilterBlock";
 import { useIsMapOwner } from "../../hooks/useIsMapOwner";
 import type { WormholeMap } from "../../types";
@@ -2263,7 +2264,7 @@ export function MapSidebar() {
         }}
       />
 
-      {patchNotesOpen && <PatchNotesModal onClose={() => setPatchNotesOpen(false)} />}
+      {patchNotesOpen && <Suspense fallback={null}><PatchNotesModal onClose={() => setPatchNotesOpen(false)} /></Suspense>}
 
       {auditOpen && auditMapId && createPortal(
         <MapAuditModal mapId={auditMapId} mapName={auditMapName} onClose={() => setAuditOpen(false)} />,

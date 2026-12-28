@@ -3584,6 +3584,49 @@ export function invalidSystemField(u: Record<string, unknown>): string | null {
   return null;
 }
 
+// POST /api/maps/:mapId/positions — move many systems in one request
+// ({ positions: [{ id, x, y }] }, up to 1,000). A redraw or a dragged selection
+// used to send one PATCH per system: on a big map that ran into the rate limit
+// (the rest were lost) and queued every other request behind them. Same rules
+// as a single move; viewers get the same system.update per system.
+const MAX_BULK_POSITIONS = 1000;
+mapsRouter.post('/:mapId/positions', async (req, res) => {
+  const { mapId } = req.params;
+  const list = (req.body as { positions?: unknown })?.positions;
+  if (!Array.isArray(list) || list.length === 0 || list.length > MAX_BULK_POSITIONS) {
+    res.status(400).json({ error: `positions must be 1-${MAX_BULK_POSITIONS} entries` }); return;
+  }
+  const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= 1e6;
+  const ids: string[] = [], xs: number[] = [], ys: number[] = [];
+  const seen = new Set<string>();
+  for (const p of list as Array<{ id?: unknown; x?: unknown; y?: unknown }>) {
+    if (!p || typeof p.id !== 'string' || !UUID_RE.test(p.id) || !num(p.x) || !num(p.y)) {
+      res.status(400).json({ error: 'invalid position' }); return;
+    }
+    if (seen.has(p.id)) continue;
+    seen.add(p.id);
+    ids.push(p.id); xs.push(p.x as number); ys.push(p.y as number);
+  }
+  const access = await requireMapWrite(res, mapId, req);
+  if (!access) return;
+
+  const { rows } = await db.query<{ id: string; x: number; y: number }>(
+    `UPDATE map_systems ms
+        SET position_x = v.x, position_y = v.y, last_activity_at = NOW()
+       FROM unnest($2::uuid[], $3::float8[], $4::float8[]) AS v(id, x, y)
+      WHERE ms.id = v.id AND ms.map_id = $1
+      RETURNING ms.id, v.x, v.y`,
+    [mapId, ids, xs, ys],
+  );
+  if (rows.length) await touchMap(mapId);
+  const actor = req.get('x-client-id') ?? null;
+  for (const r of rows) {
+    publishToMap(mapId, { type: 'system.update', actor, id: r.id, updates: { position: { x: r.x, y: r.y } } });
+  }
+  res.json({ ok: true, moved: rows.length });
+});
+
 mapsRouter.patch('/:mapId/systems/:systemId', async (req, res) => {
   const { mapId, systemId } = req.params;
   const updates = { ...(req.body as Record<string, unknown>) };
@@ -5744,6 +5787,13 @@ mapsRouter.delete('/:mapId/shares/:shareId', async (req, res) => {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
+// At most once every 5s per map: every edit calls this, and an UPDATE of the
+// one maps row made every write to a busy map queue behind the others on its
+// row lock. The times are used in days (idle-map sweep) and for ordering.
 async function touchMap(mapId: string) {
-  await db.query(`UPDATE maps SET updated_at = NOW(), last_active_at = NOW() WHERE id = $1`, [mapId]);
+  await db.query(
+    `UPDATE maps SET updated_at = NOW(), last_active_at = NOW()
+      WHERE id = $1 AND (updated_at IS NULL OR updated_at < NOW() - interval '5 seconds')`,
+    [mapId],
+  );
 }
