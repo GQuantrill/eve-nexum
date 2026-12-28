@@ -2076,6 +2076,8 @@
     "browserNotifications": "Browsermeldingen",
     "canvasNotFound": "Kon het kaartcanvas niet vinden",
     "centerOnJump": "Opnieuw centreren bij een sprong",
+    "followAnyJump": "Ieders sprongen volgen",
+    "followAnyJumpHint": "Als iemand op deze kaart springt, wordt zijn nieuwe systeem geselecteerd (en gecentreerd, met 'Opnieuw centreren bij een sprong'). Niet terwijl je typt.",
     "centerOnSelect": "Opnieuw centreren bij selecteren",
     "closeOptions": "Kaartopties sluiten",
     "collapseGrace": "Uitsteltijd na instorten",

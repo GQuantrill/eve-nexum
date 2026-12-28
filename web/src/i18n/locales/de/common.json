@@ -2076,6 +2076,8 @@
     "browserNotifications": "Browser-Benachrichtigungen",
     "canvasNotFound": "Karten-Canvas konnte nicht gefunden werden",
     "centerOnJump": "Bei Sprung neu zentrieren",
+    "followAnyJump": "Sprüngen aller folgen",
+    "followAnyJumpHint": "Springt jemand auf dieser Karte, wird sein neues System ausgewählt (und zentriert, mit „Bei Sprung neu zentrieren“). Nicht, während du tippst.",
     "centerOnSelect": "Bei Auswahl neu zentrieren",
     "closeOptions": "Kartenoptionen schließen",
     "collapseGrace": "Kollaps-Verzögerung",

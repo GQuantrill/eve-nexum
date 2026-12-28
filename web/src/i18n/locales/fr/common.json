@@ -2076,6 +2076,8 @@
     "browserNotifications": "Notifications du navigateur",
     "canvasNotFound": "Impossible de trouver le canvas de la carte",
     "centerOnJump": "Recentrer au saut",
+    "followAnyJump": "Suivre les sauts de tous",
+    "followAnyJumpHint": "Quand quelqu'un sur cette carte saute, son nouveau système est sélectionné (et centré, avec « Recentrer au saut »). Pas pendant que vous tapez.",
     "centerOnSelect": "Recentrer à la sélection",
     "closeOptions": "Fermer les options de carte",
     "collapseGrace": "Délai avant rupture",

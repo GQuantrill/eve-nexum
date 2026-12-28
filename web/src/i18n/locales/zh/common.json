@@ -2076,6 +2076,8 @@
     "browserNotifications": "浏览器通知",
     "canvasNotFound": "找不到地图画布",
     "centerOnJump": "跳跃时重新居中",
+    "followAnyJump": "跟随任何人的跳跃",
+    "followAnyJumpHint": "此地图上有人跳跃时，选中其新星系（开启“跳跃时重新居中”时也会居中）。你输入文字时不会切换。",
     "centerOnSelect": "选择时重新居中",
     "closeOptions": "关闭地图选项",
     "collapseGrace": "坍缩宽限期",

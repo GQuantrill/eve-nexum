@@ -2076,6 +2076,8 @@
     "browserNotifications": "ブラウザ通知",
     "canvasNotFound": "マップキャンバスが見つかりませんでした",
     "centerOnJump": "ジャンプ時に再センタリング",
+    "followAnyJump": "全員のジャンプを追う",
+    "followAnyJumpHint": "このマップの誰かがジャンプすると、その新しい星系を選択します（「ジャンプ時に再センタリング」がオンなら中央にも表示）。入力中は切り替えません。",
     "centerOnSelect": "選択時に再センタリング",
     "closeOptions": "マップオプションを閉じる",
     "collapseGrace": "崩壊までの猶予",

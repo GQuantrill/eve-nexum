@@ -2076,6 +2076,8 @@
     "browserNotifications": "Browser Notifications",
     "canvasNotFound": "Could not find the map canvas",
     "centerOnJump": "Re-centre on jump",
+    "followAnyJump": "Follow anyone's jumps",
+    "followAnyJumpHint": "When anyone on this map jumps, select their new system (and centre on it, with Re-centre on jump). Not while you're typing.",
     "centerOnSelect": "Re-centre on select",
     "closeOptions": "Close map options",
     "collapseGrace": "Collapse grace",

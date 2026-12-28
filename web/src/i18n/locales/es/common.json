@@ -2076,6 +2076,8 @@
     "browserNotifications": "Notificaciones del navegador",
     "canvasNotFound": "No se pudo encontrar el lienzo del mapa",
     "centerOnJump": "Recentrar al saltar",
+    "followAnyJump": "Seguir los saltos de todos",
+    "followAnyJumpHint": "Cuando alguien en este mapa salta, se selecciona su nuevo sistema (y se centra, con «Recentrar al saltar»). No mientras escribes.",
     "centerOnSelect": "Recentrar al seleccionar",
     "closeOptions": "Cerrar opciones de mapa",
     "collapseGrace": "Margen de colapso",

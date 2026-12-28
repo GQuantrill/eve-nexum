@@ -2076,6 +2076,8 @@
     "browserNotifications": "Notificações do navegador",
     "canvasNotFound": "Não foi possível encontrar a área do mapa",
     "centerOnJump": "Recentralizar ao saltar",
+    "followAnyJump": "Seguir os saltos de todos",
+    "followAnyJumpHint": "Quando alguém neste mapa salta, o novo sistema dele fica selecionado (e centrado, com «Recentralizar ao saltar»). Não enquanto escreves.",
     "centerOnSelect": "Recentralizar ao selecionar",
     "closeOptions": "Fechar opções de mapa",
     "collapseGrace": "Margem de colapso",

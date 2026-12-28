@@ -82,9 +82,12 @@ function SettingToggle({
   label,
   defaultOn = true,
   invert = false,
+  hint,
 }: {
   settingKey: string;
   label: string;
+  /** Shown on hover. */
+  hint?: string;
   defaultOn?: boolean;
   /** The setting stores the opposite of the box (a "skip" flag shown as
    *  "ask"). defaultOn is then the box's default, not the setting's. */
@@ -95,7 +98,7 @@ function SettingToggle({
   const value = (stored as unknown) === 'true' ? true : (stored as unknown) === 'false' ? false : !!stored;
   const enabled = invert ? !value : value;
   return (
-    <label className="map-sidebar__row map-sidebar__toggle-row">
+    <label className="map-sidebar__row map-sidebar__toggle-row" title={hint}>
       <span className="map-sidebar__label">{label}</span>
       <input
         type="checkbox"
@@ -1466,6 +1469,12 @@ export function MapSidebar() {
             settingKey="nexum.map.centerOnJump"
             label={t("mapSidebar.centerOnJump")}
             defaultOn={true}
+          />
+          <SettingToggle
+            settingKey="nexum.map.followAnyJump"
+            label={t("mapSidebar.followAnyJump")}
+            hint={t("mapSidebar.followAnyJumpHint")}
+            defaultOn={false}
           />
           <SettingToggle
             settingKey="nexum.map.centerOnSelect"
