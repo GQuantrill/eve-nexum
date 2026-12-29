@@ -1273,7 +1273,7 @@
       "step3": "Tu anuncio empieza en cuanto llega el pago (hasta una hora aprox.) y un admin lo aprueba.",
       "recipient": "Enviar a",
       "copyCorp": "Copiar el nombre de la corporación",
-      "corpWallet": "Tiene que salir de la cartera de la corporación, lo que requiere un director o un piloto con el rol de Accountant. El ISK enviado desde la cartera personal de un piloto compra mapas adicionales en su lugar.",
+      "corpWallet": "Debe salir de la cartera de la corporación, lo que requiere un director o un piloto con el rol Accountant. El ISK de la cartera personal de un piloto no paga un anuncio.",
       "timing": "EVE publica las carteras de las corporaciones una vez por hora, así que tu anuncio puede tardar hasta una hora en aparecer.",
       "renew": "Paga de nuevo antes de que termine y se añaden otros {{days}} días al final. Los pagos más pequeños se suman.",
       "rules": "Tu anuncio muestra el logo, el nombre y el ticker de tu corporación, y tu eslogan. Al hacer clic se abre tu web, o tu corporación en EveWho si no diste ninguna. Los anuncios que incumplan las normas pueden retirarse.",
@@ -1309,7 +1309,7 @@
     "openSite": "Visitar {{corp}} en {{site}}",
     "free": {
       "title": "Ocultar los anuncios",
-      "intro": "{{amount}} ISK ocultan los anuncios durante {{days}} días, para ti y cada personaje de tu cuenta.",
+      "intro": "{{amount}} ISK ocultan los anuncios durante {{days}} días, para ti y cada personaje de tu cuenta. El ISK dado para esto no aumenta tu límite de mapas.",
       "until": "Anuncios ocultos hasta el {{date}}.",
       "balance": "{{amount}} ISK dados para el siguiente bloque.",
       "switch": "Mis donaciones ocultan anuncios (en lugar de comprar mapas)",

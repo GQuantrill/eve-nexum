@@ -1273,7 +1273,7 @@
       "step3": "Je advertentie start zodra de betaling binnen is (tot ongeveer een uur) en een admin hem heeft goedgekeurd.",
       "recipient": "Versturen naar",
       "copyCorp": "Corporationnaam kopiëren",
-      "corpWallet": "Het moet uit de corporation-portemonnee komen, waarvoor een director of een piloot met de rol Accountant nodig is. ISK uit de eigen portemonnee van een piloot koopt in plaats daarvan extra kaarten.",
+      "corpWallet": "Het moet uit de corporation-wallet komen, waarvoor een director of een piloot met de Accountant-rol nodig is. ISK uit de eigen wallet van een piloot betaalt geen advertentie.",
       "timing": "EVE publiceert corporation-portemonnees eens per uur, dus het kan tot een uur duren voordat je advertentie verschijnt.",
       "renew": "Betaal opnieuw voordat hij afloopt en er komen nog {{days}} dagen bij aan het eind. Kleinere betalingen tellen op.",
       "rules": "Je advertentie toont het logo, de naam en de ticker van je corp en je slogan. Klikken opent je website, of je corp op EveWho als je er geen gaf. Advertenties die de regels breken kunnen worden verwijderd.",
@@ -1309,7 +1309,7 @@
     "openSite": "{{corp}} bezoeken op {{site}}",
     "free": {
       "title": "Advertenties verbergen",
-      "intro": "{{amount}} ISK verbergt de advertenties {{days}} dagen lang, voor jou en elke character op je account.",
+      "intro": "{{amount}} ISK verbergt de advertenties {{days}} dagen lang, voor jou en elke character op je account. ISK die hiervoor gegeven wordt, verhoogt je kaartlimiet niet.",
       "until": "Advertenties verborgen tot {{date}}.",
       "balance": "{{amount}} ISK gegeven voor het volgende blok.",
       "switch": "Mijn donaties verbergen advertenties (in plaats van kaarten te kopen)",

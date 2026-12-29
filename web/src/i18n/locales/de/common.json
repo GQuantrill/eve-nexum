@@ -1273,7 +1273,7 @@
       "step3": "Deine Anzeige startet, sobald die Zahlung eingegangen ist (bis zu etwa einer Stunde) und ein Admin sie freigegeben hat.",
       "recipient": "Senden an",
       "copyCorp": "Corporation-Namen kopieren",
-      "corpWallet": "Das ISK muss aus der Corporation-Geldbörse kommen, wofür ein Direktor oder ein Pilot mit der Rolle Accountant nötig ist. ISK aus der eigenen Geldbörse eines Piloten bringt stattdessen zusätzliche Karten.",
+      "corpWallet": "Es muss aus der Corporation-Geldbörse kommen, wofür ein Direktor oder ein Pilot mit der Accountant-Rolle nötig ist. ISK aus der eigenen Geldbörse eines Piloten bezahlen keine Anzeige.",
       "timing": "EVE veröffentlicht Corporation-Geldbörsen nur einmal pro Stunde, daher kann es bis zu eine Stunde dauern, bis deine Anzeige erscheint.",
       "renew": "Zahl erneut, bevor sie ausläuft, und weitere {{days}} Tage werden hinten angehängt. Kleinere Zahlungen werden zusammengezählt.",
       "rules": "Deine Anzeige zeigt Logo, Namen und Ticker deiner Corp und deinen Slogan. Ein Klick öffnet deine Website oder, wenn du keine angegeben hast, deine Corp auf EveWho. Anzeigen, die gegen die Regeln verstoßen, können entfernt werden.",
@@ -1309,7 +1309,7 @@
     "openSite": "{{corp}} auf {{site}} besuchen",
     "free": {
       "title": "Werbung ausblenden",
-      "intro": "{{amount}} ISK blenden die Werbung {{days}} Tage lang aus, für dich und jeden Charakter auf deinem Konto.",
+      "intro": "{{amount}} ISK blenden die Werbung {{days}} Tage lang aus, für dich und jeden Charakter auf deinem Konto. Dafür gespendete ISK erhöhen dein Kartenlimit nicht.",
       "until": "Werbung ausgeblendet bis {{date}}.",
       "balance": "{{amount}} ISK für den nächsten Block gegeben.",
       "switch": "Meine Spenden blenden Werbung aus (statt Karten zu kaufen)",

@@ -1273,7 +1273,7 @@
       "step3": "Your advert starts once the payment arrives (up to about an hour) and an admin has approved it.",
       "recipient": "Send to",
       "copyCorp": "Copy corporation name",
-      "corpWallet": "It must come from the corporation wallet, which needs a director or a pilot with the Accountant role. ISK sent from a pilot's own wallet buys extra maps instead.",
+      "corpWallet": "It must come from the corporation wallet, which needs a director or a pilot with the Accountant role. ISK from a pilot's own wallet doesn't pay for an advert.",
       "timing": "EVE publishes corporation wallets once an hour, so your advert can take up to an hour to appear.",
       "renew": "Pay again before it ends and another {{days}} days are added on the end. Smaller payments add up.",
       "rules": "Your advert shows your corp's logo, name and ticker, and your tagline. Clicking it opens your website, or your corp on EveWho if you gave none. Adverts that break the rules can be taken down.",
@@ -1309,7 +1309,7 @@
     "openSite": "Visit {{corp}} at {{site}}",
     "free": {
       "title": "Hide the adverts",
-      "intro": "{{amount}} ISK hides the adverts for {{days}} days, for you and every character on your account.",
+      "intro": "{{amount}} ISK hides the adverts for {{days}} days, for you and every character on your account. ISK given for this doesn't add to your map limit.",
       "until": "Adverts hidden until {{date}}.",
       "balance": "{{amount}} ISK given towards the next block.",
       "switch": "My donations hide adverts (instead of buying maps)",
