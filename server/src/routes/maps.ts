@@ -1,4 +1,5 @@
 import { sanitizeRollPlan } from '../services/rollPlan.js';
+import { adsOn, adFreeFor } from '../services/corpAds.js';
 import express, { Router } from 'express';
 import { esiFetch } from '../utils/esi.js';
 import { getScoutConnections } from './scout.js';
@@ -1160,7 +1161,7 @@ mapsRouter.get('/allowance', async (req, res) => {
   const donations = a.enabled && ownerId != null
     ? (await db.query(
         `SELECT amount, occurred_at AS "occurredAt"
-           FROM isk_donations WHERE owner_id = $1
+           FROM isk_donations WHERE owner_id = $1 AND purpose = 'maps'
           ORDER BY occurred_at DESC LIMIT 20`, [ownerId])).rows
     : [];
   // Resolve the recipient corp's NAME server-side rather than shipping a
@@ -1173,6 +1174,9 @@ mapsRouter.get('/allowance', async (req, res) => {
     corpId,
     corpName: corpId ? (names?.get(corpId)?.name ?? null) : null,
     donations,
+    // With adverts on, an account can send its donations to hiding them
+    // instead: the window says so, so ISK meant for maps doesn't go there.
+    adFree: adsOn() ? { ...(await adFreeFor(ownerId)), priceIsk: config.ads.freePriceIsk, days: config.ads.freeDays } : null,
   });
 });
 

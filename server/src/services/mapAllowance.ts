@@ -24,7 +24,7 @@ export async function mapCapFor(ownerId: number | null): Promise<number> {
   // The manual bonus applies whatever the install; only the donation half is
   // gated, so disabling the feature can't strip an allowance an admin granted.
   const { rows } = await db.query<{ donated: string | null; bonus: number | null }>(
-    `SELECT (SELECT COALESCE(SUM(amount), 0) FROM isk_donations WHERE owner_id = $1) AS donated,
+    `SELECT (SELECT COALESCE(SUM(amount), 0) FROM isk_donations WHERE owner_id = $1 AND purpose = 'maps') AS donated,
             (SELECT map_bonus FROM owners WHERE id = $1)                             AS bonus`,
     [ownerId],
   );
@@ -86,7 +86,7 @@ export async function countPersonalMaps(ownerId: number | null): Promise<number>
 async function totalDonated(ownerId: number | null): Promise<number> {
   if (ownerId == null) return 0;
   const { rows } = await db.query<{ total: string }>(
-    `SELECT COALESCE(SUM(amount), 0) AS total FROM isk_donations WHERE owner_id = $1`, [ownerId],
+    `SELECT COALESCE(SUM(amount), 0) AS total FROM isk_donations WHERE owner_id = $1 AND purpose = 'maps'`, [ownerId],
   );
   return Number(rows[0]?.total ?? 0);
 }

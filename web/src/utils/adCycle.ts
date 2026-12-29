@@ -1,5 +1,6 @@
 /** One corp advert, as GET /api/ads lists it. */
-export interface CorpAd { corpId: number; name: string; ticker: string; tagline: string }
+/** website: where a click goes ('' for none: the corp on EveWho). */
+export interface CorpAd { corpId: number; name: string; ticker: string; tagline: string; website?: string }
 
 /** A slot in the banner: a corp's advert, or "how to advertise here". */
 export type AdSlot = { kind: 'ad'; ad: CorpAd } | { kind: 'howto' };

@@ -1682,6 +1682,19 @@ export async function migrate() {
       suspended          BOOLEAN     NOT NULL DEFAULT FALSE,
       created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    -- A corp applies before it pays: its tagline and website wait in the
+    -- *_pending columns until an admin approves them. The website is where a
+    -- click on the advert goes (EveWho when there is none).
+    ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website TEXT NOT NULL DEFAULT '';
+    ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website_pending TEXT;
+
+    -- Hiding the adverts: an account chooses what its pilots' ISK donations
+    -- buy (owners.donate_for: 'maps' or 'adfree'), and each donation keeps
+    -- what it was for when it arrived (isk_donations.purpose), so switching
+    -- back later never moves ISK already given. Only 'maps' donations count
+    -- towards the map allowance.
+    ALTER TABLE owners ADD COLUMN IF NOT EXISTS donate_for TEXT NOT NULL DEFAULT 'maps';
+    ALTER TABLE isk_donations ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'maps';
   `);
 
   await encryptLegacyTokens();

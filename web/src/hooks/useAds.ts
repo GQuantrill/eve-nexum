@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import type { CorpAd } from '../utils/adCycle';
+import type { AdFreeInfo } from '../components/ui/AdFreeBox';
 
 export interface AdsInfo {
   enabled: boolean;
@@ -10,6 +11,11 @@ export interface AdsInfo {
   corpId?: number;
   corpName?: string | null;
   ads?: CorpAd[];
+  /** The caller's account has paid to hide the adverts: no banner. */
+  hidden?: boolean;
+  adFree?: AdFreeInfo;
+  /** How full the rotation is (at most `max` adverts at once; more wait). */
+  spots?: { max: number; live: number; waiting: number; newcomerStartsAt: string | null };
 }
 
 /** Ten minutes: adverts change when a corp pays, which is rare. */

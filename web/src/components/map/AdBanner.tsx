@@ -5,6 +5,17 @@ import { buildCycle, iskShort, msToNextSlot, slotIndexAt } from '../../utils/adC
 import type { AdsInfo } from '../../hooks/useAds';
 import { AdvertiseModal } from '../ui/AdvertiseModal';
 
+/** A corp's website, only if it is a plain http(s) address (the server only
+ *  stores those, and an admin approved it; this is a second lock). */
+function safeSite(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : null;
+  } catch { return null; }
+}
+const siteName = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch { return url; } };
+
 /**
  * The banner, bottom right of the map. It cannot be closed. It shows one corp's
  * advert a minute, with "how to advertise here" at least every third slot (see
@@ -34,10 +45,12 @@ export function AdBanner({ info, right }: { info: AdsInfo; right: number }) {
           <a
             key={slot.ad.corpId}
             className="ad-banner__body"
-            href={`https://evewho.com/corporation/${slot.ad.corpId}`}
+            href={safeSite(slot.ad.website) ?? `https://evewho.com/corporation/${slot.ad.corpId}`}
             target="_blank"
-            rel="noopener noreferrer sponsored"
-            data-tooltip={t('ads.openCorp', { corp: slot.ad.name })}
+            rel="noopener noreferrer nofollow sponsored"
+            data-tooltip={safeSite(slot.ad.website)
+              ? t('ads.openSite', { corp: slot.ad.name, site: siteName(slot.ad.website!) })
+              : t('ads.openCorp', { corp: slot.ad.name })}
           >
             <img
               className="ad-banner__logo"

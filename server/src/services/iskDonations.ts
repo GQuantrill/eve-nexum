@@ -124,11 +124,16 @@ async function fetchPage(token: string, page: number): Promise<{ entries: Journa
  * re-match pass below picks it up automatically if they link that character later.
  */
 export async function recordDonation(e: JournalEntry): Promise<void> {
+  // What it buys is the donor's account's choice when it arrives: extra maps,
+  // or (with adverts on) time without adverts. An unmatched donor buys maps.
   await db.query(
-    `INSERT INTO isk_donations (journal_id, character_id, owner_id, amount, reason, occurred_at)
-     VALUES ($1, $2::int, (SELECT owner_id FROM users WHERE character_id = $2::int), $3, $4, $5)
+    `INSERT INTO isk_donations (journal_id, character_id, owner_id, amount, reason, occurred_at, purpose)
+     VALUES ($1, $2::int, (SELECT owner_id FROM users WHERE character_id = $2::int), $3, $4, $5,
+             CASE WHEN $6::boolean AND (SELECT o.donate_for FROM users u JOIN owners o ON o.id = u.owner_id
+                                         WHERE u.character_id = $2::int) = 'adfree'
+                  THEN 'adfree' ELSE 'maps' END)
      ON CONFLICT (journal_id) DO NOTHING`,
-    [e.id, e.first_party_id ?? 0, e.amount ?? 0, (e.reason ?? '').slice(0, 500), e.date],
+    [e.id, e.first_party_id ?? 0, e.amount ?? 0, (e.reason ?? '').slice(0, 500), e.date, adsOn()],
   );
 }
 

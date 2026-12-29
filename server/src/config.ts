@@ -283,6 +283,14 @@ export const config = {
               && CORP_IDS.length === 0 && ALLIANCE_IDS.length === 0,
     priceIsk: Math.max(1, Number(process.env.ADS_PRICE ?? 500_000_000)),
     days:     intEnv(process.env.ADS_DAYS, 30, 1),
+    // A pilot can hide the adverts for their whole account: each
+    // ADS_FREE_PRICE donated (from their own wallet, with "Hide adverts" chosen
+    // in nexum first) buys ADS_FREE_DAYS.
+    freePriceIsk: Math.max(1, Number(process.env.ADS_FREE_PRICE ?? 100_000_000)),
+    freeDays:     intEnv(process.env.ADS_FREE_DAYS, 30, 1),
+    // Most corp adverts in the rotation at once. More corps wait in a queue,
+    // and their paid days only start counting when they get a spot.
+    maxLive:      intEnv(process.env.ADS_MAX_LIVE, 10, 1),
   },
   // Cadence (minutes) of the login-access re-validation sweep, which evicts live
   // sessions the current gate no longer permits (standings toggled off/tightened,
