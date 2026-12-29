@@ -113,12 +113,11 @@ export function useAnnouncerEvents(active = true): void {
   // first event can be heard. Cheap and idempotent.
   useEffect(() => { if (enabled) primeAudioOnGesture(); }, [enabled]);
 
-  // The desktop app fetches the voice straight away, in the background, so
-  // the first intel report is already spoken in it rather than waiting for a
-  // download. (Until then intel falls back to the computer's own voice.)
-  useEffect(() => {
-    if (enabled && isDesktop() && !voiceMuted()) void useAnnouncer.getState().load().catch(() => {});
-  }, [enabled]);
+  // The voice loads the first time something is spoken, never at start-up:
+  // loading it is heavy (WebKitGTK 2.52 on Linux took ~10 GB of memory and a
+  // whole CPU core for ten minutes), so a pilot who is never alerted never
+  // pays for it. Until it is ready, intel falls back to the computer's own
+  // voice (speakIntel).
 
   // A speak wrapper that no-ops unless the announcer is enabled AND audible.
   // The volume check is deliberately here rather than inside speak(): an

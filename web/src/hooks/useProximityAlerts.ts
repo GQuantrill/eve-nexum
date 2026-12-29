@@ -269,8 +269,8 @@ export function intelSoundName(): string {
 }
 
 // Read a report aloud in the announcer's voice, like every other spoken alert,
-// at the voice volume. Until the voice has downloaded (the desktop app fetches
-// it at start), the computer's own voice says it instead, in the site's
+// at the voice volume. Until the voice has loaded (it starts loading with the
+// first report), the computer's own voice says it instead, in the site's
 // language, so a report is never silent. A newer report cuts off one still
 // being read by that fallback: the latest is what matters.
 function speakIntel(sysName: string, jumps: number | null, pilots: string[] = []) {
@@ -286,6 +286,8 @@ function speakIntel(sysName: string, jumps: number | null, pilots: string[] = []
     void announcer.speak(who ? `Watched pilot, ${who}, ${where}` : `Intel, ${where}`);
     return;
   }
+  // Start loading the voice for the next report (it loads on first use).
+  if (announcer.status === 'idle' || announcer.status === 'error') void announcer.load().catch(() => {});
   if (typeof speechSynthesis === 'undefined') return;
   const base = jumps === null
     ? i18n.t('toolbar.proximity.intelSpeakReported', { system: sysName })
