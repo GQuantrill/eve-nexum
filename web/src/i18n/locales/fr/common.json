@@ -1299,7 +1299,18 @@
       "empty": "Ajoute un slogan ou un site web.",
       "withdraw": "Retirer"
     },
-    "openSite": "Visiter {{corp}} sur {{site}}"
+    "openSite": "Visiter {{corp}} sur {{site}}",
+    "free": {
+      "title": "Masquer les publicités",
+      "intro": "{{amount}} ISK masquent les publicités pendant {{days}} jours, pour toi et chaque personnage de ton compte.",
+      "until": "Publicités masquées jusqu'au {{date}}.",
+      "balance": "{{amount}} ISK donnés pour le prochain bloc.",
+      "switch": "Mes dons masquent les publicités (au lieu d'acheter des cartes)",
+      "onHint": "Donne maintenant {{amount}} ISK depuis ton propre portefeuille à {{corp}}. Les publicités disparaissent en une heure environ. Désactive ceci quand tu veux que tes dons achètent à nouveau des cartes.",
+      "offHint": "Active ceci avant de faire un don. Les dons déjà faits gardent leur usage.",
+      "failed": "Impossible d'enregistrer. Réessaie.",
+      "notMaps": "Tes dons sont réglés pour masquer les publicités et n'achètent donc pas de cartes. Désactive « Mes dons masquent les publicités » ci-dessous pour acheter des cartes."
+    }
   },
   "ghostTier": {
     "hisec": "Présent en haute sécurité",

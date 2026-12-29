@@ -4,7 +4,8 @@ import { config } from '../config.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
 import { resolveEntityNames } from '../services/entityNames.js';
-import { adsOn, allAds, cleanTagline, cleanWebsite, fillAdNames, invalidateAdsCache, liveAds, TAGLINE_MAX, WEBSITE_MAX } from '../services/corpAds.js';
+import { adsOn, allAds, cleanTagline, cleanWebsite, fillAdNames, invalidateAdsCache, liveAds, adFreeFor, setDonateFor, TAGLINE_MAX, WEBSITE_MAX } from '../services/corpAds.js';
+import { resolveOwnerId } from '../utils/owner.js';
 import { fetchAffiliations } from '../services/accessRevalidate.js';
 import { refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
 import type { Request } from 'express';
@@ -29,10 +30,13 @@ async function recipientName(): Promise<string | null> {
   return recipient.name;
 }
 
-// GET /api/ads — the adverts the banner cycles, and how to buy one.
-adsRouter.get('/', async (_req, res) => {
+// GET /api/ads — the adverts the banner cycles, how to buy one, and the
+// caller's account's time without adverts (hidden: the banner stays away).
+adsRouter.get('/', async (req, res) => {
   if (!adsOn()) { res.json({ enabled: false }); return; }
   try {
+    const adFree = await adFreeFor(await resolveOwnerId(req));
+    const hidden = !!adFree.until && new Date(adFree.until).getTime() > Date.now();
     res.json({
       enabled:     true,
       slotSeconds: SLOT_SECONDS,
@@ -40,7 +44,9 @@ adsRouter.get('/', async (_req, res) => {
       days:        config.ads.days,
       corpId:      config.iskMaps.corpId,
       corpName:    await recipientName(),
-      ads:         await liveAds(),
+      ads:         hidden ? [] : await liveAds(),
+      hidden,
+      adFree:      { ...adFree, priceIsk: config.ads.freePriceIsk, days: config.ads.freeDays },
     });
   } catch (err) {
     log.error('list failed:', err);
@@ -147,6 +153,25 @@ adsRouter.put('/mine', async (req, res) => {
     res.json({ ok: true, pending: tagline, pendingWebsite: website });
   } catch (err) {
     log.error('apply failed:', err);
+    res.status(500).json({ error: 'Database query failed' });
+  }
+});
+
+// PUT /api/ads/adfree { on } — what the caller's account's ISK donations buy
+// from now on: time without adverts (on) or extra maps (off). Donations
+// already received keep what they were for.
+adsRouter.put('/adfree', async (req, res) => {
+  if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
+  const on = req.body?.on;
+  if (typeof on !== 'boolean') { res.status(400).json({ error: 'on must be true or false' }); return; }
+  const ownerId = await resolveOwnerId(req);
+  if (ownerId == null) { res.status(403).json({ error: 'No account' }); return; }
+  try {
+    await setDonateFor(ownerId, on);
+    log.info(`account ${ownerId} donations now buy ${on ? 'ad-free time' : 'maps'}`);
+    res.json({ ok: true, adFree: { ...(await adFreeFor(ownerId)), priceIsk: config.ads.freePriceIsk, days: config.ads.freeDays } });
+  } catch (err) {
+    log.error('adfree failed:', err);
     res.status(500).json({ error: 'Database query failed' });
   }
 });

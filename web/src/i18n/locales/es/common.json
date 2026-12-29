@@ -1299,7 +1299,18 @@
       "empty": "Añade un eslogan o una web.",
       "withdraw": "Retirar"
     },
-    "openSite": "Visitar {{corp}} en {{site}}"
+    "openSite": "Visitar {{corp}} en {{site}}",
+    "free": {
+      "title": "Ocultar los anuncios",
+      "intro": "{{amount}} ISK ocultan los anuncios durante {{days}} días, para ti y cada personaje de tu cuenta.",
+      "until": "Anuncios ocultos hasta el {{date}}.",
+      "balance": "{{amount}} ISK dados para el siguiente bloque.",
+      "switch": "Mis donaciones ocultan anuncios (en lugar de comprar mapas)",
+      "onHint": "Ahora da {{amount}} ISK desde tu propia cartera a {{corp}}. Los anuncios desaparecen en una hora aprox. Desactívalo cuando quieras que tus donaciones vuelvan a comprar mapas.",
+      "offHint": "Actívalo antes de donar. Las donaciones ya hechas mantienen su uso.",
+      "failed": "No se pudo guardar. Inténtalo de nuevo.",
+      "notMaps": "Tus donaciones están configuradas para ocultar anuncios, así que no compran mapas. Desactiva «Mis donaciones ocultan anuncios» abajo para comprar mapas."
+    }
   },
   "ghostTier": {
     "hisec": "Se encuentra en alta seguridad",

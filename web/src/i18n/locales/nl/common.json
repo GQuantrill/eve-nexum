@@ -1299,7 +1299,18 @@
       "empty": "Voeg een slogan of website toe.",
       "withdraw": "Intrekken"
     },
-    "openSite": "{{corp}} bezoeken op {{site}}"
+    "openSite": "{{corp}} bezoeken op {{site}}",
+    "free": {
+      "title": "Advertenties verbergen",
+      "intro": "{{amount}} ISK verbergt de advertenties {{days}} dagen lang, voor jou en elke character op je account.",
+      "until": "Advertenties verborgen tot {{date}}.",
+      "balance": "{{amount}} ISK gegeven voor het volgende blok.",
+      "switch": "Mijn donaties verbergen advertenties (in plaats van kaarten te kopen)",
+      "onHint": "Geef nu {{amount}} ISK vanuit je eigen wallet aan {{corp}}. De advertenties verdwijnen binnen ongeveer een uur. Zet dit uit als donaties weer kaarten moeten kopen.",
+      "offHint": "Zet dit aan voordat je doneert. Eerdere donaties houden hun doel.",
+      "failed": "Kon niet worden opgeslagen. Probeer het opnieuw.",
+      "notMaps": "Je donaties staan op advertenties verbergen en kopen dus geen kaarten. Zet hieronder 'Mijn donaties verbergen advertenties' uit om kaarten te kopen."
+    }
   },
   "ghostTier": {
     "hisec": "Te vinden in high-sec",

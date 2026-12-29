@@ -5,6 +5,7 @@ import { api, ApiError } from '../../api/client';
 import { XIcon, CopyIcon, CheckIcon } from '../../icons';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import type { AdsInfo } from '../../hooks/useAds';
+import { AdFreeBox, type AdFreeInfo } from './AdFreeBox';
 
 interface MineAd {
   until: string | null; tagline: string; website: string;
@@ -46,6 +47,7 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
   const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [copied, setCopied] = useState(false);
   const [now] = useState(() => Date.now());
+  const [adFree, setAdFree] = useState<AdFreeInfo | null>(info.adFree ?? null);
 
   const load = () => api<Mine>('/api/ads/mine').then((d) => {
     setMine(d);
@@ -231,6 +233,8 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
           <div className="map-sidebar__hint">{t('ads.modal.timing')}</div>
           <div className="map-sidebar__hint">{t('ads.modal.renew', { days })}</div>
           <div className="map-sidebar__hint">{t('ads.modal.rules')}</div>
+
+          {adFree && <AdFreeBox info={adFree} recipient={recipient} onChange={setAdFree} />}
 
           <div className="modal__actions">
             <button type="button" className="btn btn--primary" onClick={onClose}>{t('actions.close')}</button>

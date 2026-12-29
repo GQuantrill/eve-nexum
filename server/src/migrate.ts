@@ -1687,6 +1687,14 @@ export async function migrate() {
     -- click on the advert goes (EveWho when there is none).
     ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website TEXT NOT NULL DEFAULT '';
     ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website_pending TEXT;
+
+    -- Hiding the adverts: an account chooses what its pilots' ISK donations
+    -- buy (owners.donate_for: 'maps' or 'adfree'), and each donation keeps
+    -- what it was for when it arrived (isk_donations.purpose), so switching
+    -- back later never moves ISK already given. Only 'maps' donations count
+    -- towards the map allowance.
+    ALTER TABLE owners ADD COLUMN IF NOT EXISTS donate_for TEXT NOT NULL DEFAULT 'maps';
+    ALTER TABLE isk_donations ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'maps';
   `);
 
   await encryptLegacyTokens();

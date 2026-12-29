@@ -1299,7 +1299,18 @@
       "empty": "Gib einen Slogan oder eine Website an.",
       "withdraw": "Zurückziehen"
     },
-    "openSite": "{{corp}} auf {{site}} besuchen"
+    "openSite": "{{corp}} auf {{site}} besuchen",
+    "free": {
+      "title": "Werbung ausblenden",
+      "intro": "{{amount}} ISK blenden die Werbung {{days}} Tage lang aus, für dich und jeden Charakter auf deinem Konto.",
+      "until": "Werbung ausgeblendet bis {{date}}.",
+      "balance": "{{amount}} ISK für den nächsten Block gegeben.",
+      "switch": "Meine Spenden blenden Werbung aus (statt Karten zu kaufen)",
+      "onHint": "Gib jetzt {{amount}} ISK aus deiner eigenen Geldbörse an {{corp}}. Die Werbung verschwindet innerhalb etwa einer Stunde. Schalte dies aus, wenn Spenden wieder Karten kaufen sollen.",
+      "offHint": "Schalte dies vor dem Spenden ein. Bereits gemachte Spenden behalten ihren Zweck.",
+      "failed": "Konnte nicht gespeichert werden. Versuch es noch einmal.",
+      "notMaps": "Deine Spenden sind auf Werbung ausblenden gestellt und kaufen daher keine Karten. Schalte unten „Meine Spenden blenden Werbung aus“ aus, um Karten zu kaufen."
+    }
   },
   "ghostTier": {
     "hisec": "In Hi-Sec zu finden",

@@ -2418,7 +2418,7 @@ export function MapCanvas() {
         )}
       </ReactFlow>
 
-      {adsInfo && <AdBanner info={adsInfo} right={mapOptionsOpen ? 228 : 8} />}
+      {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? 228 : 8} />}
 
       {showCanvasHint && <div className="map-canvas__hint">{t('ctxMenu.canvasHint')}</div>}
 

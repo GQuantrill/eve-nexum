@@ -1299,7 +1299,18 @@
       "empty": "Add a tagline or a website.",
       "withdraw": "Withdraw"
     },
-    "openSite": "Visit {{corp}} at {{site}}"
+    "openSite": "Visit {{corp}} at {{site}}",
+    "free": {
+      "title": "Hide the adverts",
+      "intro": "{{amount}} ISK hides the adverts for {{days}} days, for you and every character on your account.",
+      "until": "Adverts hidden until {{date}}.",
+      "balance": "{{amount}} ISK given towards the next block.",
+      "switch": "My donations hide adverts (instead of buying maps)",
+      "onHint": "Now give {{amount}} ISK from your own wallet to {{corp}}. The adverts go within about an hour. Turn this off when you want donations to buy maps again.",
+      "offHint": "Turn this on before you donate. Donations already made keep what they were for.",
+      "failed": "Couldn't save that. Try again.",
+      "notMaps": "Your donations are set to hide adverts, so they won't buy maps. Turn off \"My donations hide adverts\" below to buy maps."
+    }
   },
   "ghostTier": {
     "hisec": "Found in high-sec",

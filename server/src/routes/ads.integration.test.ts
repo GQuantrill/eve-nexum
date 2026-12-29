@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('../config.js', async (importActual) => {
   const base = (await importActual<typeof import('../config.js')>()).config as Record<string, unknown>;
   const iskMaps = { ...(base.iskMaps as object), enabled: true, corpId: 98000100, readerCharId: 90000100 };
-  const ads = { enabled: true, priceIsk: 500_000_000, days: 30 };
+  const ads = { enabled: true, priceIsk: 500_000_000, days: 30, freePriceIsk: 100_000_000, freeDays: 30 };
   return { config: new Proxy({}, { get: (_t, k: string) => (k === 'iskMaps' ? iskMaps : k === 'ads' ? ads : base[k]) }) };
 });
 // No real ESI: every corp looked up is "Paying Corp [PAY]".
@@ -30,6 +30,8 @@ import { db } from '../db.js';
 import { adsRouter, forgetCorpsSeen } from './ads.js';
 import { adminRouter } from './admin.js';
 import { recordAdPayment, fillAdNames, invalidateAdsCache } from '../services/corpAds.js';
+import { recordDonation } from '../services/iskDonations.js';
+import { mapCapFor } from '../services/mapAllowance.js';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -161,6 +163,36 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     corpNow.delete(90000201);
     const res = await request(member).put('/api/ads/mine').send({ tagline: 'Hello' });
     expect(res.status).toBe(503);
+  });
+
+  it('hides the adverts for the whole account once it pays with Hide adverts on', async () => {
+    await pay(1, PAYER, 500_000_000);
+    const owner = (await db.query<{ id: number }>(`INSERT INTO owners DEFAULT VALUES RETURNING id`)).rows[0].id;
+    await db.query(`UPDATE users SET owner_id = $1 WHERE character_id = 90000201`, [owner]);
+    const capBefore = await mapCapFor(owner);
+
+    let r = await request(member).get('/api/ads');
+    expect(r.body.hidden).toBe(false);
+    expect(r.body.adFree).toMatchObject({ on: false, until: null, priceIsk: 100_000_000, days: 30 });
+
+    expect((await request(member).put('/api/ads/adfree').send({ on: 'yes' })).status).toBe(400);
+    const on = await request(member).put('/api/ads/adfree').send({ on: true });
+    expect(on.body.adFree.on).toBe(true);
+
+    // The donation arrives (from the pilot's own wallet): ad-free time, not maps.
+    await recordDonation({ id: 501, ref_type: 'player_donation', amount: 100_000_000, date: new Date().toISOString(), first_party_id: 90000201, second_party_id: 98000100 });
+    r = await request(member).get('/api/ads');
+    expect(r.body.hidden).toBe(true);
+    expect(r.body.ads).toEqual([]);
+    expect(await mapCapFor(owner)).toBe(capBefore);
+
+    // Switched back, the next donation buys maps again; the ad-free time stays.
+    await request(member).put('/api/ads/adfree').send({ on: false });
+    await recordDonation({ id: 502, ref_type: 'player_donation', amount: 500_000_000, date: new Date().toISOString(), first_party_id: 90000201, second_party_id: 98000100 });
+    const { rows } = await db.query<{ purpose: string }>(`SELECT purpose FROM isk_donations ORDER BY journal_id`);
+    expect(rows.map((x) => x.purpose)).toEqual(['adfree', 'maps']);
+    r = await request(member).get('/api/ads');
+    expect(r.body.hidden).toBe(true);
   });
 
   it('keeps admin actions for admins', async () => {

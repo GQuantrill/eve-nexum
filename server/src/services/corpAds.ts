@@ -234,3 +234,30 @@ export async function liveAds(now = Date.now()): Promise<PublicAd[]> {
   cache = { at: now, ads };
   return ads;
 }
+
+export interface AdFree {
+  /** The account's donations go to hiding adverts (not maps) while this is on. */
+  on: boolean;
+  /** Adverts hidden until then (null: never bought). */
+  until: string | null;
+  /** ISK given towards the next block. */
+  balance: number;
+}
+
+/** An account's time without adverts, from its 'adfree' donations. */
+export async function adFreeFor(ownerId: number | null): Promise<AdFree> {
+  if (ownerId == null) return { on: false, until: null, balance: 0 };
+  const { rows } = await db.query<{ donate_for: string | null }>(
+    `SELECT donate_for FROM owners WHERE id = $1`, [ownerId]);
+  const { rows: pays } = await db.query<{ amount: string; occurred_at: Date }>(
+    `SELECT amount, occurred_at FROM isk_donations
+      WHERE owner_id = $1 AND purpose = 'adfree' ORDER BY occurred_at`, [ownerId]);
+  const run = adRun(pays.map((p) => ({ amount: Number(p.amount), at: new Date(p.occurred_at) })),
+    config.ads.freePriceIsk, config.ads.freeDays);
+  return { on: rows[0]?.donate_for === 'adfree', until: run.until?.toISOString() ?? null, balance: run.balance };
+}
+
+/** Choose what the account's donations buy from now on. */
+export async function setDonateFor(ownerId: number, adFree: boolean): Promise<void> {
+  await db.query(`UPDATE owners SET donate_for = $1 WHERE id = $2`, [adFree ? 'adfree' : 'maps', ownerId]);
+}

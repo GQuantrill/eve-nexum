@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../api/client';
 import { XIcon, CopyIcon, CheckIcon } from '../../icons';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
+import { AdFreeBox, type AdFreeInfo } from './AdFreeBox';
 
 interface Donation { amount: string | number; occurredAt: string }
 
@@ -15,6 +16,8 @@ interface Allowance {
   corpId: number | null;
   corpName: string | null;
   donations: Donation[];
+  /** With adverts on: what this account's donations buy (see AdFreeBox). */
+  adFree?: AdFreeInfo | null;
 }
 
 // Whole ISK with thousands separators, in the user's locale.
@@ -77,6 +80,9 @@ export function GetMoreMapsModal({ onClose }: { onClose: () => void }) {
               <div className="map-sidebar__hint">
                 {t('getMoreMaps.using', { used: data.used, cap: data.cap })}
               </div>
+              {data.adFree?.on && (
+                <div className="map-sidebar__hint map-sidebar__hint--error" role="alert">{t('ads.free.notMaps')}</div>
+              )}
 
               <p>{t('getMoreMaps.intro', {
                 amount: isk(data.priceIsk, i18n.language),
@@ -102,6 +108,11 @@ export function GetMoreMapsModal({ onClose }: { onClose: () => void }) {
 
               <div className="map-sidebar__hint">{t('getMoreMaps.timing')}</div>
               <div className="map-sidebar__hint">{t('getMoreMaps.mustBeLinked')}</div>
+
+              {data.adFree && (
+                <AdFreeBox info={data.adFree} recipient={corpName}
+                  onChange={(next) => setData((d) => (d ? { ...d, adFree: next } : d))} />
+              )}
 
               {data.donated > 0 && (
                 <>
