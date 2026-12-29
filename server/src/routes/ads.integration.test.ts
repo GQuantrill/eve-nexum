@@ -195,6 +195,20 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     expect(r.body.hidden).toBe(true);
   });
 
+  it('lets the Reason say what a donation is for, over the switch', async () => {
+    const owner = (await db.query<{ id: number }>(`INSERT INTO owners DEFAULT VALUES RETURNING id`)).rows[0].id;
+    await db.query(`UPDATE users SET owner_id = $1 WHERE character_id = 90000201`, [owner]);
+    const give = (id: number, reason: string) => recordDonation({ id, ref_type: 'player_donation', amount: 100_000_000,
+      date: new Date().toISOString(), first_party_id: 90000201, second_party_id: 98000100, reason });
+    await give(601, ' Ad-Free! ');          // switch off, word says ad-free
+    await request(member).put('/api/ads/adfree').send({ on: true });
+    await give(602, 'maps');                // switch on, word says maps
+    await give(603, 'thanks o7');           // no word: the switch
+    const { rows } = await db.query<{ purpose: string }>(`SELECT purpose FROM isk_donations ORDER BY journal_id`);
+    expect(rows.map((x) => x.purpose)).toEqual(['adfree', 'maps', 'adfree']);
+    expect((await request(member).get('/api/ads')).body.hidden).toBe(true);
+  });
+
   it('keeps admin actions for admins', async () => {
     await pay(1, PAYER, 500_000_000);
     const res = await request(member).post(`/api/admin/ads/${PAYER}/suspend`).send({ suspended: true });
