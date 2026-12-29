@@ -2156,7 +2156,9 @@
       "desktopAlwaysOn": "Always on in the desktop app; intel is read in this voice too. Mute it here.",
       "voiceOn": "Voice",
       "voiceVolume": "Voice volume — {{pct}}%",
-      "evWatchedAnyRange": "Watched pilots in intel, at any range"
+      "evWatchedAnyRange": "Watched pilots in intel, at any range",
+      "linuxModel": "Use the nexum voice",
+      "linuxModelHint": "Off: your computer's own voice speaks the alerts. The nexum voice sounds better, but on some Linux systems it makes the app use a lot of memory and CPU for several minutes after each start."
     },
     "bookmarkHelp": "On a wormhole signature row, click the copy icon to copy a paste-ready bookmark name, then paste it into the in-game bookmark. Build the name with these tokens:",
     "browserNotifications": "Browser Notifications",

@@ -12,7 +12,7 @@ import { useDebugFlag } from '../utils/debugFlags';
 import { desktopNotify, desktopAttention, desktopInvoke, isDesktop } from '../desktop/bridge';
 import { useIntelReports } from '../desktop/intel';
 import { playIntelSound, DEFAULT_INTEL_SOUND } from '../desktop/intelSounds';
-import { useAnnouncer } from '../audio/announcer';
+import { useAnnouncer, modelVoice } from '../audio/announcer';
 import { ANN, announcerEnabled } from './useAnnouncerEvents';
 import { useAuth } from '../context/AuthContext';
 import i18n from '../i18n';
@@ -278,7 +278,7 @@ function speakIntel(sysName: string, jumps: number | null, pilots: string[] = []
   const announcer = useAnnouncer.getState();
   // Watched pilots named in the line lead: "Watched pilot, Name, ...".
   const who = pilots.slice(0, 3).join(', ');
-  if (announcer.status === 'ready') {
+  if (announcer.status === 'ready' && modelVoice()) {
     // English: the announcer's voice only speaks English.
     const where = jumps === null ? sysName
       : jumps === 0 ? `${sysName}, your system`

@@ -2156,7 +2156,9 @@
       "desktopAlwaysOn": "Siempre activa en la app de escritorio; el intel también se lee con esta voz. Silénciala aquí.",
       "voiceOn": "Voz",
       "voiceVolume": "Volumen de la voz — {{pct}} %",
-      "evWatchedAnyRange": "Pilotos vigilados en intel, a cualquier distancia"
+      "evWatchedAnyRange": "Pilotos vigilados en intel, a cualquier distancia",
+      "linuxModel": "Usar la voz de nexum",
+      "linuxModelHint": "Desactivado: la voz de tu ordenador lee las alertas. La voz de nexum suena mejor, pero en algunos sistemas Linux hace que la app use mucha memoria y CPU durante varios minutos tras cada inicio."
     },
     "bookmarkHelp": "En la fila de una firma de agujero de gusano, haz clic en el icono de copiar para copiar un nombre de marcador listo, y pégalo en el marcador del juego. Crea el nombre con estos tokens:",
     "browserNotifications": "Notificaciones del navegador",
