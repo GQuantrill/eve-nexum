@@ -74,12 +74,13 @@ function RolesInfoModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Tab = 'users' | 'access' | 'maps' | 'reports' | 'audit' | 'discord' | 'flags' | 'defaults' | 'backgrounds';
+type Tab = 'users' | 'access' | 'maps' | 'ads' | 'reports' | 'audit' | 'discord' | 'flags' | 'defaults' | 'backgrounds';
 
 const ALL_TABS: { key: Tab; path: string }[] = [
   { key: 'users',   path: '/admin/users'   },
   { key: 'access',  path: '/admin/access'  },
   { key: 'maps',    path: '/admin/maps'    },
+  { key: 'ads',     path: '/admin/ads'     },
   { key: 'reports', path: '/admin/reports' },
   { key: 'discord', path: '/admin/discord' },
   { key: 'flags',   path: '/admin/flags'   },
@@ -94,13 +95,25 @@ export function AdminPage() {
   const { user } = useAuth();
   const isAdmin = !!user && isAdminRole(user.role);
   const canSeeReports = !!user?.canViewReports;
+  // Corp adverts get their own tab, only where they are switched on, with the
+  // number of applications waiting for approval.
+  const [adsTab, setAdsTab] = useState<{ waiting: number } | null>(null);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let alive = true;
+    api<AdminAds>('/api/admin/ads')
+      .then((d) => { if (alive) setAdsTab(d.enabled ? { waiting: (d.ads ?? []).filter((a) => a.pending != null).length } : null); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [isAdmin, path]);
   const tabs = useMemo(
     () => ALL_TABS.filter((t) => {
+      if (t.key === 'ads')     return isAdmin && !!adsTab;
       if (t.key === 'reports') return isAdmin || canSeeReports;
       if (t.key === 'users')   return isAdmin || canSeeReports;
       return isAdmin;
     }),
-    [isAdmin, canSeeReports],
+    [isAdmin, canSeeReports, adsTab],
   );
   const tab = pathToTab(path, isAdmin, canSeeReports);
 
@@ -117,6 +130,7 @@ export function AdminPage() {
               onClick={() => navigate(tb.path)}
             >
               {t(`admin.tabs.${tb.key}`)}
+              {tb.key === 'ads' && !!adsTab?.waiting && <> ({adsTab.waiting})</>}
             </button>
           ))}
         </nav>
@@ -126,6 +140,7 @@ export function AdminPage() {
         {tab === 'users'   && (isAdmin || canSeeReports) && <UsersTab />}
         {tab === 'access'  && isAdmin       && <AccessTab />}
         {tab === 'maps'    && isAdmin       && <MapsTab />}
+        {tab === 'ads'     && isAdmin       && <CorpAdsSection />}
         {tab === 'reports' && (isAdmin || canSeeReports) && <ReportsTab />}
         {tab === 'discord' && isAdmin       && <DiscordTab />}
         {tab === 'flags'   && isAdmin       && <FlagPresetsTab />}
@@ -141,6 +156,7 @@ function pathToTab(path: string, isAdmin: boolean, canSeeReports: boolean): Tab 
   const fallback: Tab = isAdmin || canSeeReports ? 'users' : 'reports';
   if (path.startsWith('/admin/access'))  return isAdmin       ? 'access'  : fallback;
   if (path.startsWith('/admin/maps'))    return isAdmin       ? 'maps'    : fallback;
+  if (path.startsWith('/admin/ads'))     return isAdmin       ? 'ads'     : fallback;
   if (path.startsWith('/admin/reports')) return (isAdmin || canSeeReports) ? 'reports' : fallback;
   if (path.startsWith('/admin/discord')) return isAdmin       ? 'discord' : fallback;
   if (path.startsWith('/admin/flags'))   return isAdmin       ? 'flags'   : fallback;
@@ -1004,7 +1020,6 @@ function MapsTab() {
       )}
 
       <IskMapsSection />
-      <CorpAdsSection />
     </>
   );
 }
