@@ -192,7 +192,10 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
               </div>
 
               <label className="field">
-                <span>{t('ads.modal.tagline')}</span>
+                <span className="advertise__label">
+                  {t('ads.modal.tagline')}
+                  <span className="advertise__count">{tagline.length} / {mine.maxTagline ?? 80}</span>
+                </span>
                 <input
                   type="text"
                   value={tagline}
