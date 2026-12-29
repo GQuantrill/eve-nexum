@@ -1185,7 +1185,11 @@ function CorpAdsSection() {
     try {
       await api(path, { method: 'POST', body: JSON.stringify(body) });
       await load();
-    } catch { /* the row stays as it was */ }
+    } catch {
+      // Refused (a tagline changed since this page loaded, say): show what's
+      // there now.
+      await load().catch(() => {});
+    }
     finally { setBusy(false); }
   }
 
@@ -1234,11 +1238,11 @@ function CorpAdsSection() {
                       <div>
                         <strong>{t('admin.ads.pending')}</strong> {a.pending}{' '}
                         <button className="btn btn--ghost" disabled={busy}
-                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'approve' })}>
+                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'approve', pending: a.pending })}>
                           {t('admin.ads.approve')}
                         </button>
                         <button className="btn btn--ghost" disabled={busy}
-                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'reject' })}>
+                          onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'reject', pending: a.pending })}>
                           {t('admin.ads.reject')}
                         </button>
                       </div>

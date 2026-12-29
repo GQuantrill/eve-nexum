@@ -1863,17 +1863,23 @@ adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
   );
   if (!rows.length) { res.status(404).json({ error: 'No advert for that corporation' }); return; }
   const before = rows[0];
-  if (action === 'approve') {
-    if (before.tagline_pending == null) { res.status(409).json({ error: 'Nothing waiting' }); return; }
-    await db.query(
-      `UPDATE corp_ads SET tagline = tagline_pending, tagline_pending = NULL,
-              tagline_pending_by = NULL, tagline_pending_at = NULL WHERE corp_id = $1`, [corpId]);
-    await audit(req, null, null, 'ad_tagline_approve', before.tagline, before.tagline_pending);
-  } else if (action === 'reject') {
-    await db.query(
-      `UPDATE corp_ads SET tagline_pending = NULL, tagline_pending_by = NULL,
-              tagline_pending_at = NULL WHERE corp_id = $1`, [corpId]);
-    await audit(req, null, null, 'ad_tagline_reject', String(corpId), before.tagline_pending);
+  if (action === 'approve' || action === 'reject') {
+    // Only the tagline the admin read: a member may have changed the
+    // suggestion since the page loaded, and that one hasn't been looked at.
+    const seen = req.body?.pending;
+    if (typeof seen !== 'string') { res.status(400).json({ error: 'pending (the tagline shown) is required' }); return; }
+    const { rows: done } = await db.query<{ tagline: string }>(
+      action === 'approve'
+        ? `UPDATE corp_ads SET tagline = tagline_pending, tagline_pending = NULL,
+                  tagline_pending_by = NULL, tagline_pending_at = NULL
+            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`
+        : `UPDATE corp_ads SET tagline_pending = NULL, tagline_pending_by = NULL,
+                  tagline_pending_at = NULL
+            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`,
+      [corpId, seen]);
+    if (!done.length) { res.status(409).json({ error: 'The suggested tagline has changed. Check the new one.' }); return; }
+    if (action === 'approve') await audit(req, null, null, 'ad_tagline_approve', before.tagline, done[0].tagline);
+    else await audit(req, null, null, 'ad_tagline_reject', String(corpId), seen);
   } else {
     await db.query(`UPDATE corp_ads SET tagline = '' WHERE corp_id = $1`, [corpId]);
     await audit(req, null, null, 'ad_tagline_clear', before.tagline, String(corpId));

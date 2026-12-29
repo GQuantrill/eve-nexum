@@ -5,6 +5,9 @@ import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
 import { resolveEntityNames } from '../services/entityNames.js';
 import { adsOn, allAds, cleanTagline, liveAds, TAGLINE_MAX } from '../services/corpAds.js';
+import { fetchAffiliations } from '../services/accessRevalidate.js';
+import { refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
+import type { Request } from 'express';
 
 // Corp adverts for members: what the banner cycles, and the caller's own corp's
 // advert (how long it runs, and suggesting a tagline). See services/corpAds.ts.
@@ -45,10 +48,43 @@ adsRouter.get('/', async (_req, res) => {
   }
 });
 
+// The caller's corp right now, from EVE (cached a few minutes per character).
+// The session holds the corp from login, and on an open install nothing
+// refreshes it, so a pilot who left a corp would otherwise still speak for it.
+// A change is saved to the user and their live sessions, as the access sweep
+// does. undefined: EVE couldn't say.
+const CORP_TTL_MS = 5 * 60_000;
+const corpSeen = new Map<number, { corpId: number | null; at: number }>();
+async function currentCorp(req: Request): Promise<number | null | undefined> {
+  const charId = Number(req.session.characterId);
+  if (!Number.isInteger(charId) || charId <= 0) return undefined;
+  const hit = corpSeen.get(charId);
+  if (hit && Date.now() - hit.at < CORP_TTL_MS) return hit.corpId;
+  const aff = (await fetchAffiliations([charId])).get(charId);
+  if (!aff) return undefined;
+  if (corpSeen.size > 5000) corpSeen.clear();
+  corpSeen.set(charId, { corpId: aff.corpId, at: Date.now() });
+  if (aff.corpId !== (req.session.userCorpId ?? null) && req.session.userId) {
+    try {
+      await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`,
+        [aff.corpId, aff.allianceId, req.session.userId]);
+      await refreshSessionAffiliation(req.session.userId, aff.corpId, aff.allianceId);
+    } catch (err) { log.warn('corp refresh failed:', err); }
+    req.session.userCorpId = aff.corpId ?? undefined;
+    req.session.userAllianceId = aff.allianceId ?? undefined;
+  }
+  return aff.corpId;
+}
+
+/** For tests: forget the corps seen. */
+export function forgetCorpsSeen(): void { corpSeen.clear(); }
+
 // GET /api/ads/mine — the caller's corp's advert, if it has ever paid.
 adsRouter.get('/mine', async (req, res) => {
   if (!adsOn()) { res.json({ enabled: false }); return; }
-  const corpId = req.session.userCorpId ?? null;
+  // Shown from the corp EVE says now; from login's if EVE can't be reached.
+  const fresh = await currentCorp(req);
+  const corpId = fresh === undefined ? req.session.userCorpId ?? null : fresh;
   if (!corpId) { res.json({ enabled: true, corpId: null, ad: null }); return; }
   try {
     const ad = (await allAds()).find((a) => a.corpId === corpId) ?? null;
@@ -75,9 +111,12 @@ adsRouter.get('/mine', async (req, res) => {
 // empty tagline withdraws a suggestion that is still waiting.
 adsRouter.put('/mine/tagline', async (req, res) => {
   if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
-  const corpId = req.session.userCorpId ?? null;
   const tagline = cleanTagline(req.body?.tagline);
   if (tagline == null) { res.status(400).json({ error: 'tagline must be text' }); return; }
+  // Only a pilot in the corp right now may speak for it: checked with EVE, and
+  // refused if EVE can't say.
+  const corpId = await currentCorp(req);
+  if (corpId === undefined) { res.status(503).json({ error: 'Could not check your corporation with EVE. Try again in a minute.' }); return; }
   if (!corpId) { res.status(403).json({ error: 'No corporation' }); return; }
   try {
     const { rowCount } = await db.query(

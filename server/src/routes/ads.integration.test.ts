@@ -9,15 +9,25 @@ vi.mock('../config.js', async (importActual) => {
   return { config: new Proxy({}, { get: (_t, k: string) => (k === 'iskMaps' ? iskMaps : k === 'ads' ? ads : base[k]) }) };
 });
 // No real ESI: every corp looked up is "Paying Corp [PAY]".
+// Each character's corp as EVE has it now (characters/affiliation); a
+// character missing from it is one EVE can't say about.
+const corpNow = new Map<number, number>();
 vi.mock('../utils/esi.js', () => ({
-  esiFetch: vi.fn(async () => new Response(JSON.stringify({ name: 'Paying Corp', ticker: 'PAY' }), { status: 200 })),
+  esiFetch: vi.fn(async (url: string, init?: RequestInit) => {
+    if (url.includes('/characters/affiliation/')) {
+      const ids = JSON.parse(String(init?.body ?? '[]')) as number[];
+      return new Response(JSON.stringify(ids.filter((id) => corpNow.has(id))
+        .map((id) => ({ character_id: id, corporation_id: corpNow.get(id) }))), { status: 200 });
+    }
+    return new Response(JSON.stringify({ name: 'Paying Corp', ticker: 'PAY' }), { status: 200 });
+  }),
 }));
 
 import express from 'express';
 import request from 'supertest';
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { db } from '../db.js';
-import { adsRouter } from './ads.js';
+import { adsRouter, forgetCorpsSeen } from './ads.js';
 import { adminRouter } from './admin.js';
 import { recordAdPayment, fillAdNames, invalidateAdsCache } from '../services/corpAds.js';
 
@@ -54,6 +64,10 @@ describe.skipIf(!dbReady)('corp adverts', () => {
   beforeEach(async () => {
     await truncateAll();
     invalidateAdsCache();
+    forgetCorpsSeen();
+    corpNow.clear();
+    corpNow.set(90000201, PAYER);
+    corpNow.set(90000301, OTHER);
     const m = await seedUser({ characterId: 90000201, role: 'full' });
     const o = await seedUser({ characterId: 90000301, role: 'full' });
     const a = await seedUser({ characterId: 90000401, role: 'admin' });
@@ -98,7 +112,10 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     const mine = await request(member).get('/api/ads/mine');
     expect(mine.body.ad.pending).toBe('Null-sec PvP, join us');
 
-    const ok = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`).send({ action: 'approve' });
+    // Approving needs the tagline the admin saw: a changed one is refused.
+    const stale = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`).send({ action: 'approve', pending: 'Something else' });
+    expect(stale.status).toBe(409);
+    const ok = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`).send({ action: 'approve', pending: 'Null-sec PvP, join us' });
     expect(ok.status).toBe(200);
     list = await request(member).get('/api/ads');
     expect(list.body.ads[0].tagline).toBe('Null-sec PvP, join us');
@@ -108,6 +125,22 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     await pay(1, PAYER, 500_000_000);
     const res = await request(outsider).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
     expect(res.status).toBe(403);
+  });
+
+  it('refuses a pilot who has left the corp since logging in', async () => {
+    await pay(1, PAYER, 500_000_000);
+    corpNow.set(90000201, OTHER);
+    const res = await request(member).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
+    expect(res.status).toBe(403);
+    const mine = await request(member).get('/api/ads/mine');
+    expect(mine.body.corpId).toBe(OTHER);
+  });
+
+  it("refuses a tagline when EVE can't say which corp the pilot is in", async () => {
+    await pay(1, PAYER, 500_000_000);
+    corpNow.delete(90000201);
+    const res = await request(member).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
+    expect(res.status).toBe(503);
   });
 
   it('keeps admin actions for admins', async () => {
