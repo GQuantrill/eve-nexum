@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useAnnouncer, primeAudioOnGesture, modelVoice, LINUX_MODEL_KEY } from '../audio/announcer';
+import { useAnnouncer, primeAudioOnGesture } from '../audio/announcer';
 import { useUserSetting, readUserSetting } from './useUserSetting';
 import { voiceMuted } from '../utils/notificationPrefs';
 import { useCharacterLocation } from './useCharacterLocation';
@@ -113,14 +113,11 @@ export function useAnnouncerEvents(active = true): void {
   // first event can be heard. Cheap and idempotent.
   useEffect(() => { if (enabled) primeAudioOnGesture(); }, [enabled]);
 
-  // Linux: only once the pilot has picked the nexum voice (see modelVoice).
-  const [linuxModel] = useUserSetting<boolean>(LINUX_MODEL_KEY, false);
-  // The desktop app fetches the voice straight away, in the background, so
-  // the first intel report is already spoken in it rather than waiting for a
-  // download. (Until then intel falls back to the computer's own voice.)
-  useEffect(() => {
-    if (enabled && isDesktop() && !voiceMuted() && modelVoice()) void useAnnouncer.getState().load().catch(() => {});
-  }, [enabled, linuxModel]);
+  // The voice loads the first time something is spoken, never at start-up:
+  // loading it is heavy (WebKitGTK 2.52 on Linux took ~10 GB of memory and a
+  // whole CPU core for ten minutes), so a pilot who is never alerted never
+  // pays for it. Until it is ready, intel falls back to the computer's own
+  // voice (speakIntel).
 
   // A speak wrapper that no-ops unless the announcer is enabled AND audible.
   // The volume check is deliberately here rather than inside speak(): an

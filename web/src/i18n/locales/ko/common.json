@@ -2156,9 +2156,7 @@
       "desktopAlwaysOn": "데스크톱 앱에서는 항상 켜져 있으며, 인텔도 이 목소리로 읽습니다. 여기서 음소거하세요.",
       "voiceOn": "음성",
       "voiceVolume": "음성 볼륨 — {{pct}}%",
-      "evWatchedAnyRange": "인텔의 감시 파일럿 (거리 무관)",
-      "linuxModel": "nexum 음성 사용",
-      "linuxModelHint": "끄면 컴퓨터 자체 음성이 알림을 읽습니다. nexum 음성이 더 자연스럽지만, 일부 Linux 시스템에서는 시작할 때마다 몇 분 동안 앱이 메모리와 CPU를 많이 사용합니다."
+      "evWatchedAnyRange": "인텔의 감시 파일럿 (거리 무관)"
     },
     "bookmarkHelp": "웜홀 시그니처 행에서 복사 아이콘을 클릭하면 붙여넣기용 북마크 이름이 복사됩니다. 게임 내 북마크에 붙여넣으세요. 다음 토큰으로 이름을 구성합니다:",
     "browserNotifications": "브라우저 알림",
