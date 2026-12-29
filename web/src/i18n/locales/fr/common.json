@@ -1273,7 +1273,7 @@
       "step3": "Ta publicité démarre dès que le paiement est arrivé (jusqu'à une heure environ) et qu'un admin l'a validée.",
       "recipient": "Envoyer à",
       "copyCorp": "Copier le nom de la corporation",
-      "corpWallet": "Les ISK doivent venir du portefeuille de la corporation, ce qui demande un directeur ou un pilote avec le rôle Accountant. Les ISK envoyés depuis le portefeuille personnel d'un pilote achètent plutôt des cartes supplémentaires.",
+      "corpWallet": "Il doit venir du portefeuille de la corporation, ce qui demande un directeur ou un pilote avec le rôle Accountant. Les ISK du portefeuille personnel d'un pilote ne paient pas une publicité.",
       "timing": "EVE ne publie les portefeuilles de corporation qu'une fois par heure : ta publicité peut mettre jusqu'à une heure à apparaître.",
       "renew": "Paie de nouveau avant la fin et {{days}} jours de plus s'ajoutent à la suite. Les petits paiements s'additionnent.",
       "rules": "Ta publicité montre le logo, le nom et le ticker de ta corpo, et ton slogan. Un clic ouvre ton site web, ou ta corpo sur EveWho si tu n'en as pas donné. Les publicités qui enfreignent les règles peuvent être retirées.",
@@ -1309,7 +1309,7 @@
     "openSite": "Visiter {{corp}} sur {{site}}",
     "free": {
       "title": "Masquer les publicités",
-      "intro": "{{amount}} ISK masquent les publicités pendant {{days}} jours, pour toi et chaque personnage de ton compte.",
+      "intro": "{{amount}} ISK masquent les publicités pendant {{days}} jours, pour toi et chaque personnage de ton compte. Les ISK donnés pour cela n'augmentent pas ta limite de cartes.",
       "until": "Publicités masquées jusqu'au {{date}}.",
       "balance": "{{amount}} ISK donnés pour le prochain bloc.",
       "switch": "Mes dons masquent les publicités (au lieu d'acheter des cartes)",

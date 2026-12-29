@@ -140,7 +140,7 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
 
   return createPortal(
     <div className="modal-overlay" onClick={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" role="dialog" aria-modal="true">
+      <div className="modal modal--long" role="dialog" aria-modal="true">
         <div className="modal__header">
           <h2 className="modal__title">{t('ads.modal.title')}</h2>
           <button className="icon-btn" onClick={onClose} aria-label={t('actions.close')}>

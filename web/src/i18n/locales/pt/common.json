@@ -1273,7 +1273,7 @@
       "step3": "O teu anúncio começa assim que o pagamento chegar (até cerca de uma hora) e um admin o aprovar.",
       "recipient": "Enviar para",
       "copyCorp": "Copiar o nome da corporação",
-      "corpWallet": "Tem de vir da carteira da corporação, o que exige um diretor ou um piloto com o cargo de Accountant. ISK enviado da carteira pessoal de um piloto compra antes mapas adicionais.",
+      "corpWallet": "Tem de vir da carteira da corporação, o que exige um diretor ou um piloto com o cargo Accountant. O ISK da carteira pessoal de um piloto não paga um anúncio.",
       "timing": "O EVE publica as carteiras das corporações uma vez por hora, por isso o teu anúncio pode demorar até uma hora a aparecer.",
       "renew": "Paga de novo antes de terminar e são acrescentados mais {{days}} dias no fim. Pagamentos mais pequenos somam-se.",
       "rules": "O teu anúncio mostra o logótipo, o nome e o ticker da tua corporação, e o teu slogan. Clicar abre o teu site, ou a tua corporação no EveWho se não deste nenhum. Os anúncios que violem as regras podem ser retirados.",
@@ -1309,7 +1309,7 @@
     "openSite": "Visitar {{corp}} em {{site}}",
     "free": {
       "title": "Esconder os anúncios",
-      "intro": "{{amount}} ISK escondem os anúncios durante {{days}} dias, para ti e para cada personagem da tua conta.",
+      "intro": "{{amount}} ISK escondem os anúncios durante {{days}} dias, para ti e para cada personagem da tua conta. O ISK dado para isto não aumenta o teu limite de mapas.",
       "until": "Anúncios escondidos até {{date}}.",
       "balance": "{{amount}} ISK dados para o próximo bloco.",
       "switch": "Os meus donativos escondem anúncios (em vez de comprar mapas)",

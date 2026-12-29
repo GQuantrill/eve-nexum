@@ -22,6 +22,20 @@
   overflow: hidden;
 }
 
+/* A modal with a lot to read (advertise, get more maps): wider, and the body
+   scrolls under a fixed header instead of running off the screen. */
+.modal--long {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal--long .modal__body {
+  overflow-y: auto;
+  min-height: 0;
+}
+
 .modal__header {
   display: flex;
   align-items: center;
