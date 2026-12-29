@@ -271,6 +271,19 @@ export const config = {
     // expires short. The corp-wallet rate limit is 300 per 15 min.
     pollMinutes:  intEnv(process.env.ISK_MAPS_POLL_MINUTES, 15, 1),
   },
+  // ── Corp adverts (unrestricted installs only) ───────────────────────────────
+  // A banner, bottom right of the map, that cycles paid corp adverts (one a
+  // minute) with "how to advertise here" at least every third slot. A corp
+  // buys ADS_DAYS of adverts per ADS_PRICE paid from its corp wallet to the
+  // ISK-for-maps corp; the ISK-for-maps wallet reader spots the transfer, so
+  // this needs ISK_MAPS_ENABLED and its reader as well. OFF by default and
+  // never on a corp or alliance install, however the env is set.
+  ads: {
+    enabled:  /^(1|true|yes|on)$/i.test(process.env.ADS_ENABLED ?? '')
+              && CORP_IDS.length === 0 && ALLIANCE_IDS.length === 0,
+    priceIsk: Math.max(1, Number(process.env.ADS_PRICE ?? 500_000_000)),
+    days:     intEnv(process.env.ADS_DAYS, 30, 1),
+  },
   // Cadence (minutes) of the login-access re-validation sweep, which evicts live
   // sessions the current gate no longer permits (standings toggled off/tightened,
   // a standing drifting below threshold, or leaving an admitted corp). Restricted

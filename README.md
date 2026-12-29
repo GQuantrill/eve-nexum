@@ -328,6 +328,25 @@ Things worth knowing before you turn it on:
   the admin page says so. Watch it: ESI only keeps 30 days, so a reader left broken for
   longer than that loses those donations permanently.
 
+### Corp adverts
+
+A public install can also sell advert space: a banner at the bottom right of the map that
+shows one corp's advert a minute, with "how to advertise here" at least every third slot.
+It is off by default, needs the ISK-for-maps wallet reader above, and is ignored when
+`CORP_ID` or `ALLIANCE_ID` is set.
+
+- **Paying:** a corp gives ISK from its **corporation wallet** to `ISK_MAPS_CORP_ID`. The
+  reader sees a `corporation_account_withdrawal` from that corp and books it as an
+  advert. Pilot donations (`player_donation`) still buy maps, so the two never mix.
+- **How long:** every `ADS_PRICE` (default 500m) buys `ADS_DAYS` (default 30). Payments
+  add up, and paying before a run ends adds the days on the end.
+- **What shows:** the corp's logo, name and ticker, and a tagline (80 characters) any
+  member of that corp can suggest. A tagline shows only once an admin approves it under
+  **Admin -> Maps -> Corp adverts**, where you can also take an advert down or give a corp
+  30 days.
+- **Turning it on:** set `ADS_ENABLED=true` (see `.env.example`) alongside the ISK-for-maps
+  settings, then restart.
+
 #### Pre-built images
 
 Each release publishes two images to GitHub Container Registry, so you can run a

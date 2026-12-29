@@ -20,7 +20,7 @@ const log = createLogger('accessRevalidate');
 
 export interface RevalidateResult { usersEvicted: number; sessionsKilled: number; grantsPruned: number }
 
-interface Affiliation { corpId: number | null; allianceId: number | null }
+export interface Affiliation { corpId: number | null; allianceId: number | null }
 
 // Batch-resolve each character's CURRENT corp/alliance via ESI's public
 // affiliation endpoint (POST, up to 1000 ids per call). This is how the sweep
@@ -31,7 +31,7 @@ interface Affiliation { corpId: number | null; allianceId: number | null }
 // callers fall back to the stored ids. An ESI outage must never mass-evict live
 // users — worst case we re-check against slightly stale affiliation, same as
 // before this feature existed.
-async function fetchAffiliations(charIds: number[]): Promise<Map<number, Affiliation>> {
+export async function fetchAffiliations(charIds: number[]): Promise<Map<number, Affiliation>> {
   const out = new Map<number, Affiliation>();
   const ids = [...new Set(charIds.filter((n) => Number.isInteger(n) && n > 0))];
   if (ids.length === 0) return out;

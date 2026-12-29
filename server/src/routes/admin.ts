@@ -4,6 +4,7 @@ import { getValidToken, isScopeMissing } from '../utils/eveToken.js';
 import { SCOPE } from '../utils/esiScopes.js';
 import { db } from '../db.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
+import { adsOn, allAds, fillAdNames, invalidateAdsCache } from '../services/corpAds.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
 import { buildUsageReport, createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
@@ -1830,5 +1831,95 @@ adminRouter.post('/isk-maps/bonus', async (req, res) => {
   );
   await db.query(`UPDATE owners SET map_bonus = $1 WHERE id = $2`, [bonus, rows[0].owner_id]);
   await audit(req, req.session.userId!, characterId, 'map_bonus', String(before[0]?.map_bonus ?? 0), String(bonus));
+  res.json({ ok: true });
+});
+
+// ── Corp adverts (services/corpAds.ts) ───────────────────────────────────────
+// Every advertiser, how long its run lasts, and taglines waiting for approval.
+// Inert ({ enabled: false } / 404) unless ads are on.
+
+adminRouter.get('/ads', async (_req, res) => {
+  if (!adsOn()) { res.json({ enabled: false }); return; }
+  const ads = (await allAds()).sort((a, b) =>
+    Number(!!b.pending) - Number(!!a.pending) || (b.until ?? '').localeCompare(a.until ?? ''));
+  res.json({ enabled: true, priceIsk: config.ads.priceIsk, days: config.ads.days, ads });
+});
+
+function adCorpId(raw: unknown): number | null {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : null;
+}
+
+// POST /api/admin/ads/:corpId/tagline { action: 'approve' | 'reject' | 'clear' }
+adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
+  if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
+  const corpId = adCorpId(req.params.corpId);
+  const action = req.body?.action;
+  if (!corpId || !['approve', 'reject', 'clear'].includes(action)) {
+    res.status(400).json({ error: 'corpId and action are required' }); return;
+  }
+  const { rows } = await db.query<{ tagline: string; tagline_pending: string | null }>(
+    `SELECT tagline, tagline_pending FROM corp_ads WHERE corp_id = $1`, [corpId],
+  );
+  if (!rows.length) { res.status(404).json({ error: 'No advert for that corporation' }); return; }
+  const before = rows[0];
+  if (action === 'approve' || action === 'reject') {
+    // Only the tagline the admin read: a member may have changed the
+    // suggestion since the page loaded, and that one hasn't been looked at.
+    const seen = req.body?.pending;
+    if (typeof seen !== 'string') { res.status(400).json({ error: 'pending (the tagline shown) is required' }); return; }
+    const { rows: done } = await db.query<{ tagline: string }>(
+      action === 'approve'
+        ? `UPDATE corp_ads SET tagline = tagline_pending, tagline_pending = NULL,
+                  tagline_pending_by = NULL, tagline_pending_at = NULL
+            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`
+        : `UPDATE corp_ads SET tagline_pending = NULL, tagline_pending_by = NULL,
+                  tagline_pending_at = NULL
+            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`,
+      [corpId, seen]);
+    if (!done.length) { res.status(409).json({ error: 'The suggested tagline has changed. Check the new one.' }); return; }
+    if (action === 'approve') await audit(req, null, null, 'ad_tagline_approve', before.tagline, done[0].tagline);
+    else await audit(req, null, null, 'ad_tagline_reject', String(corpId), seen);
+  } else {
+    await db.query(`UPDATE corp_ads SET tagline = '' WHERE corp_id = $1`, [corpId]);
+    await audit(req, null, null, 'ad_tagline_clear', before.tagline, String(corpId));
+  }
+  invalidateAdsCache();
+  res.json({ ok: true });
+});
+
+// POST /api/admin/ads/:corpId/suspend { suspended } — off the banner (or back),
+// without touching what was paid. The run keeps counting down while off.
+adminRouter.post('/ads/:corpId/suspend', async (req, res) => {
+  if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
+  const corpId = adCorpId(req.params.corpId);
+  const suspended = req.body?.suspended;
+  if (!corpId || typeof suspended !== 'boolean') {
+    res.status(400).json({ error: 'corpId and suspended are required' }); return;
+  }
+  const { rowCount } = await db.query(
+    `UPDATE corp_ads SET suspended = $1 WHERE corp_id = $2`, [suspended, corpId]);
+  if (!rowCount) { res.status(404).json({ error: 'No advert for that corporation' }); return; }
+  await audit(req, null, null, 'ad_suspend', String(corpId), String(suspended));
+  invalidateAdsCache();
+  res.json({ ok: true });
+});
+
+// POST /api/admin/ads/grant { corpId } — one free block (config.ads.days), for
+// goodwill or a payment that came in some other way. Recorded as a payment
+// with a negative journal id, so it can never collide with ESI's own ids.
+adminRouter.post('/ads/grant', async (req, res) => {
+  if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
+  const corpId = adCorpId(req.body?.corpId);
+  if (!corpId) { res.status(400).json({ error: 'corpId is required' }); return; }
+  await db.query(
+    `INSERT INTO corp_ad_payments (journal_id, corp_id, amount, reason, occurred_at)
+     VALUES (-(EXTRACT(EPOCH FROM clock_timestamp()) * 1000000)::bigint, $1, $2, 'admin grant', NOW())`,
+    [corpId, config.ads.priceIsk],
+  );
+  await db.query(`INSERT INTO corp_ads (corp_id) VALUES ($1) ON CONFLICT (corp_id) DO NOTHING`, [corpId]);
+  await fillAdNames();
+  await audit(req, null, null, 'ad_grant', null, String(corpId));
+  invalidateAdsCache();
   res.json({ ok: true });
 });
