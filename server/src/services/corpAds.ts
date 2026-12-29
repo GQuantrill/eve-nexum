@@ -67,6 +67,32 @@ export function cleanTagline(raw: unknown): string | null {
   return [...s].slice(0, TAGLINE_MAX).join('');
 }
 
+/** The longest website address a corp may give. */
+export const WEBSITE_MAX = 200;
+
+/**
+ * Check a website a member typed: '' for none, the address to store, or null
+ * if it isn't one. Only http(s), never with a user name or password in it, and
+ * a real host name. A bare "example.com" gets https:// in front. An admin
+ * looks at it before it goes on the banner, which links to it with
+ * rel="noopener noreferrer nofollow sponsored".
+ */
+export function cleanWebsite(raw: unknown): string | null {
+  if (raw == null) return '';
+  if (typeof raw !== 'string') return null;
+  const s = raw.trim();
+  if (!s) return '';
+  if (s.length > WEBSITE_MAX || /\s/.test(s)) return null;
+  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`;
+  let u: URL;
+  try { u = new URL(withScheme); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  if (u.username || u.password) return null;
+  const host = u.hostname;
+  if (!host.includes('.') || host.endsWith('.') || /^[\d.]+$/.test(host) || host.startsWith('[')) return null;
+  return u.href.length > WEBSITE_MAX ? null : u.href;
+}
+
 interface CorpInfo { name: string; ticker: string }
 
 /** Name and ticker from ESI. null if the id isn't a corporation at all. */
@@ -134,7 +160,9 @@ export interface AdRow {
   name: string;
   ticker: string;
   tagline: string;
+  website: string;
   pending: string | null;
+  pendingWebsite: string | null;
   pendingBy: number | null;
   pendingAt: string | null;
   suspended: boolean;
@@ -144,14 +172,14 @@ export interface AdRow {
   balance: number;
 }
 
-/** Every corp that has ever paid, with its run worked out. */
+/** Every corp that has applied or paid, with its run worked out. */
 export async function allAds(): Promise<AdRow[]> {
   const { rows: ads } = await db.query<{
-    corp_id: number; name: string; ticker: string; tagline: string;
-    tagline_pending: string | null; tagline_pending_by: number | null;
+    corp_id: number; name: string; ticker: string; tagline: string; website: string;
+    tagline_pending: string | null; website_pending: string | null; tagline_pending_by: number | null;
     tagline_pending_at: Date | null; suspended: boolean;
-  }>(`SELECT corp_id, name, ticker, tagline, tagline_pending, tagline_pending_by,
-             tagline_pending_at, suspended FROM corp_ads`);
+  }>(`SELECT corp_id, name, ticker, tagline, website, tagline_pending, website_pending,
+             tagline_pending_by, tagline_pending_at, suspended FROM corp_ads`);
   if (ads.length === 0) return [];
   const { rows: pays } = await db.query<{ corp_id: number; amount: string; occurred_at: Date }>(
     `SELECT corp_id, amount, occurred_at FROM corp_ad_payments ORDER BY occurred_at`,
@@ -170,7 +198,9 @@ export async function allAds(): Promise<AdRow[]> {
       name:        a.name,
       ticker:      a.ticker,
       tagline:     a.tagline,
+      website:     a.website,
       pending:     a.tagline_pending,
+      pendingWebsite: a.tagline_pending == null ? null : a.website_pending ?? '',
       pendingBy:   a.tagline_pending_by,
       pendingAt:   a.tagline_pending_at?.toISOString() ?? null,
       suspended:   a.suspended,
@@ -182,7 +212,7 @@ export async function allAds(): Promise<AdRow[]> {
   });
 }
 
-export interface PublicAd { corpId: number; name: string; ticker: string; tagline: string }
+export interface PublicAd { corpId: number; name: string; ticker: string; tagline: string; website: string }
 
 let cache: { at: number; ads: PublicAd[] } | null = null;
 const CACHE_MS = 60_000;
@@ -200,7 +230,7 @@ export async function liveAds(now = Date.now()): Promise<PublicAd[]> {
   const ads = (await allAds())
     .filter((a) => !a.suspended && a.name && a.until && new Date(a.until).getTime() > now)
     .sort((a, b) => (a.firstPaidAt ?? '').localeCompare(b.firstPaidAt ?? '') || a.corpId - b.corpId)
-    .map((a) => ({ corpId: a.corpId, name: a.name, ticker: a.ticker, tagline: a.tagline }));
+    .map((a) => ({ corpId: a.corpId, name: a.name, ticker: a.ticker, tagline: a.tagline, website: a.website }));
   cache = { at: now, ads };
   return ads;
 }

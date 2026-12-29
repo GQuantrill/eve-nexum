@@ -324,6 +324,7 @@
   cursor: pointer;
 }
 .ad-banner .ad-banner__tag:hover { color: var(--accent); border-color: var(--accent); }
+.advertise__corp { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .advertise__heading { margin: 14px 0 6px; font-size: calc(14px * var(--font-scale, 1)); }
 
 /* Your system isn't on this map (OffMapNotice): why, and "Add to map". */

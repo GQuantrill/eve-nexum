@@ -1682,6 +1682,11 @@ export async function migrate() {
       suspended          BOOLEAN     NOT NULL DEFAULT FALSE,
       created_at         TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
+    -- A corp applies before it pays: its tagline and website wait in the
+    -- *_pending columns until an admin approves them. The website is where a
+    -- click on the advert goes (EveWho when there is none).
+    ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website TEXT NOT NULL DEFAULT '';
+    ALTER TABLE corp_ads ADD COLUMN IF NOT EXISTS website_pending TEXT;
   `);
 
   await encryptLegacyTokens();

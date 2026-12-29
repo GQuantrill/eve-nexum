@@ -91,7 +91,7 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     const { rows } = await db.query(`SELECT * FROM corp_ad_payments`);
     expect(rows).toHaveLength(1);
     const res = await request(member).get('/api/ads');
-    expect(res.body.ads).toEqual([{ corpId: PAYER, name: 'Paying Corp', ticker: 'PAY', tagline: '' }]);
+    expect(res.body.ads).toEqual([{ corpId: PAYER, name: 'Paying Corp', ticker: 'PAY', tagline: '', website: '' }]);
   });
 
   it('drops an advert once its 30 days are up', async () => {
@@ -100,46 +100,66 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     expect(res.body.ads).toEqual([]);
   });
 
-  it('lets a member suggest a tagline, which shows only once an admin approves it', async () => {
-    await pay(1, PAYER, 500_000_000);
-    const put = await request(member).put('/api/ads/mine/tagline').send({ tagline: '  Null-sec PvP,  join us ' });
+  it('lets a member apply before paying; the advert runs once paid and approved', async () => {
+    const put = await request(member).put('/api/ads/mine').send({ tagline: '  Null-sec PvP,  join us ', website: 'paying.example.com/join' });
     expect(put.status).toBe(200);
     expect(put.body.pending).toBe('Null-sec PvP, join us');
+    expect(put.body.pendingWebsite).toBe('https://paying.example.com/join');
 
-    let list = await request(member).get('/api/ads');
-    expect(list.body.ads[0].tagline).toBe('');
-
-    const mine = await request(member).get('/api/ads/mine');
+    let mine = await request(member).get('/api/ads/mine');
+    expect(mine.body.corpId).toBe(PAYER);
+    expect(mine.body.corpName).toBe('Paying Corp');
     expect(mine.body.ad.pending).toBe('Null-sec PvP, join us');
+    expect(mine.body.ad.pendingWebsite).toBe('https://paying.example.com/join');
+    expect(mine.body.ad.until).toBeNull();
 
-    // Approving needs the tagline the admin saw: a changed one is refused.
-    const stale = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`).send({ action: 'approve', pending: 'Something else' });
+    // Applied, not paid: nothing on the banner.
+    let list = await request(member).get('/api/ads');
+    expect(list.body.ads).toEqual([]);
+
+    // Approving needs the application the admin saw: a changed one is refused.
+    const stale = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'approve', pending: 'Null-sec PvP, join us', pendingWebsite: 'https://other.example.com/' });
     expect(stale.status).toBe(409);
-    const ok = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`).send({ action: 'approve', pending: 'Null-sec PvP, join us' });
+    const ok = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'approve', pending: 'Null-sec PvP, join us', pendingWebsite: 'https://paying.example.com/join' });
     expect(ok.status).toBe(200);
+
+    await pay(1, PAYER, 500_000_000);
     list = await request(member).get('/api/ads');
-    expect(list.body.ads[0].tagline).toBe('Null-sec PvP, join us');
+    expect(list.body.ads).toEqual([{ corpId: PAYER, name: 'Paying Corp', ticker: 'PAY', tagline: 'Null-sec PvP, join us', website: 'https://paying.example.com/join' }]);
+    mine = await request(member).get('/api/ads/mine');
+    expect(mine.body.ad.pending).toBeNull();
   });
 
-  it('refuses a tagline from a corp with no advert', async () => {
-    await pay(1, PAYER, 500_000_000);
-    const res = await request(outsider).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
-    expect(res.status).toBe(403);
+  it('refuses a website that is not a plain web address', async () => {
+    for (const website of ['javascript:alert(1)', 'https://user:pw@example.com', 'ftp://example.com', 'localhost', 'http://10.0.0.1']) {
+      const res = await request(member).put('/api/ads/mine').send({ tagline: 'Hi', website });
+      expect(res.status, website).toBe(400);
+    }
+    expect((await request(member).put('/api/ads/mine').send({ tagline: '', website: '' })).status).toBe(400);
   });
 
-  it('refuses a pilot who has left the corp since logging in', async () => {
-    await pay(1, PAYER, 500_000_000);
+  it('lets a member withdraw an application still waiting', async () => {
+    await request(member).put('/api/ads/mine').send({ tagline: 'Hello' });
+    expect((await request(member).delete('/api/ads/mine/pending')).status).toBe(200);
+    const mine = await request(member).get('/api/ads/mine');
+    expect(mine.body.ad.pending).toBeNull();
+  });
+
+  it('applies for the corp the pilot is in now, never the one they logged in with', async () => {
     corpNow.set(90000201, OTHER);
-    const res = await request(member).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
-    expect(res.status).toBe(403);
+    const res = await request(member).put('/api/ads/mine').send({ tagline: 'Hello' });
+    expect(res.status).toBe(200);
+    const admins = await request(admin).get('/api/admin/ads');
+    expect(admins.body.ads.map((a: { corpId: number }) => a.corpId)).toEqual([OTHER]);
     const mine = await request(member).get('/api/ads/mine');
     expect(mine.body.corpId).toBe(OTHER);
   });
 
-  it("refuses a tagline when EVE can't say which corp the pilot is in", async () => {
-    await pay(1, PAYER, 500_000_000);
+  it("refuses an application when EVE can't say which corp the pilot is in", async () => {
     corpNow.delete(90000201);
-    const res = await request(member).put('/api/ads/mine/tagline').send({ tagline: 'Hello' });
+    const res = await request(member).put('/api/ads/mine').send({ tagline: 'Hello' });
     expect(res.status).toBe(503);
   });
 

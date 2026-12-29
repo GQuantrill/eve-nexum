@@ -1850,7 +1850,10 @@ function adCorpId(raw: unknown): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-// POST /api/admin/ads/:corpId/tagline { action: 'approve' | 'reject' | 'clear' }
+// POST /api/admin/ads/:corpId/tagline { action, pending?, pendingWebsite? }
+// approve | reject a corp's application (its tagline and website together), or
+// clear what is showing. Approve and reject act only on the application the
+// admin was shown: one changed since is refused (409) for a fresh look.
 adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
   if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
   const corpId = adCorpId(req.params.corpId);
@@ -1858,31 +1861,38 @@ adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
   if (!corpId || !['approve', 'reject', 'clear'].includes(action)) {
     res.status(400).json({ error: 'corpId and action are required' }); return;
   }
-  const { rows } = await db.query<{ tagline: string; tagline_pending: string | null }>(
-    `SELECT tagline, tagline_pending FROM corp_ads WHERE corp_id = $1`, [corpId],
+  const { rows } = await db.query<{ tagline: string; website: string }>(
+    `SELECT tagline, website FROM corp_ads WHERE corp_id = $1`, [corpId],
   );
   if (!rows.length) { res.status(404).json({ error: 'No advert for that corporation' }); return; }
   const before = rows[0];
   if (action === 'approve' || action === 'reject') {
-    // Only the tagline the admin read: a member may have changed the
-    // suggestion since the page loaded, and that one hasn't been looked at.
     const seen = req.body?.pending;
-    if (typeof seen !== 'string') { res.status(400).json({ error: 'pending (the tagline shown) is required' }); return; }
-    const { rows: done } = await db.query<{ tagline: string }>(
+    const seenSite = req.body?.pendingWebsite ?? '';
+    if (typeof seen !== 'string' || typeof seenSite !== 'string') {
+      res.status(400).json({ error: 'pending and pendingWebsite (as shown) are required' }); return;
+    }
+    const { rows: done } = await db.query<{ tagline: string; website: string }>(
       action === 'approve'
-        ? `UPDATE corp_ads SET tagline = tagline_pending, tagline_pending = NULL,
+        ? `UPDATE corp_ads SET tagline = tagline_pending, website = COALESCE(website_pending, ''),
+                  tagline_pending = NULL, website_pending = NULL,
                   tagline_pending_by = NULL, tagline_pending_at = NULL
-            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`
-        : `UPDATE corp_ads SET tagline_pending = NULL, tagline_pending_by = NULL,
-                  tagline_pending_at = NULL
-            WHERE corp_id = $1 AND tagline_pending = $2 RETURNING tagline`,
-      [corpId, seen]);
-    if (!done.length) { res.status(409).json({ error: 'The suggested tagline has changed. Check the new one.' }); return; }
-    if (action === 'approve') await audit(req, null, null, 'ad_tagline_approve', before.tagline, done[0].tagline);
-    else await audit(req, null, null, 'ad_tagline_reject', String(corpId), seen);
+            WHERE corp_id = $1 AND tagline_pending = $2 AND COALESCE(website_pending, '') = $3
+            RETURNING tagline, website`
+        : `UPDATE corp_ads SET tagline_pending = NULL, website_pending = NULL,
+                  tagline_pending_by = NULL, tagline_pending_at = NULL
+            WHERE corp_id = $1 AND tagline_pending = $2 AND COALESCE(website_pending, '') = $3
+            RETURNING tagline, website`,
+      [corpId, seen, seenSite]);
+    if (!done.length) { res.status(409).json({ error: 'The application has changed. Check the new one.' }); return; }
+    if (action === 'approve') {
+      await audit(req, null, null, 'ad_tagline_approve', `${before.tagline} ${before.website}`.trim(), `${done[0].tagline} ${done[0].website}`.trim());
+    } else {
+      await audit(req, null, null, 'ad_tagline_reject', String(corpId), `${seen} ${seenSite}`.trim());
+    }
   } else {
-    await db.query(`UPDATE corp_ads SET tagline = '' WHERE corp_id = $1`, [corpId]);
-    await audit(req, null, null, 'ad_tagline_clear', before.tagline, String(corpId));
+    await db.query(`UPDATE corp_ads SET tagline = '', website = '' WHERE corp_id = $1`, [corpId]);
+    await audit(req, null, null, 'ad_tagline_clear', `${before.tagline} ${before.website}`.trim(), String(corpId));
   }
   invalidateAdsCache();
   res.json({ ok: true });

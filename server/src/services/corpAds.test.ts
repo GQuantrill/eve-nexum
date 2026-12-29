@@ -7,7 +7,7 @@ vi.mock('../config.js', async (importActual) => {
   return { config: new Proxy({}, { get: (_t, k: string) => (k === 'iskMaps' ? iskMaps : base[k]) }) };
 });
 
-import { adRun, cleanTagline, isCorpPayment, DAY_MS, TAGLINE_MAX } from './corpAds.js';
+import { adRun, cleanTagline, cleanWebsite, isCorpPayment, DAY_MS, TAGLINE_MAX } from './corpAds.js';
 
 const PRICE = 500_000_000;
 const at = (iso: string) => new Date(iso);
@@ -73,6 +73,22 @@ describe('cleanTagline', () => {
     expect(cleanTagline(42)).toBeNull();
     expect(cleanTagline(undefined)).toBeNull();
     expect(cleanTagline('')).toBe('');
+  });
+});
+
+describe('cleanWebsite', () => {
+  it('takes a web address, adding https:// when there is none', () => {
+    expect(cleanWebsite('example.com')).toBe('https://example.com/');
+    expect(cleanWebsite(' https://www.example.org/join?x=1 ')).toBe('https://www.example.org/join?x=1');
+    expect(cleanWebsite('http://example.net')).toBe('http://example.net/');
+    expect(cleanWebsite('')).toBe('');
+    expect(cleanWebsite(undefined)).toBe('');
+  });
+  it('refuses anything else', () => {
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://example.com', 'https://a:b@example.com',
+      'localhost', 'http://127.0.0.1', 'https://[::1]/', 'exa mple.com', 'https://example.com.', 'x'.repeat(201) + '.com', 42]) {
+      expect(cleanWebsite(bad), String(bad)).toBeNull();
+    }
   });
 });
 
