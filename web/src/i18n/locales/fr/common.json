@@ -2156,7 +2156,9 @@
       "desktopAlwaysOn": "Toujours active dans l'application de bureau ; l'intel est aussi lu avec cette voix. Coupez-la ici.",
       "voiceOn": "Voix",
       "voiceVolume": "Volume de la voix — {{pct}} %",
-      "evWatchedAnyRange": "Pilotes surveillés dans l'intel, à toute distance"
+      "evWatchedAnyRange": "Pilotes surveillés dans l'intel, à toute distance",
+      "linuxModel": "Utiliser la voix nexum",
+      "linuxModelHint": "Désactivé : la voix de ton ordinateur lit les alertes. La voix nexum est plus agréable, mais sur certains systèmes Linux elle fait consommer beaucoup de mémoire et de CPU à l'appli pendant plusieurs minutes après chaque démarrage."
     },
     "bookmarkHelp": "Sur la ligne d'une signature de trou de ver, cliquez sur l'icône de copie pour copier un nom de favori prêt à coller, puis collez-le dans le favori en jeu. Composez le nom avec ces variables :",
     "browserNotifications": "Notifications du navigateur",
