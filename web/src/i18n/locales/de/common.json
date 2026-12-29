@@ -504,7 +504,9 @@
       "resume": "Wieder anzeigen",
       "grant": "{{days}} Tage geben",
       "grantPlaceholder": "Corporation-ID",
-      "notPaid": "(noch nicht bezahlt)"
+      "notPaid": "(noch nicht bezahlt)",
+      "spots": "{{live}} von {{max}} Plätzen belegt, {{waiting}} wartend. Die Tage einer wartenden Corp zählen erst, wenn sie einen Platz bekommt (ADS_MAX_LIVE legt die Anzahl fest).",
+      "queued": "(wartet, startet etwa am {{date}})"
     },
     "flags": {
       "title": "Flaggen-Vorlagen",
@@ -1297,7 +1299,12 @@
       "applyFailed": "Konnte nicht gesendet werden. Versuch es noch einmal.",
       "badWebsite": "Das ist keine Webadresse. Nutze eine wie https://deine-corp.example.com.",
       "empty": "Gib einen Slogan oder eine Website an.",
-      "withdraw": "Zurückziehen"
+      "withdraw": "Zurückziehen",
+      "spots": "{{live}} von {{max}} Werbeplätzen belegt.",
+      "waiting": "Warten auf einen Platz: {{count}}.",
+      "often": "Mit deiner Corp in der Rotation erscheint jede Anzeige etwa alle {{minutes}} Minuten für eine Minute.",
+      "full": "Alle Plätze sind belegt: Eine Corp, die jetzt zahlt, startet etwa am {{date}}, und ihre {{days}} Tage zählen erst ab dann.",
+      "queuedMine": "Deine Corp wartet auf einen Platz: Sie startet etwa am {{date}}. Ihre Tage zählen erst ab dann."
     },
     "openSite": "{{corp}} auf {{site}} besuchen",
     "free": {

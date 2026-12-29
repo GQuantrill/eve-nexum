@@ -504,7 +504,9 @@
       "resume": "Terugzetten",
       "grant": "{{days}} dagen geven",
       "grantPlaceholder": "Corporation-ID",
-      "notPaid": "(nog niet betaald)"
+      "notPaid": "(nog niet betaald)",
+      "spots": "{{live}} van {{max}} plekken in gebruik, {{waiting}} wachtend. De dagen van een wachtende corp tellen pas als hij een plek krijgt (ADS_MAX_LIVE bepaalt het aantal).",
+      "queued": "(wacht, start rond {{date}})"
     },
     "flags": {
       "title": "Markeringsvoorinstellingen",
@@ -1297,7 +1299,12 @@
       "applyFailed": "Kon niet worden verstuurd. Probeer het opnieuw.",
       "badWebsite": "Dat is geen webadres. Gebruik er een zoals https://jouw-corp.example.com.",
       "empty": "Voeg een slogan of website toe.",
-      "withdraw": "Intrekken"
+      "withdraw": "Intrekken",
+      "spots": "{{live}} van {{max}} advertentieplekken in gebruik.",
+      "waiting": "Wachtend op een plek: {{count}}.",
+      "often": "Met je corp in de rotatie is elke advertentie ongeveer elke {{minutes}} minuten een minuut te zien.",
+      "full": "Alle plekken zijn bezet: een corp die nu betaalt start rond {{date}}, en haar {{days}} dagen tellen pas vanaf dan.",
+      "queuedMine": "Je corp wacht op een plek: hij start rond {{date}}. De dagen tellen pas vanaf dan."
     },
     "openSite": "{{corp}} bezoeken op {{site}}",
     "free": {

@@ -53,6 +53,103 @@ export function adRun(payments: AdPayment[], price: number, days: number): { unt
   return { until: until == null ? null : new Date(until), balance };
 }
 
+/** How one corp's adverts fall in the schedule (scheduleAds). */
+export interface AdSlotPlan {
+  /** In the rotation now. */
+  live: boolean;
+  /** Paid, waiting for a spot. */
+  queued: boolean;
+  /** When a waiting corp's run is expected to start (no new payments). */
+  startsAt: Date | null;
+  /** When the current or next run ends (the last one, if over). */
+  until: Date | null;
+  /** ISK paid towards the next block. */
+  balance: number;
+}
+
+/**
+ * Who is in the banner when, with at most `maxLive` adverts running at once.
+ *
+ * Each full block a corp pays for adds `days` of advert time to its account.
+ * That time only counts down while the corp is in the rotation, so a corp
+ * waiting for a spot loses nothing. Spots are first come, first served: a corp
+ * joins the queue when it has time to run and none left over, and keeps its
+ * spot until its time is used up (nobody is pushed out mid-run). Paying more
+ * while running just runs on.
+ *
+ * Worked out from the payments alone, played forward from the first one and
+ * on past `now` with no new payments, so a waiting corp's start can be told.
+ */
+export function scheduleAds(
+  byCorp: Map<number, AdPayment[]>, price: number, days: number, maxLive: number, now: number,
+): Map<number, AdSlotPlan> {
+  const events: Array<{ corp: number; amount: number; at: number }> = [];
+  for (const [corp, list] of byCorp) for (const p of list) events.push({ corp, amount: p.amount, at: p.at.getTime() });
+  events.sort((a, b) => a.at - b.at || a.corp - b.corp);
+
+  interface St { left: number; balance: number; waitingSince: number | null; live: boolean; runs: Array<[number, number]>; paidToNow: number }
+  const st = new Map<number, St>();
+  for (const corp of byCorp.keys()) st.set(corp, { left: 0, balance: 0, waitingSince: null, live: false, runs: [], paidToNow: 0 });
+  const span = days * DAY_MS;
+
+  let i = 0;
+  let t = events.length ? events[0].at : 0;
+  let liveCount = 0;
+  // Bounded: every turn either uses up a payment or ends someone's run.
+  for (let guard = 0; guard < 1_000_000; guard++) {
+    while (i < events.length && events[i].at <= t) {
+      const e = events[i++];
+      const s = st.get(e.corp)!;
+      s.balance += e.amount;
+      if (e.at <= now) s.paidToNow = s.balance;
+      while (s.balance >= price) {
+        if (s.left <= 0 && !s.live) s.waitingSince = e.at;
+        s.left += span;
+        s.balance -= price;
+        if (e.at <= now) s.paidToNow = s.balance;
+      }
+    }
+    // Runs that are used up end; free spots go to whoever has waited longest.
+    for (const s of st.values()) {
+      if (s.live && s.left <= 0) { s.live = false; s.runs[s.runs.length - 1][1] = t; liveCount--; }
+    }
+    if (liveCount < maxLive) {
+      const waiting = [...st.entries()]
+        .filter(([, s]) => !s.live && s.left > 0)
+        .sort(([ca, a], [cb, b]) => (a.waitingSince ?? 0) - (b.waitingSince ?? 0) || ca - cb);
+      for (const [, s] of waiting) {
+        if (liveCount >= maxLive) break;
+        s.live = true; s.waitingSince = null; s.runs.push([t, t]); liveCount++;
+      }
+    }
+    const next = i < events.length ? events[i].at : Infinity;
+    if (liveCount === 0) {
+      if (next === Infinity) break;
+      t = next;
+      continue;
+    }
+    let dt = next - t;
+    for (const s of st.values()) if (s.live) dt = Math.min(dt, s.left);
+    for (const s of st.values()) if (s.live) s.left -= dt;
+    t += dt;
+  }
+
+  const out = new Map<number, AdSlotPlan>();
+  for (const [corp, s] of st) {
+    const cur = s.runs.find(([a, b]) => a <= now && now < b);
+    const nextRun = s.runs.find(([a]) => a > now);
+    const last = s.runs.filter(([, b]) => b <= now).pop();
+    out.set(corp, {
+      live: !!cur,
+      queued: !cur && !!nextRun,
+      startsAt: !cur && nextRun ? new Date(nextRun[0]) : null,
+      until: cur ? new Date(cur[1]) : nextRun ? new Date(nextRun[1]) : last ? new Date(last[1]) : null,
+      balance: s.paidToNow,
+    });
+  }
+  return out;
+}
+
 /**
  * Tidy a tagline a member typed: control characters out, runs of whitespace to
  * one space, trimmed, cut to TAGLINE_MAX. React prints it as text, never HTML,
@@ -170,6 +267,11 @@ export interface AdRow {
   totalIsk: number;
   until: string | null;
   balance: number;
+  /** In the rotation now. */
+  live: boolean;
+  /** Paid, waiting for one of the config.ads.maxLive spots. */
+  queued: boolean;
+  startsAt: string | null;
 }
 
 /** Every corp that has applied or paid, with its run worked out. */
@@ -181,18 +283,11 @@ export async function allAds(): Promise<AdRow[]> {
   }>(`SELECT corp_id, name, ticker, tagline, website, tagline_pending, website_pending,
              tagline_pending_by, tagline_pending_at, suspended FROM corp_ads`);
   if (ads.length === 0) return [];
-  const { rows: pays } = await db.query<{ corp_id: number; amount: string; occurred_at: Date }>(
-    `SELECT corp_id, amount, occurred_at FROM corp_ad_payments ORDER BY occurred_at`,
-  );
-  const byCorp = new Map<number, AdPayment[]>();
-  for (const p of pays) {
-    const list = byCorp.get(p.corp_id) ?? [];
-    list.push({ amount: Number(p.amount), at: new Date(p.occurred_at) });
-    byCorp.set(p.corp_id, list);
-  }
+  const byCorp = await paymentsByCorp();
+  const plan = scheduleAds(byCorp, config.ads.priceIsk, config.ads.days, config.ads.maxLive, Date.now());
   return ads.map((a) => {
     const list = byCorp.get(a.corp_id) ?? [];
-    const run = adRun(list, config.ads.priceIsk, config.ads.days);
+    const run = plan.get(a.corp_id);
     return {
       corpId:      a.corp_id,
       name:        a.name,
@@ -206,10 +301,51 @@ export async function allAds(): Promise<AdRow[]> {
       suspended:   a.suspended,
       firstPaidAt: list[0]?.at.toISOString() ?? null,
       totalIsk:    list.reduce((s, p) => s + p.amount, 0),
-      until:       run.until?.toISOString() ?? null,
-      balance:     run.balance,
+      until:       run?.until?.toISOString() ?? null,
+      balance:     run?.balance ?? 0,
+      live:        run?.live ?? false,
+      queued:      run?.queued ?? false,
+      startsAt:    run?.startsAt?.toISOString() ?? null,
     };
   });
+}
+
+async function paymentsByCorp(): Promise<Map<number, AdPayment[]>> {
+  const { rows: pays } = await db.query<{ corp_id: number; amount: string; occurred_at: Date }>(
+    `SELECT corp_id, amount, occurred_at FROM corp_ad_payments ORDER BY occurred_at`,
+  );
+  const byCorp = new Map<number, AdPayment[]>();
+  for (const p of pays) {
+    const list = byCorp.get(p.corp_id) ?? [];
+    list.push({ amount: Number(p.amount), at: new Date(p.occurred_at) });
+    byCorp.set(p.corp_id, list);
+  }
+  return byCorp;
+}
+
+export interface AdSpots {
+  /** Most adverts running at once. */
+  max: number;
+  /** Running now. */
+  live: number;
+  /** Paid and waiting for a spot. */
+  waiting: number;
+  /** When a corp paying now would start (null: straight away). */
+  newcomerStartsAt: string | null;
+}
+
+/** How full the rotation is, and when a corp paying now would get a spot. */
+export async function adSpots(now = Date.now()): Promise<AdSpots> {
+  const byCorp = await paymentsByCorp();
+  const plan = scheduleAds(byCorp, config.ads.priceIsk, config.ads.days, config.ads.maxLive, now);
+  let live = 0, waiting = 0;
+  for (const p of plan.values()) { if (p.live) live++; else if (p.queued) waiting++; }
+  // A made-up corp paying one block now: where it would land.
+  const NEW = -1;
+  const withNew = new Map(byCorp);
+  withNew.set(NEW, [{ amount: config.ads.priceIsk, at: new Date(now) }]);
+  const mine = scheduleAds(withNew, config.ads.priceIsk, config.ads.days, config.ads.maxLive, now).get(NEW);
+  return { max: config.ads.maxLive, live, waiting, newcomerStartsAt: mine?.queued ? mine.startsAt?.toISOString() ?? null : null };
 }
 
 export interface PublicAd { corpId: number; name: string; ticker: string; tagline: string; website: string }
@@ -228,7 +364,7 @@ export function invalidateAdsCache(): void { cache = null; }
 export async function liveAds(now = Date.now()): Promise<PublicAd[]> {
   if (cache && now - cache.at < CACHE_MS) return cache.ads;
   const ads = (await allAds())
-    .filter((a) => !a.suspended && a.name && a.until && new Date(a.until).getTime() > now)
+    .filter((a) => !a.suspended && a.name && a.live)
     .sort((a, b) => (a.firstPaidAt ?? '').localeCompare(b.firstPaidAt ?? '') || a.corpId - b.corpId)
     .map((a) => ({ corpId: a.corpId, name: a.name, ticker: a.ticker, tagline: a.tagline, website: a.website }));
   cache = { at: now, ads };

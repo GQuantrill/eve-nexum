@@ -504,7 +504,9 @@
       "resume": "再掲載",
       "grant": "{{days}}日付与",
       "grantPlaceholder": "コーポレーション ID",
-      "notPaid": "（未払い）"
+      "notPaid": "（未払い）",
+      "spots": "枠 {{max}} 件中 {{live}} 件使用中、{{waiting}} 件待ち。待機中のコーポレーションの日数は枠を得てから数えます（ADS_MAX_LIVE で枠数を設定）。",
+      "queued": "（待機中、{{date}} ごろ開始）"
     },
     "flags": {
       "title": "フラグのプリセット",
@@ -1297,7 +1299,12 @@
       "applyFailed": "送信できませんでした。もう一度お試しください。",
       "badWebsite": "ウェブアドレスではありません。https://your-corp.example.com のような形式にしてください。",
       "empty": "キャッチコピーかウェブサイトを入力してください。",
-      "withdraw": "取り下げる"
+      "withdraw": "取り下げる",
+      "spots": "広告枠 {{max}} 件中 {{live}} 件が使用中です。",
+      "waiting": "枠の空き待ち：{{count}}。",
+      "often": "ローテーションに入ると、各広告は約 {{minutes}} 分ごとに1分間表示されます。",
+      "full": "すべての枠が埋まっています。今支払うコーポレーションは {{date}} ごろ開始し、{{days}} 日間はそこから数えます。",
+      "queuedMine": "あなたのコーポレーションは枠の空き待ちです。{{date}} ごろ開始し、日数はそこから数えます。"
     },
     "openSite": "{{site}} で {{corp}} を見る",
     "free": {

@@ -504,7 +504,9 @@
       "resume": "Repor",
       "grant": "Dar {{days}} dias",
       "grantPlaceholder": "ID da corporação",
-      "notPaid": "(ainda não pago)"
+      "notPaid": "(ainda não pago)",
+      "spots": "{{live}} de {{max}} espaços ocupados, {{waiting}} à espera. Os dias de uma corporação à espera só contam quando tiver um espaço (ADS_MAX_LIVE define o número).",
+      "queued": "(à espera, começa por volta de {{date}})"
     },
     "flags": {
       "title": "Predefinições de marca",
@@ -1297,7 +1299,12 @@
       "applyFailed": "Não foi possível enviar. Tenta outra vez.",
       "badWebsite": "Isso não é um endereço web. Usa um como https://a-tua-corp.example.com.",
       "empty": "Adiciona um slogan ou um site.",
-      "withdraw": "Retirar"
+      "withdraw": "Retirar",
+      "spots": "{{live}} de {{max}} espaços de anúncio ocupados.",
+      "waiting": "À espera de um espaço: {{count}}.",
+      "often": "Com a tua corporação na rotação, cada anúncio aparece durante um minuto mais ou menos a cada {{minutes}} minutos.",
+      "full": "Todos os espaços estão ocupados: uma corporação que pague agora começa por volta de {{date}}, e os seus {{days}} dias só contam a partir daí.",
+      "queuedMine": "A tua corporação está à espera de um espaço: começa por volta de {{date}}. Os dias só contam a partir daí."
     },
     "openSite": "Visitar {{corp}} em {{site}}",
     "free": {

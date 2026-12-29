@@ -504,7 +504,9 @@
       "resume": "다시 표시",
       "grant": "{{days}}일 주기",
       "grantPlaceholder": "코퍼레이션 ID",
-      "notPaid": "(아직 미결제)"
+      "notPaid": "(아직 미결제)",
+      "spots": "자리 {{max}}개 중 {{live}}개 사용 중, {{waiting}}개 대기 중. 대기 중인 코퍼레이션의 일수는 자리를 얻은 뒤부터 계산됩니다(ADS_MAX_LIVE로 자리 수 설정).",
+      "queued": "(대기 중, {{date}}쯤 시작)"
     },
     "flags": {
       "title": "플래그 프리셋",
@@ -1297,7 +1299,12 @@
       "applyFailed": "보내지 못했습니다. 다시 시도하세요.",
       "badWebsite": "웹 주소가 아닙니다. https://your-corp.example.com 같은 주소를 쓰세요.",
       "empty": "슬로건이나 웹사이트를 입력하세요.",
-      "withdraw": "철회"
+      "withdraw": "철회",
+      "spots": "광고 자리 {{max}}개 중 {{live}}개 사용 중.",
+      "waiting": "자리 대기 중: {{count}}.",
+      "often": "코퍼레이션이 순환에 들어가면 각 광고는 약 {{minutes}}분마다 1분씩 표시됩니다.",
+      "full": "모든 자리가 찼습니다. 지금 결제하는 코퍼레이션은 {{date}}쯤 시작하며, {{days}}일은 그때부터 계산됩니다.",
+      "queuedMine": "코퍼레이션이 자리를 기다리는 중입니다. {{date}}쯤 시작하며 일수는 그때부터 계산됩니다."
     },
     "openSite": "{{site}}에서 {{corp}} 방문",
     "free": {

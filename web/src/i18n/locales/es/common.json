@@ -504,7 +504,9 @@
       "resume": "Volver a mostrar",
       "grant": "Dar {{days}} días",
       "grantPlaceholder": "ID de corporación",
-      "notPaid": "(aún no pagado)"
+      "notPaid": "(aún no pagado)",
+      "spots": "{{live}} de {{max}} espacios en uso, {{waiting}} esperando. Los días de una corporación en espera solo cuentan cuando consigue un espacio (ADS_MAX_LIVE fija el número).",
+      "queued": "(en espera, empieza hacia el {{date}})"
     },
     "flags": {
       "title": "Plantillas de marca",
@@ -1297,7 +1299,12 @@
       "applyFailed": "No se pudo enviar. Inténtalo de nuevo.",
       "badWebsite": "Eso no es una dirección web. Usa una como https://tu-corp.example.com.",
       "empty": "Añade un eslogan o una web.",
-      "withdraw": "Retirar"
+      "withdraw": "Retirar",
+      "spots": "{{live}} de {{max}} espacios de anuncio en uso.",
+      "waiting": "Esperando un espacio: {{count}}.",
+      "often": "Con tu corporación en la rotación, cada anuncio se muestra un minuto aproximadamente cada {{minutes}} minutos.",
+      "full": "Todos los espacios están ocupados: una corporación que pague ahora empezaría hacia el {{date}}, y sus {{days}} días solo cuentan desde entonces.",
+      "queuedMine": "Tu corporación espera un espacio: empieza hacia el {{date}}. Sus días solo cuentan desde entonces."
     },
     "openSite": "Visitar {{corp}} en {{site}}",
     "free": {

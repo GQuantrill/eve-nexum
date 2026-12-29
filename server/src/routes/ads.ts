@@ -4,7 +4,7 @@ import { config } from '../config.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { createLogger } from '../utils/logger.js';
 import { resolveEntityNames } from '../services/entityNames.js';
-import { adsOn, allAds, cleanTagline, cleanWebsite, fillAdNames, invalidateAdsCache, liveAds, adFreeFor, setDonateFor, TAGLINE_MAX, WEBSITE_MAX } from '../services/corpAds.js';
+import { adsOn, allAds, cleanTagline, cleanWebsite, fillAdNames, invalidateAdsCache, liveAds, adFreeFor, setDonateFor, adSpots, TAGLINE_MAX, WEBSITE_MAX } from '../services/corpAds.js';
 import { resolveOwnerId } from '../utils/owner.js';
 import { fetchAffiliations } from '../services/accessRevalidate.js';
 import { refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
@@ -46,6 +46,9 @@ adsRouter.get('/', async (req, res) => {
       corpName:    await recipientName(),
       ads:         hidden ? [] : await liveAds(),
       hidden,
+      // How full the rotation is, so the advert window can say how often a
+      // corp shows and when a new one would start.
+      spots:       await adSpots(),
       adFree:      { ...adFree, priceIsk: config.ads.freePriceIsk, days: config.ads.freeDays },
     });
   } catch (err) {
@@ -112,6 +115,9 @@ adsRouter.get('/mine', async (req, res) => {
         suspended:      ad.suspended,
         balance:        ad.balance,
         totalIsk:       ad.totalIsk,
+        live:           ad.live,
+        queued:         ad.queued,
+        startsAt:       ad.startsAt,
       },
     });
   } catch (err) {

@@ -5,7 +5,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 vi.mock('../config.js', async (importActual) => {
   const base = (await importActual<typeof import('../config.js')>()).config as Record<string, unknown>;
   const iskMaps = { ...(base.iskMaps as object), enabled: true, corpId: 98000100, readerCharId: 90000100 };
-  const ads = { enabled: true, priceIsk: 500_000_000, days: 30, freePriceIsk: 100_000_000, freeDays: 30 };
+  const ads = { enabled: true, priceIsk: 500_000_000, days: 30, freePriceIsk: 100_000_000, freeDays: 30, maxLive: 10 };
   return { config: new Proxy({}, { get: (_t, k: string) => (k === 'iskMaps' ? iskMaps : k === 'ads' ? ads : base[k]) }) };
 });
 // No real ESI: every corp looked up is "Paying Corp [PAY]".

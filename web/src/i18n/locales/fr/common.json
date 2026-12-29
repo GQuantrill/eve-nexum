@@ -504,7 +504,9 @@
       "resume": "Remettre",
       "grant": "Donner {{days}} jours",
       "grantPlaceholder": "ID de corporation",
-      "notPaid": "(pas encore payée)"
+      "notPaid": "(pas encore payée)",
+      "spots": "{{live}} emplacements sur {{max}} occupés, {{waiting}} en attente. Les jours d'une corpo en attente ne comptent qu'une fois qu'elle a un emplacement (ADS_MAX_LIVE fixe le nombre).",
+      "queued": "(en attente, démarre vers le {{date}})"
     },
     "flags": {
       "title": "Modèles de marqueur",
@@ -1297,7 +1299,12 @@
       "applyFailed": "Impossible de l'envoyer. Réessaie.",
       "badWebsite": "Ce n'est pas une adresse web. Utilise par exemple https://ta-corpo.example.com.",
       "empty": "Ajoute un slogan ou un site web.",
-      "withdraw": "Retirer"
+      "withdraw": "Retirer",
+      "spots": "{{live}} emplacements sur {{max}} occupés.",
+      "waiting": "En attente d'un emplacement : {{count}}.",
+      "often": "Avec ta corpo dans la rotation, chaque publicité s'affiche une minute environ toutes les {{minutes}} minutes.",
+      "full": "Tous les emplacements sont pris : une corpo qui paie maintenant démarrerait vers le {{date}}, et ses {{days}} jours ne comptent qu'à partir de là.",
+      "queuedMine": "Ta corpo attend un emplacement : elle démarre vers le {{date}}. Ses jours ne comptent qu'à partir de là."
     },
     "openSite": "Visiter {{corp}} sur {{site}}",
     "free": {

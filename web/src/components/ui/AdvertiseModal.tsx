@@ -6,11 +6,13 @@ import { XIcon, CopyIcon, CheckIcon } from '../../icons';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import type { AdsInfo } from '../../hooks/useAds';
 import { AdFreeBox, type AdFreeInfo } from './AdFreeBox';
+import { buildCycle } from '../../utils/adCycle';
 
 interface MineAd {
   until: string | null; tagline: string; website: string;
   pending: string | null; pendingWebsite: string | null;
   suspended: boolean; balance: number; totalIsk: number;
+  live?: boolean; queued?: boolean; startsAt?: string | null;
 }
 interface Mine {
   enabled: boolean;
@@ -73,8 +75,17 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
   const days = info.days ?? 30;
   const ad = mine?.ad ?? null;
   const until = ad?.until ? new Date(ad.until) : null;
-  const running = !!until && until.getTime() > now;
+  const running = ad?.live ?? (!!until && until.getTime() > now);
   const myCorp = mine?.corpName ?? (mine?.corpId ? String(mine.corpId) : '');
+
+  // How often a corp shows: one minute per turn round the rotation, which
+  // has a "how to advertise" turn after every two adverts.
+  const spots = info.spots;
+  const inRotation = spots ? (ad?.live ? spots.live : Math.min(spots.live + 1, spots.max)) : 0;
+  const everyMinutes = Math.round(
+    buildCycle(Array.from({ length: inRotation }, (_, i) => ({ corpId: i, name: '', ticker: '', tagline: '' }))).length
+      * (info.slotSeconds ?? 60) / 60,
+  );
 
   async function copyCorp() {
     try {
@@ -119,6 +130,8 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
     ? t('ads.modal.noAdvert')
     : ad.suspended
       ? t('ads.modal.suspended')
+      : ad.queued && ad.startsAt
+        ? t('ads.modal.queuedMine', { date: new Date(ad.startsAt).toLocaleDateString(i18n.language) })
       : running
         ? t('ads.modal.runsUntil', { date: until!.toLocaleDateString(i18n.language) })
         : until
@@ -137,6 +150,17 @@ export function AdvertiseModal({ info, onClose }: { info: AdsInfo; onClose: () =
 
         <div className="modal__body">
           <p>{t('ads.modal.intro', { amount, days })}</p>
+
+          {spots && (
+            <div className="map-sidebar__hint">
+              {t('ads.modal.spots', { live: spots.live, max: spots.max })}
+              {spots.waiting > 0 && <> {t('ads.modal.waiting', { count: spots.waiting })}</>}
+              {' '}
+              {spots.newcomerStartsAt && !ad?.live
+                ? t('ads.modal.full', { date: new Date(spots.newcomerStartsAt).toLocaleDateString(i18n.language), days })
+                : t('ads.modal.often', { minutes: everyMinutes })}
+            </div>
+          )}
 
           <ol className="get-more-maps__steps">
             <li>{t('ads.modal.step1')}</li>

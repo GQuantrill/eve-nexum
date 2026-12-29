@@ -1154,9 +1154,13 @@ function IskMapsSection() {
 interface AdminAd {
   corpId: number; name: string; ticker: string; tagline: string; website: string;
   pending: string | null; pendingWebsite: string | null; pendingAt: string | null; suspended: boolean;
+  live?: boolean; queued?: boolean; startsAt?: string | null;
   totalIsk: number; until: string | null; balance: number;
 }
-interface AdminAds { enabled: boolean; priceIsk?: number; days?: number; ads?: AdminAd[] }
+interface AdminAds {
+  enabled: boolean; priceIsk?: number; days?: number; ads?: AdminAd[];
+  spots?: { max: number; live: number; waiting: number };
+}
 
 /**
  * Every corp that has paid for adverts: how long its run lasts, and taglines
@@ -1201,6 +1205,11 @@ function CorpAdsSection() {
       <div className={styles.pgEmpty}>
         {t('admin.ads.hint', { amount: Number(data.priceIsk ?? 0).toLocaleString(i18n.language), days: data.days ?? 30 })}
       </div>
+      {data.spots && (
+        <div className={styles.pgEmpty}>
+          {t('admin.ads.spots', { live: data.spots.live, max: data.spots.max, waiting: data.spots.waiting })}
+        </div>
+      )}
 
       {ads.length === 0 ? (
         <div className={styles.pgEmpty}>{t('admin.ads.none')}</div>
@@ -1217,7 +1226,8 @@ function CorpAdsSection() {
           </thead>
           <tbody>
             {ads.map((a) => {
-              const running = !!a.until && new Date(a.until).getTime() > now;
+              // A waiting corp's end date is in the future too: only a live one runs.
+              const running = a.live ?? (!!a.until && new Date(a.until).getTime() > now);
               return (
                 <tr key={a.corpId}>
                   <td>
@@ -1230,6 +1240,7 @@ function CorpAdsSection() {
                     {a.until ? new Date(a.until).toLocaleDateString(i18n.language) : '-'}
                     {' '}
                     {a.suspended ? t('admin.ads.suspended') : running ? t('admin.ads.running')
+                      : a.queued && a.startsAt ? t('admin.ads.queued', { date: new Date(a.startsAt).toLocaleDateString(i18n.language) })
                       : a.until ? t('admin.ads.ended') : t('admin.ads.notPaid')}
                   </td>
                   <td>{Number(a.totalIsk).toLocaleString(i18n.language)}</td>

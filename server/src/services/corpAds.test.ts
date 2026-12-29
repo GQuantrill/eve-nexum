@@ -7,7 +7,7 @@ vi.mock('../config.js', async (importActual) => {
   return { config: new Proxy({}, { get: (_t, k: string) => (k === 'iskMaps' ? iskMaps : base[k]) }) };
 });
 
-import { adRun, cleanTagline, cleanWebsite, isCorpPayment, DAY_MS, TAGLINE_MAX } from './corpAds.js';
+import { adRun, cleanTagline, cleanWebsite, isCorpPayment, scheduleAds, DAY_MS, TAGLINE_MAX } from './corpAds.js';
 
 const PRICE = 500_000_000;
 const at = (iso: string) => new Date(iso);
@@ -73,6 +73,50 @@ describe('cleanTagline', () => {
     expect(cleanTagline(42)).toBeNull();
     expect(cleanTagline(undefined)).toBeNull();
     expect(cleanTagline('')).toBe('');
+  });
+});
+
+describe('scheduleAds', () => {
+  const P = 500, D = 30;
+  const T0 = Date.UTC(2027, 0, 1);
+  const day = (n: number) => new Date(T0 + n * DAY_MS);
+  const pays = (...xs: Array<[number, number, number]>) => {
+    const m = new Map<number, Array<{ amount: number; at: Date }>>();
+    for (const [corp, amount, d] of xs) m.set(corp, [...(m.get(corp) ?? []), { amount, at: day(d) }]);
+    return m;
+  };
+
+  it('runs everyone at once while there are spots', () => {
+    const plan = scheduleAds(pays([1, P, 0], [2, P, 1]), P, D, 2, day(5).getTime());
+    expect(plan.get(1)).toMatchObject({ live: true, until: day(30) });
+    expect(plan.get(2)).toMatchObject({ live: true, until: day(31) });
+  });
+
+  it('queues the corp past the limit, and its days start only when it gets a spot', () => {
+    const plan = scheduleAds(pays([1, P, 0], [2, P, 1], [3, P, 2]), P, D, 2, day(5).getTime());
+    expect(plan.get(3)).toMatchObject({ live: false, queued: true, startsAt: day(30), until: day(60) });
+    const later = scheduleAds(pays([1, P, 0], [2, P, 1], [3, P, 2]), P, D, 2, day(40).getTime());
+    expect(later.get(1)).toMatchObject({ live: false, queued: false, until: day(30) });
+    expect(later.get(3)).toMatchObject({ live: true, until: day(60) });
+  });
+
+  it('serves the queue first come, first served, and never pushes a running corp out', () => {
+    // 1 runs; 2 then 3 wait; 1 pays again while running and simply runs on.
+    const plan = scheduleAds(pays([1, P, 0], [2, P, 1], [3, P, 2], [1, P, 10]), P, D, 1, day(5).getTime());
+    expect(plan.get(1)).toMatchObject({ live: true, until: day(60) });
+    expect(plan.get(2)).toMatchObject({ queued: true, startsAt: day(60), until: day(90) });
+    expect(plan.get(3)).toMatchObject({ queued: true, startsAt: day(90), until: day(120) });
+  });
+
+  it('puts a corp that comes back after its run ended at the back of the queue', () => {
+    const plan = scheduleAds(pays([1, P, 0], [2, P, 31], [1, P, 32]), P, D, 1, day(33).getTime());
+    expect(plan.get(2)).toMatchObject({ live: true });
+    expect(plan.get(1)).toMatchObject({ queued: true, startsAt: day(61) });
+  });
+
+  it('keeps ISK short of a block as a balance', () => {
+    const plan = scheduleAds(pays([1, 300, 0]), P, D, 10, day(1).getTime());
+    expect(plan.get(1)).toMatchObject({ live: false, queued: false, until: null, balance: 300 });
   });
 });
 

@@ -504,7 +504,9 @@
       "resume": "Put back",
       "grant": "Give {{days}} days",
       "grantPlaceholder": "Corporation id",
-      "notPaid": "(not paid yet)"
+      "notPaid": "(not paid yet)",
+      "spots": "{{live}} of {{max}} spots in use, {{waiting}} waiting. A waiting corp's days only count once it gets a spot (ADS_MAX_LIVE sets the number of spots).",
+      "queued": "(waiting, starts about {{date}})"
     },
     "flags": {
       "title": "Flag presets",
@@ -1297,7 +1299,12 @@
       "applyFailed": "Couldn't send it. Try again.",
       "badWebsite": "That isn't a web address. Use one like https://your-corp.example.com.",
       "empty": "Add a tagline or a website.",
-      "withdraw": "Withdraw"
+      "withdraw": "Withdraw",
+      "spots": "{{live}} of {{max}} advert spots in use.",
+      "waiting": "Waiting for a spot: {{count}}.",
+      "often": "With your corp in the rotation, each advert shows for a minute about once every {{minutes}} minutes.",
+      "full": "All spots are taken: a corp paying now would start about {{date}}, and its {{days}} days only count from then.",
+      "queuedMine": "Your corp is waiting for a spot: it starts about {{date}}. Its days only count from then."
     },
     "openSite": "Visit {{corp}} at {{site}}",
     "free": {

@@ -14,6 +14,8 @@ export interface AdsInfo {
   /** The caller's account has paid to hide the adverts: no banner. */
   hidden?: boolean;
   adFree?: AdFreeInfo;
+  /** How full the rotation is (at most `max` adverts at once; more wait). */
+  spots?: { max: number; live: number; waiting: number; newcomerStartsAt: string | null };
 }
 
 /** Ten minutes: adverts change when a corp pays, which is rare. */

@@ -504,7 +504,9 @@
       "resume": "恢复",
       "grant": "赠送 {{days}} 天",
       "grantPlaceholder": "军团 ID",
-      "notPaid": "（尚未付款）"
+      "notPaid": "（尚未付款）",
+      "spots": "已使用 {{live}}/{{max}} 个广告位，{{waiting}} 个在等待。等待中的军团在获得广告位后才开始计算天数（ADS_MAX_LIVE 设置广告位数量）。",
+      "queued": "（等待中，约 {{date}} 开始）"
     },
     "flags": {
       "title": "标记预设",
@@ -1297,7 +1299,12 @@
       "applyFailed": "提交失败，请重试。",
       "badWebsite": "这不是网址。请使用类似 https://your-corp.example.com 的地址。",
       "empty": "请填写标语或网站。",
-      "withdraw": "撤回"
+      "withdraw": "撤回",
+      "spots": "已使用 {{live}}/{{max}} 个广告位。",
+      "waiting": "等待广告位：{{count}}。",
+      "often": "加入轮播后，每个广告大约每 {{minutes}} 分钟展示一分钟。",
+      "full": "所有广告位已满：现在付款的军团大约在 {{date}} 开始展示，{{days}} 天从那时起计算。",
+      "queuedMine": "你的军团正在等待广告位：大约 {{date}} 开始，天数从那时起计算。"
     },
     "openSite": "访问 {{corp}}：{{site}}",
     "free": {

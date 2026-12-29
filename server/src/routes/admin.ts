@@ -4,7 +4,7 @@ import { getValidToken, isScopeMissing } from '../utils/eveToken.js';
 import { SCOPE } from '../utils/esiScopes.js';
 import { db } from '../db.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
-import { adsOn, allAds, fillAdNames, invalidateAdsCache } from '../services/corpAds.js';
+import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots } from '../services/corpAds.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
 import { buildUsageReport, createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
@@ -1842,7 +1842,7 @@ adminRouter.get('/ads', async (_req, res) => {
   if (!adsOn()) { res.json({ enabled: false }); return; }
   const ads = (await allAds()).sort((a, b) =>
     Number(!!b.pending) - Number(!!a.pending) || (b.until ?? '').localeCompare(a.until ?? ''));
-  res.json({ enabled: true, priceIsk: config.ads.priceIsk, days: config.ads.days, ads });
+  res.json({ enabled: true, priceIsk: config.ads.priceIsk, days: config.ads.days, spots: await adSpots(), ads });
 });
 
 function adCorpId(raw: unknown): number | null {
