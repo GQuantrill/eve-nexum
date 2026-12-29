@@ -325,6 +325,8 @@
 }
 .ad-banner .ad-banner__tag:hover { color: var(--accent); border-color: var(--accent); }
 .ad-free__switch { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
+.advertise__label { display: flex; justify-content: space-between; }
+.advertise__count { color: var(--text-dim); font-variant-numeric: tabular-nums; }
 .advertise__corp { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .advertise__heading { margin: 14px 0 6px; font-size: calc(14px * var(--font-scale, 1)); }
 
