@@ -1,3 +1,4 @@
+import { reasonPurpose } from './iskDonations.js';
 import { describe, it, expect, vi } from 'vitest';
 
 vi.mock('../db.js', () => ({ db: { query: vi.fn() } }));
@@ -151,5 +152,13 @@ describe('isCorpPayment', () => {
       first_party_id: 98000100, second_party_id: 98000200 })).toBe(false);
     expect(isCorpPayment({ ...base, amount: -PRICE, ref_type: 'corporation_account_withdrawal',
       first_party_id: 98000200, second_party_id: 98000100 })).toBe(false);
+  });
+});
+
+describe('reasonPurpose', () => {
+  it('reads adFree or maps from the Reason, loosely', () => {
+    for (const r of ['adFree', 'ADFREE', 'ad free', ' Ad-Free! ']) expect(reasonPurpose(r)).toBe('adfree');
+    for (const r of ['maps', 'Maps.', 'map']) expect(reasonPurpose(r)).toBe('maps');
+    for (const r of [undefined, '', 'thanks', 'adfree please', 'more maps']) expect(reasonPurpose(r)).toBeNull();
   });
 });

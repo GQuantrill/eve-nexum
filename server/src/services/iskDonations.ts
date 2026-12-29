@@ -123,17 +123,32 @@ async function fetchPage(token: string, page: number): Promise<{ entries: Journa
  * NULL owner rather than dropped: it shows up for an admin to assign, and the
  * re-match pass below picks it up automatically if they link that character later.
  */
+/**
+ * A donation's Reason (the text box in EVE's Give ISK window) can say what it
+ * is for: "adFree" or "maps", any case, spaces, hyphens and punctuation
+ * ignored ("ad free", "Ad-Free!"). It wins over the account's Hide adverts
+ * switch. Deliberately not shown anywhere in nexum. Anything else: null.
+ */
+export function reasonPurpose(reason: string | undefined): 'adfree' | 'maps' | null {
+  const word = (reason ?? '').toLowerCase().replace(/[^a-z]/g, '');
+  return word === 'adfree' ? 'adfree' : word === 'maps' || word === 'map' ? 'maps' : null;
+}
+
 export async function recordDonation(e: JournalEntry): Promise<void> {
-  // What it buys is the donor's account's choice when it arrives: extra maps,
-  // or (with adverts on) time without adverts. An unmatched donor buys maps.
+  // What it buys, with adverts on: the Reason's word if it has one
+  // (reasonPurpose), else the donor's account's switch when it arrives. With
+  // adverts off, or an unmatched donor and no word, it buys maps.
   await db.query(
     `INSERT INTO isk_donations (journal_id, character_id, owner_id, amount, reason, occurred_at, purpose)
      VALUES ($1, $2::int, (SELECT owner_id FROM users WHERE character_id = $2::int), $3, $4, $5,
-             CASE WHEN $6::boolean AND (SELECT o.donate_for FROM users u JOIN owners o ON o.id = u.owner_id
-                                         WHERE u.character_id = $2::int) = 'adfree'
-                  THEN 'adfree' ELSE 'maps' END)
+             CASE WHEN NOT $6::boolean THEN 'maps'
+                  WHEN $7::text IS NOT NULL THEN $7::text
+                  WHEN (SELECT o.donate_for FROM users u JOIN owners o ON o.id = u.owner_id
+                         WHERE u.character_id = $2::int) = 'adfree' THEN 'adfree'
+                  ELSE 'maps' END)
      ON CONFLICT (journal_id) DO NOTHING`,
-    [e.id, e.first_party_id ?? 0, e.amount ?? 0, (e.reason ?? '').slice(0, 500), e.date, adsOn()],
+    [e.id, e.first_party_id ?? 0, e.amount ?? 0, (e.reason ?? '').slice(0, 500), e.date, adsOn(),
+     reasonPurpose(e.reason)],
   );
 }
 
