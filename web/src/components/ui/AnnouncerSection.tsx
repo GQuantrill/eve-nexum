@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { useUserSetting, readUserSetting } from "../../hooks/useUserSetting";
-import { useAnnouncer, VOICES, ANNOUNCER_DOWNLOAD_MB, linuxDesktop, LINUX_MODEL_KEY } from "../../audio/announcer";
+import { useAnnouncer, VOICES, ANNOUNCER_DOWNLOAD_MB } from "../../audio/announcer";
 import { ANN, announcerOn } from "../../hooks/useAnnouncerEvents";
 import { VOICE_ON_KEY, VOICE_VOLUME_KEY, ALERT_VOLUME_KEY, ALERT_VOLUME_DEFAULT } from "../../utils/notificationPrefs";
 import { isDesktop } from "../../desktop/bridge";
@@ -42,11 +42,6 @@ export function AnnouncerSection() {
   const [voiceOn, setVoiceOn] = useUserSetting<boolean>(VOICE_ON_KEY, true);
   const [voiceVolume, setVoiceVolume] = useUserSetting<number>(
     VOICE_VOLUME_KEY, readUserSetting<number>(ALERT_VOLUME_KEY, ALERT_VOLUME_DEFAULT));
-
-  // Linux desktop: the computer's own voice unless the pilot picks the
-  // nexum voice, which some Linux systems run very slowly (see modelVoice).
-  const linux = linuxDesktop();
-  const [linuxModel, setLinuxModel] = useUserSetting<boolean>(LINUX_MODEL_KEY, false);
 
   const loading = status === "loading";
 
@@ -119,20 +114,6 @@ export function AnnouncerSection() {
               aria-label={t("mapSidebar.announcer.voiceVolume", { pct: voiceVolume })}
             />
           </label>
-          {linux && (
-            <>
-              <label className="map-sidebar__row map-sidebar__toggle-row">
-                <span className="map-sidebar__label">{t("mapSidebar.announcer.linuxModel")}</span>
-                <input
-                  type="checkbox"
-                  className="map-sidebar__toggle-input"
-                  checked={linuxModel === true}
-                  onChange={(e) => setLinuxModel(e.target.checked)}
-                />
-              </label>
-              <div className="map-sidebar__hint">{t("mapSidebar.announcer.linuxModelHint")}</div>
-            </>
-          )}
           <label className="map-sidebar__row" style={{ gap: 8 }}>
             <span className="map-sidebar__label">{t("mapSidebar.announcer.voice")}</span>
             <Select

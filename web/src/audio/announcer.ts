@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { voiceGain } from '../utils/notificationPrefs';
-import { readUserSetting } from '../hooks/useUserSetting';
 import { isDesktop } from '../desktop/bridge';
 
 // In-browser voice announcer (Kokoro-82M via kokoro-js + ONNX). The model and all
@@ -62,37 +61,6 @@ export const VOICES: Array<{ id: string; label: string }> = [
   { id: 'bf_emma',     label: 'Emma (UK, female)' },
   { id: 'bf_isabella', label: 'Isabella (UK, female)' },
 ];
-
-// ── Linux desktop: the computer's own voice by default ────────────────────────
-// WebKitGTK 2.52 (the Linux desktop app's web view) runs the voice model so
-// badly that it took ~10 GB of memory and a whole CPU core for ten minutes at
-// every start. So on Linux the desktop app speaks with the computer's own
-// voice, and only loads the nexum voice if the pilot turns it on.
-export const LINUX_MODEL_KEY = 'nexum.announcer.linuxModel';
-
-export function linuxDesktop(): boolean {
-  return isDesktop() && typeof navigator !== 'undefined' && /Linux/i.test(navigator.userAgent);
-}
-
-/** Speak with the nexum voice (the model)? False: the computer's own voice. */
-export function modelVoice(): boolean {
-  return !linuxDesktop() || readUserSetting<boolean>(LINUX_MODEL_KEY, false);
-}
-
-/** The computer's own voice (English: the announcer's lines are English). */
-function speakSystem(text: string): Promise<void> {
-  if (typeof speechSynthesis === 'undefined') return Promise.resolve();
-  return new Promise<void>((resolve) => {
-    try {
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.volume = voiceGain();
-      u.onend = () => resolve();
-      u.onerror = () => resolve();
-      speechSynthesis.speak(u);
-    } catch { resolve(); }
-  });
-}
 
 // ── Web Worker plumbing ───────────────────────────────────────────────────────
 // The worker is created lazily (first load/speak) so its heavy deps (kokoro-js +
@@ -243,12 +211,6 @@ export const useAnnouncer = create<AnnouncerState>((set, get) => ({
     // Normalise jargon → speakable words BEFORE generation, then cap length.
     const clean = normalizeForSpeech(text.trim().replace(/\s+/g, ' ')).slice(0, 300);
     if (!clean) return;
-    if (!modelVoice()) {
-      set({ speaking: true });
-      await speakSystem(clean);
-      set({ speaking: false });
-      return;
-    }
     if (get().status !== 'ready') { try { await get().load(); } catch { return; } }
     const voice = get().voice;
     // Serialise generations so announcements don't overlap. The worker does the

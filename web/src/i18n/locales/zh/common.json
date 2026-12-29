@@ -2156,9 +2156,7 @@
       "desktopAlwaysOn": "在桌面应用中始终开启；情报也会用此声音朗读。可在此静音。",
       "voiceOn": "语音",
       "voiceVolume": "语音音量 — {{pct}}%",
-      "evWatchedAnyRange": "情报中的关注飞行员（任意距离）",
-      "linuxModel": "使用 nexum 语音",
-      "linuxModelHint": "关闭时：由你电脑自带的语音播报提醒。nexum 语音更好听，但在部分 Linux 系统上，每次启动后应用会在几分钟内占用大量内存和 CPU。"
+      "evWatchedAnyRange": "情报中的关注飞行员（任意距离）"
     },
     "bookmarkHelp": "在虫洞信号行点击复制图标，即可复制可直接粘贴的书签名称，然后粘贴到游戏内书签中。使用以下变量构建名称：",
     "browserNotifications": "浏览器通知",
