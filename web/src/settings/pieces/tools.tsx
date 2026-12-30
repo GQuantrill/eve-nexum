@@ -19,6 +19,19 @@ import { ImportSystemsModal } from "../../components/ui/ImportSystemsModal";
 import { SettingToggle } from "../parts";
 import { useMapAccess } from "../access";
 
+/** A button label that starts with a symbol ("⟳ Optimize Connections"): the
+ *  symbol in its own fixed-width column, so a stack of buttons lines up. */
+function ActionLabel({ text }: { text: string }) {
+  const m = /^(\S{1,2})\s+(.+)$/u.exec(text);
+  if (!m || /[\p{L}\p{N}]/u.test(m[1])) return <>{text}</>;
+  return (
+    <>
+      <span className="map-sidebar__action-icon" aria-hidden="true">{m[1]}</span>
+      <span>{m[2]}</span>
+    </>
+  );
+}
+
 /** Optimize links, spread nodes, reclassify gates, tidy, untangle; and the
  *  removal of collapsed holes rides with them in the classic sidebar. */
 export function TidyTools() {
@@ -118,19 +131,19 @@ export function TidyTools() {
         document.body,
       )}
       <button className="map-sidebar__action" onClick={optimizeConnections} disabled={connectionCount === 0}>
-        {t("mapSidebar.optimizeConnections")}
+        <ActionLabel text={t("mapSidebar.optimizeConnections")} />
       </button>
       <button className="map-sidebar__action" onClick={requestAutoLayout} disabled={systemCount < 2} data-tooltip={t("mapSidebar.spreadNodesTooltip")}>
-        {t("mapSidebar.spreadNodes")}
+        <ActionLabel text={t("mapSidebar.spreadNodes")} />
       </button>
       <button className="map-sidebar__action" onClick={reclassifyGates} disabled={connectionCount === 0 || reclassifying} data-tooltip={t("mapSidebar.reclassifyGatesTooltip")}>
-        {reclassifying ? t("mapSidebar.reclassifyGatesBusy") : t("mapSidebar.reclassifyGates")}
+        <ActionLabel text={reclassifying ? t("mapSidebar.reclassifyGatesBusy") : t("mapSidebar.reclassifyGates")} />
       </button>
       <button className="map-sidebar__action" onClick={tidyLayout} disabled={systemCount < 2 || tidyingLayout} data-tooltip={t("mapSidebar.tidyLayoutTooltip")}>
-        {tidyingLayout ? t("mapSidebar.tidyLayoutBusy") : t("mapSidebar.tidyLayout")}
+        <ActionLabel text={tidyingLayout ? t("mapSidebar.tidyLayoutBusy") : t("mapSidebar.tidyLayout")} />
       </button>
       <button className="map-sidebar__action" onClick={untangleLayout} disabled={systemCount < 2 || untangling} data-tooltip={t("mapSidebar.untangleLayoutTooltip")}>
-        {untangling ? t("mapSidebar.untangleLayoutBusy") : t("mapSidebar.untangleLayout")}
+        <ActionLabel text={untangling ? t("mapSidebar.untangleLayoutBusy") : t("mapSidebar.untangleLayout")} />
       </button>
     </>
   );
@@ -415,7 +428,7 @@ export function ImportExportTool() {
           data-tooltip={atMapLimit ? t("mapSidebar.importAtLimit", { max: maxMaps }) : undefined}
         >
           <button className="map-sidebar__action" onClick={() => importInputRef.current?.click()} disabled={atMapLimit}>
-            {t("mapSidebar.importJson")}
+            <ActionLabel text={t("mapSidebar.importJson")} />
           </button>
         </div>
         <div
@@ -423,26 +436,26 @@ export function ImportExportTool() {
           data-tooltip={atMapLimit ? t("mapSidebar.importAtLimit", { max: maxMaps }) : undefined}
         >
           <button className="map-sidebar__action" onClick={() => wandererInputRef.current?.click()} disabled={atMapLimit} title={t("mapSidebar.importWandererTitle")}>
-            {t("mapSidebar.importWanderer")}
+            <ActionLabel text={t("mapSidebar.importWanderer")} />
           </button>
           <button className="map-sidebar__action" onClick={() => pathfinderInputRef.current?.click()} disabled={atMapLimit} title={t("mapSidebar.importPathfinderTitle")}>
-            {t("mapSidebar.importPathfinder")}
+            <ActionLabel text={t("mapSidebar.importPathfinder")} />
           </button>
           <button className="map-sidebar__action" onClick={() => setTripwireOpen(true)} disabled={atMapLimit} title={t("tripwire.buttonTitle")}>
-            {t("tripwire.button")}
+            <ActionLabel text={t("tripwire.button")} />
           </button>
         </div>
 
         {/* Adds to the open map, so not held back by the map limit. */}
         <button type="button" className="map-sidebar__action" onClick={() => setImportSystemsOpen(true)} title={t("mapSidebar.importSystemsTitle")}>
-          {t("mapSidebar.importSystems")}
+          <ActionLabel text={t("mapSidebar.importSystems")} />
         </button>
 
         <button className="map-sidebar__action" onClick={handleExport}>
-          {t("mapSidebar.exportJson")}
+          <ActionLabel text={t("mapSidebar.exportJson")} />
         </button>
         <button type="button" className="map-sidebar__action" onClick={handleExportPng} disabled={systemCount === 0}>
-          {t("mapSidebar.exportPng")}
+          <ActionLabel text={t("mapSidebar.exportPng")} />
         </button>
       </div>
       {createPortal(

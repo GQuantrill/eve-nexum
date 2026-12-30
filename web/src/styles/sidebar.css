@@ -1437,10 +1437,9 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
 /* ── Bulk import form ─────────────────────────────────────────────── */
 .watchlist__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.watchlist__actions /* Clear / restore chain numbers, under the L+1 switch. */
+.watchlist__actions .map-sidebar__action { flex: 1 1 auto; min-width: 90px; justify-content: center; }
+/* Clear / restore chain numbers, under the L+1 switch. */
 .map-sidebar__chain-clear { display: flex; flex-direction: column; gap: var(--sp-6); margin-top: var(--sp-6); }
-
-.map-sidebar__action { flex: 1 1 auto; min-width: 90px; justify-content: center; }
 .watchlist__import {
   margin-top: 8px;
   padding: var(--sp-8);
@@ -2048,6 +2047,10 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   background: var(--border);
   margin: 4px 0;
 }
+
+/* A tool button's leading symbol (settings/pieces/tools.tsx ActionLabel), in a
+   column of its own so the words line up whatever the symbol's width. */
+.map-sidebar__action-icon { flex: 0 0 1.4em; text-align: center; }
 
 .map-sidebar__action {
   width: 100%;

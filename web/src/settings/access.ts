@@ -24,17 +24,19 @@ export function canShareThisMap(
   return isMapOwner;
 }
 
-// The map's shared settings (bookmark formats, colours, layout policy): the
-// owner, or Full/Admin on a corp or alliance map.
+// The map's shared settings (bookmark formats, chain numbers, colours, gate
+// expiry, old signatures), as the server's PATCH /maps checks them: on a corp
+// or alliance map Full or the admin tier, whatever else; otherwise the owner
+// (a pilot the map is shared with is not). The org check comes first because
+// every member of a corp map counts as an owner (useIsMapOwner).
 export function canEditMapBookmark(
   map: { isCorpMap?: boolean; isAllianceMap?: boolean },
   role: Role,
   isMapOwner: boolean,
 ): boolean {
-  if (isMapOwner) return true;
   if (map.isAllianceMap) return role === 'full' || isAllianceAdminRole(role);
   if (map.isCorpMap) return role === 'full' || isAdminRole(role);
-  return false;
+  return isMapOwner;
 }
 
 /** Read-only members of a corp map don't get the layout and topology tools

@@ -86,8 +86,11 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
   const cat = categories.find((c) => c.id === current) ?? categories[0];
 
   const group = (c: Category, all: boolean) => {
-    const basic = c.entries.filter((e) => !e.more);
-    const more = c.entries.filter((e) => e.more);
+    // Fold away "more" options only where it saves something: a short
+    // category, or one with a single extra, just shows everything.
+    const fold = c.entries.filter((e) => e.more).length >= 2 && c.entries.length > 5;
+    const basic = fold ? c.entries.filter((e) => !e.more) : c.entries;
+    const more = fold ? c.entries.filter((e) => e.more) : [];
     const showMore = all || !!moreOpen[c.id];
     return (
       <section key={c.id} className="settings-window__group" data-filter-group>
@@ -133,7 +136,7 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
               <button key={c.id} type="button"
                 className={`settings-window__nav-item${!searching && c.id === cat?.id ? ' settings-window__nav-item--active' : ''}`}
                 aria-current={!searching && c.id === cat?.id ? 'page' : undefined}
-                onClick={() => { setQuery(''); setCurrent(c.id); bodyRef.current?.scrollTo(0, 0); }}>
+                onClick={() => { setQuery(''); setCurrent(c.id); if (bodyRef.current) bodyRef.current.scrollTop = 0; }}>
                 {c.label}
               </button>
             ))}
