@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useMapStore } from "../../store/mapStore";
 import { applySettingsFilter } from "../../utils/settingsFilter";
 import { useUserSetting } from "../../hooks/useUserSetting";
-import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon } from "../../icons";
+import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon, GearIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
 import { AnnouncerSection } from "./AnnouncerSection";
@@ -126,6 +126,7 @@ type SectionId =
   | "staleFade"
   | "export"
   | "shortcuts"
+  | "tidy"
   | null;
 
 // The shared bookmark section: only rendered for users who can edit it (so
@@ -159,6 +160,8 @@ export function MapSidebar() {
   const settingsOpen = useMapStore((s) => s.mapSettingsOpen);
   const setSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
   const mapConfigOpen = useMapStore((s) => s.mapConfigOpen);
+  const setMapConfigOpen = useMapStore((s) => s.setMapConfigOpen);
+  const openSettingsAt = useMapStore((s) => s.openSettingsAt);
   const [uiLayout] = useUiLayout();
   const [settingsTab, setSettingsTab] = useState<"display" | "appearance" | "signatures" | "confirmations" | "shortcuts">("display");
   // Search in Settings (utils/settingsFilter.ts): while there is a query every
@@ -253,6 +256,45 @@ export function MapSidebar() {
         <div className="map-sidebar__sections" ref={sidebarRef}>
         <p className="map-sidebar__help map-sidebar__nomatch">{t("mapSidebar.settingsNoMatch")}</p>
 
+        {uiLayout === "new" ? (
+          <>
+            {/* New layout: the sidebar keeps the map tools; settings live in
+                the Settings and Map settings windows (settings/SettingsWindows). */}
+            <div className="map-sidebar__settings-links">
+              <button type="button" className="map-sidebar__settings-btn" onClick={() => openSettingsAt(null)}>
+                <GearIcon size={14} weight="regular" />
+                {t("mapSidebar.settings")}
+              </button>
+              <button type="button" className="map-sidebar__settings-btn" onClick={() => setMapConfigOpen(true)}>
+                <GearIcon size={14} weight="regular" />
+                {t("settingsUi.mapSettings")}
+              </button>
+            </div>
+
+            <CollapsibleSection title={t("mapSidebar.sections.contentFilter")} {...sectionProps("contentFilter")}>
+              <ContentFilterBlock />
+            </CollapsibleSection>
+
+            {!hideTopologyTools && (
+              <CollapsibleSection title={t("settingsUi.tidy")} {...sectionProps("tidy")}>
+                <TidyTools />
+              </CollapsibleSection>
+            )}
+
+            <CollapsibleSection title={t("mapSidebar.sections.jumpRange")} {...sectionProps("jumpRange")} titleOnly>
+              <JumpRangePane />
+            </CollapsibleSection>
+
+            <CollapsibleSection title={t("mapSidebar.sections.activity")} {...sectionProps("activity")} titleOnly>
+              <ActivityTool />
+            </CollapsibleSection>
+
+            <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
+              <FleetTool />
+            </CollapsibleSection>
+          </>
+        ) : (
+          <>
         {/* Classic layout: every piece in the place it has always been. The
             pieces themselves (settings/pieces) decide who sees them. */}
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
@@ -377,6 +419,8 @@ export function MapSidebar() {
               {t("audit.open")}
             </button>
           </CollapsibleSection>
+        )}
+          </>
         )}
         </div>
 

@@ -3915,6 +3915,14 @@
       "policy": "Corp & alliance policy",
       "sharing": "Sharing",
       "data": "Data"
-    }
+    },
+    "tools": "Tools",
+    "mapTools": "Map tools",
+    "tidy": "Tidy the map",
+    "sigSettings": "Signature and bookmark settings",
+    "palettePlaceholder": "Search systems, settings and tools",
+    "paletteSetting": "Setting · {{category}}",
+    "paletteMapSetting": "Map setting · {{category}}",
+    "paletteTool": "Tool"
   }
 }

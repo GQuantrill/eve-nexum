@@ -4,6 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useMapStore } from '../../store/mapStore';
 import { systemDisplayName } from '../../utils/systemName';
 import styles from './CommandPaletteModal.module.css';
+import { useUiLayout } from '../../settings/layout';
+import { SETTINGS, type MeCategory, type MapCategory } from '../../settings/registry';
+import { matchesQuery } from '../../utils/settingsFilter';
+import { openTool, type ToolId } from '../../utils/toolEvents';
 
 interface Result {
   mapId:        string;
@@ -13,7 +17,14 @@ interface Result {
   systemClass:  string;
   regionName:   string | null;
   isCurrentMap: boolean;
+  /** New layout: a setting or tool instead of a system. */
+  action?: () => void;
+  meta?: string;
 }
+
+const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 'dscan.title'][] = [
+  ['whchart', 'whChart.title'], ['kills', 'killLog.title'], ['jumpplanner', 'jumpPlanner.title'], ['dscan', 'dscan.title'],
+];
 
 /**
  * Cmd/Ctrl-K palette to jump to any system across every map the user owns
@@ -31,6 +42,7 @@ export function CommandPaletteModal() {
   const currentMap   = useMapStore((s) => s.map);
   const switchMap    = useMapStore((s) => s.switchMap);
   const selectSystem = useMapStore((s) => s.selectSystem);
+  const [uiLayout] = useUiLayout();
 
   // Cmd/Ctrl-K to open. Escape inside the palette to close.
   useEffect(() => {
@@ -101,11 +113,45 @@ export function CommandPaletteModal() {
       if (ap !== bp) return ap - bp;
       return a.systemName.localeCompare(b.systemName);
     });
-    return out.slice(0, 30);
-  }, [open, query, currentMap, maps, t]);
+    if (uiLayout !== 'new') return out.slice(0, 30);
+
+    // New layout: tools and settings too, after the systems.
+    const st = useMapStore.getState();
+    const extra: Result[] = [];
+    const item = (name: string, meta: string, action: () => void): Result => ({
+      mapId: '', mapName: '', systemId: '', systemName: name, systemClass: '', regionName: null,
+      isCurrentMap: true, action, meta,
+    });
+    const tools: [string, () => void][] = [
+      [t('mapSidebar.settings'), () => st.openSettingsAt(null)],
+      ...(currentMap.id ? [[t('settingsUi.mapSettings'), () => st.setMapConfigOpen(true)] as [string, () => void]] : []),
+      ...TOOLS.map(([id, key]) => [t(key), () => openTool(id)] as [string, () => void]),
+    ];
+    for (const [name, run] of tools) {
+      if (matchesQuery(name, q)) extra.push(item(name, t('settingsUi.paletteTool'), run));
+    }
+    const isOrgMap = !!currentMap.isCorpMap || !!currentMap.isAllianceMap;
+    let found = 0;
+    for (const e of SETTINGS) {
+      if (!e.label || found >= 10) continue;
+      if (e.scope === 'map' && (!currentMap.id || (e.category === 'policy' && !isOrgMap))) continue;
+      const name = t(e.label);
+      const cat = e.scope === 'me'
+        ? t(`settingsUi.cat.${e.category as MeCategory}`)
+        : t(`settingsUi.mapCat.${e.category as MapCategory}`);
+      if (!matchesQuery(`${name} ${cat} ${e.keywords?.join(' ') ?? ''}`, q)) continue;
+      found++;
+      extra.push(item(name,
+        t(e.scope === 'me' ? 'settingsUi.paletteSetting' : 'settingsUi.paletteMapSetting', { category: cat }),
+        () => (e.scope === 'me' ? st.openSettingsAt(e.category, name) : st.openMapConfigAt(e.category, name))));
+    }
+    return [...out.slice(0, 30), ...extra];
+  }, [open, query, currentMap, maps, t, uiLayout]);
 
   function commit(r: Result) {
-    if (r.systemId) {
+    if (r.action) {
+      r.action();
+    } else if (r.systemId) {
       selectSystem(r.systemId);
     } else {
       switchMap(r.mapId).catch(console.error);
@@ -128,7 +174,7 @@ export function CommandPaletteModal() {
           ref={inputRef}
           className={styles.input}
           type="text"
-          placeholder={t('commandPalette.placeholder')}
+          placeholder={t(uiLayout === 'new' ? 'settingsUi.palettePlaceholder' : 'commandPalette.placeholder')}
           value={query}
           onChange={(e) => { setQuery(e.target.value); setActive(0); }}
           onKeyDown={onKeyInside}
@@ -140,7 +186,7 @@ export function CommandPaletteModal() {
           )}
           {results.map((r, i) => (
             <div
-              key={`${r.mapId}-${r.systemId || 'map'}`}
+              key={r.action ? `a-${i}-${r.systemName}` : `${r.mapId}-${r.systemId || 'map'}`}
               className={[styles.item, i === active && styles.itemActive].filter(Boolean).join(' ')}
               role="option"
               aria-selected={i === active}
@@ -152,8 +198,10 @@ export function CommandPaletteModal() {
                 <span className={styles.cls}>{r.systemClass}</span>
               )}
               <span className={styles.meta}>
-                {r.regionName ? `${r.regionName} · ` : ''}
-                {r.isCurrentMap ? r.mapName : t('commandPalette.switchMap')}
+                {r.meta ?? <>
+                  {r.regionName ? `${r.regionName} · ` : ''}
+                  {r.isCurrentMap ? r.mapName : t('commandPalette.switchMap')}
+                </>}
               </span>
             </div>
           ))}

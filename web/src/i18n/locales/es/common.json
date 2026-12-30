@@ -3915,6 +3915,14 @@
       "policy": "Normas de corp y alianza",
       "sharing": "Compartir",
       "data": "Datos"
-    }
+    },
+    "tools": "Herramientas",
+    "mapTools": "Herramientas del mapa",
+    "tidy": "Ordenar el mapa",
+    "sigSettings": "Ajustes de firmas y marcadores",
+    "palettePlaceholder": "Buscar sistemas, ajustes y herramientas",
+    "paletteSetting": "Ajuste · {{category}}",
+    "paletteMapSetting": "Ajuste del mapa · {{category}}",
+    "paletteTool": "Herramienta"
   }
 }

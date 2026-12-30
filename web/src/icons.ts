@@ -68,6 +68,7 @@ export { FolderPlusIcon } from '@phosphor-icons/react/dist/csr/FolderPlus';
 export { FolderSimpleIcon } from '@phosphor-icons/react/dist/csr/FolderSimple';
 export { GaugeIcon } from '@phosphor-icons/react/dist/csr/Gauge';
 export { GearIcon } from '@phosphor-icons/react/dist/csr/Gear';
+export { WrenchIcon } from '@phosphor-icons/react/dist/csr/Wrench';
 export { GraphIcon } from '@phosphor-icons/react/dist/csr/Graph';
 export { HandshakeIcon } from '@phosphor-icons/react/dist/csr/Handshake';
 export { HardDrivesIcon } from '@phosphor-icons/react/dist/csr/HardDrives';

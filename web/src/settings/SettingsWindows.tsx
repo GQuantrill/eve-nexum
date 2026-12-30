@@ -54,13 +54,14 @@ function Entry({ entry }: { entry: SettingEntry }) {
   );
 }
 
-function CategoryWindow({ title, subtitle, banner, categories, initial, onClose, top, navFoot }: {
+function CategoryWindow({ title, subtitle, banner, categories, initial, initialQuery, onClose, top, navFoot }: {
   title: string;
   subtitle?: string;
   /** Above the search, e.g. why some settings can't be changed. */
   banner?: ReactNode;
   categories: Category[];
   initial: string | null;
+  initialQuery?: string;
   onClose: () => void;
   top?: ReactNode;
   navFoot?: ReactNode;
@@ -69,7 +70,7 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, onClose,
   const [current, setCurrent] = useState(() =>
     categories.some((c) => c.id === initial) ? initial! : categories[0]?.id);
   const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery ?? '');
   const searching = query.trim() !== '';
   const bodyRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -150,6 +151,7 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, onClose,
 export function SettingsWindow() {
   const { t } = useTranslation();
   const initial = useMapStore((s) => s.settingsCategory);
+  const initialQuery = useMapStore((s) => s.settingsQuery);
   const setOpen = useMapStore((s) => s.setMapSettingsOpen);
   const setMapConfigOpen = useMapStore((s) => s.setMapConfigOpen);
   const hasMap = useMapStore((s) => !!s.map.id);
@@ -158,10 +160,12 @@ export function SettingsWindow() {
   }));
   return (
     <CategoryWindow
+      key={`${initial}|${initialQuery}`}
       title={t('mapSidebar.settings')}
       subtitle={t('settingsUi.yoursHint')}
       categories={categories}
       initial={initial}
+      initialQuery={initialQuery}
       onClose={() => setOpen(false)}
       top={<div className="settings-window__top"><LayoutSwitch /></div>}
       navFoot={hasMap && (
@@ -178,6 +182,8 @@ export function SettingsWindow() {
 export function MapSettingsWindow() {
   const { t } = useTranslation();
   const mapName = useMapStore((s) => s.map.name);
+  const initial = useMapStore((s) => s.mapConfigCategory);
+  const initialQuery = useMapStore((s) => s.mapConfigQuery);
   const setOpen = useMapStore((s) => s.setMapConfigOpen);
   const openSettingsAt = useMapStore((s) => s.openSettingsAt);
   const { isCorpMap, isAllianceMap, isOrgMap, canEditMapSettings, canShare } = useMapAccess();
@@ -193,11 +199,13 @@ export function MapSettingsWindow() {
   return (
     <ShowLockedContext.Provider value={true}>
       <CategoryWindow
+        key={`${initial}|${initialQuery}`}
         title={t('settingsUi.mapSettings')}
         subtitle={t('settingsUi.appliesToAll', { name: mapName })}
         banner={!canEditMapSettings ? t(`settingsUi.locked${kind}`) : undefined}
         categories={categories}
-        initial={null}
+        initial={initial}
+        initialQuery={initialQuery}
         onClose={() => setOpen(false)}
         navFoot={(
           <button type="button" className="settings-window__nav-item settings-window__nav-link" onClick={() => openSettingsAt(null)}>

@@ -3915,6 +3915,14 @@
       "policy": "Regras de corp e aliança",
       "sharing": "Partilha",
       "data": "Dados"
-    }
+    },
+    "tools": "Ferramentas",
+    "mapTools": "Ferramentas do mapa",
+    "tidy": "Arrumar o mapa",
+    "sigSettings": "Definições de assinaturas e marcadores",
+    "palettePlaceholder": "Procurar sistemas, definições e ferramentas",
+    "paletteSetting": "Definição · {{category}}",
+    "paletteMapSetting": "Definição do mapa · {{category}}",
+    "paletteTool": "Ferramenta"
   }
 }

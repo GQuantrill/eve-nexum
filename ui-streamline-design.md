@@ -171,3 +171,11 @@ many doors.
   top of Settings in both layouts, default classic. Map settings opens from
   the map switcher menu (new layout) and from Settings; locked settings are a
   disabled fieldset (settings/locked.tsx) with who can change them on top.
+- Step 4 done (new layout only): sidebar = Settings / Map settings buttons +
+  Content filter, Tidy the map, Jump range, Activity, Fleet. Toolbar: WH types,
+  Kill log, Jump planner, D-scan under a Tools menu (ToolsMenu.tsx); Heatmap
+  and Chain exits stay out as they show live state (on / exit count). Gear on
+  the signatures panel opens Signatures & bookmarks. Cmd/Ctrl+K also finds
+  settings (registry `label`) and tools (utils/toolEvents.ts); a setting
+  opens its window at its category with the search filled in. No gear on the
+  Route planner: it is in the left panel, which stays as it is for now.

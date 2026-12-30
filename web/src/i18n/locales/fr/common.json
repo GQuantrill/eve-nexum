@@ -3915,6 +3915,14 @@
       "policy": "Règles de corpo & alliance",
       "sharing": "Partage",
       "data": "Données"
-    }
+    },
+    "tools": "Outils",
+    "mapTools": "Outils de la carte",
+    "tidy": "Ranger la carte",
+    "sigSettings": "Réglages des signatures et marque-pages",
+    "palettePlaceholder": "Chercher des systèmes, réglages et outils",
+    "paletteSetting": "Réglage · {{category}}",
+    "paletteMapSetting": "Réglage de la carte · {{category}}",
+    "paletteTool": "Outil"
   }
 }

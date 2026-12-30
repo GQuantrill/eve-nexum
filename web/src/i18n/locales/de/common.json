@@ -3915,6 +3915,14 @@
       "policy": "Corp- & Allianzregeln",
       "sharing": "Teilen",
       "data": "Daten"
-    }
+    },
+    "tools": "Werkzeuge",
+    "mapTools": "Kartenwerkzeuge",
+    "tidy": "Karte aufräumen",
+    "sigSettings": "Einstellungen für Signaturen und Lesezeichen",
+    "palettePlaceholder": "Systeme, Einstellungen und Werkzeuge suchen",
+    "paletteSetting": "Einstellung · {{category}}",
+    "paletteMapSetting": "Karteneinstellung · {{category}}",
+    "paletteTool": "Werkzeug"
   }
 }

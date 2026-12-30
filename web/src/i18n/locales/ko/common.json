@@ -3906,6 +3906,14 @@
       "policy": "코프 및 얼라이언스 정책",
       "sharing": "공유",
       "data": "데이터"
-    }
+    },
+    "tools": "도구",
+    "mapTools": "맵 도구",
+    "tidy": "맵 정리",
+    "sigSettings": "시그니처 및 북마크 설정",
+    "palettePlaceholder": "성계, 설정, 도구 검색",
+    "paletteSetting": "설정 · {{category}}",
+    "paletteMapSetting": "맵 설정 · {{category}}",
+    "paletteTool": "도구"
   }
 }

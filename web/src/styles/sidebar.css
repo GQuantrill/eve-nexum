@@ -730,6 +730,38 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .chain-exits-menu__exit-name { flex: 1; min-width: 0; }
 
 .heatmap-menu { position: relative; display: inline-flex; }
+/* New layout: the Tools button's menu (ToolsMenu.tsx). */
+.tools-menu { position: relative; display: inline-flex; }
+.tools-menu__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  background: var(--surface-well);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  padding: var(--sp-4);
+}
+.tools-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: var(--sp-6) var(--sp-10);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  font-size: calc(13px * var(--font-scale, 1));
+
+  &:hover, &:focus-visible { background: var(--surface-hover); color: var(--text-bright); }
+}
 .heatmap-menu__pop {
   position: absolute;
   top: calc(100% + 6px);
@@ -2559,6 +2591,14 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   border-color: #5a2a2a;
   color: var(--danger);
   &:hover { border-color: var(--danger); color: var(--danger-soft); }
+}
+
+/* New layout: gear opening this panel's settings, at the row's end. */
+.sig-toolbar-btn--gear {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: var(--sp-3) var(--sp-6);
 }
 
 /* Overwrite-on-paste toggle: a labelled checkbox styled to sit inline with

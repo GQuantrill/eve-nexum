@@ -31,7 +31,8 @@ import { shouldSkipConfirm, CONFIRM_SIG_MISMATCH_KEY } from '../../utils/confirm
 import { NotesEditor } from './NotesEditor';
 import { WormholeTypePicker } from './WormholeTypePicker';
 import { Select } from './Select';
-import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon, ArrowCounterClockwiseIcon } from '../../icons';
+import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon, ArrowCounterClockwiseIcon, GearIcon } from '../../icons';
+import { useUiLayout } from '../../settings/layout';
 import { LeadsToDropdown } from './LeadsToDropdown';
 import { loadStargateNeighbors, isKnownStargateAdjacent } from '../../utils/stargateAdjacency';
 import { toast } from '../../utils/toastStore';
@@ -572,6 +573,8 @@ function ElapsedCell({ iso, className }: {
 }
 
 export function SignaturePane({ systemId }: { systemId: string }) {
+  const [uiLayout] = useUiLayout();
+  const openSettingsAt = useMapStore((s) => s.openSettingsAt);
   const { t } = useTranslation();
   const sigTypeLabel = (type: SigType) =>
     type === 'unknown' ? t('sigType.unknown') : SIG_TYPE_LABELS[type];
@@ -1680,6 +1683,13 @@ export function SignaturePane({ systemId }: { systemId: string }) {
           {sigs.length > 0 && (
             <button className="sig-toolbar-btn sig-toolbar-btn--danger" onClick={deleteAll}>
               {t('signatures.deleteAll')}
+            </button>
+          )}
+          {/* New layout: this panel's settings, one click away. */}
+          {uiLayout === 'new' && (
+            <button type="button" className="sig-toolbar-btn sig-toolbar-btn--gear" onClick={() => openSettingsAt('sigBookmarks')}
+              data-tooltip={t('settingsUi.sigSettings')} aria-label={t('settingsUi.sigSettings')}>
+              <GearIcon size={14} weight="regular" />
             </button>
           )}
         </div>

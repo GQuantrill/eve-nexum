@@ -3915,6 +3915,14 @@
       "policy": "Corp- & alliantiebeleid",
       "sharing": "Delen",
       "data": "Gegevens"
-    }
+    },
+    "tools": "Gereedschap",
+    "mapTools": "Kaartgereedschap",
+    "tidy": "Kaart opruimen",
+    "sigSettings": "Instellingen voor signaturen en bladwijzers",
+    "palettePlaceholder": "Zoek systemen, instellingen en gereedschap",
+    "paletteSetting": "Instelling · {{category}}",
+    "paletteMapSetting": "Kaartinstelling · {{category}}",
+    "paletteTool": "Gereedschap"
   }
 }

@@ -4001,6 +4001,14 @@
       "policy": "Правила корпорации и альянса",
       "sharing": "Доступ",
       "data": "Данные"
-    }
+    },
+    "tools": "Инструменты",
+    "mapTools": "Инструменты карты",
+    "tidy": "Упорядочить карту",
+    "sigSettings": "Настройки сигнатур и закладок",
+    "palettePlaceholder": "Поиск систем, настроек и инструментов",
+    "paletteSetting": "Настройка · {{category}}",
+    "paletteMapSetting": "Настройка карты · {{category}}",
+    "paletteTool": "Инструмент"
   }
 }

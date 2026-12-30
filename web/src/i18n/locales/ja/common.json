@@ -3906,6 +3906,14 @@
       "policy": "コーポとアライアンスのルール",
       "sharing": "共有",
       "data": "データ"
-    }
+    },
+    "tools": "ツール",
+    "mapTools": "マップツール",
+    "tidy": "マップを整理",
+    "sigSettings": "シグネチャとブックマークの設定",
+    "palettePlaceholder": "星系、設定、ツールを検索",
+    "paletteSetting": "設定 · {{category}}",
+    "paletteMapSetting": "マップ設定 · {{category}}",
+    "paletteTool": "ツール"
   }
 }

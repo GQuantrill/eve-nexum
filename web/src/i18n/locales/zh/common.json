@@ -3906,6 +3906,14 @@
       "policy": "军团与联盟规则",
       "sharing": "分享",
       "data": "数据"
-    }
+    },
+    "tools": "工具",
+    "mapTools": "地图工具",
+    "tidy": "整理地图",
+    "sigSettings": "信号与书签设置",
+    "palettePlaceholder": "搜索星系、设置和工具",
+    "paletteSetting": "设置 · {{category}}",
+    "paletteMapSetting": "地图设置 · {{category}}",
+    "paletteTool": "工具"
   }
 }
