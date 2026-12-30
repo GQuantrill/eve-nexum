@@ -27,11 +27,13 @@ export function matchesQuery(text: string, query: string): boolean {
   return words.every((w) => hay.includes(w));
 }
 
-/** What a setting says: its text plus input placeholders, titles and labels. */
+/** What a setting says: its text plus input placeholders, titles, labels, and
+ *  the choices of a drop-down list (Select's data-options), which aren't in
+ *  the page until the list is opened. */
 function textOf(el: Element): string {
   const extra: string[] = [];
-  for (const n of [el, ...el.querySelectorAll('[placeholder], [title], [aria-label], [data-tooltip]')]) {
-    for (const a of ['placeholder', 'title', 'aria-label', 'data-tooltip']) {
+  for (const n of [el, ...el.querySelectorAll('[placeholder], [title], [aria-label], [data-tooltip], [data-options]')]) {
+    for (const a of ['placeholder', 'title', 'aria-label', 'data-tooltip', 'data-options']) {
       const v = n.getAttribute(a);
       if (v) extra.push(v);
     }
