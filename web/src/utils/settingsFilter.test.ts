@@ -74,6 +74,20 @@ describe('settings search', () => {
     expect(hidden(root, 'cols')).toBe(false);
   });
 
+  it('looks for a phrase when it is there, else for each word', () => {
+    const root = build();
+    const extra = document.createElement('div');
+    extra.innerHTML = '<div data-filter-group><h3 data-filter-title>Appearance</h3><div class="map-sidebar__row" id="season"><label>Seasonal theme</label></div><div class="map-sidebar__hint">Snow on the map. Starts off for some.</div></div>';
+    root.append(extra.firstElementChild!);
+    applySettingsFilter(root, 'star map');
+    expect(hidden(root, 'stars')).toBe(false);
+    expect(hidden(root, 'season')).toBe(true);
+    applySettingsFilter(root, 'snow starts');
+    expect(hidden(root, 'season')).toBe(false);
+    applySettingsFilter(root, 'grid show');
+    expect(hidden(root, 'grid')).toBe(false);
+  });
+
   it('finds a drop-down by a choice that is not showing', () => {
     const root = build();
     expect(applySettingsFilter(root, 'flower')).toBe(1);
