@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Disposição",
     "layoutClassic": "Clássica",
-    "layoutNew": "Nova",
-    "layoutHint": "A nova agrupa cada definição pelo que altera, com as definições deste mapa numa janela própria. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
+    "layoutNew": "Limpa",
+    "layoutHint": "A disposição limpa agrupa cada definição pelo que altera, com as definições deste mapa numa janela própria. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
     "more": "Mais opções",
     "less": "Menos opções",
     "yoursHint": "Tuas, em todos os mapas. Guardadas na tua conta.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Definição · {{category}}",
     "paletteMapSetting": "Definição do mapa · {{category}}",
     "paletteTool": "Ferramenta",
-    "noteTitle": "Experimenta a nova disposição",
+    "noteTitle": "Experimenta a disposição limpa",
     "noteBody": "As definições estão agora agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm uma janela própria. A barra lateral fica só com as ferramentas do mapa. Podes voltar atrás a qualquer momento no topo das Definições.",
     "noteTry": "Experimentar",
     "noteLater": "Agora não"

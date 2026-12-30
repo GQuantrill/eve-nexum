@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Layout",
     "layoutClassic": "Klassisch",
-    "layoutNew": "Neu",
-    "layoutHint": "Neu ordnet jede Einstellung danach, was sie ändert; die Einstellungen dieser Karte bekommen ein eigenes Fenster. Klassisch lässt alles, wo es immer war. Du kannst jederzeit zurückwechseln.",
+    "layoutNew": "Aufgeräumt",
+    "layoutHint": "Aufgeräumt ordnet jede Einstellung danach, was sie ändert; die Einstellungen dieser Karte bekommen ein eigenes Fenster. Klassisch lässt alles, wo es immer war. Du kannst jederzeit zurückwechseln.",
     "more": "Weitere Optionen",
     "less": "Weniger Optionen",
     "yoursHint": "Deine, auf jeder Karte. In deinem Konto gespeichert.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Einstellung · {{category}}",
     "paletteMapSetting": "Karteneinstellung · {{category}}",
     "paletteTool": "Werkzeug",
-    "noteTitle": "Probiere das neue Layout",
+    "noteTitle": "Probiere das aufgeräumte Layout",
     "noteBody": "Einstellungen sind jetzt nach dem geordnet, was sie ändern, mit einer Suche, und die Einstellungen dieser Karte haben ein eigenes Fenster. Die Seitenleiste behält nur die Kartenwerkzeuge. Du kannst jederzeit oben in den Einstellungen zurückwechseln.",
     "noteTry": "Ausprobieren",
     "noteLater": "Nicht jetzt"

@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Diseño",
     "layoutClassic": "Clásico",
-    "layoutNew": "Nuevo",
-    "layoutHint": "El nuevo agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia ventana. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
+    "layoutNew": "Limpio",
+    "layoutHint": "El diseño limpio agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia ventana. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
     "more": "Más opciones",
     "less": "Menos opciones",
     "yoursHint": "Tuyos, en todos los mapas. Guardados en tu cuenta.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Ajuste · {{category}}",
     "paletteMapSetting": "Ajuste del mapa · {{category}}",
     "paletteTool": "Herramienta",
-    "noteTitle": "Prueba el nuevo diseño",
+    "noteTitle": "Prueba el diseño limpio",
     "noteBody": "Los ajustes ahora se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia ventana. La barra lateral se queda solo con las herramientas del mapa. Puedes volver en cualquier momento arriba en Ajustes.",
     "noteTry": "Probar",
     "noteLater": "Ahora no"

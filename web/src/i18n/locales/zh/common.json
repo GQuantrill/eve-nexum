@@ -3888,8 +3888,8 @@
   "settingsUi": {
     "layout": "布局",
     "layoutClassic": "经典",
-    "layoutNew": "新版",
-    "layoutHint": "新版按设置所影响的内容分组，本地图的设置有单独的窗口。经典布局保持一切原样。你可以随时切换回去。",
+    "layoutNew": "简洁",
+    "layoutHint": "简洁布局按设置所影响的内容分组，本地图的设置有单独的窗口。经典布局保持一切原样。你可以随时切换回去。",
     "more": "更多选项",
     "less": "收起选项",
     "yoursHint": "你自己的设置，适用于所有地图，保存在你的账户中。",
@@ -3931,7 +3931,7 @@
     "paletteSetting": "设置 · {{category}}",
     "paletteMapSetting": "地图设置 · {{category}}",
     "paletteTool": "工具",
-    "noteTitle": "试试新布局",
+    "noteTitle": "试试简洁布局",
     "noteBody": "设置现在按其影响的内容分组，并可搜索；本地图的设置有单独的窗口。侧边栏只保留地图工具。你可以随时在设置顶部切换回去。",
     "noteTry": "试一试",
     "noteLater": "以后再说"

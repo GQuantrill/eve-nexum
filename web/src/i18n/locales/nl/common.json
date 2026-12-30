@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Indeling",
     "layoutClassic": "Klassiek",
-    "layoutNew": "Nieuw",
-    "layoutHint": "Nieuw groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen venster. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
+    "layoutNew": "Opgeruimd",
+    "layoutHint": "Opgeruimd groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen venster. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
     "more": "Meer opties",
     "less": "Minder opties",
     "yoursHint": "Van jou, op elke kaart. Opgeslagen in je account.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Instelling · {{category}}",
     "paletteMapSetting": "Kaartinstelling · {{category}}",
     "paletteTool": "Gereedschap",
-    "noteTitle": "Probeer de nieuwe indeling",
+    "noteTitle": "Probeer de opgeruimde indeling",
     "noteBody": "Instellingen zijn nu gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen venster. De zijbalk houdt alleen het kaartgereedschap. Je kunt altijd terug bovenaan in Instellingen.",
     "noteTry": "Probeer het",
     "noteLater": "Niet nu"

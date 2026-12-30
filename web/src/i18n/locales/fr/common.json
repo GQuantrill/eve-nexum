@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Disposition",
     "layoutClassic": "Classique",
-    "layoutNew": "Nouvelle",
-    "layoutHint": "La nouvelle disposition range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre fenêtre. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
+    "layoutNew": "Épurée",
+    "layoutHint": "La disposition épurée range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre fenêtre. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
     "more": "Plus d'options",
     "less": "Moins d'options",
     "yoursHint": "Les vôtres, sur toutes les cartes. Enregistrés sur votre compte.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Réglage · {{category}}",
     "paletteMapSetting": "Réglage de la carte · {{category}}",
     "paletteTool": "Outil",
-    "noteTitle": "Essayez la nouvelle disposition",
+    "noteTitle": "Essayez la disposition épurée",
     "noteBody": "Les réglages sont maintenant rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre fenêtre. La barre latérale ne garde que les outils de la carte. Vous pouvez revenir en arrière à tout moment en haut des Réglages.",
     "noteTry": "Essayer",
     "noteLater": "Plus tard"

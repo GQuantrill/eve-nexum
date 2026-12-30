@@ -3897,8 +3897,8 @@
   "settingsUi": {
     "layout": "Layout",
     "layoutClassic": "Classic",
-    "layoutNew": "New",
-    "layoutHint": "New groups every setting by what it changes, with this map's settings in a window of their own. Classic keeps everything where it has always been. You can switch back at any time.",
+    "layoutNew": "Clean",
+    "layoutHint": "Clean groups every setting by what it changes, with this map's settings in a window of their own. Classic keeps everything where it has always been. You can switch back at any time.",
     "more": "More options",
     "less": "Fewer options",
     "yoursHint": "Yours, on every map. Saved to your account.",
@@ -3940,7 +3940,7 @@
     "paletteSetting": "Setting · {{category}}",
     "paletteMapSetting": "Map setting · {{category}}",
     "paletteTool": "Tool",
-    "noteTitle": "Try the new layout",
+    "noteTitle": "Try the clean layout",
     "noteBody": "Settings are now grouped by what they change, with a search, and this map's own settings have a window of their own. The sidebar keeps just the map tools. You can switch back any time at the top of Settings.",
     "noteTry": "Try it",
     "noteLater": "Not now"
