@@ -3877,5 +3877,44 @@
         "body": "The full guide, with how-tos for everything. Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Layout",
+    "layoutClassic": "Classic",
+    "layoutNew": "New",
+    "layoutHint": "New groups every setting by what it changes, with this map's settings in a window of their own. Classic keeps everything where it has always been. You can switch back at any time.",
+    "more": "More options",
+    "less": "Fewer options",
+    "yoursHint": "Yours, on every map. Saved to your account.",
+    "mapSettings": "Map settings",
+    "appliesToAll": "{{name}}: these apply to everyone on this map.",
+    "openMapSettings": "This map's settings",
+    "openYourSettings": "Your settings",
+    "lockedOwner": "Settings shown greyed out can only be changed by the map's owner.",
+    "lockedCorp": "Settings shown greyed out can only be changed by the map's owner, members with the Full role, and corp admins.",
+    "lockedAlliance": "Settings shown greyed out can only be changed by the map's owner, members with the Full role, and alliance admins.",
+    "shareOwner": "Only the map's owner can share this map or see its audit log.",
+    "shareCorp": "Only corp admins can share this map or see its audit log.",
+    "shareAlliance": "Only alliance admins can share this map or see its audit log.",
+    "cat": {
+      "mapView": "Map view",
+      "newSystems": "New systems & tracking",
+      "appearance": "Appearance",
+      "systemPanel": "System panel",
+      "sigBookmarks": "Signatures & bookmarks",
+      "alerts": "Alerts & sounds",
+      "routes": "Routes",
+      "confirmations": "Confirmations",
+      "shortcuts": "Shortcuts",
+      "yourSettings": "Your settings"
+    },
+    "mapCat": {
+      "lookLayout": "Look & layout",
+      "mapBookmarks": "Signatures & bookmarks",
+      "links": "Links",
+      "policy": "Corp & alliance policy",
+      "sharing": "Sharing",
+      "data": "Data"
+    }
   }
 }

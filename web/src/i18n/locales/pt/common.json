@@ -3877,5 +3877,44 @@
         "body": "O guia completo, com explicações de tudo. Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Disposição",
+    "layoutClassic": "Clássica",
+    "layoutNew": "Nova",
+    "layoutHint": "A nova agrupa cada definição pelo que altera, com as definições deste mapa numa janela própria. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
+    "more": "Mais opções",
+    "less": "Menos opções",
+    "yoursHint": "Tuas, em todos os mapas. Guardadas na tua conta.",
+    "mapSettings": "Definições do mapa",
+    "appliesToAll": "{{name}}: aplicam-se a todos neste mapa.",
+    "openMapSettings": "Definições deste mapa",
+    "openYourSettings": "As tuas definições",
+    "lockedOwner": "As definições a cinzento só podem ser alteradas pelo dono do mapa.",
+    "lockedCorp": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da corp.",
+    "lockedAlliance": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da aliança.",
+    "shareOwner": "Só o dono do mapa o pode partilhar ou ver o registo.",
+    "shareCorp": "Só os admins da corp podem partilhar este mapa ou ver o registo.",
+    "shareAlliance": "Só os admins da aliança podem partilhar este mapa ou ver o registo.",
+    "cat": {
+      "mapView": "Vista do mapa",
+      "newSystems": "Sistemas novos e seguimento",
+      "appearance": "Aparência",
+      "systemPanel": "Painel do sistema",
+      "sigBookmarks": "Assinaturas e marcadores",
+      "alerts": "Alertas e sons",
+      "routes": "Rotas",
+      "confirmations": "Confirmações",
+      "shortcuts": "Atalhos",
+      "yourSettings": "As tuas definições"
+    },
+    "mapCat": {
+      "lookLayout": "Aspeto e disposição",
+      "mapBookmarks": "Assinaturas e marcadores",
+      "links": "Ligações",
+      "policy": "Regras de corp e aliança",
+      "sharing": "Partilha",
+      "data": "Dados"
+    }
   }
 }

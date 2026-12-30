@@ -69,6 +69,7 @@ import { charPortrait, typeIcon } from '../../utils/eveImages';
 import { DISCORD_INVITE_URL } from '../../data/links';
 import { countPersonalMaps } from '../../utils/personalMaps';
 import { systemDisplayName } from '../../utils/systemName';
+import { useUiLayout } from '../../settings/layout';
 
 interface EveStatus {
   players:    number;
@@ -438,6 +439,9 @@ export function Toolbar() {
   const [showCreate, setShowCreate] = useState(false);
   const [showGetMore, setShowGetMore] = useState(false);
   const [showCopy, setShowCopy] = useState(false);
+  // New layout: the open map's settings live in their own window, opened here.
+  const [uiLayout] = useUiLayout();
+  const setMapConfigOpen = useMapStore((s) => s.setMapConfigOpen);
   const [showKeys, setShowKeys] = useState(false);
   const [showWhChart, setShowWhChart] = useState(false);
   const [showKillLog, setShowKillLog] = useState(false);
@@ -621,6 +625,14 @@ export function Toolbar() {
                 </button>
               ))}
               <div className="map-dropdown__divider" />
+              {uiLayout === 'new' && (
+                <button
+                  className="map-dropdown__item map-dropdown__item--action"
+                  onClick={() => { setShowMaps(false); setMapConfigOpen(true); }}
+                >
+                  {t('settingsUi.mapSettings')}
+                </button>
+              )}
               <span
                 className={`map-dropdown__new-wrap${noCreateOption ? ' map-dropdown__new-wrap--disabled' : ''}`}
                 data-disabled-reason={noCreateOption ? t('toolbar.mapLimitReached') : undefined}

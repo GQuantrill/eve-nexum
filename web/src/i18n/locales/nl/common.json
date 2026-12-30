@@ -3877,5 +3877,44 @@
         "body": "De volledige handleiding, met uitleg over alles. Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Indeling",
+    "layoutClassic": "Klassiek",
+    "layoutNew": "Nieuw",
+    "layoutHint": "Nieuw groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen venster. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
+    "more": "Meer opties",
+    "less": "Minder opties",
+    "yoursHint": "Van jou, op elke kaart. Opgeslagen in je account.",
+    "mapSettings": "Kaartinstellingen",
+    "appliesToAll": "{{name}}: deze gelden voor iedereen op deze kaart.",
+    "openMapSettings": "Instellingen van deze kaart",
+    "openYourSettings": "Jouw instellingen",
+    "lockedOwner": "Grijze instellingen kunnen alleen door de eigenaar van de kaart worden gewijzigd.",
+    "lockedCorp": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en corp-beheerders.",
+    "lockedAlliance": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en alliantiebeheerders.",
+    "shareOwner": "Alleen de eigenaar van de kaart kan deze delen of het logboek zien.",
+    "shareCorp": "Alleen corp-beheerders kunnen deze kaart delen of het logboek zien.",
+    "shareAlliance": "Alleen alliantiebeheerders kunnen deze kaart delen of het logboek zien.",
+    "cat": {
+      "mapView": "Kaartweergave",
+      "newSystems": "Nieuwe systemen & tracking",
+      "appearance": "Uiterlijk",
+      "systemPanel": "Systeempaneel",
+      "sigBookmarks": "Signaturen & bladwijzers",
+      "alerts": "Meldingen & geluiden",
+      "routes": "Routes",
+      "confirmations": "Bevestigingen",
+      "shortcuts": "Sneltoetsen",
+      "yourSettings": "Jouw instellingen"
+    },
+    "mapCat": {
+      "lookLayout": "Uiterlijk & indeling",
+      "mapBookmarks": "Signaturen & bladwijzers",
+      "links": "Verbindingen",
+      "policy": "Corp- & alliantiebeleid",
+      "sharing": "Delen",
+      "data": "Gegevens"
+    }
   }
 }

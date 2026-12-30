@@ -21,6 +21,8 @@ import { ThemePicker } from './ThemePicker';
 import { AppearanceCode } from './AppearanceCode';
 import { SettingsTransfer } from './SettingsTransfer';
 import { useMapAccess } from '../../settings/access';
+import { useUiLayout } from '../../settings/layout';
+import { SettingsWindow, MapSettingsWindow, LayoutSwitch } from '../../settings/SettingsWindows';
 import {
   ShowGridSetting, SnapToGridSetting, PushApartSetting, MinimapSetting, CentreOnJumpSetting, FollowAnyJumpSetting,
   CentreOnSelectSetting, InvertZoomSetting, RouteLinksSetting, ConnectionStyleSetting, ConnectionThicknessSetting,
@@ -156,6 +158,8 @@ export function MapSidebar() {
   // toolbar, with the rest of the pilot's controls.
   const settingsOpen = useMapStore((s) => s.mapSettingsOpen);
   const setSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
+  const mapConfigOpen = useMapStore((s) => s.mapConfigOpen);
+  const [uiLayout] = useUiLayout();
   const [settingsTab, setSettingsTab] = useState<"display" | "appearance" | "signatures" | "confirmations" | "shortcuts">("display");
   // Search in Settings (utils/settingsFilter.ts): while there is a query every
   // tab shows at once, and what doesn't match is hidden. Runs after every
@@ -193,7 +197,7 @@ export function MapSidebar() {
   const setMapOptionsOpen = useMapStore((s) => s.setMapOptionsOpen);
   // Settings registers last, so with both open Escape closes the dialog first.
   useEscapeClose(() => setMapOptionsOpen(false), mapOptionsOpen);
-  useEscapeClose(closeSettings, settingsOpen);
+  useEscapeClose(closeSettings, settingsOpen && uiLayout === "classic");
 
   return (
     <div className={`map-sidebar${mapOptionsOpen ? " map-sidebar--open" : ""}`}>
@@ -386,7 +390,10 @@ export function MapSidebar() {
         document.body,
       )}
 
-      {settingsOpen && createPortal(
+      {settingsOpen && uiLayout === "new" && <SettingsWindow />}
+      {mapConfigOpen && <MapSettingsWindow />}
+
+      {settingsOpen && uiLayout === "classic" && createPortal(
         <div className="settings-modal__overlay" onClick={closeSettings}>
           <div className="settings-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="settings-modal__head">
@@ -396,6 +403,8 @@ export function MapSidebar() {
                 <button type="button" className="icon-btn" onClick={closeSettings} title={t("actions.close")}>✕</button>
               </span>
             </div>
+
+            <div className="settings-window__top"><LayoutSwitch /></div>
 
             <div className="settings-modal__search">
               <input type="search" className="map-sidebar__select map-sidebar__select--full" value={settingsQuery}

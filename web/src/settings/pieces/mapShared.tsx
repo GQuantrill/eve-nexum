@@ -17,6 +17,7 @@ import { Select } from "../../components/ui/Select";
 import { useResettableState } from "../../hooks/useResettableState";
 import { BOOKMARK_TOKENS, SITE_BOOKMARK_TOKENS } from "../../utils/signatureBookmark";
 import { MergeMapModal } from "../../components/ui/MergeMapModal";
+import { useLocked } from "../lockedContext";
 
 
 // Expiry windows offered to the share-link generator. Mirror the server's
@@ -434,6 +435,8 @@ export function MapPolicyToggle({ field, label, hint }: {
 // numbers go into bookmarks the whole corp shares. Same people as the formats.
 export function MapChainNumbering() {
   const { t } = useTranslation();
+  // Read-only (new Map settings window): no clear / restore buttons.
+  const locked = useLocked();
   const map = useMapStore((s) => s.map);
   const on = !!map.chainNumbering;
   const [saving, setSaving] = useState(false);
@@ -466,7 +469,7 @@ export function MapChainNumbering() {
           onChange={(e) => void toggle(e.target.checked)} />
       </label>
       <div className="map-sidebar__hint">{t("chainNumber.hint")}</div>
-      <ChainClearButtons mapId={map.id} />
+      {!locked && <ChainClearButtons mapId={map.id} />}
     </>
   );
 }

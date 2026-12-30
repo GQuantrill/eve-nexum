@@ -3877,5 +3877,44 @@
         "body": "Die vollständige Anleitung mit Erklärungen zu allem. Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Layout",
+    "layoutClassic": "Klassisch",
+    "layoutNew": "Neu",
+    "layoutHint": "Neu ordnet jede Einstellung danach, was sie ändert; die Einstellungen dieser Karte bekommen ein eigenes Fenster. Klassisch lässt alles, wo es immer war. Du kannst jederzeit zurückwechseln.",
+    "more": "Weitere Optionen",
+    "less": "Weniger Optionen",
+    "yoursHint": "Deine, auf jeder Karte. In deinem Konto gespeichert.",
+    "mapSettings": "Karteneinstellungen",
+    "appliesToAll": "{{name}}: Diese gelten für alle auf dieser Karte.",
+    "openMapSettings": "Einstellungen dieser Karte",
+    "openYourSettings": "Deine Einstellungen",
+    "lockedOwner": "Ausgegraute Einstellungen kann nur der Besitzer der Karte ändern.",
+    "lockedCorp": "Ausgegraute Einstellungen können nur der Besitzer der Karte, Mitglieder mit der Rolle Full und Corp-Admins ändern.",
+    "lockedAlliance": "Ausgegraute Einstellungen können nur der Besitzer der Karte, Mitglieder mit der Rolle Full und Allianz-Admins ändern.",
+    "shareOwner": "Nur der Besitzer der Karte kann sie teilen oder ihr Protokoll sehen.",
+    "shareCorp": "Nur Corp-Admins können diese Karte teilen oder ihr Protokoll sehen.",
+    "shareAlliance": "Nur Allianz-Admins können diese Karte teilen oder ihr Protokoll sehen.",
+    "cat": {
+      "mapView": "Kartenansicht",
+      "newSystems": "Neue Systeme & Tracking",
+      "appearance": "Aussehen",
+      "systemPanel": "Systembereich",
+      "sigBookmarks": "Signaturen & Lesezeichen",
+      "alerts": "Warnungen & Töne",
+      "routes": "Routen",
+      "confirmations": "Bestätigungen",
+      "shortcuts": "Tastenkürzel",
+      "yourSettings": "Deine Einstellungen"
+    },
+    "mapCat": {
+      "lookLayout": "Aussehen & Layout",
+      "mapBookmarks": "Signaturen & Lesezeichen",
+      "links": "Verbindungen",
+      "policy": "Corp- & Allianzregeln",
+      "sharing": "Teilen",
+      "data": "Daten"
+    }
   }
 }

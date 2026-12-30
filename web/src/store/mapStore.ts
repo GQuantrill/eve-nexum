@@ -311,6 +311,12 @@ interface MapStore {
   // never persisted.
   mapSettingsOpen: boolean;
   setMapSettingsOpen: (v: boolean) => void;
+  // New layout (settings/layout.ts): the category Settings opens at (a gear
+  // next to a panel opens its own), and the open map's Map settings window.
+  settingsCategory: string | null;
+  openSettingsAt: (category: string | null) => void;
+  mapConfigOpen: boolean;
+  setMapConfigOpen: (v: boolean) => void;
   // "Connect to system" staging: the system a connection is being drawn FROM
   // via the context menu, waiting for its target to be clicked. Dragging
   // between handles is unaffected — this is the pick-two-systems alternative.
@@ -819,6 +825,10 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setPanelSideBySide: (v) => { writeUserSetting('nexum.panelSideBySide', v); set({ panelSideBySide: v }); },
     mapSettingsOpen: false,
     setMapSettingsOpen: (v) => set({ mapSettingsOpen: v }),
+    settingsCategory: null,
+    openSettingsAt: (category) => set({ mapSettingsOpen: true, mapConfigOpen: false, settingsCategory: category }),
+    mapConfigOpen: false,
+    setMapConfigOpen: (v) => set(v ? { mapConfigOpen: true, mapSettingsOpen: false } : { mapConfigOpen: false }),
     connectSourceId: null,
     setConnectSource: (id) => set({ connectSourceId: id }),
     showMinimap: true,

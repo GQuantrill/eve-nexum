@@ -3868,5 +3868,44 @@
         "body": "모든 기능의 사용법이 담긴 전체 안내서입니다. Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "레이아웃",
+    "layoutClassic": "클래식",
+    "layoutNew": "새 레이아웃",
+    "layoutHint": "새 레이아웃은 모든 설정을 바꾸는 대상별로 묶고, 이 맵의 설정은 별도 창에 둡니다. 클래식은 모든 것을 원래 자리에 둡니다. 언제든 다시 바꿀 수 있습니다.",
+    "more": "옵션 더 보기",
+    "less": "옵션 줄이기",
+    "yoursHint": "모든 맵에 적용되는 내 설정입니다. 계정에 저장됩니다.",
+    "mapSettings": "맵 설정",
+    "appliesToAll": "{{name}}: 이 맵의 모든 사람에게 적용됩니다.",
+    "openMapSettings": "이 맵의 설정",
+    "openYourSettings": "내 설정",
+    "lockedOwner": "회색으로 표시된 설정은 맵 소유자만 바꿀 수 있습니다.",
+    "lockedCorp": "회색으로 표시된 설정은 맵 소유자, Full 역할의 멤버, 코프 관리자만 바꿀 수 있습니다.",
+    "lockedAlliance": "회색으로 표시된 설정은 맵 소유자, Full 역할의 멤버, 얼라이언스 관리자만 바꿀 수 있습니다.",
+    "shareOwner": "맵 소유자만 이 맵을 공유하거나 감사 로그를 볼 수 있습니다.",
+    "shareCorp": "코프 관리자만 이 맵을 공유하거나 감사 로그를 볼 수 있습니다.",
+    "shareAlliance": "얼라이언스 관리자만 이 맵을 공유하거나 감사 로그를 볼 수 있습니다.",
+    "cat": {
+      "mapView": "맵 보기",
+      "newSystems": "새 성계 및 추적",
+      "appearance": "외관",
+      "systemPanel": "성계 패널",
+      "sigBookmarks": "시그니처 및 북마크",
+      "alerts": "알림 및 소리",
+      "routes": "경로",
+      "confirmations": "확인",
+      "shortcuts": "단축키",
+      "yourSettings": "내 설정"
+    },
+    "mapCat": {
+      "lookLayout": "모양 및 레이아웃",
+      "mapBookmarks": "시그니처 및 북마크",
+      "links": "연결",
+      "policy": "코프 및 얼라이언스 정책",
+      "sharing": "공유",
+      "data": "데이터"
+    }
   }
 }

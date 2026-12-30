@@ -3877,5 +3877,44 @@
         "body": "Le guide complet, avec des explications pour tout. Fly safe !"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Disposition",
+    "layoutClassic": "Classique",
+    "layoutNew": "Nouvelle",
+    "layoutHint": "La nouvelle disposition range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre fenêtre. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
+    "more": "Plus d'options",
+    "less": "Moins d'options",
+    "yoursHint": "Les vôtres, sur toutes les cartes. Enregistrés sur votre compte.",
+    "mapSettings": "Réglages de la carte",
+    "appliesToAll": "{{name}} : ces réglages s'appliquent à tous sur cette carte.",
+    "openMapSettings": "Réglages de cette carte",
+    "openYourSettings": "Vos réglages",
+    "lockedOwner": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte.",
+    "lockedCorp": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins de corpo.",
+    "lockedAlliance": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins d'alliance.",
+    "shareOwner": "Seul le propriétaire de la carte peut la partager ou voir son journal.",
+    "shareCorp": "Seuls les admins de corpo peuvent partager cette carte ou voir son journal.",
+    "shareAlliance": "Seuls les admins d'alliance peuvent partager cette carte ou voir son journal.",
+    "cat": {
+      "mapView": "Vue de la carte",
+      "newSystems": "Nouveaux systèmes & suivi",
+      "appearance": "Apparence",
+      "systemPanel": "Panneau du système",
+      "sigBookmarks": "Signatures & marque-pages",
+      "alerts": "Alertes & sons",
+      "routes": "Itinéraires",
+      "confirmations": "Confirmations",
+      "shortcuts": "Raccourcis",
+      "yourSettings": "Vos réglages"
+    },
+    "mapCat": {
+      "lookLayout": "Aspect & disposition",
+      "mapBookmarks": "Signatures & marque-pages",
+      "links": "Liens",
+      "policy": "Règles de corpo & alliance",
+      "sharing": "Partage",
+      "data": "Données"
+    }
   }
 }

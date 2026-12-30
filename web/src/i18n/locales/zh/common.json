@@ -3868,5 +3868,44 @@
         "body": "完整指南，包含所有功能的说明。Fly safe！"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "布局",
+    "layoutClassic": "经典",
+    "layoutNew": "新版",
+    "layoutHint": "新版按设置所影响的内容分组，本地图的设置有单独的窗口。经典布局保持一切原样。你可以随时切换回去。",
+    "more": "更多选项",
+    "less": "收起选项",
+    "yoursHint": "你自己的设置，适用于所有地图，保存在你的账户中。",
+    "mapSettings": "地图设置",
+    "appliesToAll": "{{name}}：这些设置对本地图上的所有人生效。",
+    "openMapSettings": "本地图的设置",
+    "openYourSettings": "你的设置",
+    "lockedOwner": "灰色的设置只有地图所有者可以更改。",
+    "lockedCorp": "灰色的设置只有地图所有者、拥有“Full”角色的成员和军团管理员可以更改。",
+    "lockedAlliance": "灰色的设置只有地图所有者、拥有“Full”角色的成员和联盟管理员可以更改。",
+    "shareOwner": "只有地图所有者可以分享此地图或查看其审计日志。",
+    "shareCorp": "只有军团管理员可以分享此地图或查看其审计日志。",
+    "shareAlliance": "只有联盟管理员可以分享此地图或查看其审计日志。",
+    "cat": {
+      "mapView": "地图视图",
+      "newSystems": "新星系与追踪",
+      "appearance": "外观",
+      "systemPanel": "星系面板",
+      "sigBookmarks": "信号与书签",
+      "alerts": "警报与声音",
+      "routes": "路线",
+      "confirmations": "确认",
+      "shortcuts": "快捷键",
+      "yourSettings": "你的设置"
+    },
+    "mapCat": {
+      "lookLayout": "外观与布局",
+      "mapBookmarks": "信号与书签",
+      "links": "连接",
+      "policy": "军团与联盟规则",
+      "sharing": "分享",
+      "data": "数据"
+    }
   }
 }

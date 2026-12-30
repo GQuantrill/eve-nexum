@@ -3877,5 +3877,44 @@
         "body": "La guía completa, con explicaciones de todo. ¡Fly safe!"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Diseño",
+    "layoutClassic": "Clásico",
+    "layoutNew": "Nuevo",
+    "layoutHint": "El nuevo agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia ventana. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
+    "more": "Más opciones",
+    "less": "Menos opciones",
+    "yoursHint": "Tuyos, en todos los mapas. Guardados en tu cuenta.",
+    "mapSettings": "Ajustes del mapa",
+    "appliesToAll": "{{name}}: se aplican a todos en este mapa.",
+    "openMapSettings": "Ajustes de este mapa",
+    "openYourSettings": "Tus ajustes",
+    "lockedOwner": "Los ajustes en gris solo los puede cambiar el propietario del mapa.",
+    "lockedCorp": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la corp.",
+    "lockedAlliance": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la alianza.",
+    "shareOwner": "Solo el propietario del mapa puede compartirlo o ver su registro.",
+    "shareCorp": "Solo los admins de la corp pueden compartir este mapa o ver su registro.",
+    "shareAlliance": "Solo los admins de la alianza pueden compartir este mapa o ver su registro.",
+    "cat": {
+      "mapView": "Vista del mapa",
+      "newSystems": "Sistemas nuevos y seguimiento",
+      "appearance": "Apariencia",
+      "systemPanel": "Panel del sistema",
+      "sigBookmarks": "Firmas y marcadores",
+      "alerts": "Alertas y sonidos",
+      "routes": "Rutas",
+      "confirmations": "Confirmaciones",
+      "shortcuts": "Atajos",
+      "yourSettings": "Tus ajustes"
+    },
+    "mapCat": {
+      "lookLayout": "Aspecto y diseño",
+      "mapBookmarks": "Firmas y marcadores",
+      "links": "Enlaces",
+      "policy": "Normas de corp y alianza",
+      "sharing": "Compartir",
+      "data": "Datos"
+    }
   }
 }

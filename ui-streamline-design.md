@@ -160,3 +160,14 @@ many doors.
   (for example "Only the map's owner can change this").
 - In the new layout the toolbar's tool buttons (WH types, Kill log, Jump
   planner, D-scan, Heatmap, Chain exits) are grouped under one Tools menu.
+
+## Progress
+
+- Step 2 done: settings in web/src/settings/pieces, listed in
+  settings/registry.ts; classic DOM checked identical.
+- Step 3 done: settings/SettingsWindows.tsx (Settings and Map settings,
+  categories down the side, "More options" fold, search incl. registry
+  keywords via data-filter-keywords). Switch `nexum.ui.layout` (synced) at the
+  top of Settings in both layouts, default classic. Map settings opens from
+  the map switcher menu (new layout) and from Settings; locked settings are a
+  disabled fieldset (settings/locked.tsx) with who can change them on top.

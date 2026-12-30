@@ -16,6 +16,9 @@
 // wrapper, so a match there shows all of it. A
 // plain wrapper of several settings is searched inside, unless its first line
 // (its heading or label) matches, which shows all of it.
+//
+// An element with data-filter-keywords (the settings registry's search words)
+// shows whole when the query matches those words, as well as by its text.
 
 const HELP = ['map-sidebar__hint', 'map-sidebar__help', 'map-sidebar__tokens', 'map-sidebar__shortcut-note'];
 /** Settings themselves, never searched inside: a row, a field, a button. */
@@ -98,6 +101,12 @@ function filterChildren(parent: Element, query: string, skip: (el: Element) => b
   let shown = 0;
   for (const unit of units) {
     const [head, ...help] = unit;
+    const keywords = head.getAttribute('data-filter-keywords');
+    if (keywords && matchesQuery(keywords, query)) {
+      for (const el of unit) showAll(el);
+      shown++;
+      continue;
+    }
     if (matchesQuery(unit.map(textOf).join(' '), query, phrase) && !(isWrapper(head) && !help.length)) {
       // A setting, or a wrapper with its own help, that matches: all of it.
       for (const el of unit) showAll(el);

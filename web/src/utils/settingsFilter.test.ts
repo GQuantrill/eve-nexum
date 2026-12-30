@@ -104,4 +104,17 @@ describe('settings search', () => {
     expect(applySettingsFilter(root, '')).toBeGreaterThan(0);
     expect(hidden(root, 'grid')).toBe(false);
   });
+  it('finds a setting by its registry search words', () => {
+    const root = document.createElement('div');
+    root.innerHTML = `
+      <div data-filter-group>
+        <h3 data-filter-title>Map view</h3>
+        <div class="settings-entry" data-filter-keywords="overlap cross" id="routes"><div class="map-sidebar__row"><label>Route links around systems</label></div><div class="map-sidebar__hint">Bends links</div></div>
+        <div class="settings-entry" id="grid"><div class="map-sidebar__row"><label>Show grid</label></div></div>
+      </div>`;
+    expect(applySettingsFilter(root, 'overlap')).toBe(1);
+    expect(root.querySelector('#routes')!.hasAttribute('data-filter-hidden')).toBe(false);
+    expect(root.querySelector('#routes .map-sidebar__hint')!.hasAttribute('data-filter-hidden')).toBe(false);
+    expect(root.querySelector('#grid')!.hasAttribute('data-filter-hidden')).toBe(true);
+  });
 });
