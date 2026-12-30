@@ -401,6 +401,42 @@ describe.skipIf(!dbReady)('chain numbers (integration)', () => {
     expect(rows.map((x) => x.l).sort()).toEqual(['1', '11']);
   });
 
+  it('clears all or selected numbers, keeps them, and puts back the last clear or all of them', async () => {
+    const home = await system(true);
+    const a = await system(), b = await system(), c = await system();
+    for (const s of [a, b, c]) await link(home, s);
+    await jump(home, a); await jump(home, b); await jump(home, c);
+    const labels = async () => Object.fromEntries((await db.query<{ id: string; l: string | null }>(
+      `SELECT id, chain_label AS l FROM map_systems WHERE map_id = $1`, [mapId])).rows.map((r) => [r.id, r.l]));
+    const clear = (body: object) => request(app).post(`/api/maps/${mapId}/chain-numbers/clear`).send(body);
+    const restore = (scope: string) => request(app).post(`/api/maps/${mapId}/chain-numbers/restore`).send({ scope });
+
+    // A selection first, then the rest.
+    let r = await clear({ systemIds: [a] });
+    expect(r.body).toMatchObject({ cleared: 1, last: 1, all: 1 });
+    expect((await labels())[a]).toBeNull();
+    r = await clear({});
+    expect(r.body).toMatchObject({ cleared: 2, last: 2, all: 3 });
+    expect(Object.values(await labels()).every((l) => l === null)).toBe(true);
+    // Turning numbering off clears nothing (the numbers only stop being handed out).
+    expect((await request(app).get(`/api/maps/${mapId}/chain-numbers/cleared`)).body).toEqual({ last: 2, all: 3 });
+
+    // Last: b and c come back, a stays cleared and kept.
+    r = await restore('last');
+    expect(r.body).toMatchObject({ restored: 2, last: 1, all: 1 });
+    expect(await labels()).toMatchObject({ [a]: null, [b]: '2', [c]: '3' });
+
+    // A number taken since is not given out twice.
+    const d = await system(); await link(home, d);
+    expect((await jump(home, d)).body.chainLabel).toBe('1');
+    r = await restore('all');
+    expect(r.body).toMatchObject({ restored: 0, last: 0, all: 0 });
+    expect((await labels())[a]).toBeNull();
+
+    expect((await restore('nope')).status).toBe(400);
+    expect((await clear({ systemIds: ['x'] })).status).toBe(400);
+  });
+
   // Not a chain number, but the same PATCH and copy paths.
   it('keep can be set by any editor, survives a copy, and must be a boolean', async () => {
     const a = await system();

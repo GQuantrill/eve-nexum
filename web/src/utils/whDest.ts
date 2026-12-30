@@ -47,6 +47,27 @@ export function leadsToForTypeChange(
   return next === current ? undefined : next;
 }
 
+/** True when a hole's type can't lead where its leads-to now says: a C140
+ *  (to low-sec) whose leads-to is set to a C5, by class or by naming a C5
+ *  system. The type was picked wrongly, so it should be cleared rather than
+ *  left pointing at the old class. `leadsToClass` is the class the leads-to
+ *  resolves to (a system name looked up on the map), when known. A K162, a
+ *  type with no known destination, or a leads-to with no class never clash. */
+export function typeClashesWithLeadsTo(
+  code:         string | null | undefined,
+  leadsTo:      string | null | undefined,
+  leadsToClass: string | null | undefined,
+  types:        WhTypeDest,
+): boolean {
+  if (!code || code.toUpperCase() === 'K162') return false;
+  const dest = whDestClass(code, types);
+  if (!dest) return false;
+  const classes: string[] = [...leadsToClasses(leadsTo)];
+  if (!classes.length && leadsToClass) classes.push(leadsToClass);
+  if (!classes.length) return false;
+  return !classes.some((c) => c.toUpperCase() === dest.toUpperCase());
+}
+
 // leads-to tokens that are a class/band/unknown rather than a pinned system. A
 // value NOT in here is a specific connected-system name — i.e. the hole is
 // already solved. Case-insensitive so every consumer agrees (this set was

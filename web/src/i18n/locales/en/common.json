@@ -2593,7 +2593,9 @@
       "days_one": "{{count}} day without being seen",
       "days_other": "{{count}} days without being seen",
       "hint": "Signatures (sites and wormholes alike) that nobody has pasted again or edited for this long are removed, so systems no one rescans don't keep months-old rows. Combat sites can last up to 30 days. Signatures a connection is built on are left to the connection."
-    }
+    },
+    "placeByStars": "Place by star-map position",
+    "placeByStarsHint": "Out of a wormhole into K-space, or along a gate trail, a new system goes on the side it really lies on the star map. Turn off to place every new system by the direction and pattern above."
   },
   "mass": {
     "billionKg": "{{value}} B kg",
@@ -3551,14 +3553,22 @@
   },
   "chainNumber": {
     "toggle": "Number the chain from home (L+1)",
-    "hint": "Each system gets a number on the first wormhole jump into it: 1, 2, 3 out of home, 51, 52 out of 5, and so on. Hole bookmarks start with the number of where they lead, so they sort into chain order in EVE. A number belongs to its system while it is on the map; once the system is gone, the number is free for the next hole.",
+    "hint": "Each system gets a number on the first wormhole jump into it: 1, 2, 3 out of home, 51, 52 out of 5, and so on. Hole bookmarks start with the number of where they lead, so they sort into chain order in EVE. A number belongs to its system while it is on the map; once the system is gone, the number is free for the next hole. Turning it off stops new numbers; the ones on the map stay, since they are in your bookmarks too.",
     "set": "Set chain number…",
     "setTitle": "Chain number",
     "setMessage": "Chain number for {{name}}. The numbers beneath it change with it (7 to 3 makes 71 into 31). Leave it empty to clear it and the numbers beneath it.",
     "invalid": "A chain number is digits only, like 51, with a dot before any part over 9, like 5.10.",
     "inUse": "{{label}} is already in use on this map, or something beneath it is.",
     "beneathOwn": "{{label}} would put {{from}} beneath itself: each digit is one hole further from home, so {{label}} is a hole out of {{from}}.",
-    "saveFailed": "Couldn't save the chain number."
+    "saveFailed": "Couldn't save the chain number.",
+    "clearAll": "Clear all chain numbers",
+    "clearAllConfirm": "Clear every chain number on this map, and the numbers reserved on holes? They are kept for 30 days: Restore puts them back.",
+    "clearSelected": "Clear chain numbers ({{count}})",
+    "clearSelectedConfirm": "Clear the chain numbers of these systems ({{count}})? Numbers beneath them stay. They are kept for 30 days: Restore, under Bookmarks in the sidebar, puts them back.",
+    "restoreLast": "Restore last cleared ({{count}})",
+    "restoreAll": "Restore all cleared ({{count}})",
+    "cleared": "Chain numbers cleared: {{count}}",
+    "restored": "Chain numbers put back: {{count}}"
   },
   "usage": {
     "title": "Nexum usage",

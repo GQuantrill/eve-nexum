@@ -2593,7 +2593,9 @@
       "days_one": "{{count}} dag niet gezien",
       "days_other": "{{count}} dagen niet gezien",
       "hint": "Signatures (sites en wormholes) die zo lang niemand opnieuw heeft geplakt of bewerkt, worden verwijderd, zodat systemen die niemand opnieuw scant geen maandenoude rijen houden. Combat sites kunnen tot 30 dagen blijven. Signatures waarop een verbinding rust, worden aan die verbinding overgelaten."
-    }
+    },
+    "placeByStars": "Plaatsen volgens sterrenkaart",
+    "placeByStarsHint": "Vanuit een wormhole naar K-space, of langs een gate-route, komt een nieuw systeem aan de kant waar het echt op de sterrenkaart ligt. Zet uit om elk nieuw systeem te plaatsen volgens de richting en het patroon hierboven."
   },
   "mass": {
     "billionKg": "{{value}} mld kg",
@@ -3551,14 +3553,22 @@
   },
   "chainNumber": {
     "toggle": "Keten nummeren vanaf home (L+1)",
-    "hint": "Elk systeem krijgt een nummer bij de eerste wormhole-sprong erin: 1, 2, 3 vanaf home, 51, 52 vanaf 5, enzovoort. Bookmarks van gaten beginnen met het nummer van waar ze heen gaan, zodat ze in EVE op ketenvolgorde staan. Een nummer hoort bij zijn systeem zolang het op de kaart staat; is het systeem weg, dan is het nummer vrij voor het volgende gat.",
+    "hint": "Elk systeem krijgt een nummer bij de eerste wormhole-sprong erin: 1, 2, 3 vanaf home, 51, 52 vanaf 5, enzovoort. Bookmarks van gaten beginnen met het nummer van waar ze heen gaan, zodat ze in EVE op ketenvolgorde staan. Een nummer hoort bij zijn systeem zolang het op de kaart staat; is het systeem weg, dan is het nummer vrij voor het volgende gat. Uitzetten stopt nieuwe nummers; de nummers op de kaart blijven, want ze staan ook in je bladwijzers.",
     "set": "Ketennummer instellen…",
     "setTitle": "Ketennummer",
     "setMessage": "Ketennummer voor {{name}}. De nummers eronder veranderen mee (7 naar 3 maakt van 71 een 31). Laat leeg om het en de nummers eronder te wissen.",
     "invalid": "Een ketennummer bestaat alleen uit cijfers, zoals 51, met een punt voor elk deel boven 9, zoals 5.10.",
     "inUse": "{{label}} is al in gebruik op deze kaart, of een nummer eronder.",
     "beneathOwn": "{{label}} zou {{from}} onder zichzelf plaatsen: elk cijfer is één hole verder van home, dus {{label}} is een hole vanuit {{from}}.",
-    "saveFailed": "Het ketennummer kon niet worden opgeslagen."
+    "saveFailed": "Het ketennummer kon niet worden opgeslagen.",
+    "clearAll": "Alle ketennummers wissen",
+    "clearAllConfirm": "Alle ketennummers op deze kaart wissen, en de nummers die op gaten gereserveerd zijn? Ze worden 30 dagen bewaard: Herstellen zet ze terug.",
+    "clearSelected": "Ketennummers wissen ({{count}})",
+    "clearSelectedConfirm": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 30 dagen bewaard: Herstellen, onder Bladwijzers in de zijbalk, zet ze terug.",
+    "restoreLast": "Laatst gewiste herstellen ({{count}})",
+    "restoreAll": "Alle gewiste herstellen ({{count}})",
+    "cleared": "Ketennummers gewist: {{count}}",
+    "restored": "Ketennummers teruggezet: {{count}}"
   },
   "usage": {
     "title": "Nexum-gebruik",

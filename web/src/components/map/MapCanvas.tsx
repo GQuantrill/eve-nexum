@@ -35,6 +35,7 @@ import { AddSystemModal } from '../ui/AddSystemModal';
 import { ContextMenu } from '../ui/ContextMenu';
 import type { ContextMenuItem } from '../ui/ContextMenu';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { clearChainNumbers } from '../../utils/chainClear';
 import { MapKey } from './MapKey';
 import { shouldSkipConfirm } from '../../utils/confirmPref';
 import { systemDisplayName } from '../../utils/systemName';
@@ -82,7 +83,7 @@ import { truesecColor } from '../../utils/truesec';
 import { readUserSetting } from '../../hooks/useUserSetting';
 import { linkEndSigs, LINK_SIG_IDS_KEY } from '../../utils/linkSigIds';
 import { CONFIRM_KEY_DELETE_KEY } from '../../utils/confirmPref';
-import { findFreePosition, placementBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern } from '../../hooks/useLocationTracking';
+import { findFreePosition, placementBearing, normalizePlacement, PLACEMENT_GAP, readPlacementPattern, readPlaceByStars } from '../../hooks/useLocationTracking';
 import { CLASS_COLORS } from '../../data/wormholes';
 import { cssVarToHex } from '../../utils/cssVar';
 import { useJumpRangeStore } from '../../store/jumpRangeStore';
@@ -671,6 +672,7 @@ export function MapCanvas() {
   const [exportIds, setExportIds] = useState<string[] | null>(null);
   // The system whose chain number is being set by hand (utils/chainNumber.ts).
   const [chainDialogFor, setChainDialogFor] = useState<string | null>(null);
+  const [chainClearIds, setChainClearIds] = useState<string[] | null>(null);
   const chainNumbering = useMapStore((s) => !!s.map.chainNumbering);
   // Where Import systems was opened (ImportSystemsModal), in map coordinates.
   const [importAt, setImportAt] = useState<{ x: number; y: number } | null>(null);
@@ -1836,6 +1838,15 @@ export function MapCanvas() {
         action: () => setChainDialogFor(contextMenu.nodeId!),
       }] : [];
 
+      // Clear the chain numbers of the clicked system or the selection, kept
+      // so the Bookmarks section can put them back (utils/chainClear.ts).
+      const numberedIds = selectedNodes.filter((n) => systems.find((x) => x.id === n.id)?.chainLabel).map((n) => n.id);
+      const clearChainItem = canEdit && numberedIds.length ? [{
+        label: t('chainNumber.clearSelected', { count: numberedIds.length }),
+        icon:  <HashIcon size={16} weight="regular" />,
+        action: () => setChainClearIds(numberedIds),
+      }] : [];
+
       const aliasItem = !multiSelected ? [
         sys?.alias
           ? {
@@ -2047,7 +2058,7 @@ export function MapCanvas() {
         const direction = normalizePlacement(readUserSetting<string>('nexum.map.placement', 'east'));
         // On the side of the source it lies on the star map, so a run of
         // gates comes out in its real shape.
-        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern(), adj.bearing ?? null);
+        const pos = findFreePosition(src.position, systems, cell.w || 220, cell.h || 120, PLACEMENT_GAP, direction, snapToGrid, readPlacementPattern(), readPlaceByStars() ? adj.bearing ?? null : null);
         const newId = addSystem(adj.name, adj.systemClass as SystemClass, pos, {
           eveSystemId: adj.eveSystemId,
           regionName:  adj.regionName,
@@ -2128,7 +2139,7 @@ export function MapCanvas() {
         // Linking it to others
         [...connectItem, ...addConnectedItem, ...adjacentItem],
         // Naming and marking it
-        [...aliasItem, ...chainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem, ...folderItem],
+        [...aliasItem, ...chainItem, ...clearChainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem, ...folderItem],
         // Taking it elsewhere
         [...copyNameItem, ...copySystemsItem],
         // Travel
@@ -2592,6 +2603,23 @@ export function MapCanvas() {
           }}
           onCancel={() => setKeyDeleteConfirm(null)}
           onDontAskAgain={() => setConfirmKeyDelete(false)}
+        />
+      )}
+      {chainClearIds && activeMapId && (
+        <ConfirmModal
+          message={t('chainNumber.clearSelectedConfirm', { count: chainClearIds.length })}
+          items={namesOf(chainClearIds)}
+          confirmLabel={t('chainNumber.clearSelected', { count: chainClearIds.length })}
+          danger
+          showDontAskAgain={false}
+          onCancel={() => setChainClearIds(null)}
+          onConfirm={() => {
+            const ids = chainClearIds;
+            setChainClearIds(null);
+            clearChainNumbers(activeMapId, ids)
+              .then((n) => toast.success(t('chainNumber.cleared', { count: n })))
+              .catch((e: unknown) => toast.error(e instanceof Error ? e.message : t('chainNumber.saveFailed')));
+          }}
         />
       )}
       {orphanConfirm && (

@@ -2593,7 +2593,9 @@
       "days_one": "{{count}} dia sem ser vista",
       "days_other": "{{count}} dias sem serem vistas",
       "hint": "Assinaturas (sites e buracos de minhoca) que ninguém colou de novo nem editou por esse tempo são removidas, para que sistemas que ninguém escaneia de novo não guardem linhas de meses atrás. Sites de combate podem durar até 30 dias. Assinaturas em que uma conexão se baseia ficam a cargo da conexão."
-    }
+    },
+    "placeByStars": "Colocar pela posição no mapa estelar",
+    "placeByStarsHint": "De um buraco de minhoca para K-space, ou ao longo de uma rota de portais, um sistema novo fica do lado onde realmente está no mapa estelar. Desliga para colocar cada sistema novo pela direção e padrão acima."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -3551,14 +3553,22 @@
   },
   "chainNumber": {
     "toggle": "Numerar a cadeia a partir de home (L+1)",
-    "hint": "Cada sistema recebe um número no primeiro salto por buraco de minhoca para ele: 1, 2, 3 a partir de home, 51, 52 a partir de 5, etc. Os marcadores de buracos começam pelo número do destino, ficando pela ordem da cadeia no EVE. Um número pertence ao seu sistema enquanto ele está no mapa; quando o sistema sai, o número fica livre para o próximo buraco.",
+    "hint": "Cada sistema recebe um número no primeiro salto por buraco de minhoca para ele: 1, 2, 3 a partir de home, 51, 52 a partir de 5, etc. Os marcadores de buracos começam pelo número do destino, ficando pela ordem da cadeia no EVE. Um número pertence ao seu sistema enquanto ele está no mapa; quando o sistema sai, o número fica livre para o próximo buraco. Desligar para de dar números novos; os que já estão no mapa ficam, porque também estão nos teus marcadores.",
     "set": "Definir número da cadeia…",
     "setTitle": "Número da cadeia",
     "setMessage": "Número de cadeia para {{name}}. Os números abaixo mudam junto (de 7 para 3, o 71 vira 31). Deixe vazio para apagá-lo junto com os números abaixo.",
     "invalid": "Um número da cadeia só tem algarismos, como 51, com um ponto antes de qualquer parte acima de 9, como 5.10.",
     "inUse": "{{label}} já está em uso neste mapa, ou algum número abaixo dele.",
     "beneathOwn": "{{label}} colocaria {{from}} abaixo de si mesmo: cada dígito é um buraco mais longe de home, por isso {{label}} é um buraco a sair de {{from}}.",
-    "saveFailed": "Não foi possível salvar o número de cadeia."
+    "saveFailed": "Não foi possível salvar o número de cadeia.",
+    "clearAll": "Limpar todos os números de cadeia",
+    "clearAllConfirm": "Limpar todos os números de cadeia deste mapa, e os números reservados em buracos? Ficam guardados 30 dias: Repor volta a pô-los.",
+    "clearSelected": "Limpar números de cadeia ({{count}})",
+    "clearSelectedConfirm": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 30 dias: Repor, em Marcadores na barra lateral, volta a pô-los.",
+    "restoreLast": "Repor a última limpeza ({{count}})",
+    "restoreAll": "Repor tudo o que foi limpo ({{count}})",
+    "cleared": "Números de cadeia limpos: {{count}}",
+    "restored": "Números de cadeia repostos: {{count}}"
   },
   "usage": {
     "title": "Uso do Nexum",

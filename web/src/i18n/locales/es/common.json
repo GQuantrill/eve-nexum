@@ -2593,7 +2593,9 @@
       "days_one": "{{count}} día sin verse",
       "days_other": "{{count}} días sin verse",
       "hint": "Las firmas (sitios y agujeros de gusano) que nadie ha vuelto a pegar ni editar en este tiempo se quitan, para que los sistemas que nadie reescanea no guarden filas de hace meses. Los sitios de combate pueden durar hasta 30 días. Las firmas en las que se basa una conexión se dejan a la conexión."
-    }
+    },
+    "placeByStars": "Colocar según el mapa estelar",
+    "placeByStarsHint": "Desde un agujero de gusano hacia K-space, o a lo largo de una ruta de portales, un sistema nuevo va en el lado donde realmente está en el mapa estelar. Desactívalo para colocar cada sistema nuevo según la dirección y el patrón de arriba."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -3551,14 +3553,22 @@
   },
   "chainNumber": {
     "toggle": "Numerar la cadena desde home (L+1)",
-    "hint": "Cada sistema recibe un número en el primer salto por agujero de gusano hacia él: 1, 2, 3 desde home, 51, 52 desde 5, etc. Los marcadores de agujeros empiezan por el número de su destino, así quedan en el orden de la cadena en EVE. Un número pertenece a su sistema mientras está en el mapa; cuando el sistema desaparece, el número queda libre para el siguiente agujero.",
+    "hint": "Cada sistema recibe un número en el primer salto por agujero de gusano hacia él: 1, 2, 3 desde home, 51, 52 desde 5, etc. Los marcadores de agujeros empiezan por el número de su destino, así quedan en el orden de la cadena en EVE. Un número pertenece a su sistema mientras está en el mapa; cuando el sistema desaparece, el número queda libre para el siguiente agujero. Desactivarlo detiene los números nuevos; los que ya están en el mapa se quedan, porque también están en tus marcadores.",
     "set": "Poner número de cadena…",
     "setTitle": "Número de cadena",
     "setMessage": "Número de cadena para {{name}}. Los números por debajo cambian con él (de 7 a 3, el 71 pasa a 31). Déjalo vacío para borrarlo junto con los números por debajo.",
     "invalid": "Un número de cadena solo tiene dígitos, como 51, con un punto antes de cualquier parte mayor de 9, como 5.10.",
     "inUse": "{{label}} ya está en uso en este mapa, o algún número por debajo.",
     "beneathOwn": "{{label}} pondría {{from}} debajo de sí mismo: cada dígito es un agujero más lejos de home, así que {{label}} es un agujero que sale de {{from}}.",
-    "saveFailed": "No se pudo guardar el número de cadena."
+    "saveFailed": "No se pudo guardar el número de cadena.",
+    "clearAll": "Borrar todos los números de cadena",
+    "clearAllConfirm": "¿Borrar todos los números de cadena de este mapa, y los números reservados en agujeros? Se guardan 30 días: Restaurar los devuelve.",
+    "clearSelected": "Borrar números de cadena ({{count}})",
+    "clearSelectedConfirm": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 30 días: Restaurar, en Marcadores de la barra lateral, los devuelve.",
+    "restoreLast": "Restaurar lo último borrado ({{count}})",
+    "restoreAll": "Restaurar todo lo borrado ({{count}})",
+    "cleared": "Números de cadena borrados: {{count}}",
+    "restored": "Números de cadena devueltos: {{count}}"
   },
   "usage": {
     "title": "Uso de Nexum",

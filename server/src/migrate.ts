@@ -1695,6 +1695,23 @@ export async function migrate() {
     -- towards the map allowance.
     ALTER TABLE owners ADD COLUMN IF NOT EXISTS donate_for TEXT NOT NULL DEFAULT 'maps';
     ALTER TABLE isk_donations ADD COLUMN IF NOT EXISTS purpose TEXT NOT NULL DEFAULT 'maps';
+
+    -- Chain numbers cleared by hand (services/chainNumber.ts clearChainNumbers),
+    -- kept so they can be put back: the last clear, or everything cleared.
+    -- One batch per clear. kind 'system' is a system's number, 'sig' a
+    -- signature's. No foreign key on target_id: a removed system can come
+    -- back from the bin with the same id. Rows go once restored, or after
+    -- 30 days.
+    CREATE TABLE IF NOT EXISTS map_chain_cleared (
+      map_id      UUID        NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      batch       UUID        NOT NULL,
+      kind        TEXT        NOT NULL CHECK (kind IN ('system', 'sig')),
+      target_id   UUID        NOT NULL,
+      label       TEXT        NOT NULL,
+      reserved_at TIMESTAMPTZ,
+      cleared_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_map_chain_cleared ON map_chain_cleared (map_id, cleared_at);
   `);
 
   await encryptLegacyTokens();

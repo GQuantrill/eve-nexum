@@ -25,7 +25,7 @@ import type { Signature, SigType, MapConnection, MassStatus, TimeStatus, Connect
 import { SigTypeIcon } from './SigTypeIcon';
 import { connectionForSig, effectiveWhState, effectiveWhSize, lifePatch, LIFE_CYCLE } from '../../utils/whState';
 import { whSizeForType, whSizeLabel, whSizeShort } from '../../utils/wormholeSize';
-import { leadsToForTypeChange, isDrifterHole } from '../../utils/whDest';
+import { leadsToForTypeChange, isDrifterHole, typeClashesWithLeadsTo } from '../../utils/whDest';
 import { ConfirmModal } from './ConfirmModal';
 import { shouldSkipConfirm, CONFIRM_SIG_MISMATCH_KEY } from '../../utils/confirmPref';
 import { NotesEditor } from './NotesEditor';
@@ -2014,7 +2014,11 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                         : <LeadsToDropdown
                             value={sig.whLeadsTo}
                             connectedSystems={connectedSystems}
-                            onChange={(leadsTo) => updateSig(sig.id, { whLeadsTo: leadsTo })}
+                            onChange={(leadsTo) => {
+                              // A type that can't lead there was a wrong pick: clear it.
+                              const clash = typeClashesWithLeadsTo(sig.whType, leadsTo, leadsToClass(leadsTo), whTypes);
+                              updateSig(sig.id, { whLeadsTo: leadsTo, ...(clash ? { whType: '' } : {}) });
+                            }}
                           />
                     )}
                   </td>
