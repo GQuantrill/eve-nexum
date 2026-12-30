@@ -15,9 +15,17 @@ function build(): HTMLElement {
       <h3 data-filter-title>Shortcuts</h3>
       <div class="map-sidebar__shortcut" id="undo"><kbd>Ctrl + Z</kbd><span>Undo</span></div>
     </div>
+    <div data-filter-group id="g4">
+      <button><span data-filter-title>Stale System Fade</span></button>
+      <div data-filter-body>
+        <div class="map-sidebar__hint">Dim old chain residue</div>
+        <div class="map-sidebar__row" id="fade"><label>Fade after</label></div>
+      </div>
+    </div>
     <div data-filter-group id="g3">
       <button><span data-filter-title>Tracking</span></button>
       <div data-filter-body>
+        <div class="notif-grid" id="grid2"><div class="notif-grid__head" id="cols"><span>Desktop</span><span>Sound</span></div><div class="notif-grid__row"><span>Inbound K162</span></div><div class="notif-grid__row" id="wl"><span>Watchlist match</span></div></div>
         <div id="wrap"><span>Alerts</span><div class="map-sidebar__row" id="sound"><label>Sound</label></div><div class="map-sidebar__row" id="volume"><label>Volume</label></div></div>
       </div>
     </div>`;
@@ -51,6 +59,19 @@ describe('settings search', () => {
     expect(hidden(root, 'volume')).toBe(false);
     applySettingsFilter(root, 'tracking');
     expect(hidden(root, 'sound')).toBe(false);
+  });
+
+  it('shows a whole section when its opening description matches', () => {
+    const root = build();
+    applySettingsFilter(root, 'residue');
+    expect(hidden(root, 'fade')).toBe(false);
+  });
+
+  it('keeps a grid\'s column headings with a matching row', () => {
+    const root = build();
+    applySettingsFilter(root, 'watchlist');
+    expect(hidden(root, 'wl')).toBe(false);
+    expect(hidden(root, 'cols')).toBe(false);
   });
 
   it('finds a drop-down by a choice that is not showing', () => {

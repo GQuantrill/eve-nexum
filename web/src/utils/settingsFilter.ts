@@ -11,13 +11,20 @@
 // on the title shows the whole group.
 //
 // Help text (a hint, a token list) belongs to the setting above it: it shows
-// when that setting does, and a match in the help shows the setting too. A
+// when that setting does, and a match in the help shows the setting too.
+// Help at the top, with no setting above it, describes the whole group or
+// wrapper, so a match there shows all of it. A
 // plain wrapper of several settings is searched inside, unless its first line
 // (its heading or label) matches, which shows all of it.
 
 const HELP = ['map-sidebar__hint', 'map-sidebar__help', 'map-sidebar__tokens', 'map-sidebar__shortcut-note'];
 /** Settings themselves, never searched inside: a row, a field, a button. */
 const LEAF = /(__row|__field|__shortcut|__action|__toggle)\b/;
+/** A wrapper's column headings: kept whenever anything in it shows, so a row
+ *  of switches still says what each switch is. */
+const HEAD = /(__head|__header|__heading)\b/;
+const isHead = (el: Element) =>
+  /^H[1-6]$|^THEAD$/.test(el.tagName) || HEAD.test(typeof el.className === 'string' ? el.className : '');
 const HIDDEN = 'data-filter-hidden';
 const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tooltip', 'data-options'];
 
@@ -71,6 +78,13 @@ function filterChildren(parent: Element, query: string, skip: (el: Element) => b
     if (isHelp && units.length) units[units.length - 1].push(k);
     else units.push([k]);
   }
+  // Help with no setting above it describes everything here: a match on it
+  // shows the lot.
+  const intro = units[0]?.[0];
+  if (intro && HELP.some((c) => intro.classList.contains(c)) && matchesQuery(textOf(intro), query)) {
+    for (const unit of units) for (const el of unit) showAll(el);
+    return units.length;
+  }
   let shown = 0;
   for (const unit of units) {
     const [head, ...help] = unit;
@@ -85,6 +99,7 @@ function filterChildren(parent: Element, query: string, skip: (el: Element) => b
       if (first && matchesQuery(textOf(first), query)) { showAll(head); shown++; continue; }
       const inside = filterChildren(head, query, () => false);
       setShown(head, inside > 0);
+      if (inside > 0) for (const c of head.children) if (isHead(c)) showAll(c);
       shown += inside;
       continue;
     }
