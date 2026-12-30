@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "Alle ketennummers op deze kaart wissen, en de nummers die op gaten gereserveerd zijn? Ze worden 48 uur bewaard: Herstellen zet ze terug.",
     "clearSelected": "Ketennummers wissen ({{count}})",
     "clearSelectedConfirm": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 48 uur bewaard: Herstellen, onder Bladwijzers in de zijbalk, zet ze terug.",
+    "clearSelectedConfirmClean": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 48 uur bewaard: Herstellen, in Instellingen onder Deze kaart, Signaturen & bladwijzers, zet ze terug.",
     "restoreLast": "Laatst gewiste herstellen ({{count}})",
     "restoreAll": "Alle gewiste herstellen ({{count}})",
     "cleared": "Ketennummers gewist: {{count}}",

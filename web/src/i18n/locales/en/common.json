@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "Clear every chain number on this map, and the numbers reserved on holes? They are kept for 48 hours: Restore puts them back.",
     "clearSelected": "Clear chain numbers ({{count}})",
     "clearSelectedConfirm": "Clear the chain numbers of these systems ({{count}})? Numbers beneath them stay. They are kept for 48 hours: Restore, under Bookmarks in the sidebar, puts them back.",
+    "clearSelectedConfirmClean": "Clear the chain numbers of these systems ({{count}})? Numbers beneath them stay. They are kept for 48 hours: Restore, in Settings under This map, Signatures & bookmarks, puts them back.",
     "restoreLast": "Restore last cleared ({{count}})",
     "restoreAll": "Restore all cleared ({{count}})",
     "cleared": "Chain numbers cleared: {{count}}",

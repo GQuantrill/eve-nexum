@@ -3563,6 +3563,7 @@
     "clearAllConfirm": "清除此地图上所有链编号，以及洞上预留的编号？它们会保留 48 小时：“恢复”可以放回。",
     "clearSelected": "清除链编号（{{count}}）",
     "clearSelectedConfirm": "清除这些星系的链编号（{{count}}）？其下的编号保留。它们会保留 48 小时：侧栏“书签”中的“恢复”可以放回。",
+    "clearSelectedConfirmClean": "清除这些星系的链编号（{{count}}）？其下的编号保留。它们会保留 48 小时：设置中“此地图”的“信号与书签”里的“恢复”可以放回。",
     "restoreLast": "恢复上次清除（{{count}}）",
     "restoreAll": "恢复所有清除（{{count}}）",
     "cleared": "已清除链编号：{{count}}",

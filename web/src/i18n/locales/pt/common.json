@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "Limpar todos os números de cadeia deste mapa, e os números reservados em buracos? Ficam guardados 48 horas: Repor volta a pô-los.",
     "clearSelected": "Limpar números de cadeia ({{count}})",
     "clearSelectedConfirm": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 48 horas: Repor, em Marcadores na barra lateral, volta a pô-los.",
+    "clearSelectedConfirmClean": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 48 horas: Repor, nas Definições em Este mapa, Assinaturas e marcadores, volta a pô-los.",
     "restoreLast": "Repor a última limpeza ({{count}})",
     "restoreAll": "Repor tudo o que foi limpo ({{count}})",
     "cleared": "Números de cadeia limpos: {{count}}",

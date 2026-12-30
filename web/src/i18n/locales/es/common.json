@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "¿Borrar todos los números de cadena de este mapa, y los números reservados en agujeros? Se guardan 48 horas: Restaurar los devuelve.",
     "clearSelected": "Borrar números de cadena ({{count}})",
     "clearSelectedConfirm": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 48 horas: Restaurar, en Marcadores de la barra lateral, los devuelve.",
+    "clearSelectedConfirmClean": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 48 horas: Restaurar, en Ajustes, en Este mapa, Firmas y marcadores, los devuelve.",
     "restoreLast": "Restaurar lo último borrado ({{count}})",
     "restoreAll": "Restaurar todo lo borrado ({{count}})",
     "cleared": "Números de cadena borrados: {{count}}",

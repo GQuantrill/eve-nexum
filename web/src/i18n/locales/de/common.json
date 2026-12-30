@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "Alle Kettennummern dieser Karte und die auf Löchern reservierten Nummern entfernen? Sie werden 48 Stunden aufbewahrt: Wiederherstellen bringt sie zurück.",
     "clearSelected": "Kettennummern entfernen ({{count}})",
     "clearSelectedConfirm": "Die Kettennummern dieser Systeme entfernen ({{count}})? Die Nummern darunter bleiben. Sie werden 48 Stunden aufbewahrt: Wiederherstellen unter Lesezeichen in der Seitenleiste bringt sie zurück.",
+    "clearSelectedConfirmClean": "Die Kettennummern dieser Systeme entfernen ({{count}})? Die Nummern darunter bleiben. Sie werden 48 Stunden aufbewahrt: Wiederherstellen in den Einstellungen unter Diese Karte, Signaturen & Lesezeichen bringt sie zurück.",
     "restoreLast": "Zuletzt entfernte wiederherstellen ({{count}})",
     "restoreAll": "Alle entfernten wiederherstellen ({{count}})",
     "cleared": "Kettennummern entfernt: {{count}}",

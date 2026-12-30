@@ -3568,6 +3568,7 @@
     "clearAllConfirm": "Effacer tous les numéros de chaîne de cette carte, et les numéros réservés sur les trous ? Ils sont gardés 48 heures : Restaurer les remet.",
     "clearSelected": "Effacer les numéros de chaîne ({{count}})",
     "clearSelectedConfirm": "Effacer les numéros de chaîne de ces systèmes ({{count}}) ? Les numéros en dessous restent. Ils sont gardés 48 heures : Restaurer, sous Signets dans la barre latérale, les remet.",
+    "clearSelectedConfirmClean": "Effacer les numéros de chaîne de ces systèmes ({{count}}) ? Les numéros en dessous restent. Ils sont gardés 48 heures : Restaurer, dans les Réglages sous Cette carte, Signatures & marque-pages, les remet.",
     "restoreLast": "Restaurer le dernier effacement ({{count}})",
     "restoreAll": "Restaurer tous les effacés ({{count}})",
     "cleared": "Numéros de chaîne effacés : {{count}}",
