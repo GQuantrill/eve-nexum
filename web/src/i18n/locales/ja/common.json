@@ -2597,7 +2597,8 @@
     "placeByStars": "星図の位置で配置",
     "placeByStarsHint": "ワームホールからKスペースへ、またはゲートの経路に沿って、新しいシステムは星図上で実際にある側に置かれます。オフにすると、新しいシステムはすべて上の方向とパターンで配置されます。",
     "settingsSearch": "設定を検索",
-    "settingsNoMatch": "一致する設定はありません。"
+    "settingsNoMatch": "一致する設定はありません。",
+    "sidebarSearch": "オプションを検索"
   },
   "mass": {
     "billionKg": "{{value}}十億 kg",

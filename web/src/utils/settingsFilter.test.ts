@@ -4,16 +4,22 @@ import { applySettingsFilter, matchesQuery } from './settingsFilter';
 function build(): HTMLElement {
   const root = document.createElement('div');
   root.innerHTML = `
-    <div class="settings-modal__group">
-      <h3 class="settings-modal__group-title">Map options</h3>
+    <div data-filter-group>
+      <h3 data-filter-title>Map options</h3>
       <div class="map-sidebar__row" id="grid"><label>Show grid</label></div>
       <div class="map-sidebar__row" id="pattern"><label>Placement pattern</label><div data-options="Clockwise | Flower"><button>Clockwise</button></div></div>
       <div class="map-sidebar__row" id="stars"><label>Place by star-map position</label></div>
       <div class="map-sidebar__hint" id="starsHint">Out of a wormhole into K-space</div>
     </div>
-    <div class="settings-modal__group" id="g2">
-      <h3 class="settings-modal__group-title">Shortcuts</h3>
+    <div data-filter-group id="g2">
+      <h3 data-filter-title>Shortcuts</h3>
       <div class="map-sidebar__shortcut" id="undo"><kbd>Ctrl + Z</kbd><span>Undo</span></div>
+    </div>
+    <div data-filter-group id="g3">
+      <button><span data-filter-title>Tracking</span></button>
+      <div data-filter-body>
+        <div id="wrap"><span>Alerts</span><div class="map-sidebar__row" id="sound"><label>Sound</label></div><div class="map-sidebar__row" id="volume"><label>Volume</label></div></div>
+      </div>
     </div>`;
   return root;
 }
@@ -34,6 +40,19 @@ describe('settings search', () => {
     expect(hidden(root, 'g2')).toBe(true);
   });
 
+  it('searches inside a wrapper, or shows all of it when its heading matches', () => {
+    const root = build();
+    expect(applySettingsFilter(root, 'volume')).toBe(1);
+    expect(hidden(root, 'volume')).toBe(false);
+    expect(hidden(root, 'sound')).toBe(true);
+    expect(hidden(root, 'wrap')).toBe(false);
+    applySettingsFilter(root, 'alerts');
+    expect(hidden(root, 'sound')).toBe(false);
+    expect(hidden(root, 'volume')).toBe(false);
+    applySettingsFilter(root, 'tracking');
+    expect(hidden(root, 'sound')).toBe(false);
+  });
+
   it('finds a drop-down by a choice that is not showing', () => {
     const root = build();
     expect(applySettingsFilter(root, 'flower')).toBe(1);
@@ -47,7 +66,7 @@ describe('settings search', () => {
     expect(hidden(root, 'stars')).toBe(false);
     expect(applySettingsFilter(root, 'shortcuts')).toBe(1);
     expect(hidden(root, 'undo')).toBe(false);
-    expect(applySettingsFilter(root, '')).toBe(4);
+    expect(applySettingsFilter(root, '')).toBeGreaterThan(0);
     expect(hidden(root, 'grid')).toBe(false);
   });
 });

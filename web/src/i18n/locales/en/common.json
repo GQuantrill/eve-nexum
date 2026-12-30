@@ -2597,7 +2597,8 @@
     "placeByStars": "Place by star-map position",
     "placeByStarsHint": "Out of a wormhole into K-space, or along a gate trail, a new system goes on the side it really lies on the star map. Turn off to place every new system by the direction and pattern above.",
     "settingsSearch": "Search settings",
-    "settingsNoMatch": "No settings match."
+    "settingsNoMatch": "No settings match.",
+    "sidebarSearch": "Search options"
   },
   "mass": {
     "billionKg": "{{value}} B kg",
