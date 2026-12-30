@@ -2597,7 +2597,8 @@
     "placeByStars": "Placer selon la carte stellaire",
     "placeByStarsHint": "D'un trou de ver vers le K-space, ou le long d'un trajet de portails, un nouveau système va du côté où il se trouve vraiment sur la carte stellaire. Désactivez pour placer chaque nouveau système selon la direction et le motif ci-dessus.",
     "settingsSearch": "Rechercher dans les paramètres",
-    "settingsNoMatch": "Aucun paramètre ne correspond."
+    "settingsNoMatch": "Aucun paramètre ne correspond.",
+    "sidebarSearch": "Rechercher dans les options"
   },
   "mass": {
     "billionKg": "{{value}} Md kg",

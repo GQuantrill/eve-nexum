@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, lazy, Suspense, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { startTour } from '../../utils/tour';
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -14,7 +14,7 @@ import { useMapStore } from "../../store/mapStore";
 import { useAuth, isAdminRole, isAllianceAdminRole, type Role } from "../../context/AuthContext";
 import { api, ApiError } from "../../api/client";
 import { ConfirmModal } from "./ConfirmModal";
-import { applySettingsFilter, GROUP_CLASS, GROUP_TITLE_CLASS } from "../../utils/settingsFilter";
+import { applySettingsFilter } from "../../utils/settingsFilter";
 import { clearChainNumbers, restoreChainNumbers, clearedChainCounts, CHAIN_CLEARED_EVENT, type ClearedCounts } from "../../utils/chainClear";
 import { toast } from '../../utils/toastStore';
 import { Select } from "./Select";
@@ -169,20 +169,30 @@ function NotifRow({ label, desktopKey, soundKey }: {
 // isOpen + onToggle from above. Clicking a closed section opens it (and
 // implicitly closes the previously open one); clicking the open section
 // closes it back to nothing-open.
+// The sidebar's search (utils/settingsFilter.ts): while there is a query every
+// section opens, so what matches can show, except titleOnly ones (live lists,
+// not settings), which are found by their title alone and stay shut.
+const SidebarSearchContext = createContext("");
+
 function CollapsibleSection({
   title,
-  isOpen,
+  isOpen: isOpenAsSet,
   onToggle,
   children,
+  titleOnly = false,
 }: {
   title: string;
   isOpen: boolean;
   onToggle: () => void;
   children: ReactNode;
+  titleOnly?: boolean;
 }) {
+  const searching = useContext(SidebarSearchContext).trim() !== "";
+  const isOpen = searching ? !titleOnly : isOpenAsSet;
   return (
     <div
       className={`map-sidebar__section${isOpen ? "" : " map-sidebar__section--collapsed"}`}
+      data-filter-group
     >
       <button
         type="button"
@@ -190,14 +200,14 @@ function CollapsibleSection({
         onClick={onToggle}
         aria-expanded={isOpen}
       >
-        <span className="map-sidebar__section-title">{title}</span>
+        <span className="map-sidebar__section-title" data-filter-title>{title}</span>
         <span
           className={`map-sidebar__caret${isOpen ? " map-sidebar__caret--open" : ""}`}
         >
           ▾
         </span>
       </button>
-      {isOpen && <div className="map-sidebar__section-body">{children}</div>}
+      {isOpen && <div className="map-sidebar__section-body" data-filter-body>{children}</div>}
     </div>
   );
 }
@@ -1042,6 +1052,17 @@ export function MapSidebar() {
     else body.removeAttribute("data-filter-empty");
   });
   const closeSettings = () => { setSettingsQuery(""); setSettingsOpen(false); };
+  // The same search over the sidebar's own sections.
+  const [sidebarQuery, setSidebarQuery] = useState("");
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const root = sidebarRef.current;
+    if (!root) return;
+    // Nothing typed and nothing hidden: leave the sidebar be.
+    if (!sidebarQuery.trim() && !root.querySelector("[data-filter-hidden]")) { root.removeAttribute("data-filter-empty"); return; }
+    if (applySettingsFilter(root, sidebarQuery) === 0) root.setAttribute("data-filter-empty", "");
+    else root.removeAttribute("data-filter-empty");
+  });
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const notifPermission = useNotificationPermission();
   const { user } = useAuth();
@@ -1509,6 +1530,7 @@ export function MapSidebar() {
         )}
       </button>
 
+      <SidebarSearchContext.Provider value={sidebarQuery}>
       <div className="map-sidebar__content">
         <div className="map-sidebar__brand">
           <div className="map-sidebar__brand-top">
@@ -1538,6 +1560,15 @@ export function MapSidebar() {
           <DiscordLogoIcon size={14} weight="fill" color="#5865F2" />
           {t("actions.joinDiscord")}
         </a>
+
+        <div className="map-sidebar__search">
+          <input type="search" className="map-sidebar__select map-sidebar__select--full" value={sidebarQuery}
+            onChange={(e) => setSidebarQuery(e.target.value)} placeholder={t("mapSidebar.sidebarSearch")}
+            aria-label={t("mapSidebar.sidebarSearch")} spellCheck={false}
+            onKeyDown={(e) => { if (e.key === "Escape" && sidebarQuery) { e.stopPropagation(); setSidebarQuery(""); } }} />
+        </div>
+        <div className="map-sidebar__sections" ref={sidebarRef}>
+        <p className="map-sidebar__help map-sidebar__nomatch">{t("mapSidebar.settingsNoMatch")}</p>
 
         <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
           {/* This map's colours, for everyone on it: editors only. */}
@@ -1865,7 +1896,7 @@ export function MapSidebar() {
           <div className="map-sidebar__hint">{t("mapSidebar.hidePresenceHint")}</div>
         </CollapsibleSection>
 
-        <CollapsibleSection title={t("mapSidebar.sections.route")} {...sectionProps("route")}>
+        <CollapsibleSection title={t("mapSidebar.sections.route")} {...sectionProps("route")} titleOnly>
           <div className="map-sidebar__row">
             <label className="map-sidebar__label" htmlFor="route-mode">
               {t("mapSidebar.routePreference")}
@@ -1945,7 +1976,7 @@ export function MapSidebar() {
         </CollapsibleSection>
 
 
-        <CollapsibleSection title={t("mapSidebar.sections.jumpRange")} {...sectionProps("jumpRange")}>
+        <CollapsibleSection title={t("mapSidebar.sections.jumpRange")} {...sectionProps("jumpRange")} titleOnly>
           <JumpRangePane />
         </CollapsibleSection>
 
@@ -2139,7 +2170,7 @@ export function MapSidebar() {
           <AnnouncerSection />
         </CollapsibleSection>
 
-        <CollapsibleSection title={t("mapSidebar.sections.activity")} {...sectionProps("activity")}>
+        <CollapsibleSection title={t("mapSidebar.sections.activity")} {...sectionProps("activity")} titleOnly>
           <div className="map-sidebar__hint">
             {t("mapSidebar.activityHint")}
           </div>
@@ -2170,7 +2201,7 @@ export function MapSidebar() {
           />
         </CollapsibleSection>
 
-        <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")}>
+        <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
           <div className="map-sidebar__hint">
             {t("mapSidebar.fleetHint")}
           </div>
@@ -2321,8 +2352,10 @@ export function MapSidebar() {
             </button>
           </CollapsibleSection>
         )}
+        </div>
 
       </div>
+      </SidebarSearchContext.Provider>
 
       <input
         ref={importInputRef}
@@ -2413,8 +2446,8 @@ export function MapSidebar() {
             <div className="settings-modal__body" ref={settingsBodyRef}>
               <p className="map-sidebar__help settings-modal__nomatch">{t("mapSidebar.settingsNoMatch")}</p>
               {(settingsSearching || settingsTab === "display") && (
-                <div className={GROUP_CLASS}>
-                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.mapOptions")}</h3>}
+                <div className="settings-modal__group" data-filter-group>
+                  {settingsSearching && <h3 className="settings-modal__group-title" data-filter-title>{t("mapSidebar.sections.mapOptions")}</h3>}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label">{t("mapSidebar.showGrid")}</label>
                     <button className={`toolbar__toggle${showGrid ? " toolbar__toggle--on" : ""}`} onClick={() => setShowGrid(!showGrid)} aria-pressed={showGrid}>
@@ -2496,8 +2529,8 @@ export function MapSidebar() {
               )}
 
               {(settingsSearching || settingsTab === "appearance") && (
-                <div className={GROUP_CLASS}>
-                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.appearance")}</h3>}
+                <div className="settings-modal__group" data-filter-group>
+                  {settingsSearching && <h3 className="settings-modal__group-title" data-filter-title>{t("mapSidebar.sections.appearance")}</h3>}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="ui-zoom">{t("mapSidebar.fontSize")}</label>
                     <div className="map-sidebar__zoom">
@@ -2648,8 +2681,8 @@ export function MapSidebar() {
 
 
               {(settingsSearching || settingsTab === "signatures") && (
-                <div className={GROUP_CLASS}>
-                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.wormholeBookmarks")}</h3>}
+                <div className="settings-modal__group" data-filter-group>
+                  {settingsSearching && <h3 className="settings-modal__group-title" data-filter-title>{t("mapSidebar.sections.wormholeBookmarks")}</h3>}
                   <div className="map-sidebar__field">
                     <label className="map-sidebar__label" htmlFor="sig-bookmark-fmt">{t("mapSidebar.sigBookmark")}</label>
                     <input id="sig-bookmark-fmt" className="map-sidebar__select map-sidebar__select--full" type="text" spellCheck={false} value={sigBookmarkFmt} onChange={(e) => setSigBookmarkFmt(e.target.value)} placeholder={DEFAULT_BOOKMARK_FORMAT} />
@@ -2682,8 +2715,8 @@ export function MapSidebar() {
 
               {/* Every "Don't show this again" in one place, to turn back on. */}
               {(settingsSearching || settingsTab === "confirmations") && (
-                <div className={GROUP_CLASS}>
-                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.confirmations")}</h3>}
+                <div className="settings-modal__group" data-filter-group>
+                  {settingsSearching && <h3 className="settings-modal__group-title" data-filter-title>{t("mapSidebar.confirmations")}</h3>}
                   <p className="map-sidebar__help">{t("mapSidebar.confirmationsHelp")}</p>
                   <SettingToggle
                     settingKey={SKIP_CONFIRM_KEY}
@@ -2702,8 +2735,8 @@ export function MapSidebar() {
               )}
 
               {(settingsSearching || settingsTab === "shortcuts") && (
-                <div className={GROUP_CLASS}>
-                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.shortcuts")}</h3>}
+                <div className="settings-modal__group" data-filter-group>
+                  {settingsSearching && <h3 className="settings-modal__group-title" data-filter-title>{t("mapSidebar.sections.shortcuts")}</h3>}
                   <div className="map-sidebar__shortcut"><kbd>⌘/Ctrl + K</kbd><span>{t("mapSidebar.shortcut.searchSystems")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>H</kbd><span>{t("mapSidebar.shortcut.centreHome")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Del</kbd><span>{t("mapSidebar.shortcut.removeSelected")}</span></div>

@@ -1808,8 +1808,12 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .settings-modal__search { padding: var(--sp-8) var(--sp-12) 0; }
 .settings-modal__group { display: flex; flex-direction: column; gap: var(--sp-10); }
 .settings-modal__group-title { margin: var(--sp-4) 0 0; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-.settings-modal__body [data-filter-hidden] { display: none !important; }
+[data-filter-hidden] { display: none !important; }
 .settings-modal__body:not([data-filter-empty]) > .settings-modal__nomatch { display: none; }
+/* The sidebar's search box, and its "no match" line (shown only when the
+   sections have nothing left). */
+.map-sidebar__search { margin: var(--sp-6) 0; }
+.map-sidebar__sections:not([data-filter-empty]) > .map-sidebar__nomatch { display: none; }
 
 .settings-modal__body {
   padding: var(--sp-14) var(--sp-16);

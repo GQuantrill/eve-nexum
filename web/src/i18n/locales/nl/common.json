@@ -2597,7 +2597,8 @@
     "placeByStars": "Plaatsen volgens sterrenkaart",
     "placeByStarsHint": "Vanuit een wormhole naar K-space, of langs een gate-route, komt een nieuw systeem aan de kant waar het echt op de sterrenkaart ligt. Zet uit om elk nieuw systeem te plaatsen volgens de richting en het patroon hierboven.",
     "settingsSearch": "Instellingen zoeken",
-    "settingsNoMatch": "Geen instelling gevonden."
+    "settingsNoMatch": "Geen instelling gevonden.",
+    "sidebarSearch": "Opties zoeken"
   },
   "mass": {
     "billionKg": "{{value}} mld kg",

@@ -2597,7 +2597,8 @@
     "placeByStars": "按星图位置放置",
     "placeByStarsHint": "从虫洞进入 K 空间，或沿星门路线，新星系会放在它在星图上实际所在的一侧。关闭后，每个新星系都按上方的方向和样式放置。",
     "settingsSearch": "搜索设置",
-    "settingsNoMatch": "没有匹配的设置。"
+    "settingsNoMatch": "没有匹配的设置。",
+    "sidebarSearch": "搜索选项"
   },
   "mass": {
     "billionKg": "{{value}} 十亿 kg",

@@ -2597,7 +2597,8 @@
     "placeByStars": "Nach Sternkarten-Position platzieren",
     "placeByStarsHint": "Aus einem Wurmloch in K-Space oder entlang einer Gate-Route kommt ein neues System auf die Seite, auf der es auf der Sternkarte wirklich liegt. Ausschalten, um jedes neue System nach Richtung und Muster oben zu platzieren.",
     "settingsSearch": "Einstellungen durchsuchen",
-    "settingsNoMatch": "Keine Einstellung passt."
+    "settingsNoMatch": "Keine Einstellung passt.",
+    "sidebarSearch": "Optionen durchsuchen"
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",

@@ -2597,7 +2597,8 @@
     "placeByStars": "성도 위치로 배치",
     "placeByStarsHint": "웜홀에서 K-스페이스로, 또는 게이트 경로를 따라 새 성계는 성도에서 실제로 있는 쪽에 놓입니다. 끄면 모든 새 성계를 위의 방향과 패턴으로 배치합니다.",
     "settingsSearch": "설정 검색",
-    "settingsNoMatch": "일치하는 설정이 없습니다."
+    "settingsNoMatch": "일치하는 설정이 없습니다.",
+    "sidebarSearch": "옵션 검색"
   },
   "mass": {
     "billionKg": "{{value}}십억 kg",

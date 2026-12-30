@@ -1,18 +1,25 @@
-// The Settings window's search (MapSidebar): while a query is typed, every tab
-// is shown at once, one group per tab, and each setting that doesn't match is
+// Search for settings, in the Settings window and the map sidebar
+// (MapSidebar). While a query is typed, every group (a Settings tab, a
+// sidebar section) is shown at once, and each setting that doesn't match is
 // hidden. Done on the rendered DOM so every setting, now and later, is
 // searchable by the words the pilot actually sees, without a separate index
 // to keep up to date.
 //
-// A group's direct children are the settings. Help text (a hint, a token list)
-// belongs to the setting above it: it shows when that setting does, and a
-// match in the help shows the setting too. A match on a tab's own name shows
-// the whole tab.
+// A group is an element with data-filter-group; its title is the element
+// inside with data-filter-title, and its settings are the children of the
+// element with data-filter-body (the group itself when it has none). A match
+// on the title shows the whole group.
+//
+// Help text (a hint, a token list) belongs to the setting above it: it shows
+// when that setting does, and a match in the help shows the setting too. A
+// plain wrapper of several settings is searched inside, unless its first line
+// (its heading or label) matches, which shows all of it.
 
 const HELP = ['map-sidebar__hint', 'map-sidebar__help', 'map-sidebar__tokens', 'map-sidebar__shortcut-note'];
-export const GROUP_CLASS = 'settings-modal__group';
-export const GROUP_TITLE_CLASS = 'settings-modal__group-title';
+/** Settings themselves, never searched inside: a row, a field, a button. */
+const LEAF = /(__row|__field|__shortcut|__action|__toggle)\b/;
 const HIDDEN = 'data-filter-hidden';
+const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tooltip', 'data-options'];
 
 /** Lower case, accents off, so "categorie" finds "Catégorie". */
 export function foldText(s: string): string {
@@ -32,13 +39,58 @@ export function matchesQuery(text: string, query: string): boolean {
  *  the page until the list is opened. */
 function textOf(el: Element): string {
   const extra: string[] = [];
-  for (const n of [el, ...el.querySelectorAll('[placeholder], [title], [aria-label], [data-tooltip], [data-options]')]) {
-    for (const a of ['placeholder', 'title', 'aria-label', 'data-tooltip', 'data-options']) {
+  for (const n of [el, ...el.querySelectorAll(ATTRS.map((a) => `[${a}]`).join(', '))]) {
+    for (const a of ATTRS) {
       const v = n.getAttribute(a);
       if (v) extra.push(v);
     }
   }
   return `${el.textContent ?? ''} ${extra.join(' ')}`;
+}
+
+function setShown(el: Element, show: boolean): void {
+  if (show) el.removeAttribute(HIDDEN); else el.setAttribute(HIDDEN, '');
+}
+
+/** Clear every mark under `el`. */
+function showAll(el: Element): void {
+  setShown(el, true);
+  for (const n of el.querySelectorAll(`[${HIDDEN}]`)) n.removeAttribute(HIDDEN);
+}
+
+const isWrapper = (el: Element) =>
+  el.childElementCount >= 2 && !LEAF.test(el.className && typeof el.className === 'string' ? el.className : '')
+  && !['LABEL', 'BUTTON', 'SELECT', 'UL', 'OL', 'P', 'TABLE'].includes(el.tagName);
+
+/** Filter the children of `parent`; returns how many settings show. */
+function filterChildren(parent: Element, query: string, skip: (el: Element) => boolean): number {
+  const units: Element[][] = [];
+  for (const k of parent.children) {
+    if (skip(k)) continue;
+    const isHelp = HELP.some((c) => k.classList.contains(c));
+    if (isHelp && units.length) units[units.length - 1].push(k);
+    else units.push([k]);
+  }
+  let shown = 0;
+  for (const unit of units) {
+    const [head, ...help] = unit;
+    if (matchesQuery(unit.map(textOf).join(' '), query) && !(isWrapper(head) && !help.length)) {
+      // A setting, or a wrapper with its own help, that matches: all of it.
+      for (const el of unit) showAll(el);
+      shown++;
+      continue;
+    }
+    if (isWrapper(head) && !help.length) {
+      const first = head.firstElementChild;
+      if (first && matchesQuery(textOf(first), query)) { showAll(head); shown++; continue; }
+      const inside = filterChildren(head, query, () => false);
+      setShown(head, inside > 0);
+      shown += inside;
+      continue;
+    }
+    for (const el of unit) setShown(el, false);
+  }
+  return shown;
 }
 
 /**
@@ -47,27 +99,17 @@ function textOf(el: Element): string {
  */
 export function applySettingsFilter(root: HTMLElement, query: string): number {
   let shown = 0;
-  for (const group of root.querySelectorAll<HTMLElement>(`.${GROUP_CLASS}`)) {
-    const kids = [...group.children].filter((c) => !c.classList.contains(GROUP_TITLE_CLASS));
-    const title = group.querySelector(`.${GROUP_TITLE_CLASS}`)?.textContent ?? '';
-    const all = !query.trim() || matchesQuery(title, query);
-    // Settings with their help text after them.
-    const units: Element[][] = [];
-    for (const k of kids) {
-      const isHelp = HELP.some((c) => k.classList.contains(c));
-      if (isHelp && units.length) units[units.length - 1].push(k);
-      else units.push([k]);
+  for (const group of root.querySelectorAll<HTMLElement>('[data-filter-group]')) {
+    const titleEl = group.querySelector('[data-filter-title]');
+    const body = group.querySelector('[data-filter-body]') ?? group;
+    if (!query.trim() || matchesQuery(titleEl?.textContent ?? '', query)) {
+      showAll(group);
+      shown += Math.max(1, [...body.children].filter((c) => c !== titleEl && !c.contains(titleEl)).length);
+      continue;
     }
-    let groupShown = 0;
-    for (const unit of units) {
-      const show = all || matchesQuery(unit.map(textOf).join(' '), query);
-      for (const el of unit) {
-        if (show) el.removeAttribute(HIDDEN); else el.setAttribute(HIDDEN, '');
-      }
-      if (show) groupShown++;
-    }
-    if (groupShown) group.removeAttribute(HIDDEN); else group.setAttribute(HIDDEN, '');
-    shown += groupShown;
+    const n = filterChildren(body, query, (el) => el === titleEl || el.contains(titleEl));
+    setShown(group, n > 0);
+    shown += n;
   }
   return shown;
 }

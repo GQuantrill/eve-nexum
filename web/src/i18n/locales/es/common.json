@@ -2597,7 +2597,8 @@
     "placeByStars": "Colocar según el mapa estelar",
     "placeByStarsHint": "Desde un agujero de gusano hacia K-space, o a lo largo de una ruta de portales, un sistema nuevo va en el lado donde realmente está en el mapa estelar. Desactívalo para colocar cada sistema nuevo según la dirección y el patrón de arriba.",
     "settingsSearch": "Buscar en los ajustes",
-    "settingsNoMatch": "Ningún ajuste coincide."
+    "settingsNoMatch": "Ningún ajuste coincide.",
+    "sidebarSearch": "Buscar opciones"
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",

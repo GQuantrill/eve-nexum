@@ -2597,7 +2597,8 @@
     "placeByStars": "Colocar pela posição no mapa estelar",
     "placeByStarsHint": "De um buraco de minhoca para K-space, ou ao longo de uma rota de portais, um sistema novo fica do lado onde realmente está no mapa estelar. Desliga para colocar cada sistema novo pela direção e padrão acima.",
     "settingsSearch": "Procurar nas definições",
-    "settingsNoMatch": "Nenhuma definição corresponde."
+    "settingsNoMatch": "Nenhuma definição corresponde.",
+    "sidebarSearch": "Procurar opções"
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
