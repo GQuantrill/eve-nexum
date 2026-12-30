@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Aide",
         "body": "Le guide complet, avec des explications pour tout. Fly safe !"
+      },
+      "settingsNew": {
+        "title": "Réglages",
+        "body": "Vos réglages, rangés selon ce qu'ils changent, avec une recherche. Les réglages de cette carte s'ouvrent depuis le menu des cartes. Ici, vous pouvez changer de disposition et relancer cette visite."
+      },
+      "toolsMenu": {
+        "title": "Outils",
+        "body": "Types de trous de ver, kills récents, le planificateur de sauts et l'analyseur de d-scan, dans un seul menu."
+      },
+      "mapTools": {
+        "title": "Outils de la carte",
+        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte. Réglages et Réglages de la carte sont en haut."
+      },
+      "searchNew": {
+        "title": "Recherche",
+        "body": "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour trouver n'importe quel système de vos cartes, réglage ou outil."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Chercher des systèmes, réglages et outils",
     "paletteSetting": "Réglage · {{category}}",
     "paletteMapSetting": "Réglage de la carte · {{category}}",
-    "paletteTool": "Outil"
+    "paletteTool": "Outil",
+    "noteTitle": "Essayez la nouvelle disposition",
+    "noteBody": "Les réglages sont maintenant rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre fenêtre. La barre latérale ne garde que les outils de la carte. Vous pouvez revenir en arrière à tout moment en haut des Réglages.",
+    "noteTry": "Essayer",
+    "noteLater": "Plus tard"
   }
 }

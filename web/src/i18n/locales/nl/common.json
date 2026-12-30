@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Help",
         "body": "De volledige handleiding, met uitleg over alles. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Instellingen",
+        "body": "Je instellingen, gegroepeerd naar wat ze veranderen, met een zoekveld. De instellingen van deze kaart open je via het kaartmenu. Hier wissel je van indeling en start je deze rondleiding opnieuw."
+      },
+      "toolsMenu": {
+        "title": "Gereedschap",
+        "body": "Wormgattypes, recente kills, de sprongplanner en de d-scan-analyse, in één menu."
+      },
+      "mapTools": {
+        "title": "Kaartgereedschap",
+        "body": "Filter wat de kaart toont, ruim de indeling op, sprongbereik, activiteit en vloot. Instellingen en Kaartinstellingen staan bovenaan."
+      },
+      "searchNew": {
+        "title": "Zoeken",
+        "body": "Druk op Ctrl+K (Cmd+K op een Mac) om elk systeem op je kaarten, elke instelling of elk gereedschap te vinden."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Zoek systemen, instellingen en gereedschap",
     "paletteSetting": "Instelling · {{category}}",
     "paletteMapSetting": "Kaartinstelling · {{category}}",
-    "paletteTool": "Gereedschap"
+    "paletteTool": "Gereedschap",
+    "noteTitle": "Probeer de nieuwe indeling",
+    "noteBody": "Instellingen zijn nu gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen venster. De zijbalk houdt alleen het kaartgereedschap. Je kunt altijd terug bovenaan in Instellingen.",
+    "noteTry": "Probeer het",
+    "noteLater": "Niet nu"
   }
 }

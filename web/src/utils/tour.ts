@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { readUserSetting } from '../hooks/useUserSetting';
 
 // The welcome tour: a few stops that point at the parts of nexum a new pilot
 // needs first. It starts on its own once, for an account whose first character
@@ -12,7 +13,8 @@ export const NEW_PILOT_DAYS = 7;
 
 export type TourStepId =
   | 'welcome' | 'map' | 'pilot' | 'maps' | 'signatures' | 'panes' | 'tools' | 'settings'
-  | 'whChart' | 'killLog' | 'jumpPlanner' | 'dscan' | 'heatmap' | 'exits' | 'mapOptions' | 'trackJumps' | 'search' | 'help';
+  | 'whChart' | 'killLog' | 'jumpPlanner' | 'dscan' | 'heatmap' | 'exits' | 'mapOptions' | 'trackJumps' | 'search' | 'help'
+  | 'settingsNew' | 'toolsMenu' | 'mapTools' | 'searchNew';
 
 export interface TourStep {
   /** The stop's text: tour.steps.<id>.title / .body */
@@ -22,6 +24,8 @@ export interface TourStep {
   target?: string;
   /** Where the help page covers it: /help/#<help> ("Learn more"). */
   help?: string;
+  /** Only in this settings layout (settings/layout.ts). */
+  layout?: 'classic' | 'new';
 }
 
 export const TOUR_STEPS: TourStep[] = [
@@ -32,24 +36,35 @@ export const TOUR_STEPS: TourStep[] = [
   { id: 'signatures', target: 'signatures', help: 'sigPaste' },
   { id: 'panes', target: 'panes', help: 'sidebar' },
   { id: 'tools', target: 'tools', help: 'tools' },
-  { id: 'settings', target: 'settings', help: 'settings' },
+  { id: 'settings', target: 'settings', help: 'settings', layout: 'classic' },
+  { id: 'settingsNew', target: 'settings', help: 'uiLayout', layout: 'new' },
 ];
 
 /** The longer tour, offered at the end of the short one: each tool in turn. */
 export const TOUR_MORE_STEPS: TourStep[] = [
-  { id: 'whChart', target: 'whchart', help: 'whChart' },
-  { id: 'killLog', target: 'kills', help: 'killLog' },
-  { id: 'jumpPlanner', target: 'jumpplanner', help: 'jumpPlan' },
-  { id: 'dscan', target: 'dscan', help: 'dscan' },
+  { id: 'whChart', target: 'whchart', help: 'whChart', layout: 'classic' },
+  { id: 'killLog', target: 'kills', help: 'killLog', layout: 'classic' },
+  { id: 'jumpPlanner', target: 'jumpplanner', help: 'jumpPlan', layout: 'classic' },
+  { id: 'dscan', target: 'dscan', help: 'dscan', layout: 'classic' },
+  // New layout: those four sit in one Tools menu.
+  { id: 'toolsMenu', target: 'toolsmenu', help: 'tools', layout: 'new' },
   { id: 'heatmap', target: 'heatmap', help: 'heatmap' },
   { id: 'exits', target: 'exits', help: 'chainExits' },
-  { id: 'mapOptions', target: 'mapoptions', help: 'layout' },
+  { id: 'mapOptions', target: 'mapoptions', help: 'layout', layout: 'classic' },
+  { id: 'mapTools', target: 'mapoptions', help: 'uiLayout', layout: 'new' },
   { id: 'trackJumps', target: 'trackjumps', help: 'track' },
-  { id: 'search', help: 'palette' },
+  { id: 'search', help: 'palette', layout: 'classic' },
+  { id: 'searchNew', help: 'palette', layout: 'new' },
   { id: 'help', target: 'help', help: 'faq' },
 ];
 
-export const tourSteps = (long: boolean): TourStep[] => (long ? [...TOUR_STEPS, ...TOUR_MORE_STEPS] : TOUR_STEPS);
+/** Is this stop for the layout the pilot is using? */
+export function forLayout(s: TourStep, layout = readUserSetting<string>('nexum.ui.layout', 'classic')): boolean {
+  return !s.layout || s.layout === (layout === 'new' ? 'new' : 'classic');
+}
+
+export const tourSteps = (long: boolean): TourStep[] =>
+  (long ? [...TOUR_STEPS, ...TOUR_MORE_STEPS] : TOUR_STEPS).filter((s) => forLayout(s));
 
 /** Stops the tour can bring on screen itself even when their part isn't
  *  showing (see WelcomeTour: it opens a system for the signatures stop). */
@@ -92,10 +107,11 @@ export const useTour = create<TourState>((set) => ({
   long: false,
   steps: TOUR_STEPS,
   step: 0,
-  start: (present = stopPresent) => set({ open: true, long: false, step: 0, steps: TOUR_STEPS.filter(present) }),
+  start: (present = stopPresent) =>
+    set({ open: true, long: false, step: 0, steps: TOUR_STEPS.filter((s) => forLayout(s) && present(s)) }),
   go: (step) => set((s) => ({ step: Math.max(0, Math.min(s.steps.length - 1, step)) })),
   more: (present = stopPresent) => set((s) => ({
-    long: true, step: s.steps.length, steps: [...s.steps, ...TOUR_MORE_STEPS.filter(present)],
+    long: true, step: s.steps.length, steps: [...s.steps, ...TOUR_MORE_STEPS.filter((x) => forLayout(x) && present(x))],
   })),
   close: () => set({ open: false }),
 }));

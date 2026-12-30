@@ -179,3 +179,9 @@ many doors.
   settings (registry `label`) and tools (utils/toolEvents.ts); a setting
   opens its window at its category with the search filled in. No gear on the
   Route planner: it is in the left panel, which stays as it is for now.
+- Step 5 done: a pilot with no layout chosen gets one decided once
+  (settings/LayoutNote.tsx, defaultLayoutFor): new if the account is under
+  NEW_PILOT_DAYS old and hasn't taken the tour, else classic plus a one-time
+  "Try the new layout" note (nexum.ui.layoutNoteSeen, synced; the switch
+  answers it too). Tour stops carry `layout`; the new layout gets Settings,
+  Tools menu, Map tools and Search stops of its own. Help topic #uiLayout.

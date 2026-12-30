@@ -23,6 +23,8 @@ let cache: Record<string, unknown> = {};
 // of their own. Never written to, never persisted, never mixed into `cache`.
 let orgDefaults: Record<string, unknown> = {};
 let hydrated = false;
+// Keys the server held for this user when the settings arrived.
+let seededKeys = new Set<string>();
 
 // Subscribers per key. Using a Map<key, Set<listener>> so we can notify
 // every component watching a given key independently, without firing a
@@ -55,6 +57,7 @@ export function seedUserSettings(
   orgDefaultSettings: Record<string, unknown> = {},
 ): void {
   cache = { ...initial };
+  seededKeys = new Set(Object.keys(initial));
   // Assigned, not merged into cache -- see the layering note in readSetting.
   orgDefaults = orgDefaultSettings;
   hydrated = true;
@@ -189,6 +192,14 @@ export function applyRemoteSettings(entries: Record<string, unknown>): void {
   }
 }
 
+// Has the user a value of their own for this key (on the server, set here,
+// or kept on this device), or does the org set one? False means they've
+// never chosen: a default may still be decided for them (settings/layout.ts).
+export function hasChosenUserSetting(key: string): boolean {
+  if (seededKeys.has(key) || key in pendingPatch || orgDefaults[key] !== undefined) return true;
+  try { return localStorage.getItem(key) !== null; } catch { return false; }
+}
+
 // Internal: signals whether /auth/me has populated the cache.
 export function isHydrated(): boolean { return hydrated; }
 
@@ -196,6 +207,7 @@ export function isHydrated(): boolean { return hydrated; }
 export function _resetUserSettingsForTests(): void {
   cache = {};
   orgDefaults = {};
+  seededKeys = new Set();
   hydrated = false;
   pendingPatch = {};
   if (patchTimer) { clearTimeout(patchTimer); patchTimer = null; }

@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Help",
         "body": "The full guide, with how-tos for everything. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Settings",
+        "body": "Your settings, grouped by what they change, with a search. This map's own settings open from the map menu. You can switch layouts and take this tour again from here."
+      },
+      "toolsMenu": {
+        "title": "Tools",
+        "body": "Wormhole types, recent kills, the jump planner and the d-scan analyser, in one menu."
+      },
+      "mapTools": {
+        "title": "Map tools",
+        "body": "Filter what the map shows, tidy the layout, jump range, activity and fleet. Settings and Map settings sit at the top."
+      },
+      "searchNew": {
+        "title": "Search",
+        "body": "Press Ctrl+K (Cmd+K on a Mac) to find any system on your maps, any setting or any tool."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Search systems, settings and tools",
     "paletteSetting": "Setting · {{category}}",
     "paletteMapSetting": "Map setting · {{category}}",
-    "paletteTool": "Tool"
+    "paletteTool": "Tool",
+    "noteTitle": "Try the new layout",
+    "noteBody": "Settings are now grouped by what they change, with a search, and this map's own settings have a window of their own. The sidebar keeps just the map tools. You can switch back any time at the top of Settings.",
+    "noteTry": "Try it",
+    "noteLater": "Not now"
   }
 }

@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { useMapStore } from '../../store/mapStore';
-import { TOUR_MORE_STEPS, stopPresent, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, type Rect } from '../../utils/tour';
+import { TOUR_MORE_STEPS, stopPresent, forLayout, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, type Rect } from '../../utils/tour';
 
 // The welcome tour (utils/tour.ts): the page dimmed but for the part being
 // explained, with a card beside it. Clicks outside the card do nothing, so a
@@ -117,7 +117,7 @@ export function WelcomeTour() {
 
   if (!open) return null;
   const last = step === steps.length - 1;
-  const moreCount = TOUR_MORE_STEPS.filter(stopPresent).length;
+  const moreCount = TOUR_MORE_STEPS.filter((s) => forLayout(s) && stopPresent(s)).length;
   // The short tour's end offers the longer one.
   const offerMore = last && !long && moreCount > 0;
   // A stop whose part isn't on screen says where to find it instead.

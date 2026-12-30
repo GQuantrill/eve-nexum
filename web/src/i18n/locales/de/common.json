@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Hilfe",
         "body": "Die vollständige Anleitung mit Erklärungen zu allem. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Einstellungen",
+        "body": "Deine Einstellungen, geordnet nach dem, was sie ändern, mit einer Suche. Die Einstellungen dieser Karte öffnest du über das Kartenmenü. Hier kannst du das Layout wechseln und diese Tour erneut starten."
+      },
+      "toolsMenu": {
+        "title": "Werkzeuge",
+        "body": "Wurmlochtypen, aktuelle Kills, der Sprungplaner und die D-Scan-Auswertung in einem Menü."
+      },
+      "mapTools": {
+        "title": "Kartenwerkzeuge",
+        "body": "Filtern, was die Karte zeigt, das Layout aufräumen, Sprungreichweite, Aktivität und Flotte. Einstellungen und Karteneinstellungen stehen oben."
+      },
+      "searchNew": {
+        "title": "Suche",
+        "body": "Drücke Strg+K (Cmd+K auf dem Mac), um jedes System auf deinen Karten, jede Einstellung oder jedes Werkzeug zu finden."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Systeme, Einstellungen und Werkzeuge suchen",
     "paletteSetting": "Einstellung · {{category}}",
     "paletteMapSetting": "Karteneinstellung · {{category}}",
-    "paletteTool": "Werkzeug"
+    "paletteTool": "Werkzeug",
+    "noteTitle": "Probiere das neue Layout",
+    "noteBody": "Einstellungen sind jetzt nach dem geordnet, was sie ändern, mit einer Suche, und die Einstellungen dieser Karte haben ein eigenes Fenster. Die Seitenleiste behält nur die Kartenwerkzeuge. Du kannst jederzeit oben in den Einstellungen zurückwechseln.",
+    "noteTry": "Ausprobieren",
+    "noteLater": "Nicht jetzt"
   }
 }

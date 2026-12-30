@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Ajuda",
         "body": "O guia completo, com explicações de tudo. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Definições",
+        "body": "As tuas definições, agrupadas pelo que alteram, com uma pesquisa. As definições deste mapa abrem-se no menu de mapas. Aqui podes mudar de disposição e repetir esta visita."
+      },
+      "toolsMenu": {
+        "title": "Ferramentas",
+        "body": "Tipos de wormhole, kills recentes, o planeador de saltos e o analisador de d-scan, num só menu."
+      },
+      "mapTools": {
+        "title": "Ferramentas do mapa",
+        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota. Definições e Definições do mapa ficam no topo."
+      },
+      "searchNew": {
+        "title": "Pesquisa",
+        "body": "Carrega em Ctrl+K (Cmd+K num Mac) para encontrar qualquer sistema nos teus mapas, qualquer definição ou ferramenta."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Procurar sistemas, definições e ferramentas",
     "paletteSetting": "Definição · {{category}}",
     "paletteMapSetting": "Definição do mapa · {{category}}",
-    "paletteTool": "Ferramenta"
+    "paletteTool": "Ferramenta",
+    "noteTitle": "Experimenta a nova disposição",
+    "noteBody": "As definições estão agora agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm uma janela própria. A barra lateral fica só com as ferramentas do mapa. Podes voltar atrás a qualquer momento no topo das Definições.",
+    "noteTry": "Experimentar",
+    "noteLater": "Agora não"
   }
 }

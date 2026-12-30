@@ -3866,6 +3866,22 @@
       "help": {
         "title": "帮助",
         "body": "完整指南，包含所有功能的说明。Fly safe！"
+      },
+      "settingsNew": {
+        "title": "设置",
+        "body": "你的设置，按其影响的内容分组，并可搜索。本地图的设置从地图菜单打开。你可以在这里切换布局，也可以重新开始本导览。"
+      },
+      "toolsMenu": {
+        "title": "工具",
+        "body": "虫洞类型、近期击杀、跳跃规划器和 D-scan 分析器，都在一个菜单里。"
+      },
+      "mapTools": {
+        "title": "地图工具",
+        "body": "筛选地图显示的内容、整理布局、跳跃范围、活动和舰队。设置和地图设置位于顶部。"
+      },
+      "searchNew": {
+        "title": "搜索",
+        "body": "按 Ctrl+K（Mac 上为 Cmd+K）查找你地图上的任何星系、任何设置或工具。"
       }
     }
   },
@@ -3914,6 +3930,10 @@
     "palettePlaceholder": "搜索星系、设置和工具",
     "paletteSetting": "设置 · {{category}}",
     "paletteMapSetting": "地图设置 · {{category}}",
-    "paletteTool": "工具"
+    "paletteTool": "工具",
+    "noteTitle": "试试新布局",
+    "noteBody": "设置现在按其影响的内容分组，并可搜索；本地图的设置有单独的窗口。侧边栏只保留地图工具。你可以随时在设置顶部切换回去。",
+    "noteTry": "试一试",
+    "noteLater": "以后再说"
   }
 }

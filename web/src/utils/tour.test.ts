@@ -1,5 +1,9 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { shouldAutoStartTour, placeCard, useTour, TOUR_STEPS, TOUR_MORE_STEPS } from './tour';
+import { shouldAutoStartTour, placeCard, useTour, TOUR_STEPS as ALL_STEPS, TOUR_MORE_STEPS as ALL_MORE, forLayout } from './tour';
+
+// The stops a classic-layout pilot gets (no layout chosen = classic).
+const TOUR_STEPS = ALL_STEPS.filter((s) => forLayout(s, 'classic'));
+const TOUR_MORE_STEPS = ALL_MORE.filter((s) => forLayout(s, 'classic'));
 
 const DAY = 86_400_000;
 const now = Date.parse('2026-12-19T12:00:00Z');
@@ -53,6 +57,19 @@ describe('stops for hidden toolbar buttons', () => {
     expect(ids).not.toContain('killLog');
     expect(ids).not.toContain('dscan');
     expect(ids).toHaveLength(TOUR_STEPS.length + TOUR_MORE_STEPS.length - 2);
+  });
+});
+
+describe('the layouts', () => {
+  it('each gets its own stops', () => {
+    const classic = [...ALL_STEPS, ...ALL_MORE].filter((s) => forLayout(s, 'classic')).map((s) => s.id);
+    const neu = [...ALL_STEPS, ...ALL_MORE].filter((s) => forLayout(s, 'new')).map((s) => s.id);
+    expect(classic).toContain('killLog');
+    expect(classic).not.toContain('toolsMenu');
+    expect(neu).toContain('toolsMenu');
+    expect(neu).toContain('settingsNew');
+    expect(neu).not.toContain('killLog');
+    expect(neu).not.toContain('settings');
   });
 });
 

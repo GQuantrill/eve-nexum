@@ -3875,6 +3875,22 @@
       "help": {
         "title": "Ayuda",
         "body": "La guía completa, con explicaciones de todo. ¡Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Ajustes",
+        "body": "Tus ajustes, agrupados según lo que cambian, con un buscador. Los ajustes de este mapa se abren desde el menú de mapas. Aquí puedes cambiar de diseño y repetir este recorrido."
+      },
+      "toolsMenu": {
+        "title": "Herramientas",
+        "body": "Tipos de agujero de gusano, kills recientes, el planificador de saltos y el analizador de d-scan, en un solo menú."
+      },
+      "mapTools": {
+        "title": "Herramientas del mapa",
+        "body": "Filtra lo que muestra el mapa, ordena el diseño, alcance de salto, actividad y flota. Ajustes y Ajustes del mapa están arriba."
+      },
+      "searchNew": {
+        "title": "Buscar",
+        "body": "Pulsa Ctrl+K (Cmd+K en Mac) para encontrar cualquier sistema de tus mapas, cualquier ajuste o herramienta."
       }
     }
   },
@@ -3923,6 +3939,10 @@
     "palettePlaceholder": "Buscar sistemas, ajustes y herramientas",
     "paletteSetting": "Ajuste · {{category}}",
     "paletteMapSetting": "Ajuste del mapa · {{category}}",
-    "paletteTool": "Herramienta"
+    "paletteTool": "Herramienta",
+    "noteTitle": "Prueba el nuevo diseño",
+    "noteBody": "Los ajustes ahora se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia ventana. La barra lateral se queda solo con las herramientas del mapa. Puedes volver en cualquier momento arriba en Ajustes.",
+    "noteTry": "Probar",
+    "noteLater": "Ahora no"
   }
 }

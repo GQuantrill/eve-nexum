@@ -445,6 +445,22 @@
 
 .tour__spacer { flex: 1; }
 
+/* The one-time "try the new layout" note (settings/LayoutNote.tsx). */
+.layout-note {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2900;
+  width: min(380px, calc(100vw - 24px));
+  background: var(--surface-raised);
+  border: 1px solid var(--border-accent);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  padding: var(--sp-14) var(--sp-16);
+  color: var(--text-default);
+}
+
 .settings-modal__head-actions {
   display: flex;
   align-items: center;

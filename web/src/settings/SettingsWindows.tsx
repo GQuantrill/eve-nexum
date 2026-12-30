@@ -11,7 +11,8 @@ import { applySettingsFilter } from '../utils/settingsFilter';
 import { startTour } from '../utils/tour';
 import { CaretDownIcon, CaretRightIcon } from '../icons';
 import { ME_CATEGORIES, MAP_CATEGORIES, settingsIn, type SettingEntry } from './registry';
-import { useUiLayout } from './layout';
+import { useUiLayout, LAYOUT_NOTE_KEY } from './layout';
+import { useUserSetting } from '../hooks/useUserSetting';
 import { useMapAccess } from './access';
 import { ShowLockedContext } from './lockedContext';
 
@@ -19,6 +20,8 @@ import { ShowLockedContext } from './lockedContext';
 export function LayoutSwitch() {
   const { t } = useTranslation();
   const [layout, setLayout] = useUiLayout();
+  // Using the switch answers the one-time note too.
+  const [, setNoteSeen] = useUserSetting<boolean>(LAYOUT_NOTE_KEY, false);
   return (
     <div className="settings-layout">
       <div className="map-sidebar__row">
@@ -26,7 +29,7 @@ export function LayoutSwitch() {
         <div className="map-sidebar__btn-group map-sidebar__btn-group--inline">
           {(['classic', 'new'] as const).map((v) => (
             <button key={v} type="button" className={`toolbar__toggle${layout === v ? ' toolbar__toggle--on' : ''}`}
-              aria-pressed={layout === v} onClick={() => setLayout(v)}>
+              aria-pressed={layout === v} onClick={() => { setLayout(v); setNoteSeen(true); }}>
               {t(v === 'new' ? 'settingsUi.layoutNew' : 'settingsUi.layoutClassic')}
             </button>
           ))}
