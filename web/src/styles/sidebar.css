@@ -730,6 +730,38 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 .chain-exits-menu__exit-name { flex: 1; min-width: 0; }
 
 .heatmap-menu { position: relative; display: inline-flex; }
+/* New layout: the Tools button's menu (ToolsMenu.tsx). */
+.tools-menu { position: relative; display: inline-flex; }
+.tools-menu__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  min-width: 200px;
+  background: var(--surface-well);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  padding: var(--sp-4);
+}
+.tools-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: var(--sp-6) var(--sp-10);
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  font-size: calc(13px * var(--font-scale, 1));
+
+  &:hover, &:focus-visible { background: var(--surface-hover); color: var(--text-bright); }
+}
 .heatmap-menu__pop {
   position: absolute;
   top: calc(100% + 6px);
@@ -1405,10 +1437,9 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
 /* ── Bulk import form ─────────────────────────────────────────────── */
 .watchlist__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.watchlist__actions /* Clear / restore chain numbers, under the L+1 switch. */
+.watchlist__actions .map-sidebar__action { flex: 1 1 auto; min-width: 90px; justify-content: center; }
+/* Clear / restore chain numbers, under the L+1 switch. */
 .map-sidebar__chain-clear { display: flex; flex-direction: column; gap: var(--sp-6); margin-top: var(--sp-6); }
-
-.map-sidebar__action { flex: 1 1 auto; min-width: 90px; justify-content: center; }
 .watchlist__import {
   margin-top: 8px;
   padding: var(--sp-8);
@@ -1823,6 +1854,117 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   gap: var(--sp-10);
 }
 
+/* ── New layout: Settings and Map settings windows (settings/SettingsWindows.tsx) ── */
+.settings-window__top { padding: var(--sp-8) var(--sp-16) 0; }
+.settings-layout { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* The clean window's header: "Layout  Classic | Clean" on one line. */
+.settings-layout--compact { flex-direction: row; align-items: center; gap: var(--sp-6); }
+.settings-layout__label { font-size: calc(12px * var(--font-scale, 1)); color: var(--text-muted); }
+.settings-window__tab-lock { margin-left: var(--sp-4); vertical-align: -1px; opacity: 0.8; }
+
+.settings-window {
+  width: min(820px, 94vw);
+  height: min(680px, 86vh);
+}
+.settings-window__subtitle {
+  margin-top: 2px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-muted);
+}
+.settings-window__banner {
+  margin: var(--sp-8) var(--sp-16) 0;
+  padding: var(--sp-8) var(--sp-10);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--theme-accent);
+  border-radius: 4px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-secondary);
+}
+.settings-window__main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin-top: var(--sp-8);
+  border-top: 1px solid var(--surface-hover);
+}
+.settings-window__nav {
+  flex: 0 0 190px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-8);
+  border-right: 1px solid var(--surface-hover);
+  overflow-y: auto;
+}
+.settings-window__nav-item {
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: var(--sp-6) var(--sp-10);
+  color: var(--text-subtle);
+  cursor: pointer;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 600;
+
+  &:hover { color: var(--text-secondary); background: var(--surface-hover); }
+}
+.settings-window__nav-item--active {
+  color: var(--accent-pale);
+  background: var(--surface-hover);
+}
+.settings-window__body {
+  flex: 1;
+  min-width: 0;
+  padding: var(--sp-14) var(--sp-16);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-16);
+}
+.settings-window__body:not([data-filter-empty]) > .settings-window__nomatch { display: none; }
+.settings-window__group { display: flex; flex-direction: column; gap: var(--sp-10); }
+.settings-window__more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+  background: transparent;
+  border: none;
+  padding: var(--sp-4) 0;
+  color: var(--text-subtle);
+  cursor: pointer;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 600;
+
+  &:hover { color: var(--text-secondary); }
+}
+/* A registry entry adds no box of its own: its piece lays out as before. */
+.settings-entry { display: contents; }
+/* A map setting the pilot can't change (settings/locked.tsx). */
+.settings-locked {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-10);
+  opacity: 0.6;
+}
+@media (max-width: 640px) {
+  .settings-window__main { flex-direction: column; }
+  .settings-window__nav {
+    flex: 0 0 auto;
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--surface-hover);
+  }
+  .settings-window__nav-item { white-space: nowrap; }
+}
+
 /* Help text + token legend under the wormhole-bookmark format field. */
 .map-sidebar__help {
   margin: 8px 0 6px;
@@ -1902,6 +2044,10 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   background: var(--border);
   margin: 4px 0;
 }
+
+/* A tool button's leading symbol (settings/pieces/tools.tsx ActionLabel), in a
+   column of its own so the words line up whatever the symbol's width. */
+.map-sidebar__action-icon { flex: 0 0 1.4em; text-align: center; }
 
 .map-sidebar__action {
   width: 100%;
@@ -2445,6 +2591,14 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   border-color: #5a2a2a;
   color: var(--danger);
   &:hover { border-color: var(--danger); color: var(--danger-soft); }
+}
+
+/* New layout: gear opening this panel's settings, at the row's end. */
+.sig-toolbar-btn--gear {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: var(--sp-3) var(--sp-6);
 }
 
 /* Overwrite-on-paste toggle: a labelled checkbox styled to sit inline with

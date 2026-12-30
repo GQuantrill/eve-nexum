@@ -69,6 +69,9 @@ import { charPortrait, typeIcon } from '../../utils/eveImages';
 import { DISCORD_INVITE_URL } from '../../data/links';
 import { countPersonalMaps } from '../../utils/personalMaps';
 import { systemDisplayName } from '../../utils/systemName';
+import { useUiLayout } from '../../settings/layout';
+import { ToolsMenu } from './ToolsMenu';
+import { OPEN_TOOL_EVENT, type ToolId } from '../../utils/toolEvents';
 
 interface EveStatus {
   players:    number;
@@ -319,7 +322,7 @@ export function Toolbar() {
   const maps            = useMapStore((s) => s.maps);
   const maxMaps         = useMapStore((s) => s.maxMaps);
   const iskMapsEnabled  = useMapStore((s) => s.iskMapsEnabled);
-  const setMapSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
+  const openSettingsAt = useMapStore((s) => s.openSettingsAt);
   const maxCorpMaps     = useMapStore((s) => s.maxCorpMaps);
   const corpMapCount    = useMapStore((s) => s.corpMapCount);
   const maxAllianceMaps  = useMapStore((s) => s.maxAllianceMaps);
@@ -438,6 +441,9 @@ export function Toolbar() {
   const [showCreate, setShowCreate] = useState(false);
   const [showGetMore, setShowGetMore] = useState(false);
   const [showCopy, setShowCopy] = useState(false);
+  // New layout: the open map's settings live in their own window, opened here.
+  const [uiLayout] = useUiLayout();
+  const setMapConfigOpen = useMapStore((s) => s.setMapConfigOpen);
   const [showKeys, setShowKeys] = useState(false);
   const [showWhChart, setShowWhChart] = useState(false);
   const [showKillLog, setShowKillLog] = useState(false);
@@ -447,6 +453,18 @@ export function Toolbar() {
   // a newer copy replaces it (the key remounts the modal).
   const dscanReq = useDscanRequest();
   const closeDscan = () => { setShowDscan(false); dscanReq.clear(); };
+  // Cmd/Ctrl+K can open a tool too (utils/toolEvents.ts).
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent<ToolId>).detail;
+      if (id === 'whchart') setShowWhChart(true);
+      else if (id === 'kills') setShowKillLog(true);
+      else if (id === 'jumpplanner') setShowJumpPlanner(true);
+      else if (id === 'dscan') setShowDscan(true);
+    };
+    window.addEventListener(OPEN_TOOL_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_TOOL_EVENT, onOpen);
+  }, []);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [leaveConfirm, setLeaveConfirm] = useState(false);
   const mapSwitcherRef = useRef<HTMLDivElement>(null);
@@ -621,6 +639,14 @@ export function Toolbar() {
                 </button>
               ))}
               <div className="map-dropdown__divider" />
+              {uiLayout === 'new' && (
+                <button
+                  className="map-dropdown__item map-dropdown__item--action"
+                  onClick={() => { setShowMaps(false); setMapConfigOpen(true); }}
+                >
+                  {t('settingsUi.mapSettings')}
+                </button>
+              )}
               <span
                 className={`map-dropdown__new-wrap${noCreateOption ? ' map-dropdown__new-wrap--disabled' : ''}`}
                 data-disabled-reason={noCreateOption ? t('toolbar.mapLimitReached') : undefined}
@@ -750,45 +776,56 @@ export function Toolbar() {
         </a>
 
 
-        <button
-          className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
-          onClick={() => setShowWhChart(true)}
-          data-tour="whchart"
-          data-tooltip={t('whChart.tooltip')}
-          aria-label={t('whChart.title')}
-        >
-          <GraphIcon size={18} weight="regular" />
-        </button>
+        {uiLayout === 'new' ? (
+          <ToolsMenu items={[
+            { id: 'whchart', label: t('whChart.title'), icon: <GraphIcon size={16} weight="regular" />, onClick: () => setShowWhChart(true) },
+            { id: 'kills', label: t('killLog.title'), icon: <SkullIcon size={16} weight="regular" />, onClick: () => setShowKillLog(true) },
+            { id: 'jumpplanner', label: t('jumpPlanner.title'), icon: <NavigationArrowIcon size={16} weight="regular" />, onClick: () => setShowJumpPlanner(true) },
+            { id: 'dscan', label: t('dscan.title'), icon: <ScanIcon size={16} weight="regular" />, onClick: () => setShowDscan(true) },
+          ]} />
+        ) : (
+          <>
+          <button
+            className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
+            onClick={() => setShowWhChart(true)}
+            data-tour="whchart"
+            data-tooltip={t('whChart.tooltip')}
+            aria-label={t('whChart.title')}
+          >
+            <GraphIcon size={18} weight="regular" />
+          </button>
 
-        <button
-          className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
-          onClick={() => setShowKillLog(true)}
-          data-tour="kills"
-          data-tooltip={t('killLog.tooltip')}
-          aria-label={t('killLog.title')}
-        >
-          <SkullIcon size={18} weight="regular" />
-        </button>
+          <button
+            className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
+            onClick={() => setShowKillLog(true)}
+            data-tour="kills"
+            data-tooltip={t('killLog.tooltip')}
+            aria-label={t('killLog.title')}
+          >
+            <SkullIcon size={18} weight="regular" />
+          </button>
 
-        <button
-          className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
-          onClick={() => setShowJumpPlanner(true)}
-          data-tour="jumpplanner"
-          data-tooltip={t('jumpPlanner.title')}
-          aria-label={t('jumpPlanner.title')}
-        >
-          <NavigationArrowIcon size={18} weight="regular" />
-        </button>
+          <button
+            className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
+            onClick={() => setShowJumpPlanner(true)}
+            data-tour="jumpplanner"
+            data-tooltip={t('jumpPlanner.title')}
+            aria-label={t('jumpPlanner.title')}
+          >
+            <NavigationArrowIcon size={18} weight="regular" />
+          </button>
 
-        <button
-          className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
-          onClick={() => setShowDscan(true)}
-          data-tour="dscan"
-          data-tooltip={t('dscan.title')}
-          aria-label={t('dscan.title')}
-        >
-          <ScanIcon size={18} weight="regular" />
-        </button>
+          <button
+            className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
+            onClick={() => setShowDscan(true)}
+            data-tour="dscan"
+            data-tooltip={t('dscan.title')}
+            aria-label={t('dscan.title')}
+          >
+            <ScanIcon size={18} weight="regular" />
+          </button>
+          </>
+        )}
 
         {/* Layout switch. Lives here rather than in the sidebar's display
             options: those are set once, whereas people flip this back and
@@ -803,8 +840,8 @@ export function Toolbar() {
           onClick={() => setMapOptionsOpen(!mapOptionsOpen)}
           data-tour="mapoptions"
           aria-pressed={mapOptionsOpen}
-          data-tooltip={t('toolbar.mapOptions')}
-          aria-label={t('toolbar.mapOptions')}
+          data-tooltip={t(uiLayout === 'new' ? 'settingsUi.mapTools' : 'toolbar.mapOptions')}
+          aria-label={t(uiLayout === 'new' ? 'settingsUi.mapTools' : 'toolbar.mapOptions')}
         >
           <SlidersHorizontalIcon size={18} weight="regular" />
         </button>
@@ -973,7 +1010,7 @@ export function Toolbar() {
         </a>
         <button
           className="toolbar__toggle toolbar__toggle--icon toolbar__toggle--prominent"
-          onClick={() => setMapSettingsOpen(true)}
+          onClick={() => openSettingsAt(null)}
           data-tour="settings"
           data-tooltip={t('mapSidebar.settings')}
           aria-label={t('mapSidebar.settings')}

@@ -451,7 +451,7 @@ export async function clearReservationsFor(mapId: string, label: string): Promis
 }
 
 /** How long cleared chain numbers can still be put back. */
-export const CLEARED_KEEP_DAYS = 30;
+export const CLEARED_KEEP_HOURS = 48;
 
 export interface ClearedCounts { last: number; all: number }
 
@@ -460,10 +460,10 @@ export async function clearedChainCounts(mapId: string): Promise<ClearedCounts> 
   const { rows } = await db.query<{ last: number; all: number }>(
     `WITH c AS (
        SELECT batch, target_id, cleared_at FROM map_chain_cleared
-        WHERE map_id = $1 AND kind = 'system' AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+        WHERE map_id = $1 AND kind = 'system' AND cleared_at > NOW() - interval '${CLEARED_KEEP_HOURS} hours'
      ), b AS (
        SELECT batch FROM map_chain_cleared WHERE map_id = $1
-          AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+          AND cleared_at > NOW() - interval '${CLEARED_KEEP_HOURS} hours'
         ORDER BY cleared_at DESC LIMIT 1
      )
      SELECT (SELECT COUNT(*) FROM c WHERE batch = (SELECT batch FROM b))::int AS last,
@@ -483,7 +483,7 @@ export interface ChainChange { systems: { id: string; label: string | null }[]; 
 export async function clearChainNumbers(mapId: string, systemIds: string[] | null): Promise<ChainChange> {
   return withClient(async (client) => {
     await client.query(
-      `DELETE FROM map_chain_cleared WHERE map_id = $1 AND cleared_at < NOW() - interval '${CLEARED_KEEP_DAYS} days'`, [mapId]);
+      `DELETE FROM map_chain_cleared WHERE map_id = $1 AND cleared_at < NOW() - interval '${CLEARED_KEEP_HOURS} hours'`, [mapId]);
     const { rows: systems } = await client.query<{ id: string; label: string }>(
       `SELECT id, chain_label AS label FROM map_systems
         WHERE map_id = $1 AND chain_label IS NOT NULL ${systemIds ? 'AND id = ANY($2::uuid[])' : ''}`,
@@ -534,7 +534,7 @@ export async function restoreChainNumbers(mapId: string, scope: 'last' | 'all'):
     const { rows } = await client.query<{ kind: 'system' | 'sig'; targetId: string; label: string; reservedAt: Date | null; batch: string }>(
       `SELECT DISTINCT ON (kind, target_id) kind, target_id AS "targetId", label, reserved_at AS "reservedAt", batch
          FROM map_chain_cleared
-        WHERE map_id = $1 AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+        WHERE map_id = $1 AND cleared_at > NOW() - interval '${CLEARED_KEEP_HOURS} hours'
           ${scope === 'last' ? `AND batch = (SELECT batch FROM map_chain_cleared WHERE map_id = $1 ORDER BY cleared_at DESC LIMIT 1)` : ''}
         ORDER BY kind, target_id, cleared_at DESC`, [mapId]);
     const systems: { id: string; label: string }[] = [];

@@ -3565,9 +3565,10 @@
     "beneathOwn": "{{label}} placerait {{from}} sous lui-même : chaque chiffre est un trou de plus depuis home, donc {{label}} est un trou partant de {{from}}.",
     "saveFailed": "Impossible d'enregistrer le numéro de chaîne.",
     "clearAll": "Effacer tous les numéros de chaîne",
-    "clearAllConfirm": "Effacer tous les numéros de chaîne de cette carte, et les numéros réservés sur les trous ? Ils sont gardés 30 jours : Restaurer les remet.",
+    "clearAllConfirm": "Effacer tous les numéros de chaîne de cette carte, et les numéros réservés sur les trous ? Ils sont gardés 48 heures : Restaurer les remet.",
     "clearSelected": "Effacer les numéros de chaîne ({{count}})",
-    "clearSelectedConfirm": "Effacer les numéros de chaîne de ces systèmes ({{count}}) ? Les numéros en dessous restent. Ils sont gardés 30 jours : Restaurer, sous Signets dans la barre latérale, les remet.",
+    "clearSelectedConfirm": "Effacer les numéros de chaîne de ces systèmes ({{count}}) ? Les numéros en dessous restent. Ils sont gardés 48 heures : Restaurer, sous Signets dans la barre latérale, les remet.",
+    "clearSelectedConfirmClean": "Effacer les numéros de chaîne de ces systèmes ({{count}}) ? Les numéros en dessous restent. Ils sont gardés 48 heures : Restaurer, dans les Réglages sous Cette carte, Signatures & marque-pages, les remet.",
     "restoreLast": "Restaurer le dernier effacement ({{count}})",
     "restoreAll": "Restaurer tous les effacés ({{count}})",
     "cleared": "Numéros de chaîne effacés : {{count}}",
@@ -3875,7 +3876,74 @@
       "help": {
         "title": "Aide",
         "body": "Le guide complet, avec des explications pour tout. Fly safe !"
+      },
+      "settingsNew": {
+        "title": "Réglages",
+        "body": "Vos réglages, rangés selon ce qu'ils changent, avec une recherche. Les réglages de cette carte sont dans l'onglet Cette carte. Ici, vous pouvez changer de disposition et relancer cette visite."
+      },
+      "toolsMenu": {
+        "title": "Outils",
+        "body": "Types de trous de ver, kills récents, le planificateur de sauts et l'analyseur de d-scan, dans un seul menu."
+      },
+      "mapTools": {
+        "title": "Outils de la carte",
+        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte. Réglages et Réglages de la carte sont en haut."
+      },
+      "searchNew": {
+        "title": "Recherche",
+        "body": "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour trouver n'importe quel système de vos cartes, réglage ou outil."
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Disposition",
+    "layoutClassic": "Classique",
+    "layoutNew": "Épurée",
+    "layoutHint": "La disposition épurée range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre onglet. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
+    "more": "Plus d'options",
+    "less": "Moins d'options",
+    "yoursHint": "Les vôtres, sur toutes les cartes. Enregistrés sur votre compte.",
+    "mapSettings": "Réglages de la carte",
+    "appliesToAll": "{{name}} : ces réglages s'appliquent à tous sur cette carte.",
+    "lockedOwner": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte.",
+    "lockedCorp": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins de corpo.",
+    "lockedAlliance": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins d'alliance.",
+    "shareOwner": "Seul le propriétaire de la carte peut la partager ou voir son journal.",
+    "shareCorp": "Seuls les admins de corpo peuvent partager cette carte ou voir son journal.",
+    "shareAlliance": "Seuls les admins d'alliance peuvent partager cette carte ou voir son journal.",
+    "cat": {
+      "mapView": "Vue de la carte",
+      "newSystems": "Nouveaux systèmes & suivi",
+      "appearance": "Apparence",
+      "systemPanel": "Panneau du système",
+      "sigBookmarks": "Signatures & marque-pages",
+      "alerts": "Alertes & sons",
+      "routes": "Itinéraires",
+      "confirmations": "Confirmations",
+      "shortcuts": "Raccourcis",
+      "yourSettings": "Sauvegarde & restauration"
+    },
+    "mapCat": {
+      "lookLayout": "Aspect & disposition",
+      "mapBookmarks": "Signatures & marque-pages",
+      "links": "Liens",
+      "policy": "Règles de corpo & alliance",
+      "sharing": "Partage",
+      "data": "Import & export"
+    },
+    "tools": "Outils",
+    "mapTools": "Outils de la carte",
+    "tidy": "Ranger la carte",
+    "sigSettings": "Réglages des signatures et marque-pages",
+    "palettePlaceholder": "Chercher des systèmes, réglages et outils",
+    "paletteSetting": "Réglage · {{category}}",
+    "paletteMapSetting": "Réglage de la carte · {{category}}",
+    "paletteTool": "Outil",
+    "noteTitle": "Les réglages font peau neuve",
+    "noteBody": "Les réglages sont rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre onglet. La barre latérale ne garde que les outils de la carte, et les outils de la barre du haut sont dans un menu Outils. Vous préférez l'ancienne disposition ? Ouvrez les Réglages (l'engrenage dans la barre du haut) et choisissez Classique à côté de Disposition, tout en haut.",
+    "tabYours": "Vos réglages",
+    "tabMap": "Cette carte",
+    "noteClassic": "Passer en Classique",
+    "noteOk": "Compris"
   }
 }

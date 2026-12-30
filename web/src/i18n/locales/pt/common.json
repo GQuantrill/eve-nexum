@@ -3565,9 +3565,10 @@
     "beneathOwn": "{{label}} colocaria {{from}} abaixo de si mesmo: cada dígito é um buraco mais longe de home, por isso {{label}} é um buraco a sair de {{from}}.",
     "saveFailed": "Não foi possível salvar o número de cadeia.",
     "clearAll": "Limpar todos os números de cadeia",
-    "clearAllConfirm": "Limpar todos os números de cadeia deste mapa, e os números reservados em buracos? Ficam guardados 30 dias: Repor volta a pô-los.",
+    "clearAllConfirm": "Limpar todos os números de cadeia deste mapa, e os números reservados em buracos? Ficam guardados 48 horas: Repor volta a pô-los.",
     "clearSelected": "Limpar números de cadeia ({{count}})",
-    "clearSelectedConfirm": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 30 dias: Repor, em Marcadores na barra lateral, volta a pô-los.",
+    "clearSelectedConfirm": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 48 horas: Repor, em Marcadores na barra lateral, volta a pô-los.",
+    "clearSelectedConfirmClean": "Limpar os números de cadeia destes sistemas ({{count}})? Os números abaixo deles ficam. Ficam guardados 48 horas: Repor, nas Definições em Este mapa, Assinaturas e marcadores, volta a pô-los.",
     "restoreLast": "Repor a última limpeza ({{count}})",
     "restoreAll": "Repor tudo o que foi limpo ({{count}})",
     "cleared": "Números de cadeia limpos: {{count}}",
@@ -3875,7 +3876,74 @@
       "help": {
         "title": "Ajuda",
         "body": "O guia completo, com explicações de tudo. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Definições",
+        "body": "As tuas definições, agrupadas pelo que alteram, com uma pesquisa. As definições deste mapa estão no separador Este mapa. Aqui podes mudar de disposição e repetir esta visita."
+      },
+      "toolsMenu": {
+        "title": "Ferramentas",
+        "body": "Tipos de wormhole, kills recentes, o planeador de saltos e o analisador de d-scan, num só menu."
+      },
+      "mapTools": {
+        "title": "Ferramentas do mapa",
+        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota. Definições e Definições do mapa ficam no topo."
+      },
+      "searchNew": {
+        "title": "Pesquisa",
+        "body": "Carrega em Ctrl+K (Cmd+K num Mac) para encontrar qualquer sistema nos teus mapas, qualquer definição ou ferramenta."
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Disposição",
+    "layoutClassic": "Clássica",
+    "layoutNew": "Limpa",
+    "layoutHint": "A disposição limpa agrupa cada definição pelo que altera, com as definições deste mapa num separador próprio. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
+    "more": "Mais opções",
+    "less": "Menos opções",
+    "yoursHint": "Tuas, em todos os mapas. Guardadas na tua conta.",
+    "mapSettings": "Definições do mapa",
+    "appliesToAll": "{{name}}: aplicam-se a todos neste mapa.",
+    "lockedOwner": "As definições a cinzento só podem ser alteradas pelo dono do mapa.",
+    "lockedCorp": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da corp.",
+    "lockedAlliance": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da aliança.",
+    "shareOwner": "Só o dono do mapa o pode partilhar ou ver o registo.",
+    "shareCorp": "Só os admins da corp podem partilhar este mapa ou ver o registo.",
+    "shareAlliance": "Só os admins da aliança podem partilhar este mapa ou ver o registo.",
+    "cat": {
+      "mapView": "Vista do mapa",
+      "newSystems": "Sistemas novos e seguimento",
+      "appearance": "Aparência",
+      "systemPanel": "Painel do sistema",
+      "sigBookmarks": "Assinaturas e marcadores",
+      "alerts": "Alertas e sons",
+      "routes": "Rotas",
+      "confirmations": "Confirmações",
+      "shortcuts": "Atalhos",
+      "yourSettings": "Cópia e restauro"
+    },
+    "mapCat": {
+      "lookLayout": "Aspeto e disposição",
+      "mapBookmarks": "Assinaturas e marcadores",
+      "links": "Ligações",
+      "policy": "Regras de corp e aliança",
+      "sharing": "Partilha",
+      "data": "Importar e exportar"
+    },
+    "tools": "Ferramentas",
+    "mapTools": "Ferramentas do mapa",
+    "tidy": "Arrumar o mapa",
+    "sigSettings": "Definições de assinaturas e marcadores",
+    "palettePlaceholder": "Procurar sistemas, definições e ferramentas",
+    "paletteSetting": "Definição · {{category}}",
+    "paletteMapSetting": "Definição do mapa · {{category}}",
+    "paletteTool": "Ferramenta",
+    "noteTitle": "As definições têm um novo aspeto",
+    "noteBody": "As definições estão agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm um separador próprio. A barra lateral fica só com as ferramentas do mapa, e as da barra de topo estão num menu Ferramentas. Preferes a disposição antiga? Abre as Definições (a roda dentada na barra de topo) e escolhe Clássica junto a Disposição, no topo.",
+    "tabYours": "As tuas definições",
+    "tabMap": "Este mapa",
+    "noteClassic": "Mudar para Clássica",
+    "noteOk": "Percebi"
   }
 }

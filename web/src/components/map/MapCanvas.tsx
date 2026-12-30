@@ -3,6 +3,7 @@ import { loadStars } from '../../utils/starPositions';
 import { inSpaceView } from '../../utils/spaceView';
 import { routeTo } from '../../utils/routePlannerTarget';
 import { useTranslation } from 'react-i18next';
+import { useUiLayout } from '../../settings/layout';
 import {
   ReactFlow, Background, Controls, ControlButton, MiniMap,
   useNodesState, BackgroundVariant, useReactFlow, ConnectionMode,
@@ -673,6 +674,7 @@ export function MapCanvas() {
   // The system whose chain number is being set by hand (utils/chainNumber.ts).
   const [chainDialogFor, setChainDialogFor] = useState<string | null>(null);
   const [chainClearIds, setChainClearIds] = useState<string[] | null>(null);
+  const [uiLayout] = useUiLayout();
   const chainNumbering = useMapStore((s) => !!s.map.chainNumbering);
   // Where Import systems was opened (ImportSystemsModal), in map coordinates.
   const [importAt, setImportAt] = useState<{ x: number; y: number } | null>(null);
@@ -2607,7 +2609,7 @@ export function MapCanvas() {
       )}
       {chainClearIds && activeMapId && (
         <ConfirmModal
-          message={t('chainNumber.clearSelectedConfirm', { count: chainClearIds.length })}
+          message={t(uiLayout === 'new' ? 'chainNumber.clearSelectedConfirmClean' : 'chainNumber.clearSelectedConfirm', { count: chainClearIds.length })}
           items={namesOf(chainClearIds)}
           confirmLabel={t('chainNumber.clearSelected', { count: chainClearIds.length })}
           danger

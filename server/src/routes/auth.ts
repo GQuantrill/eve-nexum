@@ -1066,6 +1066,9 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.linkSigIds',
   'nexum.map.confirmKeyDelete',
   'nexum.ui.density',
+  // Classic or new settings layout (web/src/settings/layout.ts).
+  'nexum.ui.layout',
+  'nexum.ui.layoutNoteSeen',
   'nexum.toolbar.order',
   // Which tab the toolbar's Useful Systems / Chain exits popover opens on.
   'nexum.exitsMenu.tab',

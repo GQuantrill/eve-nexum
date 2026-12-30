@@ -3565,9 +3565,10 @@
     "beneathOwn": "{{label}} zou {{from}} onder zichzelf plaatsen: elk cijfer is één hole verder van home, dus {{label}} is een hole vanuit {{from}}.",
     "saveFailed": "Het ketennummer kon niet worden opgeslagen.",
     "clearAll": "Alle ketennummers wissen",
-    "clearAllConfirm": "Alle ketennummers op deze kaart wissen, en de nummers die op gaten gereserveerd zijn? Ze worden 30 dagen bewaard: Herstellen zet ze terug.",
+    "clearAllConfirm": "Alle ketennummers op deze kaart wissen, en de nummers die op gaten gereserveerd zijn? Ze worden 48 uur bewaard: Herstellen zet ze terug.",
     "clearSelected": "Ketennummers wissen ({{count}})",
-    "clearSelectedConfirm": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 30 dagen bewaard: Herstellen, onder Bladwijzers in de zijbalk, zet ze terug.",
+    "clearSelectedConfirm": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 48 uur bewaard: Herstellen, onder Bladwijzers in de zijbalk, zet ze terug.",
+    "clearSelectedConfirmClean": "De ketennummers van deze systemen wissen ({{count}})? Nummers eronder blijven. Ze worden 48 uur bewaard: Herstellen, in Instellingen onder Deze kaart, Signaturen & bladwijzers, zet ze terug.",
     "restoreLast": "Laatst gewiste herstellen ({{count}})",
     "restoreAll": "Alle gewiste herstellen ({{count}})",
     "cleared": "Ketennummers gewist: {{count}}",
@@ -3875,7 +3876,74 @@
       "help": {
         "title": "Help",
         "body": "De volledige handleiding, met uitleg over alles. Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Instellingen",
+        "body": "Je instellingen, gegroepeerd naar wat ze veranderen, met een zoekveld. De instellingen van deze kaart staan op het tabblad Deze kaart. Hier wissel je van indeling en start je deze rondleiding opnieuw."
+      },
+      "toolsMenu": {
+        "title": "Gereedschap",
+        "body": "Wormgattypes, recente kills, de sprongplanner en de d-scan-analyse, in één menu."
+      },
+      "mapTools": {
+        "title": "Kaartgereedschap",
+        "body": "Filter wat de kaart toont, ruim de indeling op, sprongbereik, activiteit en vloot. Instellingen en Kaartinstellingen staan bovenaan."
+      },
+      "searchNew": {
+        "title": "Zoeken",
+        "body": "Druk op Ctrl+K (Cmd+K op een Mac) om elk systeem op je kaarten, elke instelling of elk gereedschap te vinden."
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Indeling",
+    "layoutClassic": "Klassiek",
+    "layoutNew": "Opgeruimd",
+    "layoutHint": "Opgeruimd groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen tabblad. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
+    "more": "Meer opties",
+    "less": "Minder opties",
+    "yoursHint": "Van jou, op elke kaart. Opgeslagen in je account.",
+    "mapSettings": "Kaartinstellingen",
+    "appliesToAll": "{{name}}: deze gelden voor iedereen op deze kaart.",
+    "lockedOwner": "Grijze instellingen kunnen alleen door de eigenaar van de kaart worden gewijzigd.",
+    "lockedCorp": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en corp-beheerders.",
+    "lockedAlliance": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en alliantiebeheerders.",
+    "shareOwner": "Alleen de eigenaar van de kaart kan deze delen of het logboek zien.",
+    "shareCorp": "Alleen corp-beheerders kunnen deze kaart delen of het logboek zien.",
+    "shareAlliance": "Alleen alliantiebeheerders kunnen deze kaart delen of het logboek zien.",
+    "cat": {
+      "mapView": "Kaartweergave",
+      "newSystems": "Nieuwe systemen & tracking",
+      "appearance": "Uiterlijk",
+      "systemPanel": "Systeempaneel",
+      "sigBookmarks": "Signaturen & bladwijzers",
+      "alerts": "Meldingen & geluiden",
+      "routes": "Routes",
+      "confirmations": "Bevestigingen",
+      "shortcuts": "Sneltoetsen",
+      "yourSettings": "Back-up & herstel"
+    },
+    "mapCat": {
+      "lookLayout": "Uiterlijk & indeling",
+      "mapBookmarks": "Signaturen & bladwijzers",
+      "links": "Verbindingen",
+      "policy": "Corp- & alliantiebeleid",
+      "sharing": "Delen",
+      "data": "Importeren & exporteren"
+    },
+    "tools": "Gereedschap",
+    "mapTools": "Kaartgereedschap",
+    "tidy": "Kaart opruimen",
+    "sigSettings": "Instellingen voor signaturen en bladwijzers",
+    "palettePlaceholder": "Zoek systemen, instellingen en gereedschap",
+    "paletteSetting": "Instelling · {{category}}",
+    "paletteMapSetting": "Kaartinstelling · {{category}}",
+    "paletteTool": "Gereedschap",
+    "noteTitle": "Instellingen hebben een nieuw uiterlijk",
+    "noteBody": "Instellingen zijn gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen tabblad. De zijbalk houdt alleen het kaartgereedschap, en het gereedschap van de bovenbalk zit in één menu Gereedschap. Liever de oude indeling? Open Instellingen (het tandwiel in de bovenbalk) en kies bovenaan naast Indeling voor Klassiek.",
+    "tabYours": "Jouw instellingen",
+    "tabMap": "Deze kaart",
+    "noteClassic": "Naar Klassiek",
+    "noteOk": "Begrepen"
   }
 }

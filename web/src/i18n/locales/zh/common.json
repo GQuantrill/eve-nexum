@@ -3560,9 +3560,10 @@
     "beneathOwn": "{{label}} 会把 {{from}} 放到它自己下面：每一位数字代表离 home 再远一个洞，所以 {{label}} 是从 {{from}} 出去的洞。",
     "saveFailed": "无法保存链编号。",
     "clearAll": "清除所有链编号",
-    "clearAllConfirm": "清除此地图上所有链编号，以及洞上预留的编号？它们会保留 30 天：“恢复”可以放回。",
+    "clearAllConfirm": "清除此地图上所有链编号，以及洞上预留的编号？它们会保留 48 小时：“恢复”可以放回。",
     "clearSelected": "清除链编号（{{count}}）",
-    "clearSelectedConfirm": "清除这些星系的链编号（{{count}}）？其下的编号保留。它们会保留 30 天：侧栏“书签”中的“恢复”可以放回。",
+    "clearSelectedConfirm": "清除这些星系的链编号（{{count}}）？其下的编号保留。它们会保留 48 小时：侧栏“书签”中的“恢复”可以放回。",
+    "clearSelectedConfirmClean": "清除这些星系的链编号（{{count}}）？其下的编号保留。它们会保留 48 小时：设置中“此地图”的“信号与书签”里的“恢复”可以放回。",
     "restoreLast": "恢复上次清除（{{count}}）",
     "restoreAll": "恢复所有清除（{{count}}）",
     "cleared": "已清除链编号：{{count}}",
@@ -3866,7 +3867,74 @@
       "help": {
         "title": "帮助",
         "body": "完整指南，包含所有功能的说明。Fly safe！"
+      },
+      "settingsNew": {
+        "title": "设置",
+        "body": "你的设置，按其影响的内容分组，并可搜索。本地图的设置在“此地图”标签页中。你可以在这里切换布局，也可以重新开始本导览。"
+      },
+      "toolsMenu": {
+        "title": "工具",
+        "body": "虫洞类型、近期击杀、跳跃规划器和 D-scan 分析器，都在一个菜单里。"
+      },
+      "mapTools": {
+        "title": "地图工具",
+        "body": "筛选地图显示的内容、整理布局、跳跃范围、活动和舰队。设置和地图设置位于顶部。"
+      },
+      "searchNew": {
+        "title": "搜索",
+        "body": "按 Ctrl+K（Mac 上为 Cmd+K）查找你地图上的任何星系、任何设置或工具。"
       }
     }
+  },
+  "settingsUi": {
+    "layout": "布局",
+    "layoutClassic": "经典",
+    "layoutNew": "简洁",
+    "layoutHint": "简洁布局按设置所影响的内容分组，本地图的设置有单独的标签页。经典布局保持一切原样。你可以随时切换回去。",
+    "more": "更多选项",
+    "less": "收起选项",
+    "yoursHint": "你自己的设置，适用于所有地图，保存在你的账户中。",
+    "mapSettings": "地图设置",
+    "appliesToAll": "{{name}}：这些设置对本地图上的所有人生效。",
+    "lockedOwner": "灰色的设置只有地图所有者可以更改。",
+    "lockedCorp": "灰色的设置只有地图所有者、拥有“Full”角色的成员和军团管理员可以更改。",
+    "lockedAlliance": "灰色的设置只有地图所有者、拥有“Full”角色的成员和联盟管理员可以更改。",
+    "shareOwner": "只有地图所有者可以分享此地图或查看其审计日志。",
+    "shareCorp": "只有军团管理员可以分享此地图或查看其审计日志。",
+    "shareAlliance": "只有联盟管理员可以分享此地图或查看其审计日志。",
+    "cat": {
+      "mapView": "地图视图",
+      "newSystems": "新星系与追踪",
+      "appearance": "外观",
+      "systemPanel": "星系面板",
+      "sigBookmarks": "信号与书签",
+      "alerts": "警报与声音",
+      "routes": "路线",
+      "confirmations": "确认",
+      "shortcuts": "快捷键",
+      "yourSettings": "备份与恢复"
+    },
+    "mapCat": {
+      "lookLayout": "外观与布局",
+      "mapBookmarks": "信号与书签",
+      "links": "连接",
+      "policy": "军团与联盟规则",
+      "sharing": "分享",
+      "data": "导入与导出"
+    },
+    "tools": "工具",
+    "mapTools": "地图工具",
+    "tidy": "整理地图",
+    "sigSettings": "信号与书签设置",
+    "palettePlaceholder": "搜索星系、设置和工具",
+    "paletteSetting": "设置 · {{category}}",
+    "paletteMapSetting": "地图设置 · {{category}}",
+    "paletteTool": "工具",
+    "noteTitle": "设置换了新样子",
+    "noteBody": "设置现在按其影响的内容分组，并可搜索；本地图的设置有单独的标签页。侧边栏只保留地图工具，工具栏的工具收在一个“工具”菜单里。更喜欢旧布局？打开设置（顶栏的齿轮），在顶部“布局”旁选择“经典”。",
+    "tabYours": "你的设置",
+    "tabMap": "此地图",
+    "noteClassic": "切换到经典",
+    "noteOk": "知道了"
   }
 }

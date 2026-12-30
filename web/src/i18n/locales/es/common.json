@@ -3565,9 +3565,10 @@
     "beneathOwn": "{{label}} pondría {{from}} debajo de sí mismo: cada dígito es un agujero más lejos de home, así que {{label}} es un agujero que sale de {{from}}.",
     "saveFailed": "No se pudo guardar el número de cadena.",
     "clearAll": "Borrar todos los números de cadena",
-    "clearAllConfirm": "¿Borrar todos los números de cadena de este mapa, y los números reservados en agujeros? Se guardan 30 días: Restaurar los devuelve.",
+    "clearAllConfirm": "¿Borrar todos los números de cadena de este mapa, y los números reservados en agujeros? Se guardan 48 horas: Restaurar los devuelve.",
     "clearSelected": "Borrar números de cadena ({{count}})",
-    "clearSelectedConfirm": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 30 días: Restaurar, en Marcadores de la barra lateral, los devuelve.",
+    "clearSelectedConfirm": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 48 horas: Restaurar, en Marcadores de la barra lateral, los devuelve.",
+    "clearSelectedConfirmClean": "¿Borrar los números de cadena de estos sistemas ({{count}})? Los números por debajo se quedan. Se guardan 48 horas: Restaurar, en Ajustes, en Este mapa, Firmas y marcadores, los devuelve.",
     "restoreLast": "Restaurar lo último borrado ({{count}})",
     "restoreAll": "Restaurar todo lo borrado ({{count}})",
     "cleared": "Números de cadena borrados: {{count}}",
@@ -3875,7 +3876,74 @@
       "help": {
         "title": "Ayuda",
         "body": "La guía completa, con explicaciones de todo. ¡Fly safe!"
+      },
+      "settingsNew": {
+        "title": "Ajustes",
+        "body": "Tus ajustes, agrupados según lo que cambian, con un buscador. Los ajustes de este mapa están en la pestaña Este mapa. Aquí puedes cambiar de diseño y repetir este recorrido."
+      },
+      "toolsMenu": {
+        "title": "Herramientas",
+        "body": "Tipos de agujero de gusano, kills recientes, el planificador de saltos y el analizador de d-scan, en un solo menú."
+      },
+      "mapTools": {
+        "title": "Herramientas del mapa",
+        "body": "Filtra lo que muestra el mapa, ordena el diseño, alcance de salto, actividad y flota. Ajustes y Ajustes del mapa están arriba."
+      },
+      "searchNew": {
+        "title": "Buscar",
+        "body": "Pulsa Ctrl+K (Cmd+K en Mac) para encontrar cualquier sistema de tus mapas, cualquier ajuste o herramienta."
       }
     }
+  },
+  "settingsUi": {
+    "layout": "Diseño",
+    "layoutClassic": "Clásico",
+    "layoutNew": "Limpio",
+    "layoutHint": "El diseño limpio agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia pestaña. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
+    "more": "Más opciones",
+    "less": "Menos opciones",
+    "yoursHint": "Tuyos, en todos los mapas. Guardados en tu cuenta.",
+    "mapSettings": "Ajustes del mapa",
+    "appliesToAll": "{{name}}: se aplican a todos en este mapa.",
+    "lockedOwner": "Los ajustes en gris solo los puede cambiar el propietario del mapa.",
+    "lockedCorp": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la corp.",
+    "lockedAlliance": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la alianza.",
+    "shareOwner": "Solo el propietario del mapa puede compartirlo o ver su registro.",
+    "shareCorp": "Solo los admins de la corp pueden compartir este mapa o ver su registro.",
+    "shareAlliance": "Solo los admins de la alianza pueden compartir este mapa o ver su registro.",
+    "cat": {
+      "mapView": "Vista del mapa",
+      "newSystems": "Sistemas nuevos y seguimiento",
+      "appearance": "Apariencia",
+      "systemPanel": "Panel del sistema",
+      "sigBookmarks": "Firmas y marcadores",
+      "alerts": "Alertas y sonidos",
+      "routes": "Rutas",
+      "confirmations": "Confirmaciones",
+      "shortcuts": "Atajos",
+      "yourSettings": "Copia y restauración"
+    },
+    "mapCat": {
+      "lookLayout": "Aspecto y diseño",
+      "mapBookmarks": "Firmas y marcadores",
+      "links": "Enlaces",
+      "policy": "Normas de corp y alianza",
+      "sharing": "Compartir",
+      "data": "Importar y exportar"
+    },
+    "tools": "Herramientas",
+    "mapTools": "Herramientas del mapa",
+    "tidy": "Ordenar el mapa",
+    "sigSettings": "Ajustes de firmas y marcadores",
+    "palettePlaceholder": "Buscar sistemas, ajustes y herramientas",
+    "paletteSetting": "Ajuste · {{category}}",
+    "paletteMapSetting": "Ajuste del mapa · {{category}}",
+    "paletteTool": "Herramienta",
+    "noteTitle": "Los ajustes tienen nuevo aspecto",
+    "noteBody": "Los ajustes se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia pestaña. La barra lateral se queda solo con las herramientas del mapa, y las de la barra superior están en un menú Herramientas. ¿Prefieres el diseño anterior? Abre Ajustes (el engranaje de la barra superior) y elige Clásico junto a Diseño, arriba del todo.",
+    "tabYours": "Tus ajustes",
+    "tabMap": "Este mapa",
+    "noteClassic": "Cambiar a Clásico",
+    "noteOk": "Entendido"
   }
 }
