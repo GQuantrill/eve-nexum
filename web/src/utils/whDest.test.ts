@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isDrifterHole, leadsToFromSigName, isUnresolvedLeadsTo, leadsToClasses, leadsToForTypeChange } from './whDest';
+import { isDrifterHole, leadsToFromSigName, isUnresolvedLeadsTo, leadsToClasses, leadsToForTypeChange, typeClashesWithLeadsTo } from './whDest';
 
 describe('leadsToFromSigName', () => {
   // A Drifter hole is the only one the scanner calls "Unidentified"; every
@@ -102,5 +102,21 @@ describe('isDrifterHole', () => {
     expect(isDrifterHole({ sigType: 'wormhole', name: 'Unstable Wormhole' })).toBe(false);
     expect(isDrifterHole({ sigType: 'wormhole', name: '' })).toBe(false);
     expect(isDrifterHole({ sigType: 'data', name: 'Unidentified Wormhole' })).toBe(false);
+  });
+});
+
+describe('typeClashesWithLeadsTo', () => {
+  const types = { C140: { dest: 'ls' }, H296: { dest: 'c5' }, K162: { dest: '' } };
+  it('clears a type that cannot lead where the leads-to now says', () => {
+    expect(typeClashesWithLeadsTo('C140', 'C5', null, types)).toBe(true);
+    expect(typeClashesWithLeadsTo('C140', 'J123456', 'C5', types)).toBe(true);
+    expect(typeClashesWithLeadsTo('H296', 'C4-C5', null, types)).toBe(false);
+    expect(typeClashesWithLeadsTo('C140', 'LS', null, types)).toBe(false);
+  });
+  it('leaves K162, unknown types and unknown destinations alone', () => {
+    expect(typeClashesWithLeadsTo('K162', 'C5', null, types)).toBe(false);
+    expect(typeClashesWithLeadsTo('ZZZZ', 'C5', null, types)).toBe(false);
+    expect(typeClashesWithLeadsTo('C140', 'J123456', null, types)).toBe(false);
+    expect(typeClashesWithLeadsTo('', 'C5', null, types)).toBe(false);
   });
 });

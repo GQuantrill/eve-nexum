@@ -81,7 +81,6 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   const compactMode     = useMapStore((s) => s.compactMode);
   const uniformSize     = useMapStore((s) => s.uniformSize);
   // Chain number (utils/chainNumber.ts): only while the map numbers its chain.
-  const chainNumbering  = useMapStore((s) => !!s.map.chainNumbering);
   const showStatics     = useMapStore((s) => s.showStatics);
   const uniformWidth    = useMapStore((s) => s.uniformWidth);
   const uniformHeight   = useMapStore((s) => s.uniformHeight);
@@ -375,9 +374,9 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
       {/* Label pills, anchored just above the node's top-left (absolutely
           positioned so they sit outside the node body). Predefined coloured
           pills first, then custom text / icon pills. */}
-      {(sys.labels?.length || sys.customLabels?.length || (chainNumbering && sys.chainLabel)) ? (
+      {(sys.labels?.length || sys.customLabels?.length || sys.chainLabel) ? (
         <div className="system-node__labels">
-          {chainNumbering && sys.chainLabel && (
+          {sys.chainLabel && (
             <span className="system-node__label system-node__label--custom system-node__label--chain">
               {sys.chainLabel}
             </span>

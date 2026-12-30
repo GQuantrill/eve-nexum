@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { startTour } from '../../utils/tour';
 import { createPortal } from "react-dom";
 import { Trans, useTranslation } from "react-i18next";
@@ -13,6 +13,9 @@ import { expiresIn } from "../../i18n/format";
 import { useMapStore } from "../../store/mapStore";
 import { useAuth, isAdminRole, isAllianceAdminRole, type Role } from "../../context/AuthContext";
 import { api, ApiError } from "../../api/client";
+import { ConfirmModal } from "./ConfirmModal";
+import { applySettingsFilter, GROUP_CLASS, GROUP_TITLE_CLASS } from "../../utils/settingsFilter";
+import { clearChainNumbers, restoreChainNumbers, clearedChainCounts, CHAIN_CLEARED_EVENT, type ClearedCounts } from "../../utils/chainClear";
 import { toast } from '../../utils/toastStore';
 import { Select } from "./Select";
 import { MapLayoutSettings } from "./MapLayoutFields";
@@ -25,7 +28,7 @@ import {
 } from "../../hooks/useMinimapPosition";
 import type { Density } from '../../utils/density';
 import { useUserSetting } from "../../hooks/useUserSetting";
-import { normalizePlacement, normalizePlacementPattern, PLACEMENT_PATTERN_KEY } from "../../hooks/useLocationTracking";
+import { normalizePlacement, normalizePlacementPattern, PLACEMENT_PATTERN_KEY, PLACE_BY_STARS_KEY } from "../../hooks/useLocationTracking";
 import { NOTIFY, notifyDefault, previewAlertVolume, INTEL_SOUND_NAME_KEY, SOUNDS_ON_KEY, ALERT_VOLUME_KEY, ALERT_VOLUME_DEFAULT, EXITS_MIN_SECURITY_KEY, EXITS_MIN_SECURITY_DEFAULT, EXITS_MIN_SECURITY_OFF, KILLS_FILTER_KEY, KILLS_FILTER_DEFAULT, type KillsFilter } from "../../utils/notificationPrefs";
 import { useResettableState } from "../../hooks/useResettableState";
 import { DEFAULT_BOOKMARK_FORMAT, BOOKMARK_TOKENS, DEFAULT_SITE_BOOKMARK_FORMAT, SITE_BOOKMARK_TOKENS, K162_BOOKMARK_FORMAT_KEY } from "../../utils/signatureBookmark";
@@ -723,7 +726,70 @@ function MapChainNumbering() {
           onChange={(e) => void toggle(e.target.checked)} />
       </label>
       <div className="map-sidebar__hint">{t("chainNumber.hint")}</div>
+      <ChainClearButtons mapId={map.id} />
     </>
+  );
+}
+
+// Clear the chain numbers off the map, or put cleared ones back
+// (utils/chainClear.ts). Turning numbering off keeps them, since they are in
+// the pilots' bookmarks too. A selection clears from the map's right-click.
+function ChainClearButtons({ mapId }: { mapId: string }) {
+  const { t } = useTranslation();
+  const anyNumbered = useMapStore((s) => s.map.systems.some((x) => !!x.chainLabel));
+  const [counts, setCounts] = useState<ClearedCounts>({ last: 0, all: 0 });
+  const [confirmAll, setConfirmAll] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let live = true;
+    if (mapId) clearedChainCounts(mapId).then((c) => { if (live) setCounts(c); }).catch(() => {});
+    const onChange = (e: Event) => setCounts((e as CustomEvent<ClearedCounts>).detail);
+    window.addEventListener(CHAIN_CLEARED_EVENT, onChange);
+    return () => { live = false; window.removeEventListener(CHAIN_CLEARED_EVENT, onChange); };
+  }, [mapId]);
+
+  async function run(fn: () => Promise<number>, done: (n: number) => string) {
+    setBusy(true);
+    try { toast.success(done(await fn())); }
+    catch (e) { toast.error(e instanceof Error ? e.message : t("mapSidebar.updateSettingFailed")); }
+    finally { setBusy(false); }
+  }
+
+  if (!anyNumbered && !counts.all) return null;
+  return (
+    <div className="map-sidebar__chain-clear">
+      {anyNumbered && (
+        <button type="button" className="map-sidebar__action" disabled={busy} onClick={() => setConfirmAll(true)}>
+          {t("chainNumber.clearAll")}
+        </button>
+      )}
+      {counts.last > 0 && (
+        <button type="button" className="map-sidebar__action" disabled={busy}
+          onClick={() => void run(() => restoreChainNumbers(mapId, "last"), (n) => t("chainNumber.restored", { count: n }))}>
+          {t("chainNumber.restoreLast", { count: counts.last })}
+        </button>
+      )}
+      {counts.all > counts.last && (
+        <button type="button" className="map-sidebar__action" disabled={busy}
+          onClick={() => void run(() => restoreChainNumbers(mapId, "all"), (n) => t("chainNumber.restored", { count: n }))}>
+          {t("chainNumber.restoreAll", { count: counts.all })}
+        </button>
+      )}
+      {confirmAll && (
+        <ConfirmModal
+          message={t("chainNumber.clearAllConfirm")}
+          confirmLabel={t("chainNumber.clearAll")}
+          danger
+          showDontAskAgain={false}
+          onCancel={() => setConfirmAll(false)}
+          onConfirm={() => {
+            setConfirmAll(false);
+            void run(() => clearChainNumbers(mapId), (n) => t("chainNumber.cleared", { count: n }));
+          }}
+        />
+      )}
+    </div>
   );
 }
 
@@ -962,6 +1028,20 @@ export function MapSidebar() {
   const settingsOpen = useMapStore((s) => s.mapSettingsOpen);
   const setSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
   const [settingsTab, setSettingsTab] = useState<"display" | "appearance" | "signatures" | "confirmations" | "shortcuts">("display");
+  // Search in Settings (utils/settingsFilter.ts): while there is a query every
+  // tab shows at once, and what doesn't match is hidden. Runs after every
+  // render so a row that appears later (a sub-option switched on) is filtered too.
+  const [settingsQuery, setSettingsQuery] = useState("");
+  const settingsBodyRef = useRef<HTMLDivElement>(null);
+  const settingsSearching = settingsQuery.trim() !== "";
+  useLayoutEffect(() => {
+    const body = settingsBodyRef.current;
+    if (!body) return;
+    // Nothing left: the "no match" line shows (CSS, data-filter-empty).
+    if (applySettingsFilter(body, settingsQuery) === 0) body.setAttribute("data-filter-empty", "");
+    else body.removeAttribute("data-filter-empty");
+  });
+  const closeSettings = () => { setSettingsQuery(""); setSettingsOpen(false); };
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   const notifPermission = useNotificationPermission();
   const { user } = useAuth();
@@ -1055,6 +1135,7 @@ export function MapSidebar() {
   const [minimapPosition, setMinimapPosition] = useMinimapPosition();
   const [placement, setPlacement] = useUserSetting<string>("nexum.map.placement", "east");
   const [placementPattern, setPlacementPattern] = useUserSetting<string>(PLACEMENT_PATTERN_KEY, "clockwise");
+  const [placeByStars, setPlaceByStars] = useUserSetting<boolean>(PLACE_BY_STARS_KEY, true);
   // The active map sets its own layout, which wins over these.
   const mapLayoutPattern = useMapStore((s) => s.map.placementPattern || null);
   const mapLayoutDirection = useMapStore((s) => s.map.placementDirection ?? "east");
@@ -1094,7 +1175,7 @@ export function MapSidebar() {
   const setMapOptionsOpen = useMapStore((s) => s.setMapOptionsOpen);
   // Settings registers last, so with both open Escape closes the dialog first.
   useEscapeClose(() => setMapOptionsOpen(false), mapOptionsOpen);
-  useEscapeClose(() => setSettingsOpen(false), settingsOpen);
+  useEscapeClose(closeSettings, settingsOpen);
   const edgeStyle = useMapStore((s) => s.edgeStyle);
   const setEdgeStyle = useMapStore((s) => s.setEdgeStyle);
   const connectionThickness = useMapStore((s) => s.connectionThickness);
@@ -2295,17 +2376,23 @@ export function MapSidebar() {
       )}
 
       {settingsOpen && createPortal(
-        <div className="settings-modal__overlay" onClick={() => setSettingsOpen(false)}>
+        <div className="settings-modal__overlay" onClick={closeSettings}>
           <div className="settings-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
             <div className="settings-modal__head">
               <h2 className="settings-modal__title">{t("mapSidebar.settings")}</h2>
               <span className="settings-modal__head-actions">
                 <button type="button" className="btn btn--ghost" onClick={startTour}>{t("tour.take")}</button>
-                <button type="button" className="icon-btn" onClick={() => setSettingsOpen(false)} title={t("actions.close")}>✕</button>
+                <button type="button" className="icon-btn" onClick={closeSettings} title={t("actions.close")}>✕</button>
               </span>
             </div>
 
-            <div className="settings-modal__tabs">
+            <div className="settings-modal__search">
+              <input type="search" className="map-sidebar__select map-sidebar__select--full" value={settingsQuery}
+                onChange={(e) => setSettingsQuery(e.target.value)} placeholder={t("mapSidebar.settingsSearch")}
+                aria-label={t("mapSidebar.settingsSearch")} spellCheck={false} />
+            </div>
+
+            {!settingsSearching && <div className="settings-modal__tabs">
               <button type="button" className={`settings-modal__tab${settingsTab === "display" ? " settings-modal__tab--active" : ""}`} onClick={() => setSettingsTab("display")}>
                 {t("mapSidebar.sections.mapOptions")}
               </button>
@@ -2321,11 +2408,13 @@ export function MapSidebar() {
               <button type="button" className={`settings-modal__tab${settingsTab === "shortcuts" ? " settings-modal__tab--active" : ""}`} onClick={() => setSettingsTab("shortcuts")}>
                 {t("mapSidebar.sections.shortcuts")}
               </button>
-            </div>
+            </div>}
 
-            <div className="settings-modal__body">
-              {settingsTab === "display" && (
-                <>
+            <div className="settings-modal__body" ref={settingsBodyRef}>
+              <p className="map-sidebar__help settings-modal__nomatch">{t("mapSidebar.settingsNoMatch")}</p>
+              {(settingsSearching || settingsTab === "display") && (
+                <div className={GROUP_CLASS}>
+                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.mapOptions")}</h3>}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label">{t("mapSidebar.showGrid")}</label>
                     <button className={`toolbar__toggle${showGrid ? " toolbar__toggle--on" : ""}`} onClick={() => setShowGrid(!showGrid)} aria-pressed={showGrid}>
@@ -2396,11 +2485,19 @@ export function MapSidebar() {
                   {normalizePlacementPattern(placementPattern) === "flower" && (
                     <div className="map-sidebar__hint">{t("mapSidebar.placementPatternFlowerHint")}</div>
                   )}
-                </>
+                  <div className="map-sidebar__row">
+                    <label className="map-sidebar__label">{t("mapSidebar.placeByStars")}</label>
+                    <button className={`toolbar__toggle${placeByStars !== false ? " toolbar__toggle--on" : ""}`} onClick={() => setPlaceByStars(placeByStars === false)} aria-pressed={placeByStars !== false}>
+                      {placeByStars !== false ? t("actions.on") : t("actions.off")}
+                    </button>
+                  </div>
+                  <div className="map-sidebar__hint">{t("mapSidebar.placeByStarsHint")}</div>
+                </div>
               )}
 
-              {settingsTab === "appearance" && (
-                <>
+              {(settingsSearching || settingsTab === "appearance") && (
+                <div className={GROUP_CLASS}>
+                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.appearance")}</h3>}
                   <div className="map-sidebar__row">
                     <label className="map-sidebar__label" htmlFor="ui-zoom">{t("mapSidebar.fontSize")}</label>
                     <div className="map-sidebar__zoom">
@@ -2546,12 +2643,13 @@ export function MapSidebar() {
                     </>
                   )}
                   <AppearanceCode />
-                </>
+                </div>
               )}
 
 
-              {settingsTab === "signatures" && (
-                <>
+              {(settingsSearching || settingsTab === "signatures") && (
+                <div className={GROUP_CLASS}>
+                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.wormholeBookmarks")}</h3>}
                   <div className="map-sidebar__field">
                     <label className="map-sidebar__label" htmlFor="sig-bookmark-fmt">{t("mapSidebar.sigBookmark")}</label>
                     <input id="sig-bookmark-fmt" className="map-sidebar__select map-sidebar__select--full" type="text" spellCheck={false} value={sigBookmarkFmt} onChange={(e) => setSigBookmarkFmt(e.target.value)} placeholder={DEFAULT_BOOKMARK_FORMAT} />
@@ -2579,12 +2677,13 @@ export function MapSidebar() {
                       <li key={b.token}><code>{b.token}</code> - {b.desc}</li>
                     ))}
                   </ul>
-                </>
+                </div>
               )}
 
               {/* Every "Don't show this again" in one place, to turn back on. */}
-              {settingsTab === "confirmations" && (
-                <>
+              {(settingsSearching || settingsTab === "confirmations") && (
+                <div className={GROUP_CLASS}>
+                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.confirmations")}</h3>}
                   <p className="map-sidebar__help">{t("mapSidebar.confirmationsHelp")}</p>
                   <SettingToggle
                     settingKey={SKIP_CONFIRM_KEY}
@@ -2599,11 +2698,12 @@ export function MapSidebar() {
                     settingKey={CONFIRM_SIG_MISMATCH_KEY}
                     label={t("mapSidebar.confirmSigMismatch")}
                   />
-                </>
+                </div>
               )}
 
-              {settingsTab === "shortcuts" && (
-                <>
+              {(settingsSearching || settingsTab === "shortcuts") && (
+                <div className={GROUP_CLASS}>
+                  {settingsSearching && <h3 className={GROUP_TITLE_CLASS}>{t("mapSidebar.sections.shortcuts")}</h3>}
                   <div className="map-sidebar__shortcut"><kbd>⌘/Ctrl + K</kbd><span>{t("mapSidebar.shortcut.searchSystems")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>H</kbd><span>{t("mapSidebar.shortcut.centreHome")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Del</kbd><span>{t("mapSidebar.shortcut.removeSelected")}</span></div>
@@ -2617,7 +2717,7 @@ export function MapSidebar() {
                   <div className="map-sidebar__shortcut"><kbd>Right-click</kbd><span>{t("mapSidebar.shortcut.lockLink")}</span></div>
                   <div className="map-sidebar__shortcut"><kbd>Shift + ⌘/Ctrl + V</kbd><span>{t("mapSidebar.shortcut.overwriteSigs")}</span></div>
                   <p className="map-sidebar__shortcut-note">{t("mapSidebar.shortcut.vivaldiNote")}</p>
-                </>
+                </div>
               )}
             </div>
           </div>

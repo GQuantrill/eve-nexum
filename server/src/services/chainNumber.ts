@@ -449,3 +449,115 @@ export async function clearReservationsFor(mapId: string, label: string): Promis
       RETURNING s.system_id AS "systemId"`, [mapId, label]);
   return [...new Set(rows.map((r) => r.systemId))];
 }
+
+/** How long cleared chain numbers can still be put back. */
+export const CLEARED_KEEP_DAYS = 30;
+
+export interface ClearedCounts { last: number; all: number }
+
+/** How many systems' numbers the last clear took, and every clear still kept. */
+export async function clearedChainCounts(mapId: string): Promise<ClearedCounts> {
+  const { rows } = await db.query<{ last: number; all: number }>(
+    `WITH c AS (
+       SELECT batch, target_id, cleared_at FROM map_chain_cleared
+        WHERE map_id = $1 AND kind = 'system' AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+     ), b AS (
+       SELECT batch FROM map_chain_cleared WHERE map_id = $1
+          AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+        ORDER BY cleared_at DESC LIMIT 1
+     )
+     SELECT (SELECT COUNT(*) FROM c WHERE batch = (SELECT batch FROM b))::int AS last,
+            (SELECT COUNT(DISTINCT target_id) FROM c)::int                  AS all`, [mapId]);
+  return rows[0] ?? { last: 0, all: 0 };
+}
+
+export interface ChainChange { systems: { id: string; label: string | null }[]; sigSystems: string[]; count: number }
+
+/**
+ * Clear chain numbers by hand: every one on the map, or only those of
+ * `systemIds`. The numbers are kept (map_chain_cleared) so restoreChainNumbers
+ * can put them back. With all, signature numbers go too; with a selection,
+ * only the numbers on the holes that led to those systems. Numbers beneath a
+ * cleared system stay where they are.
+ */
+export async function clearChainNumbers(mapId: string, systemIds: string[] | null): Promise<ChainChange> {
+  return withClient(async (client) => {
+    await client.query(
+      `DELETE FROM map_chain_cleared WHERE map_id = $1 AND cleared_at < NOW() - interval '${CLEARED_KEEP_DAYS} days'`, [mapId]);
+    const { rows: systems } = await client.query<{ id: string; label: string }>(
+      `SELECT id, chain_label AS label FROM map_systems
+        WHERE map_id = $1 AND chain_label IS NOT NULL ${systemIds ? 'AND id = ANY($2::uuid[])' : ''}`,
+      systemIds ? [mapId, systemIds] : [mapId]);
+    const labels = systems.map((x) => x.label);
+    const { rows: sigs } = await client.query<{ id: string; systemId: string; label: string; reservedAt: Date | null }>(
+      `SELECT s.id, s.system_id AS "systemId", s.chain_label AS label, s.chain_reserved_at AS "reservedAt"
+         FROM map_signatures s JOIN map_systems y ON y.id = s.system_id
+        WHERE y.map_id = $1 AND s.chain_label IS NOT NULL ${systemIds ? 'AND s.chain_label = ANY($2::text[])' : ''}`,
+      systemIds ? [mapId, labels] : [mapId]);
+    if (!systems.length && !sigs.length) return { systems: [], sigSystems: [], count: 0 };
+    const { rows: [{ batch }] } = await client.query<{ batch: string }>(`SELECT gen_random_uuid() AS batch`);
+    for (const x of systems) {
+      await client.query(
+        `INSERT INTO map_chain_cleared (map_id, batch, kind, target_id, label) VALUES ($1, $2, 'system', $3, $4)`,
+        [mapId, batch, x.id, x.label]);
+    }
+    for (const x of sigs) {
+      await client.query(
+        `INSERT INTO map_chain_cleared (map_id, batch, kind, target_id, label, reserved_at) VALUES ($1, $2, 'sig', $3, $4, $5)`,
+        [mapId, batch, x.id, x.label, x.reservedAt]);
+    }
+    if (systems.length) {
+      await client.query(`UPDATE map_systems SET chain_label = NULL WHERE map_id = $1 AND id = ANY($2::uuid[])`,
+        [mapId, systems.map((x) => x.id)]);
+    }
+    if (sigs.length) {
+      await client.query(`UPDATE map_signatures SET chain_label = NULL, chain_reserved_at = NULL WHERE id = ANY($1::uuid[])`,
+        [sigs.map((x) => x.id)]);
+    }
+    return {
+      systems: systems.map((x) => ({ id: x.id, label: null })),
+      sigSystems: [...new Set(sigs.map((x) => x.systemId))],
+      count: systems.length,
+    };
+  });
+}
+
+/**
+ * Put cleared chain numbers back: those of the last clear, or of every clear
+ * still kept (the latest for each system or signature). One goes back only
+ * where its system or signature is still on the map and has no number now,
+ * and no other system has taken that number since. What went back, or could
+ * not, is no longer kept.
+ */
+export async function restoreChainNumbers(mapId: string, scope: 'last' | 'all'): Promise<ChainChange> {
+  return withClient(async (client) => {
+    const { rows } = await client.query<{ kind: 'system' | 'sig'; targetId: string; label: string; reservedAt: Date | null; batch: string }>(
+      `SELECT DISTINCT ON (kind, target_id) kind, target_id AS "targetId", label, reserved_at AS "reservedAt", batch
+         FROM map_chain_cleared
+        WHERE map_id = $1 AND cleared_at > NOW() - interval '${CLEARED_KEEP_DAYS} days'
+          ${scope === 'last' ? `AND batch = (SELECT batch FROM map_chain_cleared WHERE map_id = $1 ORDER BY cleared_at DESC LIMIT 1)` : ''}
+        ORDER BY kind, target_id, cleared_at DESC`, [mapId]);
+    const systems: { id: string; label: string }[] = [];
+    const sigSystems = new Set<string>();
+    for (const r of rows.filter((x) => x.kind === 'system')) {
+      const { rows: done } = await client.query<{ id: string }>(
+        `UPDATE map_systems SET chain_label = $3
+          WHERE id = $2 AND map_id = $1 AND chain_label IS NULL
+            AND NOT EXISTS (SELECT 1 FROM map_systems z WHERE z.map_id = $1 AND z.chain_label = $3)
+          RETURNING id`, [mapId, r.targetId, r.label]);
+      if (done.length) systems.push({ id: r.targetId, label: r.label });
+    }
+    for (const r of rows.filter((x) => x.kind === 'sig')) {
+      const { rows: done } = await client.query<{ systemId: string }>(
+        `UPDATE map_signatures s SET chain_label = $3, chain_reserved_at = $4
+           FROM map_systems y
+          WHERE s.id = $2 AND y.id = s.system_id AND y.map_id = $1 AND s.chain_label IS NULL
+          RETURNING s.system_id AS "systemId"`, [mapId, r.targetId, r.label, r.reservedAt]);
+      for (const d of done) sigSystems.add(d.systemId);
+    }
+    const batches = [...new Set(rows.map((r) => r.batch))];
+    if (scope === 'all') await client.query(`DELETE FROM map_chain_cleared WHERE map_id = $1`, [mapId]);
+    else if (batches.length) await client.query(`DELETE FROM map_chain_cleared WHERE map_id = $1 AND batch = ANY($2::uuid[])`, [mapId, batches]);
+    return { systems, sigSystems: [...sigSystems], count: systems.length };
+  });
+}

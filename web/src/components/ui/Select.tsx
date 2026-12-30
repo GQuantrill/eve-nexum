@@ -122,7 +122,9 @@ export function Select<V extends string = string>({
   }, [open, active]);
 
   return (
-    <div className={className ? `${styles.select} ${className}` : styles.select}>
+    // data-options: every choice's text, so the Settings search
+    // (utils/settingsFilter.ts) finds a setting by a choice that isn't shown.
+    <div className={className ? `${styles.select} ${className}` : styles.select} data-options={options.map(optText).join(' | ')}>
       <button
         ref={btnRef}
         id={id}

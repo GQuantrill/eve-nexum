@@ -11,11 +11,11 @@ import { recordConnectionJump } from '../utils/recordConnectionJump';
 import { requestChainNumber } from '../utils/chainNumber';
 import { scheduleAutoRedraw } from '../utils/redrawMap';
 import {
-  effectivePlacement, flowerDirection, type PlacementDirection, type PlacementPattern,
+  effectivePlacement, flowerDirection, readPlaceByStars, type PlacementDirection, type PlacementPattern,
 } from '../utils/placement';
 export {
   normalizePlacement, normalizePlacementPattern, readPlacementPattern, effectivePlacement,
-  PLACEMENT_PATTERN_KEY, type PlacementDirection, type PlacementPattern,
+  readPlaceByStars, PLACEMENT_PATTERN_KEY, PLACE_BY_STARS_KEY, type PlacementDirection, type PlacementPattern,
 } from '../utils/placement';
 import { rememberStar, starOf, starBearing, type StarPos } from '../utils/starPositions';
 import type { SystemClass, WormholeEffect } from '../types';
@@ -266,6 +266,7 @@ export function placementBearing(
   from: { systemClass?: string | null; eveSystemId?: number | null },
   to: { bearing?: number | null; star?: StarPos | null },
 ): number | null {
+  if (!readPlaceByStars()) return null;
   if (from.systemClass && KSPACE_PLACE.has(from.systemClass)) {
     return to.bearing == null ? null : starBearing(starOf(from.eveSystemId), to.star);
   }

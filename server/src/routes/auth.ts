@@ -1095,6 +1095,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.map.heatIntensity',
   'nexum.map.placement',
   'nexum.map.placementPattern',
+  'nexum.map.placeByStars',
   'nexum.routePlanner.routing',
   'nexum.routePlanner.theraTurnur',
   'nexum.routePlanner.wormholes',

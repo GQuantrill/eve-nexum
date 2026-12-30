@@ -29,7 +29,7 @@ import { MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
 import { runLayout, LayoutTimeoutError, LayoutBusyError } from '../services/layoutRunner.js';
 import {
   assignChainNumber, reserveChainNumbers, clearChainReservation, setReservedNumber, dropStaleReservations, dropOrphanedChainNumbers,
-  chainLabelCheck, moveChainNumbers, clearReservationsFor,
+  chainLabelCheck, moveChainNumbers, clearReservationsFor, clearChainNumbers, restoreChainNumbers, clearedChainCounts,
   CHAIN_LABEL_RE, MAX_CHAIN_LABEL_LEN,
 } from '../services/chainNumber.js';
 import { resolveEntityNames } from '../services/entityNames.js';
@@ -3530,6 +3530,60 @@ mapsRouter.post('/:mapId/systems/:systemId/chain-numbers', async (req, res) => {
     if (r.systemId) publishToMap(mapId, { type: 'system.update', actor: null, id: r.systemId, updates: { chainLabel: r.chainLabel } });
   }
   res.json({ reserved: reserved.map(({ id, chainLabel }) => ({ id, chainLabel })) });
+});
+
+// Chain numbers cleared and put back by hand (services/chainNumber.ts), from
+// the Bookmarks section. Turning chain numbers off leaves them on the map;
+// these take them off, all or a selection, and put them back.
+// GET   .../chain-numbers/cleared             -> { last, all } systems kept
+// POST  .../chain-numbers/clear   { systemIds? } (none = all)
+// POST  .../chain-numbers/restore { scope: 'last' | 'all' }
+mapsRouter.get('/:mapId/chain-numbers/cleared', async (req, res) => {
+  const { mapId } = req.params;
+  if (!UUID_RE.test(mapId)) { res.status(400).json({ error: 'invalid id' }); return; }
+  const access = await requireMapContentWrite(res, mapId, req);
+  if (!access) return;
+  res.json(await clearedChainCounts(mapId));
+});
+
+function publishChainChange(mapId: string, change: { systems: { id: string; label: string | null }[]; sigSystems: string[] }): void {
+  for (const x of change.systems) publishToMap(mapId, { type: 'system.update', actor: null, id: x.id, updates: { chainLabel: x.label } });
+  for (const id of change.sigSystems) publishToMap(mapId, { type: 'sig.changed', actor: null, systemId: id });
+}
+
+mapsRouter.post('/:mapId/chain-numbers/clear', async (req, res) => {
+  const { mapId } = req.params;
+  const ids = (req.body as { systemIds?: unknown }).systemIds;
+  if (!UUID_RE.test(mapId) || (ids !== undefined && (!Array.isArray(ids) || !ids.length || ids.length > 2000
+      || ids.some((x) => typeof x !== 'string' || !UUID_RE.test(x))))) {
+    res.status(400).json({ error: 'invalid ids' }); return;
+  }
+  const access = await requireMapWrite(res, mapId, req);
+  if (!access) return;
+  const change = await clearChainNumbers(mapId, ids ? [...new Set(ids as string[])] : null);
+  publishChainChange(mapId, change);
+  if (change.count || change.sigSystems.length) {
+    await touchMap(mapId);
+    recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: ['chainNumbersCleared'], values: { chainNumbersCleared: change.count } } });
+  }
+  res.json({ cleared: change.count, ...(await clearedChainCounts(mapId)) });
+});
+
+mapsRouter.post('/:mapId/chain-numbers/restore', async (req, res) => {
+  const { mapId } = req.params;
+  const scope = (req.body as { scope?: unknown }).scope;
+  if (!UUID_RE.test(mapId) || (scope !== 'last' && scope !== 'all')) {
+    res.status(400).json({ error: 'invalid request' }); return;
+  }
+  const access = await requireMapWrite(res, mapId, req);
+  if (!access) return;
+  const change = await restoreChainNumbers(mapId, scope);
+  publishChainChange(mapId, change);
+  if (change.count || change.sigSystems.length) {
+    await touchMap(mapId);
+    recordMapAudit(req, mapId, { action: 'map.update', targetId: mapId, details: { fields: ['chainNumbersRestored'], values: { chainNumbersRestored: change.count } } });
+  }
+  res.json({ restored: change.count, ...(await clearedChainCounts(mapId)) });
 });
 
 // DELETE /api/maps/:mapId/systems/:systemId/signatures/:sigId/chain-number --

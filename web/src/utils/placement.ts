@@ -27,6 +27,12 @@ export const normalizePlacementPattern = (v: string | null | undefined): Placeme
 export const readPlacementPattern = (): PlacementPattern =>
   normalizePlacementPattern(readUserSetting<string>(PLACEMENT_PATTERN_KEY, 'clockwise'));
 
+// Out of a wormhole into K-space, or along a gate trail, a new system goes on
+// the side it really lies on the star map. On unless the pilot turns it off,
+// then every new system follows the direction and pattern alone.
+export const PLACE_BY_STARS_KEY = 'nexum.map.placeByStars';
+export const readPlaceByStars = (): boolean => readUserSetting<boolean>(PLACE_BY_STARS_KEY, true) !== false;
+
 /** How new systems are placed on `map`: its own layout when it sets one
  *  (shared maps: one layout for everyone), else this pilot's settings. */
 export function effectivePlacement(map: {

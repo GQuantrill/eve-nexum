@@ -2593,7 +2593,11 @@
       "days_one": "{{count}} Tag ungesehen",
       "days_other": "{{count}} Tage ungesehen",
       "hint": "Signaturen (Seiten wie Wurmlöcher), die so lange niemand erneut eingefügt oder bearbeitet hat, werden entfernt, damit Systeme, die niemand neu scannt, keine monatealten Einträge behalten. Kampfseiten können bis zu 30 Tage bestehen. Signaturen, auf denen eine Verbindung beruht, bleiben der Verbindung überlassen."
-    }
+    },
+    "placeByStars": "Nach Sternkarten-Position platzieren",
+    "placeByStarsHint": "Aus einem Wurmloch in K-Space oder entlang einer Gate-Route kommt ein neues System auf die Seite, auf der es auf der Sternkarte wirklich liegt. Ausschalten, um jedes neue System nach Richtung und Muster oben zu platzieren.",
+    "settingsSearch": "Einstellungen durchsuchen",
+    "settingsNoMatch": "Keine Einstellung passt."
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",
@@ -3551,14 +3555,22 @@
   },
   "chainNumber": {
     "toggle": "Kette ab Home nummerieren (L+1)",
-    "hint": "Jedes System bekommt beim ersten Wurmlochsprung hinein eine Nummer: 1, 2, 3 ab Home, 51, 52 ab 5 und so weiter. Loch-Lesezeichen beginnen mit der Nummer ihres Ziels und sind in EVE so nach der Kette sortiert. Eine Nummer gehört ihrem System, solange es auf der Karte ist; ist das System weg, ist die Nummer für das nächste Loch frei.",
+    "hint": "Jedes System bekommt beim ersten Wurmlochsprung hinein eine Nummer: 1, 2, 3 ab Home, 51, 52 ab 5 und so weiter. Loch-Lesezeichen beginnen mit der Nummer ihres Ziels und sind in EVE so nach der Kette sortiert. Eine Nummer gehört ihrem System, solange es auf der Karte ist; ist das System weg, ist die Nummer für das nächste Loch frei. Ausschalten stoppt neue Nummern; die Nummern auf der Karte bleiben, da sie auch in euren Lesezeichen stehen.",
     "set": "Kettennummer setzen…",
     "setTitle": "Kettennummer",
     "setMessage": "Kettennummer für {{name}}. Die Nummern darunter ändern sich mit (aus 7 wird 3, aus 71 wird 31). Leer lassen, um sie und die Nummern darunter zu entfernen.",
     "invalid": "Eine Kettennummer besteht nur aus Ziffern, etwa 51, mit einem Punkt vor jedem Teil über 9, etwa 5.10.",
     "inUse": "{{label}} ist auf dieser Karte schon vergeben, oder eine Nummer darunter.",
     "beneathOwn": "{{label}} würde {{from}} unter sich selbst setzen: Jede Ziffer ist ein Loch weiter von Home, also ist {{label}} ein Loch aus {{from}}.",
-    "saveFailed": "Die Kettennummer konnte nicht gespeichert werden."
+    "saveFailed": "Die Kettennummer konnte nicht gespeichert werden.",
+    "clearAll": "Alle Kettennummern entfernen",
+    "clearAllConfirm": "Alle Kettennummern dieser Karte und die auf Löchern reservierten Nummern entfernen? Sie werden 30 Tage aufbewahrt: Wiederherstellen bringt sie zurück.",
+    "clearSelected": "Kettennummern entfernen ({{count}})",
+    "clearSelectedConfirm": "Die Kettennummern dieser Systeme entfernen ({{count}})? Die Nummern darunter bleiben. Sie werden 30 Tage aufbewahrt: Wiederherstellen unter Lesezeichen in der Seitenleiste bringt sie zurück.",
+    "restoreLast": "Zuletzt entfernte wiederherstellen ({{count}})",
+    "restoreAll": "Alle entfernten wiederherstellen ({{count}})",
+    "cleared": "Kettennummern entfernt: {{count}}",
+    "restored": "Kettennummern wiederhergestellt: {{count}}"
   },
   "usage": {
     "title": "Nexum-Nutzung",
