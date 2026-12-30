@@ -3938,11 +3938,11 @@
     "paletteSetting": "Einstellung · {{category}}",
     "paletteMapSetting": "Karteneinstellung · {{category}}",
     "paletteTool": "Werkzeug",
-    "noteTitle": "Probiere das aufgeräumte Layout",
-    "noteBody": "Einstellungen sind jetzt nach dem geordnet, was sie ändern, mit einer Suche, und die Einstellungen dieser Karte haben ein eigenes Fenster. Die Seitenleiste behält nur die Kartenwerkzeuge. Du kannst jederzeit oben in den Einstellungen zurückwechseln.",
-    "noteTry": "Ausprobieren",
-    "noteLater": "Nicht jetzt",
+    "noteTitle": "Die Einstellungen sehen neu aus",
+    "noteBody": "Die Einstellungen sind nach dem geordnet, was sie ändern, mit einer Suche, und die Einstellungen dieser Karte haben einen eigenen Tab. Die Seitenleiste behält nur die Kartenwerkzeuge, und die Werkzeuge der oberen Leiste stecken in einem Menü Werkzeuge. Lieber das alte Layout? Öffne die Einstellungen (das Zahnrad in der oberen Leiste) und wähle oben neben Layout Klassisch.",
     "tabYours": "Deine Einstellungen",
-    "tabMap": "Diese Karte"
+    "tabMap": "Diese Karte",
+    "noteClassic": "Zu Klassisch wechseln",
+    "noteOk": "Verstanden"
   }
 }

@@ -35,14 +35,26 @@ describe('the layout a pilot starts on, and the note', () => {
     expect(screen.queryByText('settingsUi.noteTitle')).toBeNull();
   });
 
-  it('an existing pilot stays on classic and is offered the new one once', () => {
+  it('an existing pilot moves to the clean layout and is told, once, where Classic is', () => {
     auth.firstSeenAt = new Date(Date.now() - 300 * DAY).toISOString();
     seedUserSettings({});
     render(<LayoutNote />);
-    expect(layout()).toBe('classic');
-    act(() => { vi.advanceTimersByTime(5000); });
-    fireEvent.click(screen.getByText('settingsUi.noteTry'));
     expect(layout()).toBe('new');
+    act(() => { vi.advanceTimersByTime(5000); });
+    expect(screen.getByText('settingsUi.noteTitle')).toBeTruthy();
+    fireEvent.click(screen.getByText('settingsUi.noteOk'));
+    expect(layout()).toBe('new');
+    expect(readUserSetting('nexum.ui.layoutNoteSeen', false)).toBe(true);
+    expect(screen.queryByText('settingsUi.noteTitle')).toBeNull();
+  });
+
+  it('the note switches an existing pilot back to Classic on request', () => {
+    auth.firstSeenAt = new Date(Date.now() - 300 * DAY).toISOString();
+    seedUserSettings({});
+    render(<LayoutNote />);
+    act(() => { vi.advanceTimersByTime(5000); });
+    fireEvent.click(screen.getByText('settingsUi.noteClassic'));
+    expect(layout()).toBe('classic');
     expect(readUserSetting('nexum.ui.layoutNoteSeen', false)).toBe(true);
     expect(screen.queryByText('settingsUi.noteTitle')).toBeNull();
   });

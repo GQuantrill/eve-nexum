@@ -3938,11 +3938,11 @@
     "paletteSetting": "Definição · {{category}}",
     "paletteMapSetting": "Definição do mapa · {{category}}",
     "paletteTool": "Ferramenta",
-    "noteTitle": "Experimenta a disposição limpa",
-    "noteBody": "As definições estão agora agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm uma janela própria. A barra lateral fica só com as ferramentas do mapa. Podes voltar atrás a qualquer momento no topo das Definições.",
-    "noteTry": "Experimentar",
-    "noteLater": "Agora não",
+    "noteTitle": "As definições têm um novo aspeto",
+    "noteBody": "As definições estão agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm um separador próprio. A barra lateral fica só com as ferramentas do mapa, e as da barra de topo estão num menu Ferramentas. Preferes a disposição antiga? Abre as Definições (a roda dentada na barra de topo) e escolhe Clássica junto a Disposição, no topo.",
     "tabYours": "As tuas definições",
-    "tabMap": "Este mapa"
+    "tabMap": "Este mapa",
+    "noteClassic": "Mudar para Clássica",
+    "noteOk": "Percebi"
   }
 }

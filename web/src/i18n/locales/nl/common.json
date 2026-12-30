@@ -3938,11 +3938,11 @@
     "paletteSetting": "Instelling · {{category}}",
     "paletteMapSetting": "Kaartinstelling · {{category}}",
     "paletteTool": "Gereedschap",
-    "noteTitle": "Probeer de opgeruimde indeling",
-    "noteBody": "Instellingen zijn nu gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen venster. De zijbalk houdt alleen het kaartgereedschap. Je kunt altijd terug bovenaan in Instellingen.",
-    "noteTry": "Probeer het",
-    "noteLater": "Niet nu",
+    "noteTitle": "Instellingen hebben een nieuw uiterlijk",
+    "noteBody": "Instellingen zijn gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen tabblad. De zijbalk houdt alleen het kaartgereedschap, en het gereedschap van de bovenbalk zit in één menu Gereedschap. Liever de oude indeling? Open Instellingen (het tandwiel in de bovenbalk) en kies bovenaan naast Indeling voor Klassiek.",
     "tabYours": "Jouw instellingen",
-    "tabMap": "Deze kaart"
+    "tabMap": "Deze kaart",
+    "noteClassic": "Naar Klassiek",
+    "noteOk": "Begrepen"
   }
 }

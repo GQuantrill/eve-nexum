@@ -3938,11 +3938,11 @@
     "paletteSetting": "Ajuste · {{category}}",
     "paletteMapSetting": "Ajuste del mapa · {{category}}",
     "paletteTool": "Herramienta",
-    "noteTitle": "Prueba el diseño limpio",
-    "noteBody": "Los ajustes ahora se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia ventana. La barra lateral se queda solo con las herramientas del mapa. Puedes volver en cualquier momento arriba en Ajustes.",
-    "noteTry": "Probar",
-    "noteLater": "Ahora no",
+    "noteTitle": "Los ajustes tienen nuevo aspecto",
+    "noteBody": "Los ajustes se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia pestaña. La barra lateral se queda solo con las herramientas del mapa, y las de la barra superior están en un menú Herramientas. ¿Prefieres el diseño anterior? Abre Ajustes (el engranaje de la barra superior) y elige Clásico junto a Diseño, arriba del todo.",
     "tabYours": "Tus ajustes",
-    "tabMap": "Este mapa"
+    "tabMap": "Este mapa",
+    "noteClassic": "Cambiar a Clásico",
+    "noteOk": "Entendido"
   }
 }

@@ -3938,11 +3938,11 @@
     "paletteSetting": "Réglage · {{category}}",
     "paletteMapSetting": "Réglage de la carte · {{category}}",
     "paletteTool": "Outil",
-    "noteTitle": "Essayez la disposition épurée",
-    "noteBody": "Les réglages sont maintenant rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre fenêtre. La barre latérale ne garde que les outils de la carte. Vous pouvez revenir en arrière à tout moment en haut des Réglages.",
-    "noteTry": "Essayer",
-    "noteLater": "Plus tard",
+    "noteTitle": "Les réglages font peau neuve",
+    "noteBody": "Les réglages sont rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre onglet. La barre latérale ne garde que les outils de la carte, et les outils de la barre du haut sont dans un menu Outils. Vous préférez l'ancienne disposition ? Ouvrez les Réglages (l'engrenage dans la barre du haut) et choisissez Classique à côté de Disposition, tout en haut.",
     "tabYours": "Vos réglages",
-    "tabMap": "Cette carte"
+    "tabMap": "Cette carte",
+    "noteClassic": "Passer en Classique",
+    "noteOk": "Compris"
   }
 }

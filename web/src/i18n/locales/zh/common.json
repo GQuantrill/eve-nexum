@@ -3929,11 +3929,11 @@
     "paletteSetting": "设置 · {{category}}",
     "paletteMapSetting": "地图设置 · {{category}}",
     "paletteTool": "工具",
-    "noteTitle": "试试简洁布局",
-    "noteBody": "设置现在按其影响的内容分组，并可搜索；本地图的设置有单独的窗口。侧边栏只保留地图工具。你可以随时在设置顶部切换回去。",
-    "noteTry": "试一试",
-    "noteLater": "以后再说",
+    "noteTitle": "设置换了新样子",
+    "noteBody": "设置现在按其影响的内容分组，并可搜索；本地图的设置有单独的标签页。侧边栏只保留地图工具，工具栏的工具收在一个“工具”菜单里。更喜欢旧布局？打开设置（顶栏的齿轮），在顶部“布局”旁选择“经典”。",
     "tabYours": "你的设置",
-    "tabMap": "此地图"
+    "tabMap": "此地图",
+    "noteClassic": "切换到经典",
+    "noteOk": "知道了"
   }
 }

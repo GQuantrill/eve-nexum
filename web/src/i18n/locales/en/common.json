@@ -3938,11 +3938,11 @@
     "paletteSetting": "Setting · {{category}}",
     "paletteMapSetting": "Map setting · {{category}}",
     "paletteTool": "Tool",
-    "noteTitle": "Try the clean layout",
-    "noteBody": "Settings are now grouped by what they change, with a search, and this map's own settings have a window of their own. The sidebar keeps just the map tools. You can switch back any time at the top of Settings.",
-    "noteTry": "Try it",
-    "noteLater": "Not now",
+    "noteTitle": "Settings have a new look",
+    "noteBody": "Settings are grouped by what they change, with a search, and this map's own settings have their own tab. The sidebar keeps just the map tools, and the toolbar's tools are in one Tools menu. Prefer the old layout? Open Settings (the gear in the top bar) and pick Classic next to Layout, at the top.",
     "tabYours": "Your settings",
-    "tabMap": "This map"
+    "tabMap": "This map",
+    "noteClassic": "Switch to Classic",
+    "noteOk": "Got it"
   }
 }
