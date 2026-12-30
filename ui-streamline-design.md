@@ -152,11 +152,11 @@ many doors.
 5. New pilots default to new; "try it" note for everyone else. Help and tour
    updated for both layouts.
 
-## Open questions
+## Decisions (2026-12-30)
 
-- Existing pilots: stay classic with an invite (as above), or move them to
-  new with a one-click way back?
-- Should read-only map settings be shown to pilots who can't change them, or
-  hidden as today?
-- Group the toolbar's tool buttons under one menu by default in new, or leave
-  them as they are?
+- Existing pilots stay in classic and get a one-time note inviting them to
+  try the new layout, with the switch right there.
+- Pilots who can't change a map setting see it read-only, with the reason
+  (for example "Only the map's owner can change this").
+- In the new layout the toolbar's tool buttons (WH types, Kill log, Jump
+  planner, D-scan, Heatmap, Chain exits) are grouped under one Tools menu.
