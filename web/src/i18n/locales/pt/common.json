@@ -2595,7 +2595,9 @@
       "hint": "Assinaturas (sites e buracos de minhoca) que ninguém colou de novo nem editou por esse tempo são removidas, para que sistemas que ninguém escaneia de novo não guardem linhas de meses atrás. Sites de combate podem durar até 30 dias. Assinaturas em que uma conexão se baseia ficam a cargo da conexão."
     },
     "placeByStars": "Colocar pela posição no mapa estelar",
-    "placeByStarsHint": "De um buraco de minhoca para K-space, ou ao longo de uma rota de portais, um sistema novo fica do lado onde realmente está no mapa estelar. Desliga para colocar cada sistema novo pela direção e padrão acima."
+    "placeByStarsHint": "De um buraco de minhoca para K-space, ou ao longo de uma rota de portais, um sistema novo fica do lado onde realmente está no mapa estelar. Desliga para colocar cada sistema novo pela direção e padrão acima.",
+    "settingsSearch": "Procurar nas definições",
+    "settingsNoMatch": "Nenhuma definição corresponde."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",

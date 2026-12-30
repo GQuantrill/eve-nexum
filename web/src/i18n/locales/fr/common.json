@@ -2595,7 +2595,9 @@
       "hint": "Les signatures (sites comme trous de ver) que personne n'a recollées ni modifiées depuis ce délai sont retirées, pour que les systèmes jamais rescannés ne gardent pas des lignes vieilles de plusieurs mois. Les sites de combat peuvent durer jusqu'à 30 jours. Les signatures sur lesquelles repose une connexion sont laissées à la connexion."
     },
     "placeByStars": "Placer selon la carte stellaire",
-    "placeByStarsHint": "D'un trou de ver vers le K-space, ou le long d'un trajet de portails, un nouveau système va du côté où il se trouve vraiment sur la carte stellaire. Désactivez pour placer chaque nouveau système selon la direction et le motif ci-dessus."
+    "placeByStarsHint": "D'un trou de ver vers le K-space, ou le long d'un trajet de portails, un nouveau système va du côté où il se trouve vraiment sur la carte stellaire. Désactivez pour placer chaque nouveau système selon la direction et le motif ci-dessus.",
+    "settingsSearch": "Rechercher dans les paramètres",
+    "settingsNoMatch": "Aucun paramètre ne correspond."
   },
   "mass": {
     "billionKg": "{{value}} Md kg",

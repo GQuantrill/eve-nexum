@@ -2595,7 +2595,9 @@
       "hint": "Signatures (sites en wormholes) die zo lang niemand opnieuw heeft geplakt of bewerkt, worden verwijderd, zodat systemen die niemand opnieuw scant geen maandenoude rijen houden. Combat sites kunnen tot 30 dagen blijven. Signatures waarop een verbinding rust, worden aan die verbinding overgelaten."
     },
     "placeByStars": "Plaatsen volgens sterrenkaart",
-    "placeByStarsHint": "Vanuit een wormhole naar K-space, of langs een gate-route, komt een nieuw systeem aan de kant waar het echt op de sterrenkaart ligt. Zet uit om elk nieuw systeem te plaatsen volgens de richting en het patroon hierboven."
+    "placeByStarsHint": "Vanuit een wormhole naar K-space, of langs een gate-route, komt een nieuw systeem aan de kant waar het echt op de sterrenkaart ligt. Zet uit om elk nieuw systeem te plaatsen volgens de richting en het patroon hierboven.",
+    "settingsSearch": "Instellingen zoeken",
+    "settingsNoMatch": "Geen instelling gevonden."
   },
   "mass": {
     "billionKg": "{{value}} mld kg",

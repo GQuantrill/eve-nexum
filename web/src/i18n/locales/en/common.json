@@ -2595,7 +2595,9 @@
       "hint": "Signatures (sites and wormholes alike) that nobody has pasted again or edited for this long are removed, so systems no one rescans don't keep months-old rows. Combat sites can last up to 30 days. Signatures a connection is built on are left to the connection."
     },
     "placeByStars": "Place by star-map position",
-    "placeByStarsHint": "Out of a wormhole into K-space, or along a gate trail, a new system goes on the side it really lies on the star map. Turn off to place every new system by the direction and pattern above."
+    "placeByStarsHint": "Out of a wormhole into K-space, or along a gate trail, a new system goes on the side it really lies on the star map. Turn off to place every new system by the direction and pattern above.",
+    "settingsSearch": "Search settings",
+    "settingsNoMatch": "No settings match."
   },
   "mass": {
     "billionKg": "{{value}} B kg",

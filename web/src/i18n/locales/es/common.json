@@ -2595,7 +2595,9 @@
       "hint": "Las firmas (sitios y agujeros de gusano) que nadie ha vuelto a pegar ni editar en este tiempo se quitan, para que los sistemas que nadie reescanea no guarden filas de hace meses. Los sitios de combate pueden durar hasta 30 días. Las firmas en las que se basa una conexión se dejan a la conexión."
     },
     "placeByStars": "Colocar según el mapa estelar",
-    "placeByStarsHint": "Desde un agujero de gusano hacia K-space, o a lo largo de una ruta de portales, un sistema nuevo va en el lado donde realmente está en el mapa estelar. Desactívalo para colocar cada sistema nuevo según la dirección y el patrón de arriba."
+    "placeByStarsHint": "Desde un agujero de gusano hacia K-space, o a lo largo de una ruta de portales, un sistema nuevo va en el lado donde realmente está en el mapa estelar. Desactívalo para colocar cada sistema nuevo según la dirección y el patrón de arriba.",
+    "settingsSearch": "Buscar en los ajustes",
+    "settingsNoMatch": "Ningún ajuste coincide."
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",

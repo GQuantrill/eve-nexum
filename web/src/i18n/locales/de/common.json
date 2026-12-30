@@ -2595,7 +2595,9 @@
       "hint": "Signaturen (Seiten wie Wurmlöcher), die so lange niemand erneut eingefügt oder bearbeitet hat, werden entfernt, damit Systeme, die niemand neu scannt, keine monatealten Einträge behalten. Kampfseiten können bis zu 30 Tage bestehen. Signaturen, auf denen eine Verbindung beruht, bleiben der Verbindung überlassen."
     },
     "placeByStars": "Nach Sternkarten-Position platzieren",
-    "placeByStarsHint": "Aus einem Wurmloch in K-Space oder entlang einer Gate-Route kommt ein neues System auf die Seite, auf der es auf der Sternkarte wirklich liegt. Ausschalten, um jedes neue System nach Richtung und Muster oben zu platzieren."
+    "placeByStarsHint": "Aus einem Wurmloch in K-Space oder entlang einer Gate-Route kommt ein neues System auf die Seite, auf der es auf der Sternkarte wirklich liegt. Ausschalten, um jedes neue System nach Richtung und Muster oben zu platzieren.",
+    "settingsSearch": "Einstellungen durchsuchen",
+    "settingsNoMatch": "Keine Einstellung passt."
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",
