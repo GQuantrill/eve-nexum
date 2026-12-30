@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Instellingen",
-        "body": "Je instellingen, gegroepeerd naar wat ze veranderen, met een zoekveld. De instellingen van deze kaart open je via het kaartmenu. Hier wissel je van indeling en start je deze rondleiding opnieuw."
+        "body": "Je instellingen, gegroepeerd naar wat ze veranderen, met een zoekveld. De instellingen van deze kaart staan op het tabblad Deze kaart. Hier wissel je van indeling en start je deze rondleiding opnieuw."
       },
       "toolsMenu": {
         "title": "Gereedschap",
@@ -3898,14 +3898,12 @@
     "layout": "Indeling",
     "layoutClassic": "Klassiek",
     "layoutNew": "Opgeruimd",
-    "layoutHint": "Opgeruimd groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen venster. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
+    "layoutHint": "Opgeruimd groepeert elke instelling naar wat ze verandert, met de instellingen van deze kaart in een eigen tabblad. Klassiek laat alles staan waar het altijd stond. Je kunt altijd terugschakelen.",
     "more": "Meer opties",
     "less": "Minder opties",
     "yoursHint": "Van jou, op elke kaart. Opgeslagen in je account.",
     "mapSettings": "Kaartinstellingen",
     "appliesToAll": "{{name}}: deze gelden voor iedereen op deze kaart.",
-    "openMapSettings": "Instellingen van deze kaart",
-    "openYourSettings": "Jouw instellingen",
     "lockedOwner": "Grijze instellingen kunnen alleen door de eigenaar van de kaart worden gewijzigd.",
     "lockedCorp": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en corp-beheerders.",
     "lockedAlliance": "Grijze instellingen kunnen alleen worden gewijzigd door de eigenaar van de kaart, leden met de rol Full en alliantiebeheerders.",
@@ -3922,7 +3920,7 @@
       "routes": "Routes",
       "confirmations": "Bevestigingen",
       "shortcuts": "Sneltoetsen",
-      "yourSettings": "Jouw instellingen"
+      "yourSettings": "Back-up & herstel"
     },
     "mapCat": {
       "lookLayout": "Uiterlijk & indeling",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Probeer de opgeruimde indeling",
     "noteBody": "Instellingen zijn nu gegroepeerd naar wat ze veranderen, met een zoekveld, en de instellingen van deze kaart hebben een eigen venster. De zijbalk houdt alleen het kaartgereedschap. Je kunt altijd terug bovenaan in Instellingen.",
     "noteTry": "Probeer het",
-    "noteLater": "Niet nu"
+    "noteLater": "Niet nu",
+    "tabYours": "Jouw instellingen",
+    "tabMap": "Deze kaart"
   }
 }

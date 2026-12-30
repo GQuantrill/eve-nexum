@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Settings",
-        "body": "Your settings, grouped by what they change, with a search. This map's own settings open from the map menu. You can switch layouts and take this tour again from here."
+        "body": "Your settings, grouped by what they change, with a search. This map's own settings are on the This map tab. You can switch layouts and take this tour again from here."
       },
       "toolsMenu": {
         "title": "Tools",
@@ -3898,14 +3898,12 @@
     "layout": "Layout",
     "layoutClassic": "Classic",
     "layoutNew": "Clean",
-    "layoutHint": "Clean groups every setting by what it changes, with this map's settings in a window of their own. Classic keeps everything where it has always been. You can switch back at any time.",
+    "layoutHint": "Clean groups every setting by what it changes, with this map's settings in a tab of their own. Classic keeps everything where it has always been. You can switch back at any time.",
     "more": "More options",
     "less": "Fewer options",
     "yoursHint": "Yours, on every map. Saved to your account.",
     "mapSettings": "Map settings",
     "appliesToAll": "{{name}}: these apply to everyone on this map.",
-    "openMapSettings": "This map's settings",
-    "openYourSettings": "Your settings",
     "lockedOwner": "Settings shown greyed out can only be changed by the map's owner.",
     "lockedCorp": "Settings shown greyed out can only be changed by the map's owner, members with the Full role, and corp admins.",
     "lockedAlliance": "Settings shown greyed out can only be changed by the map's owner, members with the Full role, and alliance admins.",
@@ -3922,7 +3920,7 @@
       "routes": "Routes",
       "confirmations": "Confirmations",
       "shortcuts": "Shortcuts",
-      "yourSettings": "Your settings"
+      "yourSettings": "Backup & restore"
     },
     "mapCat": {
       "lookLayout": "Look & layout",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Try the clean layout",
     "noteBody": "Settings are now grouped by what they change, with a search, and this map's own settings have a window of their own. The sidebar keeps just the map tools. You can switch back any time at the top of Settings.",
     "noteTry": "Try it",
-    "noteLater": "Not now"
+    "noteLater": "Not now",
+    "tabYours": "Your settings",
+    "tabMap": "This map"
   }
 }

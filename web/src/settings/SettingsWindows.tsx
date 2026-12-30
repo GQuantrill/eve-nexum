@@ -1,7 +1,7 @@
-// The new layout's two windows (ui-streamline-design.md): Settings (yours,
-// across every map) and Map settings (the open map's, for everyone on it).
-// Both list the registry by category, common options first and the rest
-// under "More options", with a search over everything.
+// The clean layout's Settings window (ui-streamline-design.md): two tabs,
+// Your settings (every map, synced to your account) and This map (the open
+// map's own, for everyone on it). Each lists the registry by category, common
+// options first and the rest under "More options"; the search covers both.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
@@ -9,7 +9,7 @@ import { useMapStore } from '../store/mapStore';
 import { useEscapeClose } from '../hooks/useEscapeClose';
 import { applySettingsFilter } from '../utils/settingsFilter';
 import { startTour } from '../utils/tour';
-import { CaretDownIcon, CaretRightIcon } from '../icons';
+import { CaretDownIcon, CaretRightIcon, LockIcon } from '../icons';
 import { ME_CATEGORIES, MAP_CATEGORIES, settingsIn, type SettingEntry } from './registry';
 import { useUiLayout, LAYOUT_NOTE_KEY } from './layout';
 import { useUserSetting } from '../hooks/useUserSetting';
@@ -17,23 +17,35 @@ import { useMapAccess } from './access';
 import { ShowLockedContext } from './lockedContext';
 
 /** Classic or new, at the top of Settings in both layouts. */
-export function LayoutSwitch() {
+export function LayoutSwitch({ compact = false }: { compact?: boolean }) {
   const { t } = useTranslation();
   const [layout, setLayout] = useUiLayout();
   // Using the switch answers the one-time note too.
   const [, setNoteSeen] = useUserSetting<boolean>(LAYOUT_NOTE_KEY, false);
+  const buttons = (
+    <div className="map-sidebar__btn-group map-sidebar__btn-group--inline" role="group" aria-label={t('settingsUi.layout')}>
+      {(['classic', 'new'] as const).map((v) => (
+        <button key={v} type="button" className={`toolbar__toggle${layout === v ? ' toolbar__toggle--on' : ''}`}
+          aria-pressed={layout === v} onClick={() => { setLayout(v); setNoteSeen(true); }}>
+          {t(v === 'new' ? 'settingsUi.layoutNew' : 'settingsUi.layoutClassic')}
+        </button>
+      ))}
+    </div>
+  );
+  // In the clean window's header: one small line, the explanation on hover.
+  if (compact) {
+    return (
+      <span className="settings-layout settings-layout--compact" title={t('settingsUi.layoutHint')}>
+        <span className="settings-layout__label">{t('settingsUi.layout')}</span>
+        {buttons}
+      </span>
+    );
+  }
   return (
     <div className="settings-layout">
       <div className="map-sidebar__row">
         <span className="map-sidebar__label">{t('settingsUi.layout')}</span>
-        <div className="map-sidebar__btn-group map-sidebar__btn-group--inline">
-          {(['classic', 'new'] as const).map((v) => (
-            <button key={v} type="button" className={`toolbar__toggle${layout === v ? ' toolbar__toggle--on' : ''}`}
-              aria-pressed={layout === v} onClick={() => { setLayout(v); setNoteSeen(true); }}>
-              {t(v === 'new' ? 'settingsUi.layoutNew' : 'settingsUi.layoutClassic')}
-            </button>
-          ))}
-        </div>
+        {buttons}
       </div>
       <div className="map-sidebar__hint">{t('settingsUi.layoutHint')}</div>
     </div>
@@ -57,21 +69,40 @@ function Entry({ entry }: { entry: SettingEntry }) {
   );
 }
 
-function CategoryWindow({ title, subtitle, banner, categories, initial, initialQuery, onClose, top, navFoot }: {
-  title: string;
-  subtitle?: string;
-  /** Above the search, e.g. why some settings can't be changed. */
-  banner?: ReactNode;
-  categories: Category[];
+type Tab = 'me' | 'map';
+
+/** The clean Settings window. `tab` is where it opens; the pilot can switch,
+ *  and a search looks through both tabs. */
+function SettingsTabsWindow({ tab: initialTab, initial, initialQuery, onClose }: {
+  tab: Tab;
   initial: string | null;
   initialQuery?: string;
   onClose: () => void;
-  top?: ReactNode;
-  navFoot?: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [current, setCurrent] = useState(() =>
-    categories.some((c) => c.id === initial) ? initial! : categories[0]?.id);
+  const mapName = useMapStore((s) => s.map.name);
+  const hasMap = useMapStore((s) => !!s.map.id);
+  const { isCorpMap, isAllianceMap, isOrgMap, canEditMapSettings, canShare } = useMapAccess();
+  const kind = isAllianceMap ? 'Alliance' : isCorpMap ? 'Corp' : 'Owner';
+
+  const meCats: Category[] = ME_CATEGORIES.map((id) => ({
+    id, label: t(`settingsUi.cat.${id}`), entries: settingsIn('me', id),
+  }));
+  const mapCats: Category[] = hasMap ? MAP_CATEGORIES
+    .filter((id) => id !== 'policy' || isOrgMap)
+    .map((id) => ({
+      id, label: t(`settingsUi.mapCat.${id}`), entries: settingsIn('map', id),
+      note: id === 'sharing' && !canShare
+        ? <p className="map-sidebar__help">{t(`settingsUi.share${kind}`)}</p>
+        : undefined,
+    })) : [];
+
+  const [tab, setTab] = useState<Tab>(initialTab === 'map' && hasMap ? 'map' : 'me');
+  const cats = tab === 'map' ? mapCats : meCats;
+  const [current, setCurrent] = useState<Record<Tab, string | undefined>>(() => ({
+    me: initialTab === 'me' && meCats.some((c) => c.id === initial) ? initial! : meCats[0]?.id,
+    map: initialTab === 'map' && mapCats.some((c) => c.id === initial) ? initial! : mapCats[0]?.id,
+  }));
   const [moreOpen, setMoreOpen] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState(initialQuery ?? '');
   const searching = query.trim() !== '';
@@ -83,23 +114,29 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
     else body.removeAttribute('data-filter-empty');
   });
   useEscapeClose(onClose, true);
-  const cat = categories.find((c) => c.id === current) ?? categories[0];
+  const cat = cats.find((c) => c.id === current[tab]) ?? cats[0];
+  const toTop = () => { if (bodyRef.current) bodyRef.current.scrollTop = 0; };
 
-  const group = (c: Category, all: boolean) => {
+  const group = (c: Category, scope: Tab, all: boolean) => {
     // Fold away "more" options only where it saves something: a short
     // category, or one with a single extra, just shows everything.
     const fold = c.entries.filter((e) => e.more).length >= 2 && c.entries.length > 5;
     const basic = fold ? c.entries.filter((e) => !e.more) : c.entries;
     const more = fold ? c.entries.filter((e) => e.more) : [];
-    const showMore = all || !!moreOpen[c.id];
-    return (
-      <section key={c.id} className="settings-window__group" data-filter-group>
-        {all && <h3 className="settings-modal__group-title" data-filter-title>{c.label}</h3>}
+    const key = `${scope}:${c.id}`;
+    const showMore = all || !!moreOpen[key];
+    const section = (
+      <section key={key} className="settings-window__group" data-filter-group>
+        {all && (
+          <h3 className="settings-modal__group-title" data-filter-title>
+            {scope === 'map' ? `${t('settingsUi.tabMap')} · ${c.label}` : c.label}
+          </h3>
+        )}
         {c.note}
         {basic.map((e) => <Entry key={e.id} entry={e} />)}
         {more.length > 0 && !all && (
           <button type="button" className="settings-window__more" aria-expanded={showMore}
-            onClick={() => setMoreOpen((m) => ({ ...m, [c.id]: !m[c.id] }))}>
+            onClick={() => setMoreOpen((m) => ({ ...m, [key]: !m[key] }))}>
             {showMore ? <CaretDownIcon size={12} weight="bold" /> : <CaretRightIcon size={12} weight="bold" />}
             {t(showMore ? 'settingsUi.less' : 'settingsUi.more')}
           </button>
@@ -107,23 +144,46 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
         {showMore && more.map((e) => <Entry key={e.id} entry={e} />)}
       </section>
     );
+    // Map settings the pilot can't change still show, greyed out.
+    return scope === 'map'
+      ? <ShowLockedContext.Provider key={key} value={true}>{section}</ShowLockedContext.Provider>
+      : section;
   };
+
+  const tabButton = (id: Tab, label: string, locked = false) => (
+    <button type="button" role="tab" aria-selected={!searching && tab === id}
+      className={`settings-modal__tab${!searching && tab === id ? ' settings-modal__tab--active' : ''}`}
+      onClick={() => { setQuery(''); setTab(id); toTop(); }}>
+      {label}
+      {locked && <LockIcon size={12} weight="bold" className="settings-window__tab-lock" aria-label={t(`settingsUi.locked${kind}`)} />}
+    </button>
+  );
 
   return createPortal(
     <div className="settings-modal__overlay" onClick={onClose}>
-      <div className="settings-modal settings-window" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
+      <div className="settings-modal settings-window" role="dialog" aria-modal="true" aria-label={t('mapSidebar.settings')} onClick={(e) => e.stopPropagation()}>
         <div className="settings-modal__head">
           <div>
-            <h2 className="settings-modal__title">{title}</h2>
-            {subtitle && <div className="settings-window__subtitle">{subtitle}</div>}
+            <h2 className="settings-modal__title">{t('mapSidebar.settings')}</h2>
+            <div className="settings-window__subtitle">
+              {tab === 'map' && !searching ? t('settingsUi.appliesToAll', { name: mapName }) : t('settingsUi.yoursHint')}
+            </div>
           </div>
           <span className="settings-modal__head-actions">
+            <LayoutSwitch compact />
             <button type="button" className="btn btn--ghost" onClick={startTour}>{t('tour.take')}</button>
             <button type="button" className="icon-btn" onClick={onClose} title={t('actions.close')}>✕</button>
           </span>
         </div>
-        {top}
-        {banner && <div className="settings-window__banner">{banner}</div>}
+        {hasMap && (
+          <div className="settings-modal__tabs" role="tablist">
+            {tabButton('me', t('settingsUi.tabYours'))}
+            {tabButton('map', t('settingsUi.tabMap'), !canEditMapSettings)}
+          </div>
+        )}
+        {tab === 'map' && !searching && !canEditMapSettings && (
+          <div className="settings-window__banner">{t(`settingsUi.locked${kind}`)}</div>
+        )}
         <div className="settings-modal__search">
           <input type="search" className="map-sidebar__select map-sidebar__select--full" value={query}
             onChange={(e) => setQuery(e.target.value)} placeholder={t('mapSidebar.settingsSearch')}
@@ -132,19 +192,20 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
         </div>
         <div className="settings-window__main">
           <nav className="settings-window__nav">
-            {categories.map((c) => (
+            {cats.map((c) => (
               <button key={c.id} type="button"
                 className={`settings-window__nav-item${!searching && c.id === cat?.id ? ' settings-window__nav-item--active' : ''}`}
                 aria-current={!searching && c.id === cat?.id ? 'page' : undefined}
-                onClick={() => { setQuery(''); setCurrent(c.id); if (bodyRef.current) bodyRef.current.scrollTop = 0; }}>
+                onClick={() => { setQuery(''); setCurrent((m) => ({ ...m, [tab]: c.id })); toTop(); }}>
                 {c.label}
               </button>
             ))}
-            {navFoot && <div className="settings-window__nav-foot">{navFoot}</div>}
           </nav>
           <div className="settings-window__body" ref={bodyRef}>
             <p className="map-sidebar__help settings-window__nomatch">{t('mapSidebar.settingsNoMatch')}</p>
-            {searching ? categories.map((c) => group(c, true)) : cat && group(cat, false)}
+            {searching
+              ? [...meCats.map((c) => group(c, 'me', true)), ...mapCats.map((c) => group(c, 'map', true))]
+              : cat && group(cat, tab, false)}
           </div>
         </div>
       </div>
@@ -153,72 +214,25 @@ function CategoryWindow({ title, subtitle, banner, categories, initial, initialQ
   );
 }
 
-/** Settings (yours): every map, synced to your account. */
-export function SettingsWindow() {
-  const { t } = useTranslation();
-  const initial = useMapStore((s) => s.settingsCategory);
-  const initialQuery = useMapStore((s) => s.settingsQuery);
-  const setOpen = useMapStore((s) => s.setMapSettingsOpen);
+function useCloseSettings() {
+  const setSettingsOpen = useMapStore((s) => s.setMapSettingsOpen);
   const setMapConfigOpen = useMapStore((s) => s.setMapConfigOpen);
-  const hasMap = useMapStore((s) => !!s.map.id);
-  const categories: Category[] = ME_CATEGORIES.map((id) => ({
-    id, label: t(`settingsUi.cat.${id}`), entries: settingsIn('me', id),
-  }));
-  return (
-    <CategoryWindow
-      key={`${initial}|${initialQuery}`}
-      title={t('mapSidebar.settings')}
-      subtitle={t('settingsUi.yoursHint')}
-      categories={categories}
-      initial={initial}
-      initialQuery={initialQuery}
-      onClose={() => setOpen(false)}
-      top={<div className="settings-window__top"><LayoutSwitch /></div>}
-      navFoot={hasMap && (
-        <button type="button" className="settings-window__nav-item settings-window__nav-link" onClick={() => setMapConfigOpen(true)}>
-          {t('settingsUi.openMapSettings')}
-        </button>
-      )}
-    />
-  );
+  return () => { setSettingsOpen(false); setMapConfigOpen(false); };
 }
 
-/** Map settings: the open map's own, for everyone on it. Settings the pilot
- *  can't change show read-only, with who can at the top. */
+/** Settings, opened on Your settings (the gear, the sidebar's Settings). */
+export function SettingsWindow() {
+  const initial = useMapStore((s) => s.settingsCategory);
+  const initialQuery = useMapStore((s) => s.settingsQuery);
+  const close = useCloseSettings();
+  return <SettingsTabsWindow key={`me|${initial}|${initialQuery}`} tab="me" initial={initial} initialQuery={initialQuery} onClose={close} />;
+}
+
+/** Settings, opened on This map (Map settings in the map menu and sidebar).
+ *  Settings the pilot can't change show read-only, with who can at the top. */
 export function MapSettingsWindow() {
-  const { t } = useTranslation();
-  const mapName = useMapStore((s) => s.map.name);
   const initial = useMapStore((s) => s.mapConfigCategory);
   const initialQuery = useMapStore((s) => s.mapConfigQuery);
-  const setOpen = useMapStore((s) => s.setMapConfigOpen);
-  const openSettingsAt = useMapStore((s) => s.openSettingsAt);
-  const { isCorpMap, isAllianceMap, isOrgMap, canEditMapSettings, canShare } = useMapAccess();
-  const kind = isAllianceMap ? 'Alliance' : isCorpMap ? 'Corp' : 'Owner';
-  const categories: Category[] = MAP_CATEGORIES
-    .filter((id) => id !== 'policy' || isOrgMap)
-    .map((id) => ({
-      id, label: t(`settingsUi.mapCat.${id}`), entries: settingsIn('map', id),
-      note: id === 'sharing' && !canShare
-        ? <p className="map-sidebar__help">{t(`settingsUi.share${kind}`)}</p>
-        : undefined,
-    }));
-  return (
-    <ShowLockedContext.Provider value={true}>
-      <CategoryWindow
-        key={`${initial}|${initialQuery}`}
-        title={t('settingsUi.mapSettings')}
-        subtitle={t('settingsUi.appliesToAll', { name: mapName })}
-        banner={!canEditMapSettings ? t(`settingsUi.locked${kind}`) : undefined}
-        categories={categories}
-        initial={initial}
-        initialQuery={initialQuery}
-        onClose={() => setOpen(false)}
-        navFoot={(
-          <button type="button" className="settings-window__nav-item settings-window__nav-link" onClick={() => openSettingsAt(null)}>
-            {t('settingsUi.openYourSettings')}
-          </button>
-        )}
-      />
-    </ShowLockedContext.Provider>
-  );
+  const close = useCloseSettings();
+  return <SettingsTabsWindow key={`map|${initial}|${initialQuery}`} tab="map" initial={initial} initialQuery={initialQuery} onClose={close} />;
 }

@@ -1857,6 +1857,10 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 /* ── New layout: Settings and Map settings windows (settings/SettingsWindows.tsx) ── */
 .settings-window__top { padding: var(--sp-8) var(--sp-16) 0; }
 .settings-layout { display: flex; flex-direction: column; gap: var(--sp-4); }
+/* The clean window's header: "Layout  Classic | Clean" on one line. */
+.settings-layout--compact { flex-direction: row; align-items: center; gap: var(--sp-6); }
+.settings-layout__label { font-size: calc(12px * var(--font-scale, 1)); color: var(--text-muted); }
+.settings-window__tab-lock { margin-left: var(--sp-4); vertical-align: -1px; opacity: 0.8; }
 
 .settings-window {
   width: min(820px, 94vw);
@@ -1909,12 +1913,6 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   color: var(--accent-pale);
   background: var(--surface-hover);
 }
-.settings-window__nav-foot {
-  margin-top: auto;
-  padding-top: var(--sp-8);
-  border-top: 1px solid var(--surface-hover);
-}
-.settings-window__nav-link { width: 100%; font-weight: 500; }
 .settings-window__body {
   flex: 1;
   min-width: 0;
@@ -1965,7 +1963,6 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
     border-bottom: 1px solid var(--surface-hover);
   }
   .settings-window__nav-item { white-space: nowrap; }
-  .settings-window__nav-foot { margin: 0; padding: 0; border: none; }
 }
 
 /* Help text + token legend under the wormhole-bookmark format field. */

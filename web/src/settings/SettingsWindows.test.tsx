@@ -23,7 +23,7 @@ vi.mock('./pieces/tools', () => ({
   TidyTools: () => null, ActivityTool: () => null, FleetTool: () => null,
 }));
 
-import { MapSettingsWindow } from './SettingsWindows';
+import { MapSettingsWindow, SettingsWindow } from './SettingsWindows';
 import { useMapStore } from '../store/mapStore';
 
 function openMap(kind: 'own' | 'sharedWithMe' | 'corp') {
@@ -93,5 +93,39 @@ describe('Map settings window: who can change what', () => {
     render(<MapSettingsWindow />);
     expect(document.querySelector('.settings-window__banner')).toBeNull();
     expect(document.querySelector('fieldset.settings-locked')).toBeNull();
+  });
+});
+
+describe('Settings window: Your settings and This map tabs', () => {
+  beforeEach(() => { cleanup(); localStorage.clear(); });
+
+  it('opens on Your settings, switches to This map, and shows a lock where the pilot cannot change it', () => {
+    auth.role = 'readonly';
+    openMap('corp');
+    useMapStore.setState({ settingsCategory: null, settingsQuery: '' });
+    render(<SettingsWindow />);
+    const tab = (k: string) => screen.getByRole('tab', { name: new RegExp(`^settingsUi\\.${k}`) });
+    expect(tab('tabYours').getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('button', { name: 'settingsUi.cat.mapView' })).toBeTruthy();
+    expect(tab('tabMap').querySelector('svg')).toBeTruthy();
+    fireEvent.click(tab('tabMap'));
+    expect(screen.getByRole('button', { name: 'settingsUi.mapCat.lookLayout' })).toBeTruthy();
+    expect(document.querySelector('.settings-window__banner')?.textContent).toBe('settingsUi.lockedCorp');
+  });
+
+  it('a search from Your settings finds this map\'s settings too', () => {
+    auth.role = 'full';
+    openMap('own');
+    useMapStore.setState({ settingsCategory: null, settingsQuery: 'chainNumber.toggle' });
+    render(<SettingsWindow />);
+    const titles = [...document.querySelectorAll('[data-filter-group]:not([data-filter-hidden]) [data-filter-title]')].map((h) => h.textContent);
+    expect(titles.some((x) => x?.startsWith('settingsUi.tabMap'))).toBe(true);
+  });
+
+  it('with no map open there are no tabs, just your settings', () => {
+    useMapStore.setState({ activeMapId: null, map: { ...useMapStore.getState().map, id: '' } as never, settingsCategory: null, settingsQuery: '' });
+    render(<SettingsWindow />);
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('button', { name: 'settingsUi.cat.mapView' })).toBeTruthy();
   });
 });

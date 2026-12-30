@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Ajustes",
-        "body": "Tus ajustes, agrupados según lo que cambian, con un buscador. Los ajustes de este mapa se abren desde el menú de mapas. Aquí puedes cambiar de diseño y repetir este recorrido."
+        "body": "Tus ajustes, agrupados según lo que cambian, con un buscador. Los ajustes de este mapa están en la pestaña Este mapa. Aquí puedes cambiar de diseño y repetir este recorrido."
       },
       "toolsMenu": {
         "title": "Herramientas",
@@ -3898,14 +3898,12 @@
     "layout": "Diseño",
     "layoutClassic": "Clásico",
     "layoutNew": "Limpio",
-    "layoutHint": "El diseño limpio agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia ventana. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
+    "layoutHint": "El diseño limpio agrupa cada ajuste según lo que cambia, con los ajustes de este mapa en su propia pestaña. El clásico deja todo donde siempre ha estado. Puedes volver en cualquier momento.",
     "more": "Más opciones",
     "less": "Menos opciones",
     "yoursHint": "Tuyos, en todos los mapas. Guardados en tu cuenta.",
     "mapSettings": "Ajustes del mapa",
     "appliesToAll": "{{name}}: se aplican a todos en este mapa.",
-    "openMapSettings": "Ajustes de este mapa",
-    "openYourSettings": "Tus ajustes",
     "lockedOwner": "Los ajustes en gris solo los puede cambiar el propietario del mapa.",
     "lockedCorp": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la corp.",
     "lockedAlliance": "Los ajustes en gris solo los pueden cambiar el propietario del mapa, los miembros con el rol Full y los admins de la alianza.",
@@ -3922,7 +3920,7 @@
       "routes": "Rutas",
       "confirmations": "Confirmaciones",
       "shortcuts": "Atajos",
-      "yourSettings": "Tus ajustes"
+      "yourSettings": "Copia y restauración"
     },
     "mapCat": {
       "lookLayout": "Aspecto y diseño",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Prueba el diseño limpio",
     "noteBody": "Los ajustes ahora se agrupan según lo que cambian, con un buscador, y los ajustes de este mapa tienen su propia ventana. La barra lateral se queda solo con las herramientas del mapa. Puedes volver en cualquier momento arriba en Ajustes.",
     "noteTry": "Probar",
-    "noteLater": "Ahora no"
+    "noteLater": "Ahora no",
+    "tabYours": "Tus ajustes",
+    "tabMap": "Este mapa"
   }
 }

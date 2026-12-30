@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Réglages",
-        "body": "Vos réglages, rangés selon ce qu'ils changent, avec une recherche. Les réglages de cette carte s'ouvrent depuis le menu des cartes. Ici, vous pouvez changer de disposition et relancer cette visite."
+        "body": "Vos réglages, rangés selon ce qu'ils changent, avec une recherche. Les réglages de cette carte sont dans l'onglet Cette carte. Ici, vous pouvez changer de disposition et relancer cette visite."
       },
       "toolsMenu": {
         "title": "Outils",
@@ -3898,14 +3898,12 @@
     "layout": "Disposition",
     "layoutClassic": "Classique",
     "layoutNew": "Épurée",
-    "layoutHint": "La disposition épurée range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre fenêtre. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
+    "layoutHint": "La disposition épurée range chaque réglage selon ce qu'il change, avec les réglages de cette carte dans leur propre onglet. La classique garde tout à sa place habituelle. Vous pouvez revenir en arrière à tout moment.",
     "more": "Plus d'options",
     "less": "Moins d'options",
     "yoursHint": "Les vôtres, sur toutes les cartes. Enregistrés sur votre compte.",
     "mapSettings": "Réglages de la carte",
     "appliesToAll": "{{name}} : ces réglages s'appliquent à tous sur cette carte.",
-    "openMapSettings": "Réglages de cette carte",
-    "openYourSettings": "Vos réglages",
     "lockedOwner": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte.",
     "lockedCorp": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins de corpo.",
     "lockedAlliance": "Les réglages grisés ne peuvent être modifiés que par le propriétaire de la carte, les membres au rôle Full et les admins d'alliance.",
@@ -3922,7 +3920,7 @@
       "routes": "Itinéraires",
       "confirmations": "Confirmations",
       "shortcuts": "Raccourcis",
-      "yourSettings": "Vos réglages"
+      "yourSettings": "Sauvegarde & restauration"
     },
     "mapCat": {
       "lookLayout": "Aspect & disposition",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Essayez la disposition épurée",
     "noteBody": "Les réglages sont maintenant rangés selon ce qu'ils changent, avec une recherche, et les réglages de cette carte ont leur propre fenêtre. La barre latérale ne garde que les outils de la carte. Vous pouvez revenir en arrière à tout moment en haut des Réglages.",
     "noteTry": "Essayer",
-    "noteLater": "Plus tard"
+    "noteLater": "Plus tard",
+    "tabYours": "Vos réglages",
+    "tabMap": "Cette carte"
   }
 }

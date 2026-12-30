@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Einstellungen",
-        "body": "Deine Einstellungen, geordnet nach dem, was sie ändern, mit einer Suche. Die Einstellungen dieser Karte öffnest du über das Kartenmenü. Hier kannst du das Layout wechseln und diese Tour erneut starten."
+        "body": "Deine Einstellungen, geordnet nach dem, was sie ändern, mit einer Suche. Die Einstellungen dieser Karte stehen im Tab Diese Karte. Hier kannst du das Layout wechseln und diese Tour erneut starten."
       },
       "toolsMenu": {
         "title": "Werkzeuge",
@@ -3898,14 +3898,12 @@
     "layout": "Layout",
     "layoutClassic": "Klassisch",
     "layoutNew": "Aufgeräumt",
-    "layoutHint": "Aufgeräumt ordnet jede Einstellung danach, was sie ändert; die Einstellungen dieser Karte bekommen ein eigenes Fenster. Klassisch lässt alles, wo es immer war. Du kannst jederzeit zurückwechseln.",
+    "layoutHint": "Aufgeräumt ordnet jede Einstellung danach, was sie ändert; die Einstellungen dieser Karte bekommen einen eigenen Tab. Klassisch lässt alles, wo es immer war. Du kannst jederzeit zurückwechseln.",
     "more": "Weitere Optionen",
     "less": "Weniger Optionen",
     "yoursHint": "Deine, auf jeder Karte. In deinem Konto gespeichert.",
     "mapSettings": "Karteneinstellungen",
     "appliesToAll": "{{name}}: Diese gelten für alle auf dieser Karte.",
-    "openMapSettings": "Einstellungen dieser Karte",
-    "openYourSettings": "Deine Einstellungen",
     "lockedOwner": "Ausgegraute Einstellungen kann nur der Besitzer der Karte ändern.",
     "lockedCorp": "Ausgegraute Einstellungen können nur der Besitzer der Karte, Mitglieder mit der Rolle Full und Corp-Admins ändern.",
     "lockedAlliance": "Ausgegraute Einstellungen können nur der Besitzer der Karte, Mitglieder mit der Rolle Full und Allianz-Admins ändern.",
@@ -3922,7 +3920,7 @@
       "routes": "Routen",
       "confirmations": "Bestätigungen",
       "shortcuts": "Tastenkürzel",
-      "yourSettings": "Deine Einstellungen"
+      "yourSettings": "Sichern & Wiederherstellen"
     },
     "mapCat": {
       "lookLayout": "Aussehen & Layout",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Probiere das aufgeräumte Layout",
     "noteBody": "Einstellungen sind jetzt nach dem geordnet, was sie ändern, mit einer Suche, und die Einstellungen dieser Karte haben ein eigenes Fenster. Die Seitenleiste behält nur die Kartenwerkzeuge. Du kannst jederzeit oben in den Einstellungen zurückwechseln.",
     "noteTry": "Ausprobieren",
-    "noteLater": "Nicht jetzt"
+    "noteLater": "Nicht jetzt",
+    "tabYours": "Deine Einstellungen",
+    "tabMap": "Diese Karte"
   }
 }

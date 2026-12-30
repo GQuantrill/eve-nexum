@@ -3878,7 +3878,7 @@
       },
       "settingsNew": {
         "title": "Definições",
-        "body": "As tuas definições, agrupadas pelo que alteram, com uma pesquisa. As definições deste mapa abrem-se no menu de mapas. Aqui podes mudar de disposição e repetir esta visita."
+        "body": "As tuas definições, agrupadas pelo que alteram, com uma pesquisa. As definições deste mapa estão no separador Este mapa. Aqui podes mudar de disposição e repetir esta visita."
       },
       "toolsMenu": {
         "title": "Ferramentas",
@@ -3898,14 +3898,12 @@
     "layout": "Disposição",
     "layoutClassic": "Clássica",
     "layoutNew": "Limpa",
-    "layoutHint": "A disposição limpa agrupa cada definição pelo que altera, com as definições deste mapa numa janela própria. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
+    "layoutHint": "A disposição limpa agrupa cada definição pelo que altera, com as definições deste mapa num separador próprio. A clássica deixa tudo onde sempre esteve. Podes voltar atrás a qualquer momento.",
     "more": "Mais opções",
     "less": "Menos opções",
     "yoursHint": "Tuas, em todos os mapas. Guardadas na tua conta.",
     "mapSettings": "Definições do mapa",
     "appliesToAll": "{{name}}: aplicam-se a todos neste mapa.",
-    "openMapSettings": "Definições deste mapa",
-    "openYourSettings": "As tuas definições",
     "lockedOwner": "As definições a cinzento só podem ser alteradas pelo dono do mapa.",
     "lockedCorp": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da corp.",
     "lockedAlliance": "As definições a cinzento só podem ser alteradas pelo dono do mapa, membros com a função Full e admins da aliança.",
@@ -3922,7 +3920,7 @@
       "routes": "Rotas",
       "confirmations": "Confirmações",
       "shortcuts": "Atalhos",
-      "yourSettings": "As tuas definições"
+      "yourSettings": "Cópia e restauro"
     },
     "mapCat": {
       "lookLayout": "Aspeto e disposição",
@@ -3943,6 +3941,8 @@
     "noteTitle": "Experimenta a disposição limpa",
     "noteBody": "As definições estão agora agrupadas pelo que alteram, com uma pesquisa, e as definições deste mapa têm uma janela própria. A barra lateral fica só com as ferramentas do mapa. Podes voltar atrás a qualquer momento no topo das Definições.",
     "noteTry": "Experimentar",
-    "noteLater": "Agora não"
+    "noteLater": "Agora não",
+    "tabYours": "As tuas definições",
+    "tabMap": "Este mapa"
   }
 }
