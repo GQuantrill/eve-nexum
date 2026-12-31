@@ -1712,6 +1712,28 @@ export async function migrate() {
       cleared_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS idx_map_chain_cleared ON map_chain_cleared (map_id, cleared_at);
+
+    -- Map notes and drawings (routes/mapNotes.ts): sticky notes, shaded
+    -- areas and arrows on the map, shared with everyone on it. x/y is the
+    -- top-left in map coordinates; w/h the size, or for an arrow the offset
+    -- from its tail to its head (so it can be negative).
+    CREATE TABLE IF NOT EXISTS map_notes (
+      id          UUID        PRIMARY KEY,
+      map_id      UUID        NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      kind        TEXT        NOT NULL CHECK (kind IN ('note', 'area', 'arrow')),
+      x           DOUBLE PRECISION NOT NULL,
+      y           DOUBLE PRECISION NOT NULL,
+      w           DOUBLE PRECISION NOT NULL,
+      h           DOUBLE PRECISION NOT NULL,
+      text        TEXT        NOT NULL DEFAULT '',
+      color       TEXT        NOT NULL DEFAULT 'yellow',
+      created_by_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_by  TEXT,
+      updated_by  TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_map_notes_map ON map_notes (map_id);
   `);
 
   await encryptLegacyTokens();

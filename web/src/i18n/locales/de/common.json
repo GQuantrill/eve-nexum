@@ -723,6 +723,21 @@
           "update": "hat den Übertragungslink geändert",
           "revoke": "hat den Übertragungslink widerrufen"
         }
+      },
+      "note": {
+        "add": "hat eine Notiz hinzugefügt {{subject}}",
+        "update": "hat eine Notiz geändert {{subject}}",
+        "remove": "hat eine Notiz entfernt {{subject}}"
+      },
+      "area": {
+        "add": "hat einen Bereich schattiert {{subject}}",
+        "update": "hat einen Bereich geändert {{subject}}",
+        "remove": "hat einen Bereich entfernt {{subject}}"
+      },
+      "arrow": {
+        "add": "hat einen Pfeil hinzugefügt {{subject}}",
+        "update": "hat einen Pfeil geändert {{subject}}",
+        "remove": "hat einen Pfeil entfernt {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Zu wenig Masse",
       "tooBig": "Zu klein"
     }
+  },
+  "mapNotes": {
+    "draw": "Zeichnen",
+    "addNote": "Notiz hinzufügen",
+    "addArea": "Bereich schattieren",
+    "addArrow": "Pfeil hinzufügen",
+    "hide": "Kartennotizen ausblenden",
+    "show": "Kartennotizen einblenden",
+    "editText": "Text bearbeiten",
+    "colour": "Farbe",
+    "colours": {
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "red": "Rot",
+      "grey": "Grau"
+    },
+    "remove": {
+      "note": "Notiz entfernen",
+      "area": "Bereich entfernen",
+      "arrow": "Pfeil entfernen"
+    },
+    "placeholder": {
+      "note": "Notiz schreiben…",
+      "area": "Bereich benennen",
+      "arrow": "Beschriftung (optional)"
+    },
+    "empty": "Doppelklick zum Schreiben",
+    "untitledArea": "Bereich",
+    "addedBy": "Hinzugefügt von {{who}}, {{when}}",
+    "editedBy": "bearbeitet von {{who}}, {{when}}",
+    "saveFailed": "Kartennotiz konnte nicht gespeichert werden"
   }
 }

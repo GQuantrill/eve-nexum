@@ -723,6 +723,21 @@
           "update": "cambió el enlace de difusión",
           "revoke": "revocó el enlace de difusión"
         }
+      },
+      "note": {
+        "add": "añadió una nota {{subject}}",
+        "update": "cambió una nota {{subject}}",
+        "remove": "quitó una nota {{subject}}"
+      },
+      "area": {
+        "add": "sombreó un área {{subject}}",
+        "update": "cambió un área {{subject}}",
+        "remove": "quitó un área {{subject}}"
+      },
+      "arrow": {
+        "add": "añadió una flecha {{subject}}",
+        "update": "cambió una flecha {{subject}}",
+        "remove": "quitó una flecha {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Falta masa",
       "tooBig": "Demasiado pequeño"
     }
+  },
+  "mapNotes": {
+    "draw": "Dibujar",
+    "addNote": "Añadir una nota",
+    "addArea": "Sombrear un área",
+    "addArrow": "Añadir una flecha",
+    "hide": "Ocultar notas del mapa",
+    "show": "Mostrar notas del mapa",
+    "editText": "Editar texto",
+    "colour": "Color",
+    "colours": {
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "blue": "Azul",
+      "purple": "Morado",
+      "red": "Rojo",
+      "grey": "Gris"
+    },
+    "remove": {
+      "note": "Quitar nota",
+      "area": "Quitar área",
+      "arrow": "Quitar flecha"
+    },
+    "placeholder": {
+      "note": "Escribe una nota…",
+      "area": "Pon nombre a esta área",
+      "arrow": "Etiqueta (opcional)"
+    },
+    "empty": "Doble clic para escribir",
+    "untitledArea": "Área",
+    "addedBy": "Añadida por {{who}}, {{when}}",
+    "editedBy": "editada por {{who}}, {{when}}",
+    "saveFailed": "No se pudo guardar la nota del mapa"
   }
 }

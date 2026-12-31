@@ -723,6 +723,21 @@
           "update": "修改了直播链接",
           "revoke": "撤销了直播链接"
         }
+      },
+      "note": {
+        "add": "添加了便签 {{subject}}",
+        "update": "修改了便签 {{subject}}",
+        "remove": "移除了便签 {{subject}}"
+      },
+      "area": {
+        "add": "标出了区域 {{subject}}",
+        "update": "修改了区域 {{subject}}",
+        "remove": "移除了区域 {{subject}}"
+      },
+      "arrow": {
+        "add": "添加了箭头 {{subject}}",
+        "update": "修改了箭头 {{subject}}",
+        "remove": "移除了箭头 {{subject}}"
       }
     },
     "field": {
@@ -4011,5 +4026,38 @@
       "no": "质量不足",
       "tooBig": "太小"
     }
+  },
+  "mapNotes": {
+    "draw": "绘制",
+    "addNote": "添加便签",
+    "addArea": "标出区域",
+    "addArrow": "添加箭头",
+    "hide": "隐藏地图便签",
+    "show": "显示地图便签",
+    "editText": "编辑文字",
+    "colour": "颜色",
+    "colours": {
+      "yellow": "黄色",
+      "green": "绿色",
+      "blue": "蓝色",
+      "purple": "紫色",
+      "red": "红色",
+      "grey": "灰色"
+    },
+    "remove": {
+      "note": "移除便签",
+      "area": "移除区域",
+      "arrow": "移除箭头"
+    },
+    "placeholder": {
+      "note": "写一条便签…",
+      "area": "为此区域命名",
+      "arrow": "标签（可选）"
+    },
+    "empty": "双击以书写",
+    "untitledArea": "区域",
+    "addedBy": "由 {{who}} 添加，{{when}}",
+    "editedBy": "由 {{who}} 编辑，{{when}}",
+    "saveFailed": "无法保存地图便签"
   }
 }

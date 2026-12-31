@@ -91,6 +91,7 @@ export { MagnifyingGlassIcon } from '@phosphor-icons/react/dist/csr/MagnifyingGl
 export { MapPinIcon } from '@phosphor-icons/react/dist/csr/MapPin';
 export { MapPinSimpleIcon } from '@phosphor-icons/react/dist/csr/MapPinSimple';
 export { MapTrifoldIcon } from '@phosphor-icons/react/dist/csr/MapTrifold';
+export { NoteIcon } from '@phosphor-icons/react/dist/csr/Note';
 export { MegaphoneIcon } from '@phosphor-icons/react/dist/csr/Megaphone';
 export { NavigationArrowIcon } from '@phosphor-icons/react/dist/csr/NavigationArrow';
 export { PencilSimpleIcon } from '@phosphor-icons/react/dist/csr/PencilSimple';

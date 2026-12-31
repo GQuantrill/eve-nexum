@@ -723,6 +723,21 @@
           "update": "a modifié le lien de diffusion",
           "revoke": "a révoqué le lien de diffusion"
         }
+      },
+      "note": {
+        "add": "a ajouté une note {{subject}}",
+        "update": "a modifié une note {{subject}}",
+        "remove": "a supprimé une note {{subject}}"
+      },
+      "area": {
+        "add": "a ombré une zone {{subject}}",
+        "update": "a modifié une zone {{subject}}",
+        "remove": "a supprimé une zone {{subject}}"
+      },
+      "arrow": {
+        "add": "a ajouté une flèche {{subject}}",
+        "update": "a modifié une flèche {{subject}}",
+        "remove": "a supprimé une flèche {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Pas assez de masse",
       "tooBig": "Trop petit"
     }
+  },
+  "mapNotes": {
+    "draw": "Dessiner",
+    "addNote": "Ajouter une note",
+    "addArea": "Ombrer une zone",
+    "addArrow": "Ajouter une flèche",
+    "hide": "Masquer les notes de carte",
+    "show": "Afficher les notes de carte",
+    "editText": "Modifier le texte",
+    "colour": "Couleur",
+    "colours": {
+      "yellow": "Jaune",
+      "green": "Vert",
+      "blue": "Bleu",
+      "purple": "Violet",
+      "red": "Rouge",
+      "grey": "Gris"
+    },
+    "remove": {
+      "note": "Supprimer la note",
+      "area": "Supprimer la zone",
+      "arrow": "Supprimer la flèche"
+    },
+    "placeholder": {
+      "note": "Écrire une note…",
+      "area": "Nommer cette zone",
+      "arrow": "Libellé (facultatif)"
+    },
+    "empty": "Double-cliquez pour écrire",
+    "untitledArea": "Zone",
+    "addedBy": "Ajouté par {{who}}, {{when}}",
+    "editedBy": "modifié par {{who}}, {{when}}",
+    "saveFailed": "Impossible d'enregistrer la note de carte"
   }
 }

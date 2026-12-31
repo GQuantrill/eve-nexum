@@ -723,6 +723,21 @@
           "update": "changed the broadcast link",
           "revoke": "revoked the broadcast link"
         }
+      },
+      "note": {
+        "add": "added a note {{subject}}",
+        "update": "changed a note {{subject}}",
+        "remove": "removed a note {{subject}}"
+      },
+      "area": {
+        "add": "shaded an area {{subject}}",
+        "update": "changed an area {{subject}}",
+        "remove": "removed an area {{subject}}"
+      },
+      "arrow": {
+        "add": "added an arrow {{subject}}",
+        "update": "changed an arrow {{subject}}",
+        "remove": "removed an arrow {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Not enough mass",
       "tooBig": "Too small"
     }
+  },
+  "mapNotes": {
+    "draw": "Draw",
+    "addNote": "Add a note",
+    "addArea": "Shade an area",
+    "addArrow": "Add an arrow",
+    "hide": "Hide map notes",
+    "show": "Show map notes",
+    "editText": "Edit text",
+    "colour": "Colour",
+    "colours": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "red": "Red",
+      "grey": "Grey"
+    },
+    "remove": {
+      "note": "Remove note",
+      "area": "Remove area",
+      "arrow": "Remove arrow"
+    },
+    "placeholder": {
+      "note": "Write a note…",
+      "area": "Name this area",
+      "arrow": "Label (optional)"
+    },
+    "empty": "Double-click to write",
+    "untitledArea": "Area",
+    "addedBy": "Added by {{who}}, {{when}}",
+    "editedBy": "edited by {{who}}, {{when}}",
+    "saveFailed": "Couldn't save the map note"
   }
 }

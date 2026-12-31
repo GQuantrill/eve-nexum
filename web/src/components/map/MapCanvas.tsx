@@ -36,6 +36,9 @@ import { SystemNode } from './SystemNode';
 import { ConnectionEdge } from './ConnectionEdge';
 import { AddSystemModal } from '../ui/AddSystemModal';
 import { ContextMenu } from '../ui/ContextMenu';
+import { MapNotesLayer } from './MapNotesLayer';
+import { useMapNotesStore } from '../../store/mapNotesStore';
+import { useCanEditContent } from '../../hooks/useCanEditContent';
 import type { ContextMenuItem, ContextMenuStripButton } from '../ui/ContextMenu';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { clearChainNumbers } from '../../utils/chainClear';
@@ -45,7 +48,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import {
   PathIcon, MapPinSimpleIcon, HouseIcon, LockIcon, LockOpenIcon,
   XIcon, CheckIcon, PlusIcon, SelectionAllIcon, EyeIcon, CrosshairSimpleIcon, QuestionIcon,
-  FolderPlusIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
+  FolderPlusIcon, NoteIcon, SelectionIcon, ArrowRightIcon, PencilSimpleIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
   HashIcon, ProhibitIcon, BroomIcon,
   CopyIcon,
   ClipboardTextIcon,
@@ -364,6 +367,8 @@ export function MapCanvas() {
   const presenceBySystem     = usePresenceStore((s) => s.bySystem);
   const pushUndo            = useMapStore((s) => s.pushUndo);
   const canEdit              = useCanEdit();
+  const canEditContent       = useCanEditContent();
+  const notesHidden          = useMapNotesStore((s) => s.hidden);
   const { screenToFlowPosition, setViewport, getViewport, getNode, getNodes, getZoom, fitView, setCenter } = useReactFlow();
   // Invert mouse-wheel / trackpad zoom (per-user, cross-device). Off by default.
   const [invertZoom] = useUserSetting<boolean>('nexum.map.invertZoom', false);
@@ -1470,6 +1475,30 @@ export function MapCanvas() {
     action: () => useIntelStore.getState().open(eveSystemId, name),
   }];
 
+  // Map notes and drawings, on the empty-map menu (MapNotesLayer). Content,
+  // not layout: offered to anyone who can write the map's content.
+  const notesItems = (fx: number, fy: number): ContextMenuItem[] => {
+    const add = (kind: 'note' | 'area' | 'arrow') => () => {
+      useMapNotesStore.getState().setHidden(false);
+      useMapNotesStore.getState().add(kind, Math.round(fx), Math.round(fy), null);
+    };
+    const toggle: ContextMenuItem = {
+      label: notesHidden ? t('mapNotes.show') : t('mapNotes.hide'),
+      icon: <EyeIcon size={16} weight="regular" />,
+      action: () => useMapNotesStore.getState().setHidden(!notesHidden),
+    };
+    if (!canEditContent || isShareMode) return [toggle];
+    return [{
+      label: t('mapNotes.draw'),
+      icon: <PencilSimpleIcon size={16} weight="regular" color="#e8c547" />,
+      submenu: [
+        { label: t('mapNotes.addNote'), icon: <NoteIcon size={16} weight="regular" color="#e8c547" />, action: add('note') },
+        { label: t('mapNotes.addArea'), icon: <SelectionIcon size={16} weight="regular" color="#5a9af8" />, action: add('area') },
+        { label: t('mapNotes.addArrow'), icon: <ArrowRightIcon size={16} weight="regular" color="#e25a5a" />, action: add('arrow') },
+      ],
+    }, toggle];
+  };
+
   const ctxItems = (() => {
     if (!contextMenu) return [];
 
@@ -1523,7 +1552,8 @@ export function MapCanvas() {
           }] : []),
         ];
       }
-      // Pane menu — only "Select All" survives.
+      // Pane menu — only "Select All" survives, and map notes for those who
+      // can write content.
       return [
         {
           label: t('ctxMenu.selectAll'),
@@ -1531,6 +1561,8 @@ export function MapCanvas() {
           action: () => setNodes((ns) => ns.map((n) => ({ ...n, selected: true }))),
           disabled: nodes.length === 0,
         },
+        { separator: true as const },
+        ...notesItems(contextMenu.flowX, contextMenu.flowY),
       ];
     }
 
@@ -2302,6 +2334,8 @@ export function MapCanvas() {
         action: () => pasteFromMenu({ x: contextMenu.flowX, y: contextMenu.flowY }),
       },
       { separator: true as const },
+      ...notesItems(contextMenu.flowX, contextMenu.flowY),
+      { separator: true as const },
       {
         label: t('ctxMenu.optimizeConnections'),
         icon: <LinkSimpleIcon size={15} weight="regular" />,
@@ -2483,6 +2517,7 @@ export function MapCanvas() {
             }}
           />
         )}
+        <MapNotesLayer />
       </ReactFlow>
 
       {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? sidebarDodge : 8} />}

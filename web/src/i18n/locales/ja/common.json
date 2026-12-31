@@ -723,6 +723,21 @@
           "update": "配信リンクを変更",
           "revoke": "配信リンクを取り消し"
         }
+      },
+      "note": {
+        "add": "メモを追加 {{subject}}",
+        "update": "メモを変更 {{subject}}",
+        "remove": "メモを削除 {{subject}}"
+      },
+      "area": {
+        "add": "範囲を塗った {{subject}}",
+        "update": "範囲を変更 {{subject}}",
+        "remove": "範囲を削除 {{subject}}"
+      },
+      "arrow": {
+        "add": "矢印を追加 {{subject}}",
+        "update": "矢印を変更 {{subject}}",
+        "remove": "矢印を削除 {{subject}}"
       }
     },
     "field": {
@@ -4011,5 +4026,38 @@
       "no": "質量不足",
       "tooBig": "小さすぎる"
     }
+  },
+  "mapNotes": {
+    "draw": "描く",
+    "addNote": "メモを追加",
+    "addArea": "範囲を塗る",
+    "addArrow": "矢印を追加",
+    "hide": "マップメモを隠す",
+    "show": "マップメモを表示",
+    "editText": "テキストを編集",
+    "colour": "色",
+    "colours": {
+      "yellow": "黄",
+      "green": "緑",
+      "blue": "青",
+      "purple": "紫",
+      "red": "赤",
+      "grey": "灰"
+    },
+    "remove": {
+      "note": "メモを削除",
+      "area": "範囲を削除",
+      "arrow": "矢印を削除"
+    },
+    "placeholder": {
+      "note": "メモを書く…",
+      "area": "この範囲の名前",
+      "arrow": "ラベル（任意）"
+    },
+    "empty": "ダブルクリックで書く",
+    "untitledArea": "範囲",
+    "addedBy": "{{who}} が追加、{{when}}",
+    "editedBy": "{{who}} が編集、{{when}}",
+    "saveFailed": "マップメモを保存できませんでした"
   }
 }

@@ -723,6 +723,21 @@
           "update": "방송 링크 변경",
           "revoke": "방송 링크 취소"
         }
+      },
+      "note": {
+        "add": "메모 추가 {{subject}}",
+        "update": "메모 변경 {{subject}}",
+        "remove": "메모 제거 {{subject}}"
+      },
+      "area": {
+        "add": "영역 표시 {{subject}}",
+        "update": "영역 변경 {{subject}}",
+        "remove": "영역 제거 {{subject}}"
+      },
+      "arrow": {
+        "add": "화살표 추가 {{subject}}",
+        "update": "화살표 변경 {{subject}}",
+        "remove": "화살표 제거 {{subject}}"
       }
     },
     "field": {
@@ -4011,5 +4026,38 @@
       "no": "질량 부족",
       "tooBig": "너무 작음"
     }
+  },
+  "mapNotes": {
+    "draw": "그리기",
+    "addNote": "메모 추가",
+    "addArea": "영역 표시",
+    "addArrow": "화살표 추가",
+    "hide": "맵 메모 숨기기",
+    "show": "맵 메모 표시",
+    "editText": "텍스트 편집",
+    "colour": "색상",
+    "colours": {
+      "yellow": "노랑",
+      "green": "초록",
+      "blue": "파랑",
+      "purple": "보라",
+      "red": "빨강",
+      "grey": "회색"
+    },
+    "remove": {
+      "note": "메모 제거",
+      "area": "영역 제거",
+      "arrow": "화살표 제거"
+    },
+    "placeholder": {
+      "note": "메모 작성…",
+      "area": "이 영역의 이름",
+      "arrow": "라벨(선택)"
+    },
+    "empty": "두 번 클릭해 작성",
+    "untitledArea": "영역",
+    "addedBy": "{{who}} 추가, {{when}}",
+    "editedBy": "{{who}} 편집, {{when}}",
+    "saveFailed": "맵 메모를 저장하지 못했습니다"
   }
 }

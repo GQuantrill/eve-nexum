@@ -723,6 +723,21 @@
           "update": "alterou o link de transmissão",
           "revoke": "revogou o link de transmissão"
         }
+      },
+      "note": {
+        "add": "adicionou uma nota {{subject}}",
+        "update": "alterou uma nota {{subject}}",
+        "remove": "removeu uma nota {{subject}}"
+      },
+      "area": {
+        "add": "sombreou uma área {{subject}}",
+        "update": "alterou uma área {{subject}}",
+        "remove": "removeu uma área {{subject}}"
+      },
+      "arrow": {
+        "add": "adicionou uma seta {{subject}}",
+        "update": "alterou uma seta {{subject}}",
+        "remove": "removeu uma seta {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Massa insuficiente",
       "tooBig": "Pequeno demais"
     }
+  },
+  "mapNotes": {
+    "draw": "Desenhar",
+    "addNote": "Adicionar uma nota",
+    "addArea": "Sombrear uma área",
+    "addArrow": "Adicionar uma seta",
+    "hide": "Ocultar notas do mapa",
+    "show": "Mostrar notas do mapa",
+    "editText": "Editar texto",
+    "colour": "Cor",
+    "colours": {
+      "yellow": "Amarelo",
+      "green": "Verde",
+      "blue": "Azul",
+      "purple": "Roxo",
+      "red": "Vermelho",
+      "grey": "Cinzento"
+    },
+    "remove": {
+      "note": "Remover nota",
+      "area": "Remover área",
+      "arrow": "Remover seta"
+    },
+    "placeholder": {
+      "note": "Escreve uma nota…",
+      "area": "Dá um nome a esta área",
+      "arrow": "Etiqueta (opcional)"
+    },
+    "empty": "Faz duplo clique para escrever",
+    "untitledArea": "Área",
+    "addedBy": "Adicionada por {{who}}, {{when}}",
+    "editedBy": "editada por {{who}}, {{when}}",
+    "saveFailed": "Não foi possível guardar a nota do mapa"
   }
 }

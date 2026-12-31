@@ -723,6 +723,21 @@
           "update": "heeft de uitzendlink gewijzigd",
           "revoke": "heeft de uitzendlink ingetrokken"
         }
+      },
+      "note": {
+        "add": "voegde een notitie toe {{subject}}",
+        "update": "wijzigde een notitie {{subject}}",
+        "remove": "verwijderde een notitie {{subject}}"
+      },
+      "area": {
+        "add": "arceerde een gebied {{subject}}",
+        "update": "wijzigde een gebied {{subject}}",
+        "remove": "verwijderde een gebied {{subject}}"
+      },
+      "arrow": {
+        "add": "voegde een pijl toe {{subject}}",
+        "update": "wijzigde een pijl {{subject}}",
+        "remove": "verwijderde een pijl {{subject}}"
       }
     },
     "field": {
@@ -4020,5 +4035,38 @@
       "no": "Te weinig massa",
       "tooBig": "Te klein"
     }
+  },
+  "mapNotes": {
+    "draw": "Tekenen",
+    "addNote": "Notitie toevoegen",
+    "addArea": "Gebied arceren",
+    "addArrow": "Pijl toevoegen",
+    "hide": "Kaartnotities verbergen",
+    "show": "Kaartnotities tonen",
+    "editText": "Tekst bewerken",
+    "colour": "Kleur",
+    "colours": {
+      "yellow": "Geel",
+      "green": "Groen",
+      "blue": "Blauw",
+      "purple": "Paars",
+      "red": "Rood",
+      "grey": "Grijs"
+    },
+    "remove": {
+      "note": "Notitie verwijderen",
+      "area": "Gebied verwijderen",
+      "arrow": "Pijl verwijderen"
+    },
+    "placeholder": {
+      "note": "Schrijf een notitie…",
+      "area": "Geef dit gebied een naam",
+      "arrow": "Label (optioneel)"
+    },
+    "empty": "Dubbelklik om te schrijven",
+    "untitledArea": "Gebied",
+    "addedBy": "Toegevoegd door {{who}}, {{when}}",
+    "editedBy": "bewerkt door {{who}}, {{when}}",
+    "saveFailed": "Kaartnotitie kon niet worden opgeslagen"
   }
 }

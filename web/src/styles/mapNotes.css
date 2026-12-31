@@ -1,0 +1,126 @@
+/* Map notes and drawings (components/map/MapNotesLayer.tsx). In React Flow's
+   viewport, behind links and systems; each colour arrives as --note-c. */
+.map-notes {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.map-note,
+.map-note-area,
+.map-note-arrow {
+  position: absolute;
+}
+
+/* Sticky note */
+.map-note {
+  box-sizing: border-box;
+  padding: 8px 10px 14px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--note-c) 70%, transparent);
+  background: color-mix(in srgb, var(--note-c) 16%, var(--surface-well));
+  color: var(--text-bright);
+  font-size: 13px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  pointer-events: auto;
+}
+.map-notes--edit .map-note { cursor: grab; }
+.map-note__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.map-note__empty { color: var(--text-faintest); font-style: italic; }
+
+.map-note__input,
+.map-note-area__input,
+.map-note-arrow__input {
+  width: 100%;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: inherit;
+  font: inherit;
+  resize: none;
+  cursor: text;
+}
+.map-note__input { min-height: 70px; }
+.map-note-area__input,
+.map-note-arrow__input { min-width: 140px; height: 1.6em; }
+
+/* Resize grip, bottom right */
+.map-note__size {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  cursor: nwse-resize;
+  pointer-events: auto;
+  background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--note-c) 70%, transparent) 50%);
+  border-bottom-right-radius: 6px;
+  opacity: 0;
+}
+.map-note:hover .map-note__size,
+.map-note-area:hover .map-note__size { opacity: 1; }
+
+/* Shaded area: only its name tab and grip take the pointer, so panning and
+   lasso still work across it. */
+.map-note-area {
+  box-sizing: border-box;
+  border: 2px dashed color-mix(in srgb, var(--note-c) 65%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--note-c) 9%, transparent);
+}
+.map-note-area__tab {
+  position: absolute;
+  left: 10px;
+  top: -13px;
+  max-width: calc(100% - 20px);
+  padding: 2px 9px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--note-c) 30%, var(--surface-well));
+  border: 1px solid color-mix(in srgb, var(--note-c) 70%, transparent);
+  color: var(--text-bright);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+.map-notes--edit .map-note-area__tab { cursor: grab; }
+
+/* Arrow */
+.map-note-arrow svg { display: block; overflow: visible; }
+.map-note-arrow__line { stroke: var(--note-c); stroke-width: 3; stroke-linecap: round; }
+.map-note-arrow__head { fill: var(--note-c); }
+.map-note-arrow__hit {
+  stroke: transparent;
+  stroke-width: 16;
+  pointer-events: stroke;
+}
+.map-notes--edit .map-note-arrow__hit { cursor: grab; }
+.map-note-arrow__end {
+  fill: var(--surface-well);
+  stroke: var(--note-c);
+  stroke-width: 2;
+  pointer-events: auto;
+  cursor: crosshair;
+  opacity: 0;
+}
+.map-note-arrow:hover .map-note-arrow__end { opacity: 1; }
+.map-note-arrow__label {
+  position: absolute;
+  transform: translate(-50%, -130%);
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--surface-well);
+  border: 1px solid color-mix(in srgb, var(--note-c) 60%, transparent);
+  color: var(--text-bright);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
