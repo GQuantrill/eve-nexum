@@ -48,7 +48,7 @@
 }
 .map-note__input { min-height: 70px; }
 .map-note-area__input,
-.map-note-arrow__input { min-width: 140px; height: 1.6em; }
+.map-note-arrow__input { min-width: 180px; height: 3.2em; }
 
 /* Resize grip, bottom right */
 .map-note__size {
@@ -77,7 +77,8 @@
 .map-note-area__tab {
   position: absolute;
   left: 10px;
-  top: -13px;
+  /* Anchored by its bottom, so a long name wraps upwards, off the area. */
+  bottom: calc(100% - 13px);
   max-width: calc(100% - 20px);
   padding: 2px 9px;
   border-radius: 5px;
@@ -86,9 +87,8 @@
   color: var(--text-bright);
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   pointer-events: auto;
 }
 .map-notes--edit .map-note-area__tab { cursor: grab; }
@@ -114,13 +114,19 @@
 .map-note-arrow:hover .map-note-arrow__end { opacity: 1; }
 .map-note-arrow__label {
   position: absolute;
-  transform: translate(-50%, -130%);
+  transform: translate(-50%, calc(-100% - 6px));
   padding: 1px 7px;
   border-radius: 4px;
   background: var(--surface-well);
   border: 1px solid color-mix(in srgb, var(--note-c) 60%, transparent);
   color: var(--text-bright);
   font-size: 12px;
-  white-space: nowrap;
+  /* Long labels wrap rather than run off; width: max-content keeps short
+     ones on one line. */
+  width: max-content;
+  max-width: 260px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: center;
   pointer-events: auto;
 }
