@@ -3011,7 +3011,7 @@
     "whSizeFromType": "from its type",
     "whSizeUnknown": "Not noted",
     "colLevel": "Lvl",
-    "levelHint": "Scanning difficulty (level). Shows once the site name is known; blank where the level isn't known. A range such as 2-3 means it spawns at either.",
+    "levelHint": "Scanning difficulty (level). Shows once the site name is known; blank where the level isn't known.",
     "levelTitle": "Scanning difficulty: level {{n}}",
     "levelStrength": "Scan strength: {{min}}+ needed, {{rec}}+ comfortable.",
     "levelShip_1": "Any unbonused ship with a T1 Core Probe Launcher.",
