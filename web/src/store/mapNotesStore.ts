@@ -56,8 +56,17 @@ interface State {
   restore: (note: MapNote) => Promise<void>;
 }
 
-/** Ctrl+Z on the map takes these back too, in turn with everything else. */
-const pushUndo = (run: () => Promise<void>) => useMapStore.getState().pushUndo({ type: 'run', run });
+/** Ctrl+Z on the map takes these back too, in turn with everything else. A
+ *  step belongs to the map it was made on: it isn't saved if the pilot has
+ *  switched maps by the time the change is answered, and does nothing on
+ *  another map. */
+const pushUndo = (mapId: string, run: () => Promise<void>) => {
+  if (useMapNotesStore.getState().mapId !== mapId) return;
+  useMapStore.getState().pushUndo({
+    type: 'run',
+    run: async () => { if (useMapNotesStore.getState().mapId === mapId) await run(); },
+  });
+};
 
 const failed = () => toast.error(i18n.t('mapNotes.saveFailed'));
 
@@ -95,7 +104,7 @@ export const useMapNotesStore = create<State>()((set, get) => ({
     })
       .then((saved) => {
         set((s) => (s.notes[saved.id] ? { notes: { ...s.notes, [saved.id]: { ...saved, text: s.notes[saved.id].text } } } : s));
-        pushUndo(async () => { get().remove(note.id, false); });
+        pushUndo(mapId, async () => { get().remove(note.id, false); });
       })
       .catch(() => {
         set((s) => { const { [note.id]: _gone, ...rest } = s.notes; void _gone; return { notes: rest }; });
@@ -115,7 +124,7 @@ export const useMapNotesStore = create<State>()((set, get) => ({
         set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], updatedBy: saved.updatedBy, updatedAt: saved.updatedAt } } } : s));
         if (undoable) {
           const prev = Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof typeof patch]])) as typeof patch;
-          pushUndo(async () => { get().update(id, prev, false); });
+          pushUndo(mapId, async () => { get().update(id, prev, false); });
         }
       })
       .catch(() => { set((s) => ({ notes: { ...s.notes, [id]: before } })); failed(); });
@@ -127,7 +136,7 @@ export const useMapNotesStore = create<State>()((set, get) => ({
     if (!mapId || !before) return;
     set((s) => { const { [id]: _gone, ...rest } = s.notes; void _gone; return { notes: rest, editingId: s.editingId === id ? null : s.editingId }; });
     api(`/api/maps/${mapId}/notes/${id}`, { method: 'DELETE' })
-      .then(() => { if (undoable) pushUndo(() => get().restore(before)); })
+      .then(() => { if (undoable) pushUndo(mapId, () => get().restore(before)); })
       .catch(() => { set((s) => ({ notes: { ...s.notes, [id]: before } })); failed(); });
   },
 

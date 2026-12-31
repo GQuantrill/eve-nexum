@@ -396,10 +396,11 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
     const kind = o.kind as NoteKind;
     const c = cleanNoteFields({ x: o.x, y: o.y, w: o.w, h: o.h, text: o.text ?? '', color: o.color ?? 'yellow' }, kind, false);
     if (!c.ok) return null;
-    const by = typeof o.createdBy === 'string' ? o.createdBy.slice(0, 100) : null;
+    // Who added it isn't taken from the file: anyone can write any name
+    // there. Restore credits the importer.
     return {
       kind, x: c.v.x!, y: c.v.y!, w: c.v.w!, h: c.v.h!, text: c.v.text ?? '', color: c.v.color ?? 'yellow',
-      createdBy: by || null, createdAt: time(o.createdAt, now),
+      createdBy: null, createdAt: time(o.createdAt, now),
     };
   });
 
@@ -573,11 +574,15 @@ export async function restoreMapBackup(
       return sys ? [[sys, t.name, t.structureType, t.ownerCorp, t.eveId, t.notes, userId, t.ownerCorpId]] : [];
     }));
 
+  // Credited to the importer, like the signatures: a file's names are unchecked.
+  const importer = b.drawings.length
+    ? (await client.query<{ name: string }>(`SELECT character_name AS name FROM users WHERE id = $1`, [userId])).rows[0]?.name ?? null
+    : null;
   const drawings = await insertBatch(client, 'map_notes',
-    ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+    ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by_user_id', 'created_by', 'updated_by', 'created_at', 'updated_at'],
     b.drawings.slice(0, MAX_NOTES_PER_MAP).map((d) => {
       const at = d.createdAt ?? new Date().toISOString();
-      return [crypto.randomUUID(), mapId, d.kind, d.x, d.y, d.w, d.h, d.text, d.color, d.createdBy, d.createdBy, at, at];
+      return [crypto.randomUUID(), mapId, d.kind, d.x, d.y, d.w, d.h, d.text, d.color, userId, importer, importer, at, at];
     }));
 
   return { systems, connections, signatures, anomalies, structures, drawings };

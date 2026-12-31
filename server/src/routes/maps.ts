@@ -2790,8 +2790,8 @@ async function mergeMapContents(
   // words and place) isn't added twice, and the destination's cap holds.
   let addedDrawings = 0;
   if (include.drawings !== false) {
-    const { rows: srcNotes } = await client.query<{ kind: string; x: number; y: number; w: number; h: number; text: string; color: string; createdBy: string | null; createdAt: Date }>(
-      `SELECT kind, x, y, w, h, text, color, created_by AS "createdBy", created_at AS "createdAt"
+    const { rows: srcNotes } = await client.query<{ kind: string; x: number; y: number; w: number; h: number; text: string; color: string; byId: number | null; createdBy: string | null; createdAt: Date }>(
+      `SELECT kind, x, y, w, h, text, color, created_by_user_id AS "byId", created_by AS "createdBy", created_at AS "createdAt"
          FROM map_notes WHERE map_id = $1 ORDER BY created_at`, [sourceId]);
     if (srcNotes.length) {
       const { rows: destNotes } = await client.query<{ kind: string; x: number; y: number; text: string }>(
@@ -2809,10 +2809,12 @@ async function mergeMapContents(
         // Notes and areas keep their size; an arrow is a direction, so it scales.
         const w = n.kind === 'arrow' ? n.w * noteScale : n.w;
         const h = n.kind === 'arrow' ? n.h * noteScale : n.h;
-        rows.push([crypto.randomUUID(), destId, n.kind, Math.round(p.x), Math.round(p.y), Math.round(w), Math.round(h), n.text, n.color, n.createdBy, n.createdBy, n.createdAt]);
+        rows.push([crypto.randomUUID(), destId, n.kind, Math.round(p.x), Math.round(p.y), Math.round(w), Math.round(h), n.text, n.color, n.byId, n.createdBy, n.createdBy, n.createdAt]);
       }
+      // From a map on this server (a merge-file source is an import, so its
+      // drawings already name the importer), so who added them stands.
       addedDrawings = await insertBackupBatch(client, 'map_notes',
-        ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by', 'updated_by', 'created_at'], rows);
+        ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by_user_id', 'created_by', 'updated_by', 'created_at'], rows);
     }
   }
 

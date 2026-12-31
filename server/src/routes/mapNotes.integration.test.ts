@@ -119,11 +119,17 @@ describe.skipIf(!dbReady)('map notes (integration)', () => {
     expect(none.body.drawings).toHaveLength(0);
 
     // Import checks each one like a hand-made one: the bad colour is left out.
-    const file = { ...all.body, drawings: [...all.body.drawings, { kind: 'note', x: 0, y: 0, w: 100, h: 100, color: 'url(x)' }] };
+    const file = { ...all.body, drawings: [
+      ...all.body.drawings.map((d: object) => ({ ...d, createdBy: 'Someone Else' })),
+      { kind: 'note', x: 0, y: 0, w: 100, h: 100, color: 'url(x)' },
+    ] };
     const imp = await request(app).post('/api/maps/import').send(file);
     expect(imp.status).toBe(201);
-    const got = (await request(app).get(`/api/maps/${imp.body.id}/notes`)).body as { text: string }[];
+    const got = (await request(app).get(`/api/maps/${imp.body.id}/notes`)).body as { text: string; createdBy: string | null }[];
     expect(got.map((n) => n.text).sort()).toEqual(['Out', 'Staging']);
+    // The file's names aren't taken: the importer is credited.
+    const { rows: [u] } = await db.query<{ name: string }>(`SELECT character_name AS name FROM users WHERE id = $1`, [me]);
+    expect(got.every((n) => n.createdBy === u.name)).toBe(true);
 
     // Merging the copy back adds nothing new: they are already there.
     const { rows: [dest] } = await db.query<{ id: string }>(`INSERT INTO maps (user_id, name) VALUES ($1, 'E') RETURNING id`, [me]);
