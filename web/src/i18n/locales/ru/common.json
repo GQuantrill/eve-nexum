@@ -1119,7 +1119,7 @@
     "aliasTitle": "Псевдоним системы",
     "aliasMessage": "Показывать своё имя вместо {{name}} на этой карте. Настоящее имя используется во всём остальном.",
     "aliasConfirm": "Задать",
-    "setIntel": "Задать интел",
+    "setIntel": "Интел",
     "setIntelFor": "Задать интел для {{count}}",
     "intelFriendly": "Дружественная",
     "intelHostile": "Враждебная",
@@ -1181,7 +1181,13 @@
     "routeFromHere": "Маршрут отсюда",
     "stopRouteFromHere": "Не прокладывать отсюда",
     "routeToHere": "Маршрут сюда",
-    "tidySelected": "Упорядочить {{count}} выбранных"
+    "tidySelected": "Упорядочить {{count}} выбранных",
+    "connectMenu": "Связать",
+    "saveTo": "Сохранить в",
+    "routeRange": "Маршрут и дальность",
+    "copyExport": "Копировать и экспорт",
+    "search": "Начните вводить для поиска…",
+    "noMatch": "Ничего не найдено"
   },
   "customIntel": {
     "title": "Свои метки интела",

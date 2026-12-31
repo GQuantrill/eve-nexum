@@ -1111,7 +1111,7 @@
     "aliasTitle": "Set system alias",
     "aliasMessage": "Show a custom name in place of {{name}} on this map. The real name still applies everywhere else.",
     "aliasConfirm": "Set alias",
-    "setIntel": "Set Intel",
+    "setIntel": "Intel",
     "setIntelFor": "Set Intel for {{count}}",
     "intelFriendly": "Friendly",
     "intelHostile": "Hostile",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "Route from here",
     "stopRouteFromHere": "Stop routing from here",
     "routeToHere": "Route to here",
-    "tidySelected": "Tidy {{count}} Selected"
+    "tidySelected": "Tidy {{count}} Selected",
+    "connectMenu": "Connect",
+    "saveTo": "Save to",
+    "routeRange": "Route & range",
+    "copyExport": "Copy & export",
+    "search": "Type to search…",
+    "noMatch": "Nothing matches"
   },
   "customIntel": {
     "title": "Custom Intel",

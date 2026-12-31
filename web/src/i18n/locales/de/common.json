@@ -1109,7 +1109,7 @@
     "aliasTitle": "System-Alias festlegen",
     "aliasMessage": "Zeigt auf dieser Karte einen eigenen Namen statt {{name}}. Der echte Name gilt überall sonst weiter.",
     "aliasConfirm": "Alias festlegen",
-    "setIntel": "Intel festlegen",
+    "setIntel": "Intel",
     "setIntelFor": "Intel für {{count}} festlegen",
     "intelFriendly": "Freundlich",
     "intelHostile": "Feindlich",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "Route von hier",
     "stopRouteFromHere": "Nicht mehr von hier routen",
     "routeToHere": "Route hierher",
-    "tidySelected": "{{count}} Ausgewählte aufräumen"
+    "tidySelected": "{{count}} Ausgewählte aufräumen",
+    "connectMenu": "Verbinden",
+    "saveTo": "Speichern in",
+    "routeRange": "Route & Reichweite",
+    "copyExport": "Kopieren & exportieren",
+    "search": "Tippen zum Suchen…",
+    "noMatch": "Keine Treffer"
   },
   "customIntel": {
     "title": "Eigene Intel",

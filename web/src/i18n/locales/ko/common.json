@@ -1109,7 +1109,7 @@
     "aliasTitle": "시스템 별칭 설정",
     "aliasMessage": "이 맵에서 {{name}} 대신 표시할 이름을 설정합니다. 실제 이름은 다른 곳에서 그대로 사용됩니다.",
     "aliasConfirm": "설정",
-    "setIntel": "인텔 설정",
+    "setIntel": "인텔",
     "setIntelFor": "{{count}}개에 인텔 설정",
     "intelFriendly": "우호",
     "intelHostile": "적대",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "여기서 경로 계산",
     "stopRouteFromHere": "여기서 경로 계산 중지",
     "routeToHere": "여기까지 경로 계산",
-    "tidySelected": "선택한 {{count}}개 정리"
+    "tidySelected": "선택한 {{count}}개 정리",
+    "connectMenu": "연결",
+    "saveTo": "저장 위치",
+    "routeRange": "경로 및 범위",
+    "copyExport": "복사 및 내보내기",
+    "search": "입력하여 검색…",
+    "noMatch": "일치하는 항목 없음"
   },
   "customIntel": {
     "title": "사용자 지정 인텔",

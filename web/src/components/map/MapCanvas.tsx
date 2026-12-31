@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { loadStars } from '../../utils/starPositions';
 import { inSpaceView } from '../../utils/spaceView';
 import { routeTo } from '../../utils/routePlannerTarget';
@@ -35,7 +36,7 @@ import { SystemNode } from './SystemNode';
 import { ConnectionEdge } from './ConnectionEdge';
 import { AddSystemModal } from '../ui/AddSystemModal';
 import { ContextMenu } from '../ui/ContextMenu';
-import type { ContextMenuItem } from '../ui/ContextMenu';
+import type { ContextMenuItem, ContextMenuStripButton } from '../ui/ContextMenu';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { clearChainNumbers } from '../../utils/chainClear';
 import { MapKey } from './MapKey';
@@ -44,7 +45,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import {
   PathIcon, MapPinSimpleIcon, HouseIcon, LockIcon, LockOpenIcon,
   XIcon, CheckIcon, PlusIcon, SelectionAllIcon, EyeIcon, CrosshairSimpleIcon, QuestionIcon,
-  LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
+  FolderPlusIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
   HashIcon, ProhibitIcon, BroomIcon,
   CopyIcon,
   ClipboardTextIcon,
@@ -1731,8 +1732,6 @@ export function MapCanvas() {
           icon: <PathIcon size={16} weight="regular" color="#5a9af8" />,
           action: () => { addWaypoint(sys.eveSystemId!, sys.name).catch(() => {}); },
         },
-        ...sendToItem(sys.eveSystemId, sys.name),
-          ...systemIntelItem(sys.eveSystemId, sys.name),
       ] : [];
       // Fleet transit check, to this system (FleetTransitModal).
       const fleetItems = !multiSelected && sys ? [{
@@ -2153,21 +2152,51 @@ export function MapCanvas() {
         },
       }] : [];
 
+      // Grouped so the menu stays short (#ctx menu redesign): one-click
+      // toggles as an icon strip on top, the most used rows (destination,
+      // waypoint) next, then submenus by intent. The menu has a search box,
+      // so anything in a submenu is also a few letters away.
+      const btn = (i: ContextMenuItem, more: Partial<ContextMenuStripButton> = {}): ContextMenuStripButton[] =>
+        'label' in i && i.action ? [{ label: i.label, icon: i.icon, action: i.action, ...more }] : [];
+      const stripItem: ContextMenuItem[] = !multiSelected && sys ? [{ strip: [
+        ...homeItem.flatMap((i) => btn(i, { active: !!sys.isHome })),
+        ...btn(lockItem, { active: !!sys.locked }),
+        ...btn(keepItem, { active: !!sys.keep }),
+        ...copyNameItem.flatMap((i) => btn(i)),
+        ...removeItem.flatMap((i) => btn(i, { danger: true })),
+      ] }] : [];
+      const sub = (label: string, icon: ReactNode, items: ContextMenuItem[]): ContextMenuItem[] =>
+        items.length ? [{ label, icon, submenu: items }] : [];
+      const connectMenu = sub(t('ctxMenu.connectMenu'), <LinkSimpleIcon size={16} weight="regular" color="#5a9af8" />,
+        [...connectItem, ...addConnectedItem, ...adjacentItem]);
+      // Kill intel sits with the intel marks: both are what's going on there.
+      const killIntel = !multiSelected && sys?.eveSystemId ? systemIntelItem(sys.eveSystemId, sys.name) : [];
+      const intelMenu: ContextMenuItem[] = intelItem.map((i) => ('submenu' in i && i.submenu && killIntel.length
+        ? { ...i, submenu: [...killIntel, { separator: true as const }, ...i.submenu] }
+        : i));
+      const saveToMenu = sub(t('ctxMenu.saveTo'), <FolderPlusIcon size={16} weight="regular" color="#f5a623" />,
+        [...watchItem, ...folderItem]);
+      const travelMenu = sub(t('ctxMenu.routeRange'), <NavigationArrowIcon size={16} weight="regular" color="#5a9af8" />,
+        [...routeFromItem, ...jumpRangeItems, ...fleetItems]);
+      const sendTo = !multiSelected && sys?.eveSystemId ? sendToItem(sys.eveSystemId, sys.name) : [];
+      const copyMenu = sub(t('ctxMenu.copyExport'), <CopyIcon size={16} weight="regular" />, copySystemsItem);
+
       // In groups, a divider between each; a group with nothing to offer
       // (multi-select, w-space, no eve id...) is left out with its divider.
       const groups: ContextMenuItem[][] = [
-        // The system's standing on the map
-        [...homeItem, lockItem, keepItem, ...multiItems],
+        stripItem,
+        // Most used: where your ship goes next
+        waypointItems,
+        // The selection as a whole
+        multiItems,
         // Linking it to others
-        [...connectItem, ...addConnectedItem, ...adjacentItem],
+        connectMenu,
         // Naming and marking it
-        [...aliasItem, ...chainItem, ...clearChainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem, ...folderItem],
-        // Taking it elsewhere
-        [...copyNameItem, ...copySystemsItem],
-        // Travel
-        [...waypointItems, ...routeFromItem, ...jumpRangeItems, ...fleetItems],
-        // Removing it
-        removeItem,
+        [...aliasItem, ...chainItem, ...clearChainItem, ...tagItem, ...intelMenu, ...labelItem, ...saveToMenu],
+        // Travel and taking it elsewhere
+        [...travelMenu, ...sendTo, ...copyMenu],
+        // Removing a selection (one system's remove is on the strip)
+        multiSelected ? removeItem : [],
       ];
       return groups
         .filter((g) => g.length > 0)

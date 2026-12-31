@@ -473,3 +473,101 @@
   color: var(--accent-light);
   margin-bottom: var(--sp-4);
 }
+
+/* A submenu with no room on the right opens to the left (ContextMenu SubBox). */
+.context-menu--sub-left {
+  left: auto;
+  right: 100%;
+}
+
+/* Only a submenu taller than the window scrolls. */
+.context-menu--sub-scroll {
+  overflow-y: auto;
+}
+
+/* Icons share one column; a row without one keeps the space. */
+.context-menu__item .context-menu__icon {
+  min-width: 18px;
+}
+
+.context-menu__label {
+  white-space: nowrap;
+}
+
+/* Search results: the submenus a match sits in, before it. */
+.context-menu__crumb {
+  color: var(--text-faintest);
+}
+
+.context-menu__item--hl {
+  background: var(--border);
+  color: var(--text-bright);
+}
+
+/* Type to search: menus with many choices (ContextMenu SEARCH_FROM). */
+.context-menu__search {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  margin: 0 var(--sp-8) var(--sp-4);
+  padding: 0 var(--sp-8);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-faintest);
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-default);
+    font: inherit;
+    font-size: calc(12px * var(--font-scale, 1));
+    padding: 5px 0;
+  }
+  &:focus-within { border-color: var(--border-accent); }
+}
+
+.context-menu__empty {
+  padding: var(--sp-7) var(--sp-14);
+  color: var(--text-faintest);
+  font-size: calc(13px * var(--font-scale, 1));
+}
+
+/* Quick one-click actions as icons along the top (home, lock, keep...). */
+.context-menu__strip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 var(--sp-8) var(--sp-4);
+}
+
+.context-menu__strip-gap {
+  flex: 1;
+}
+
+.context-menu__strip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-default);
+  cursor: pointer;
+
+  .context-menu--ready &:hover { background: var(--border); }
+  & svg { display: block; }
+}
+
+.context-menu__strip-btn--active {
+  background: color-mix(in srgb, var(--accent-alt) 18%, transparent);
+  border-color: color-mix(in srgb, var(--accent-alt) 45%, transparent);
+}
+
+.context-menu__strip-btn--danger {
+  .context-menu--ready &:hover { background: color-mix(in srgb, var(--danger) 22%, transparent); }
+}

@@ -1109,7 +1109,7 @@
     "aliasTitle": "设置星系别名",
     "aliasMessage": "在此地图上用自定义名称代替 {{name}} 显示。真实名称在其他所有地方仍然有效。",
     "aliasConfirm": "设置",
-    "setIntel": "设置情报",
+    "setIntel": "情报",
     "setIntelFor": "为 {{count}} 个设置情报",
     "intelFriendly": "友好",
     "intelHostile": "敌对",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "从这里规划路线",
     "stopRouteFromHere": "停止从这里规划路线",
     "routeToHere": "规划路线到这里",
-    "tidySelected": "整理选定的 {{count}} 个"
+    "tidySelected": "整理选定的 {{count}} 个",
+    "connectMenu": "连接",
+    "saveTo": "保存到",
+    "routeRange": "路线与范围",
+    "copyExport": "复制与导出",
+    "search": "输入以搜索…",
+    "noMatch": "没有匹配项"
   },
   "customIntel": {
     "title": "自定义情报",

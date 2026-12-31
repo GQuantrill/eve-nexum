@@ -1111,7 +1111,7 @@
     "aliasTitle": "Systeemalias instellen",
     "aliasMessage": "Toon een eigen naam in plaats van {{name}} op deze kaart. De echte naam geldt overal elders nog.",
     "aliasConfirm": "Alias instellen",
-    "setIntel": "Intel instellen",
+    "setIntel": "Intel",
     "setIntelFor": "Intel instellen voor {{count}}",
     "intelFriendly": "Vriendelijk",
     "intelHostile": "Vijandig",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "Route vanaf hier",
     "stopRouteFromHere": "Niet meer vanaf hier routeren",
     "routeToHere": "Route hierheen",
-    "tidySelected": "{{count}} geselecteerde opruimen"
+    "tidySelected": "{{count}} geselecteerde opruimen",
+    "connectMenu": "Verbinden",
+    "saveTo": "Opslaan in",
+    "routeRange": "Route & bereik",
+    "copyExport": "Kopiëren & exporteren",
+    "search": "Typ om te zoeken…",
+    "noMatch": "Niets gevonden"
   },
   "customIntel": {
     "title": "Eigen intel",

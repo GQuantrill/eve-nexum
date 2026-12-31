@@ -1109,7 +1109,7 @@
     "aliasTitle": "Definir alias del sistema",
     "aliasMessage": "Muestra un nombre personalizado en lugar de {{name}} en este mapa. El nombre real se sigue usando en todo lo demás.",
     "aliasConfirm": "Definir alias",
-    "setIntel": "Establecer intel",
+    "setIntel": "Intel",
     "setIntelFor": "Establecer intel para {{count}}",
     "intelFriendly": "Amistoso",
     "intelHostile": "Hostil",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "Ruta desde aquí",
     "stopRouteFromHere": "Dejar de calcular desde aquí",
     "routeToHere": "Ruta hasta aquí",
-    "tidySelected": "Ordenar {{count}} seleccionados"
+    "tidySelected": "Ordenar {{count}} seleccionados",
+    "connectMenu": "Conectar",
+    "saveTo": "Guardar en",
+    "routeRange": "Ruta y alcance",
+    "copyExport": "Copiar y exportar",
+    "search": "Escribe para buscar…",
+    "noMatch": "Sin resultados"
   },
   "customIntel": {
     "title": "Intel personalizada",

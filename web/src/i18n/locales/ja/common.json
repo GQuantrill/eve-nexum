@@ -1109,7 +1109,7 @@
     "aliasTitle": "システムのエイリアスを設定",
     "aliasMessage": "このマップで {{name}} の代わりに表示する名前を設定します。実際の名前は他のすべてで有効です。",
     "aliasConfirm": "設定",
-    "setIntel": "インテルを設定",
+    "setIntel": "インテル",
     "setIntelFor": "{{count}} 件にインテルを設定",
     "intelFriendly": "フレンドリー",
     "intelHostile": "ホスタイル",
@@ -1171,7 +1171,13 @@
     "routeFromHere": "ここからルート",
     "stopRouteFromHere": "ここからのルートをやめる",
     "routeToHere": "ここまでのルート",
-    "tidySelected": "選択した{{count}}個を整理"
+    "tidySelected": "選択した{{count}}個を整理",
+    "connectMenu": "接続",
+    "saveTo": "保存先",
+    "routeRange": "ルートと範囲",
+    "copyExport": "コピーとエクスポート",
+    "search": "入力して検索…",
+    "noMatch": "一致する項目なし"
   },
   "customIntel": {
     "title": "カスタムインテル",
