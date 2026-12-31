@@ -1,10 +1,14 @@
-import { createContext, lazy, Suspense, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, Fragment, lazy, Suspense, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { startTour } from '../../utils/tour';
 import { useMapSidebarWidth } from '../../hooks/useMapSidebarWidth';
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useMapStore } from "../../store/mapStore";
 import { applySettingsFilter } from "../../utils/settingsFilter";
+import { mergeOrder } from "../../utils/sectionOrder";
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent, type Modifier } from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { useUserSetting } from "../../hooks/useUserSetting";
 import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon, GearIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
@@ -66,40 +70,80 @@ import { TidyTools, ImportExportTool, ActivityTool, FleetTool } from '../../sett
 const SidebarSearchContext = createContext("");
 
 function CollapsibleSection({
+  id,
   title,
   isOpen: isOpenAsSet,
   onToggle,
   children,
   titleOnly = false,
 }: {
+  /** Its place in the pilot's own order (SortableSections). */
+  id: string;
   title: string;
   isOpen: boolean;
   onToggle: () => void;
   children: ReactNode;
   titleOnly?: boolean;
 }) {
+  const { t } = useTranslation();
   const searching = useContext(SidebarSearchContext).trim() !== "";
   const isOpen = searching ? !titleOnly : isOpenAsSet;
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   return (
     <div
+      ref={setNodeRef}
       className={`map-sidebar__section${isOpen ? "" : " map-sidebar__section--collapsed"}`}
+      style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : undefined, zIndex: isDragging ? 10 : undefined, position: isDragging ? "relative" : undefined }}
       data-filter-group
     >
-      <button
-        type="button"
-        className="map-sidebar__section-header"
-        onClick={onToggle}
-        aria-expanded={isOpen}
-      >
-        <span className="map-sidebar__section-title" data-filter-title>{title}</span>
-        <span
-          className={`map-sidebar__caret${isOpen ? " map-sidebar__caret--open" : ""}`}
+      <div className="map-sidebar__section-head">
+        <button
+          type="button"
+          className="map-sidebar__section-header"
+          onClick={onToggle}
+          aria-expanded={isOpen}
         >
-          ▾
-        </span>
-      </button>
-      {isOpen && <div className="map-sidebar__section-body" data-filter-body>{children}</div>}
+          <span className="map-sidebar__section-title" data-filter-title>{title}</span>
+          <span
+            className={`map-sidebar__caret${isOpen ? " map-sidebar__caret--open" : ""}`}
+          >
+            ▾
+          </span>
+        </button>
+        <button type="button" className="map-sidebar__drag" {...listeners} {...attributes}
+          title={t("closest.dragToReorder")} aria-label={t("closest.dragToReorder")}>
+          ⠿
+        </button>
+      </div>
+      {/* Folded while dragged, so a tall open section moves as one row. */}
+      {isOpen && !isDragging && <div className="map-sidebar__section-body" data-filter-body>{children}</div>}
     </div>
+  );
+}
+
+// Sections move up and down only (as in the left sidebar).
+const restrictToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+/** The sidebar's sections in the pilot's own order, dragged by their handle.
+ *  One order per layout, saved to the account. */
+function SortableSections({ storageKey, items }: { storageKey: string; items: { id: string; node: ReactNode }[] }) {
+  const [saved, setSaved] = useUserSetting<string[]>(storageKey, []);
+  const order = mergeOrder(saved, items.map((i) => i.id));
+  const byId = new Map(items.map((i) => [i.id, i.node]));
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const onDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    const from = order.indexOf(String(active.id));
+    const to = order.indexOf(String(over.id));
+    if (from < 0 || to < 0) return;
+    setSaved(arrayMove(order, from, to));
+  };
+  return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[restrictToVerticalAxis]} onDragEnd={onDragEnd}>
+      <SortableContext items={order} strategy={verticalListSortingStrategy}>
+        {order.map((id) => <Fragment key={id}>{byId.get(id)}</Fragment>)}
+      </SortableContext>
+    </DndContext>
   );
 }
 
@@ -137,17 +181,8 @@ type SectionId =
   | "notes"
   | null;
 
-// The shared bookmark section: only rendered for users who can edit it (so
-// non-editors don't get an empty collapsible).
-function MapBookmarkSection({ sectionProps }: { sectionProps: { isOpen: boolean; onToggle: () => void } }) {
-  const { t } = useTranslation();
-  if (!useMapAccess().canEditMapSettings) return null;
-  return (
-    <CollapsibleSection title={t("mapSidebar.sections.bookmarks")} {...sectionProps}>
-      <MapBookmarksPolicy />
-    </CollapsibleSection>
-  );
-}
+interface SectionItem { id: string; node: ReactNode }
+const isItem = (x: SectionItem | false): x is SectionItem => x !== false;
 
 export function MapSidebar() {
   const { t } = useTranslation();
@@ -160,6 +195,11 @@ export function MapSidebar() {
   const sectionProps = (id: SectionId) => ({
     isOpen: openSection === id,
     onToggle: () => setOpenSection((cur) => (cur === id ? null : id)),
+  });
+  // One section of the sidebar, with its place in the pilot's order.
+  const sec = (id: Exclude<SectionId, null>, title: string, body: ReactNode, titleOnly = false): SectionItem => ({
+    id,
+    node: <CollapsibleSection id={id} title={title} {...sectionProps(id)} titleOnly={titleOnly}>{body}</CollapsibleSection>,
   });
   // Preferences live in a Settings dialog (gear button) rather than crowding
   // the sidebar; the sidebar keeps only the live mapping tools.
@@ -200,7 +240,16 @@ export function MapSidebar() {
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
   // Drag the left edge to widen it (useMapSidebarWidth): per device.
   const [sidebarWidth, startSidebarResize, resetSidebarWidth] = useMapSidebarWidth();
-  const { canShare, hideTopologyTools } = useMapAccess();
+  const { canShare, hideTopologyTools, canEditMapSettings } = useMapAccess();
+  // The chain lists (SidebarLists), in both layouts.
+  const listSections = [
+    sec("todo", t("sideLists.sections.todo"), <ChainTodoList />, true),
+    sec("dying", t("sideLists.sections.dying"), <DyingNextList />, true),
+    canShare && sec("recent", t("sideLists.sections.recent"), <RecentChangesList />, true),
+    sec("onMap", t("sideLists.sections.onMap"), <OnMapList />, true),
+    sec("notes", t("sideLists.sections.notes"), <NotesList />, true),
+    sec("legend", t("mapKey.title"), <LegendList />, true),
+  ];
   // The audit log answers to the same people as sharing (requireMapAdmin on
   // the server): the owner, or the corp/alliance admins of an org map.
   const auditMapId = useMapStore((s) => s.map.id);
@@ -285,195 +334,96 @@ export function MapSidebar() {
               </button>
             </div>
 
-            <CollapsibleSection title={t("mapSidebar.sections.contentFilter")} {...sectionProps("contentFilter")}>
-              <ContentFilterBlock />
-            </CollapsibleSection>
-
-            {!hideTopologyTools && (
-              <CollapsibleSection title={t("settingsUi.tidy")} {...sectionProps("tidy")}>
-                <TidyTools />
-              </CollapsibleSection>
-            )}
-
-            <CollapsibleSection title={t("mapSidebar.sections.jumpRange")} {...sectionProps("jumpRange")} titleOnly>
-              <JumpRangePane />
-            </CollapsibleSection>
-
-            <CollapsibleSection title={t("mapSidebar.sections.activity")} {...sectionProps("activity")} titleOnly>
-              <ActivityTool />
-            </CollapsibleSection>
-
-            <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
-              <FleetTool />
-            </CollapsibleSection>
-            <CollapsibleSection title={t("sideLists.sections.todo")} {...sectionProps("todo")} titleOnly>
-              <ChainTodoList />
-            </CollapsibleSection>
-            <CollapsibleSection title={t("sideLists.sections.dying")} {...sectionProps("dying")} titleOnly>
-              <DyingNextList />
-            </CollapsibleSection>
-            {canShare && (
-              <CollapsibleSection title={t("sideLists.sections.recent")} {...sectionProps("recent")} titleOnly>
-                <RecentChangesList />
-              </CollapsibleSection>
-            )}
-            <CollapsibleSection title={t("sideLists.sections.onMap")} {...sectionProps("onMap")} titleOnly>
-              <OnMapList />
-            </CollapsibleSection>
-            <CollapsibleSection title={t("sideLists.sections.notes")} {...sectionProps("notes")} titleOnly>
-              <NotesList />
-            </CollapsibleSection>
-            <CollapsibleSection title={t("mapKey.title")} {...sectionProps("legend")} titleOnly>
-              <LegendList />
-            </CollapsibleSection>
+            <SortableSections storageKey="nexum.mapSidebar.order.clean" items={[
+              sec("contentFilter", t("mapSidebar.sections.contentFilter"), <ContentFilterBlock />),
+              !hideTopologyTools && sec("tidy", t("settingsUi.tidy"), <TidyTools />),
+              sec("jumpRange", t("mapSidebar.sections.jumpRange"), <JumpRangePane />, true),
+              sec("activity", t("mapSidebar.sections.activity"), <ActivityTool />, true),
+              sec("fleet", t("mapSidebar.sections.fleet"), <FleetTool />, true),
+              ...listSections,
+            ].filter(isItem)} />
           </>
         ) : (
           <>
         {/* Classic layout: every piece in the place it has always been. The
             pieces themselves (settings/pieces) decide who sees them. */}
-        <CollapsibleSection title={t("mapSidebar.sections.mapControls")} {...sectionProps("mapControls")}>
-          <MapColoursPolicy />
-          <GateExpiryPolicy />
-          <SigAgePolicy />
-          <MapLayoutPolicy />
-          <CentreOnJumpSetting />
-          <FollowAnyJumpSetting />
-          <CentreOnSelectSetting />
-          <InvertZoomSetting />
-          <RouteLinksSetting />
-          <CrossMapSyncPolicy />
-          <CrossMapSyncSetting />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.systemOptions")} {...sectionProps("systemOptions")}>
-          <PanelLayoutSetting />
-          <PanelColumnsSetting />
-          <CompactSetting />
-          <UniformSizeSetting />
-          <ShowStaticsSetting />
-          <ShowUndivedSetting />
-          <RegionBordersSetting />
-          <EasyConnectSetting />
-          <CustomIntelBlock />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.contentFilter")} {...sectionProps("contentFilter")}>
-          <ContentFilterBlock />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.connections")} {...sectionProps("connections")}>
-          <ConnectionStyleSetting />
-          <ConnectionThicknessSetting />
-          <ConnectionInfoSetting />
-          <LinkSigIdsSetting />
-          <TidyTools />
-          <CollapsedHolesPolicy />
-          <FlagPresetsBlock />
-        </CollapsibleSection>
-
-        {/* Shared bookmark formats (wormhole + relic/data/gas) for this map.
-            Its own section since it's no longer wormhole-only; renders nothing
-            for users who can't manage the shared policy. */}
-        <MapBookmarkSection sectionProps={sectionProps("bookmarks")} />
-
-        <CollapsibleSection title={t("mapSidebar.sections.tracking")} {...sectionProps("tracking")}>
-          <SkipKspacePolicy />
-          <SkipKspaceSetting />
-          <HidePresenceSetting />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.route")} {...sectionProps("route")} titleOnly>
-          <RoutePreferenceSetting />
-          <RouteIncludesSetting />
-          <RouteAvoidSetting />
-          <WaypointSendToSetting />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.jumpRange")} {...sectionProps("jumpRange")} titleOnly>
-          <JumpRangePane />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.proximityAlerts")} {...sectionProps("proximityAlerts")}>
-          <ProximityThresholdSetting />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.notifications")} {...sectionProps("notifications")}>
-          <NotificationPermissionSetting />
-          <NotificationGridSetting />
-          <ExitsAlertSetting />
-          <KillsAlertSetting />
-          <AlertSoundsSetting />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.announcer")} {...sectionProps("announcer")}>
-          <AnnouncerSection />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.activity")} {...sectionProps("activity")} titleOnly>
-          <ActivityTool />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
-          <FleetTool />
-        </CollapsibleSection>
-        <CollapsibleSection title={t("sideLists.sections.todo")} {...sectionProps("todo")} titleOnly>
-          <ChainTodoList />
-        </CollapsibleSection>
-        <CollapsibleSection title={t("sideLists.sections.dying")} {...sectionProps("dying")} titleOnly>
-          <DyingNextList />
-        </CollapsibleSection>
-        {canShare && (
-          <CollapsibleSection title={t("sideLists.sections.recent")} {...sectionProps("recent")} titleOnly>
-            <RecentChangesList />
-          </CollapsibleSection>
-        )}
-        <CollapsibleSection title={t("sideLists.sections.onMap")} {...sectionProps("onMap")} titleOnly>
-          <OnMapList />
-        </CollapsibleSection>
-        <CollapsibleSection title={t("sideLists.sections.notes")} {...sectionProps("notes")} titleOnly>
-          <NotesList />
-        </CollapsibleSection>
-        <CollapsibleSection title={t("mapKey.title")} {...sectionProps("legend")} titleOnly>
-          <LegendList />
-        </CollapsibleSection>
-
-        {!hideTopologyTools && (
-          <CollapsibleSection title={t("mapSidebar.sections.staleFade")} {...sectionProps("staleFade")}>
-            <StaleFadeSetting />
-          </CollapsibleSection>
-        )}
-
-        <CollapsibleSection title={t("mapSidebar.sections.importExport")} {...sectionProps("export")}>
-          {/* Maps: not for read-only members of a corp map. Your own settings:
-              for everyone. */}
-          <ImportExportTool />
-          <SettingsTransfer />
-        </CollapsibleSection>
-
-        <CollapsibleSection title={t("mapSidebar.sections.mergeMaps")} {...sectionProps("mergeMaps")}>
-          <MergeSection />
-        </CollapsibleSection>
-
-        {canShare && (
-          <CollapsibleSection title={t("mapSidebar.sections.liveSharing")} {...sectionProps("share")}>
-            <ShareSection />
-          </CollapsibleSection>
-        )}
-
-        {canShare && (
-          <CollapsibleSection title={t("mapSidebar.sections.shareMap")} {...sectionProps("shareGrants")}>
-            <MapSharesSection />
-          </CollapsibleSection>
-        )}
-
-        {canShare && auditMapId && (
-          <CollapsibleSection title={t("mapSidebar.sections.auditLog")} {...sectionProps("auditLog")}>
+        <SortableSections storageKey="nexum.mapSidebar.order.classic" items={[
+          sec("mapControls", t("mapSidebar.sections.mapControls"), <>
+            <MapColoursPolicy />
+            <GateExpiryPolicy />
+            <SigAgePolicy />
+            <MapLayoutPolicy />
+            <CentreOnJumpSetting />
+            <FollowAnyJumpSetting />
+            <CentreOnSelectSetting />
+            <InvertZoomSetting />
+            <RouteLinksSetting />
+            <CrossMapSyncPolicy />
+            <CrossMapSyncSetting />
+          </>),
+          sec("systemOptions", t("mapSidebar.sections.systemOptions"), <>
+            <PanelLayoutSetting />
+            <PanelColumnsSetting />
+            <CompactSetting />
+            <UniformSizeSetting />
+            <ShowStaticsSetting />
+            <ShowUndivedSetting />
+            <RegionBordersSetting />
+            <EasyConnectSetting />
+            <CustomIntelBlock />
+          </>),
+          sec("contentFilter", t("mapSidebar.sections.contentFilter"), <ContentFilterBlock />),
+          sec("connections", t("mapSidebar.sections.connections"), <>
+            <ConnectionStyleSetting />
+            <ConnectionThicknessSetting />
+            <ConnectionInfoSetting />
+            <LinkSigIdsSetting />
+            <TidyTools />
+            <CollapsedHolesPolicy />
+            <FlagPresetsBlock />
+          </>),
+          // Shared bookmark formats for this map: only for who can edit them.
+          canEditMapSettings && sec("bookmarks", t("mapSidebar.sections.bookmarks"), <MapBookmarksPolicy />),
+          sec("tracking", t("mapSidebar.sections.tracking"), <>
+            <SkipKspacePolicy />
+            <SkipKspaceSetting />
+            <HidePresenceSetting />
+          </>),
+          sec("route", t("mapSidebar.sections.route"), <>
+            <RoutePreferenceSetting />
+            <RouteIncludesSetting />
+            <RouteAvoidSetting />
+            <WaypointSendToSetting />
+          </>, true),
+          sec("jumpRange", t("mapSidebar.sections.jumpRange"), <JumpRangePane />, true),
+          sec("proximityAlerts", t("mapSidebar.sections.proximityAlerts"), <ProximityThresholdSetting />),
+          sec("notifications", t("mapSidebar.sections.notifications"), <>
+            <NotificationPermissionSetting />
+            <NotificationGridSetting />
+            <ExitsAlertSetting />
+            <KillsAlertSetting />
+            <AlertSoundsSetting />
+          </>),
+          sec("announcer", t("mapSidebar.sections.announcer"), <AnnouncerSection />),
+          sec("activity", t("mapSidebar.sections.activity"), <ActivityTool />, true),
+          sec("fleet", t("mapSidebar.sections.fleet"), <FleetTool />, true),
+          ...listSections,
+          !hideTopologyTools && sec("staleFade", t("mapSidebar.sections.staleFade"), <StaleFadeSetting />),
+          // Maps: not for read-only members of a corp map. Your own settings: for everyone.
+          sec("export", t("mapSidebar.sections.importExport"), <>
+            <ImportExportTool />
+            <SettingsTransfer />
+          </>),
+          sec("mergeMaps", t("mapSidebar.sections.mergeMaps"), <MergeSection />),
+          canShare && sec("share", t("mapSidebar.sections.liveSharing"), <ShareSection />),
+          canShare && sec("shareGrants", t("mapSidebar.sections.shareMap"), <MapSharesSection />),
+          canShare && !!auditMapId && sec("auditLog", t("mapSidebar.sections.auditLog"), <>
             <div className="map-sidebar__hint">{t("audit.sidebarHint")}</div>
             <button type="button" className="map-sidebar__action" onClick={() => setAuditOpen(true)}>
               {t("audit.open")}
             </button>
-          </CollapsibleSection>
-        )}
+          </>),
+        ].filter(isItem)} />
           </>
         )}
         </div>

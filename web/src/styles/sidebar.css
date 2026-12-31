@@ -933,6 +933,31 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
 
 .map-sidebar__section-header:hover .map-sidebar__section-title { color: var(--text-default); }
 
+/* A section's header row: the header itself, then its drag handle (the
+   pilot's own order, as in the left sidebar). */
+.map-sidebar__section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+
+  & .map-sidebar__section-header { flex: 1; min-width: 0; }
+}
+
+.map-sidebar__drag {
+  background: none;
+  border: none;
+  color: var(--text-faintest);
+  cursor: grab;
+  font-size: calc(13px * var(--font-scale, 1));
+  line-height: 1;
+  padding: 0 var(--sp-2);
+  user-select: none;
+  touch-action: none;
+
+  &:hover { color: var(--text-faint); }
+  &:active { cursor: grabbing; }
+}
+
 .map-sidebar__caret {
   color: var(--text-faintest);
   font-size: calc(12px * var(--font-scale, 1));
