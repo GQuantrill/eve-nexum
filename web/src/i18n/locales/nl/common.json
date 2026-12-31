@@ -1012,6 +1012,17 @@
       "j": "J-space",
       "k": "K-space",
       "hint": "Laat de andere kant vervagen zodat je je op één kunt richten. Verbindingen tussen beide blijven zichtbaar. Alleen voor jou, tot je herlaadt."
+    },
+    "ship": {
+      "label": "Schip",
+      "any": "Alle",
+      "small": "Fregat",
+      "medium": "Kruiser",
+      "large": "Slagschip",
+      "freighter": "Vrachtschip",
+      "capital": "Capital",
+      "hint": "Verbindingen die dat schip niet kan gebruiken vervagen, net als alles wat het vanaf je locatie niet kan bereiken. Alleen voor jou, tot je herlaadt.",
+      "hintAway": "Je zit niet in de keten van deze kaart, dus alleen de verbindingen die dat schip niet kan gebruiken vervagen."
     }
   },
   "copyMap": {

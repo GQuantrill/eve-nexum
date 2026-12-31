@@ -1012,6 +1012,17 @@
       "j": "Espaço J",
       "k": "Espaço K",
       "hint": "Esbate o outro lado para te focares num. As ligações entre os dois continuam visíveis. Só para ti, até recarregares."
+    },
+    "ship": {
+      "label": "Nave",
+      "any": "Todas",
+      "small": "Fragata",
+      "medium": "Cruzador",
+      "large": "Couraçado",
+      "freighter": "Cargueiro",
+      "capital": "Capital",
+      "hint": "As ligações que essa nave não pode usar esbatem-se, tal como tudo o que ela não alcança a partir de onde estás. Só para ti, até recarregares.",
+      "hintAway": "Não estás na cadeia deste mapa, por isso só se esbatem as ligações que essa nave não pode usar."
     }
   },
   "copyMap": {

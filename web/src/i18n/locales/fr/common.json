@@ -1012,6 +1012,17 @@
       "j": "Espace J",
       "k": "Espace K",
       "hint": "Estompe l'autre côté pour vous concentrer sur un seul. Les liens entre les deux restent visibles. Pour vous seul, jusqu'au rechargement."
+    },
+    "ship": {
+      "label": "Vaisseau",
+      "any": "Tous",
+      "small": "Frégate",
+      "medium": "Croiseur",
+      "large": "Cuirassé",
+      "freighter": "Cargo",
+      "capital": "Capital",
+      "hint": "Les liens que ce vaisseau ne peut pas emprunter s'estompent, ainsi que tout ce qu'il ne peut pas atteindre depuis votre position. Pour vous seul, jusqu'au rechargement.",
+      "hintAway": "Vous n'êtes pas sur la chaîne de cette carte : seuls les liens que ce vaisseau ne peut pas emprunter s'estompent."
     }
   },
   "copyMap": {

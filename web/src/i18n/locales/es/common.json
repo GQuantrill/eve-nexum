@@ -1012,6 +1012,17 @@
       "j": "Espacio J",
       "k": "Espacio K",
       "hint": "Atenúa el otro lado para centrarte en uno. Los enlaces entre ambos siguen visibles. Solo para ti, hasta que recargues."
+    },
+    "ship": {
+      "label": "Nave",
+      "any": "Todas",
+      "small": "Fragata",
+      "medium": "Crucero",
+      "large": "Acorazado",
+      "freighter": "Carguero",
+      "capital": "Capital",
+      "hint": "Los enlaces que esa nave no puede usar se atenúan, y también todo lo que no puede alcanzar desde donde estás. Solo para ti, hasta que recargues.",
+      "hintAway": "No estás en la cadena de este mapa, así que solo se atenúan los enlaces que esa nave no puede usar."
     }
   },
   "copyMap": {

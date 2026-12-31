@@ -4,6 +4,8 @@ import { XIcon } from '../../icons';
 import { useMapStore } from '../../store/mapStore';
 import { FILTER_SIG_TYPES, FILTER_ANOM_TYPES, contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
 import { SPACE_VIEWS } from '../../utils/spaceView';
+import { SHIP_VIEWS } from '../../utils/chainReach';
+import { useShipReach } from '../../hooks/useShipReach';
 
 // Map-wide content filter: tick the sig / anomaly types (or type a site name)
 // you're looking for; matching systems stay lit and the rest fade out.
@@ -17,6 +19,9 @@ export function ContentFilterBlock() {
   const undivedWhBySystem = useMapStore((s) => s.undivedWhBySystem);
   const spaceView = useMapStore((s) => s.spaceView);
   const setSpaceView = useMapStore((s) => s.setSpaceView);
+  const shipView = useMapStore((s) => s.shipView);
+  const setShipView = useMapStore((s) => s.setShipView);
+  const shipReach = useShipReach();
 
   const active = contentFilterActive(filter);
   const matchCount = useMemo(
@@ -50,6 +55,24 @@ export function ContentFilterBlock() {
         ))}
       </div>
       <div className="map-sidebar__hint">{t('contentFilter.space.hint')}</div>
+
+      <div className="map-sidebar__label">{t('contentFilter.ship.label')}</div>
+      <div className="content-filter__chips" role="group" aria-label={t('contentFilter.ship.label')}>
+        {SHIP_VIEWS.map((v) => (
+          <button
+            key={v}
+            type="button"
+            className={`sig-filter-chip${shipView === v ? ' sig-filter-chip--active' : ''}`}
+            aria-pressed={shipView === v}
+            onClick={() => setShipView(v)}
+          >
+            {t(`contentFilter.ship.${v}`)}
+          </button>
+        ))}
+      </div>
+      <div className="map-sidebar__hint">
+        {t(shipView !== 'any' && shipReach && !shipReach.reach ? 'contentFilter.ship.hintAway' : 'contentFilter.ship.hint')}
+      </div>
 
       <div className="map-sidebar__hint">{t('contentFilter.hint')}</div>
 

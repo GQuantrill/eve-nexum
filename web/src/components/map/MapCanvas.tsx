@@ -26,6 +26,7 @@ import { useLeadsToIndex } from '../../hooks/useLeadsToIndex';
 import { useReviveBackedConnections } from '../../hooks/useReviveBackedConnections';
 import { useJumpRange } from '../../hooks/useJumpRange';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
+import { useShipReach } from '../../hooks/useShipReach';
 import { knownMaxLifeHours, effectiveExpiryMs, lifeBucket, type TimeBucket } from '../../utils/whLifetime';
 import { useCanEdit } from '../../hooks/useCanEdit';
 import { useMinimapPosition } from '../../hooks/useMinimapPosition';
@@ -238,6 +239,8 @@ export function MapCanvas() {
   useExitAlerts();
   const systems              = useMapStore((s) => s.map.systems);
   const spaceView            = useMapStore((s) => s.spaceView);
+  // Ship-size view: links the picked hull can't use, and what it can't reach.
+  const shipReach            = useShipReach();
 
   // Where this map's K-space systems lie on the star map, so the next gate
   // jump (or Add connected) from one is placed on the side it really lies,
@@ -1094,7 +1097,8 @@ export function MapCanvas() {
         const group = pairGroups.get(key)!;
         const inRoute = !!routeConns && routeConns.has(c.id);
         const dimmed = !!routeConns && !inRoute;
-        const spaceOut = !!outOfView && outOfView.has(c.sourceId) && outOfView.has(c.targetId);
+        const spaceOut = (!!outOfView && outOfView.has(c.sourceId) && outOfView.has(c.targetId))
+          || (!!shipReach && shipReach.blocked.has(c.id));
         return {
           id: c.id,
           source: c.sourceId,
@@ -1113,7 +1117,7 @@ export function MapCanvas() {
         };
       });
     },
-    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, outOfViewKey],
+    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, outOfViewKey, shipReach],
   );
 
   // Layer the hover highlight on top of the base edges. Only edges touching the

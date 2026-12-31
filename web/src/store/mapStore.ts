@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { SpaceView } from '../utils/spaceView';
+import type { ShipView } from '../utils/chainReach';
 import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
@@ -539,6 +540,10 @@ interface MapStore {
   /** Transient view: everything, or J-space / K-space alone (the rest fades). */
   spaceView: SpaceView;
   setSpaceView: (v: SpaceView) => void;
+  /** Transient view: links a hull can't use fade, and what it can't reach
+   *  from where you are (utils/chainReach.ts). */
+  shipView: ShipView;
+  setShipView: (v: ShipView) => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -924,6 +929,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),
     spaceView: 'all',
     setSpaceView: (spaceView) => set({ spaceView }),
+    shipView: 'any',
+    setShipView: (shipView) => set({ shipView }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 

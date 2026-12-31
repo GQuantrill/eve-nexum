@@ -1012,6 +1012,17 @@
       "j": "J-space",
       "k": "K-space",
       "hint": "Fades the other side back so you can focus on one. Links between the two stay lit. Only for you, until you reload."
+    },
+    "ship": {
+      "label": "Ship",
+      "any": "Any",
+      "small": "Frigate",
+      "medium": "Cruiser",
+      "large": "Battleship",
+      "freighter": "Freighter",
+      "capital": "Capital",
+      "hint": "Links that ship can't use fade, and so does whatever it can't reach from where you are. Only for you, until you reload.",
+      "hintAway": "You aren't on this map's chain, so only the links that ship can't use fade."
     }
   },
   "copyMap": {
