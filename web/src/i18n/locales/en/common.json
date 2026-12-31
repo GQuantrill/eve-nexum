@@ -1874,6 +1874,10 @@
         "title": "Map notes and drawings",
         "desc": "Add sticky notes, shaded areas and arrows anywhere on the map. Everyone on it sees them at once, Ctrl+Z undoes them, and they go with copies, merges and exports."
       },
+      "sideLists": {
+        "title": "Your chain at a glance",
+        "desc": "The map sidebar lists what's left to do on the chain (statics not found, signatures not scanned), which wormholes die next, recent changes, who else is on the map, and the notes on it. Drag the sections into your own order."
+      },
       "replay": {
         "title": "History replay",
         "desc": "Play the chain back over the last 30 days: systems and links appear and fade as they did, at up to 8x speed, or step and scrub to any moment. For the map's owner and admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Tools",
-        "body": "Wormhole types, recent kills, the jump planner and the d-scan analyser, in one menu."
+        "body": "Wormhole types, recent kills, the jump planner, the d-scan analyser, the fleet transit check and the history replay, in one menu."
       },
       "mapTools": {
         "title": "Map tools",
-        "body": "Filter what the map shows, tidy the layout, jump range, activity and fleet. Settings and Map settings sit at the top."
+        "body": "Filter what the map shows, tidy the layout, jump range, activity and fleet, then your chain at a glance: what's left to do, what dies next, recent changes, who's on the map, notes and the map key. Drag a section by its handle to reorder. Settings and Map settings sit at the top."
       },
       "searchNew": {
         "title": "Search",

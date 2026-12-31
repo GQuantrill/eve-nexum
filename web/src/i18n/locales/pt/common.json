@@ -1874,6 +1874,10 @@
         "title": "Notas e desenhos no mapa",
         "desc": "Põe notas, áreas sombreadas e setas em qualquer ponto do mapa. Todos no mapa veem-nas de imediato, Ctrl+Z anula-as, e vão com as cópias, fusões e exportações."
       },
+      "sideLists": {
+        "title": "A tua cadeia num relance",
+        "desc": "A barra lateral do mapa lista o que falta fazer na cadeia (estáticos por encontrar, assinaturas por analisar), que buracos de verme morrem primeiro, as alterações recentes, quem mais está no mapa e as notas nele. Arrasta as secções para a tua própria ordem."
+      },
       "replay": {
         "title": "Reproduzir o histórico",
         "desc": "Reproduz a cadeia dos últimos 30 dias: sistemas e ligações aparecem e desaparecem como aconteceu, até 8x mais rápido, ou avança passo a passo até qualquer momento. Para o dono do mapa e os admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Ferramentas",
-        "body": "Tipos de wormhole, kills recentes, o planeador de saltos e o analisador de d-scan, num só menu."
+        "body": "Tipos de wormhole, kills recentes, o planeador de saltos, o analisador de d-scan, a verificação de trânsito de frota e a reprodução do histórico, num só menu."
       },
       "mapTools": {
         "title": "Ferramentas do mapa",
-        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota. Definições e Definições do mapa ficam no topo."
+        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota, e depois a tua cadeia num relance: o que falta fazer, o que morre primeiro, as alterações recentes, quem está no mapa, as notas e a legenda. Arrasta uma secção pela pega para a reordenar. Definições e Definições do mapa ficam no topo."
       },
       "searchNew": {
         "title": "Pesquisa",

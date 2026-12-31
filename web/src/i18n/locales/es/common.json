@@ -1874,6 +1874,10 @@
         "title": "Notas y dibujos en el mapa",
         "desc": "Añade notas, zonas sombreadas y flechas en cualquier parte del mapa. Todos en el mapa las ven al instante, Ctrl+Z las deshace y viajan con las copias, fusiones y exportaciones."
       },
+      "sideLists": {
+        "title": "Tu cadena de un vistazo",
+        "desc": "La barra lateral del mapa lista lo que queda por hacer en la cadena (estáticos sin encontrar, firmas sin escanear), qué agujeros de gusano mueren antes, los cambios recientes, quién más está en el mapa y sus notas. Arrastra las secciones a tu propio orden."
+      },
       "replay": {
         "title": "Reproducir el historial",
         "desc": "Reproduce la cadena de los últimos 30 días: sistemas y enlaces aparecen y desaparecen como lo hicieron, hasta 8x de velocidad, o avanza paso a paso a cualquier momento. Para el propietario del mapa y los admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Herramientas",
-        "body": "Tipos de agujero de gusano, kills recientes, el planificador de saltos y el analizador de d-scan, en un solo menú."
+        "body": "Tipos de agujero de gusano, kills recientes, el planificador de saltos, el analizador de d-scan, la comprobación de tránsito de flota y la reproducción del historial, en un solo menú."
       },
       "mapTools": {
         "title": "Herramientas del mapa",
-        "body": "Filtra lo que muestra el mapa, ordena el diseño, alcance de salto, actividad y flota. Ajustes y Ajustes del mapa están arriba."
+        "body": "Filtra lo que muestra el mapa, ordena el diseño, alcance de salto, actividad y flota, y luego tu cadena de un vistazo: lo que queda por hacer, lo que muere antes, los cambios recientes, quién está en el mapa, las notas y la leyenda. Arrastra una sección por su asa para reordenarla. Ajustes y Ajustes del mapa están arriba."
       },
       "searchNew": {
         "title": "Buscar",

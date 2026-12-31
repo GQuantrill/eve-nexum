@@ -1874,6 +1874,10 @@
         "title": "Notities en tekeningen op de kaart",
         "desc": "Zet plakbriefjes, gearceerde gebieden en pijlen waar je wilt op de kaart. Iedereen op de kaart ziet ze meteen, Ctrl+Z maakt ze ongedaan, en ze gaan mee bij kopiëren, samenvoegen en exporteren."
       },
+      "sideLists": {
+        "title": "Je keten in één oogopslag",
+        "desc": "De kaartzijbalk toont wat er in de keten nog te doen is (niet gevonden statics, niet gescande signatures), welke wormholes het eerst sterven, recente wijzigingen, wie er nog meer op de kaart is en de notities erop. Sleep de secties in je eigen volgorde."
+      },
       "replay": {
         "title": "Geschiedenis afspelen",
         "desc": "Speel de keten van de afgelopen 30 dagen terug: systemen en verbindingen verschijnen en verdwijnen zoals toen, tot 8x zo snel, of stap en schuif naar elk moment. Voor de eigenaar van de kaart en admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Gereedschap",
-        "body": "Wormgattypes, recente kills, de sprongplanner en de d-scan-analyse, in één menu."
+        "body": "Wormgattypes, recente kills, de sprongplanner, de d-scan-analyse, de vlootdoorgangscontrole en het afspelen van de geschiedenis, in één menu."
       },
       "mapTools": {
         "title": "Kaartgereedschap",
-        "body": "Filter wat de kaart toont, ruim de indeling op, sprongbereik, activiteit en vloot. Instellingen en Kaartinstellingen staan bovenaan."
+        "body": "Filter wat de kaart toont, ruim de indeling op, sprongbereik, activiteit en vloot, en dan je keten in één oogopslag: wat er nog te doen is, wat het eerst sterft, recente wijzigingen, wie er op de kaart is, notities en de kaartlegenda. Sleep een sectie aan zijn greep om de volgorde te wijzigen. Instellingen en Kaartinstellingen staan bovenaan."
       },
       "searchNew": {
         "title": "Zoeken",

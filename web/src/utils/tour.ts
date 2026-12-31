@@ -46,12 +46,12 @@ export const TOUR_MORE_STEPS: TourStep[] = [
   { id: 'killLog', target: 'kills', help: 'killLog', layout: 'classic' },
   { id: 'jumpPlanner', target: 'jumpplanner', help: 'jumpPlan', layout: 'classic' },
   { id: 'dscan', target: 'dscan', help: 'dscan', layout: 'classic' },
-  // New layout: those four sit in one Tools menu.
+  // New layout: those four, fleet transit and replay sit in one Tools menu.
   { id: 'toolsMenu', target: 'toolsmenu', help: 'tools', layout: 'new' },
   { id: 'heatmap', target: 'heatmap', help: 'heatmap' },
   { id: 'exits', target: 'exits', help: 'chainExits' },
   { id: 'mapOptions', target: 'mapoptions', help: 'layout', layout: 'classic' },
-  { id: 'mapTools', target: 'mapoptions', help: 'uiLayout', layout: 'new' },
+  { id: 'mapTools', target: 'mapoptions', help: 'sideLists', layout: 'new' },
   { id: 'trackJumps', target: 'trackjumps', help: 'track' },
   { id: 'search', help: 'palette', layout: 'classic' },
   { id: 'searchNew', help: 'palette', layout: 'new' },

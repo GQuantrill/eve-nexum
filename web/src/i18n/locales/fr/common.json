@@ -1874,6 +1874,10 @@
         "title": "Notes et dessins sur la carte",
         "desc": "Ajoutez des notes, des zones colorées et des flèches n'importe où sur la carte. Tout le monde sur la carte les voit aussitôt, Ctrl+Z les annule, et elles suivent les copies, fusions et exports."
       },
+      "sideLists": {
+        "title": "Votre chaîne d'un coup d'œil",
+        "desc": "La barre latérale de la carte liste ce qu'il reste à faire dans la chaîne (statiques non trouvés, signatures non scannées), les trous de ver qui meurent bientôt, les derniers changements, qui d'autre est sur la carte et ses notes. Faites glisser les sections dans votre propre ordre."
+      },
       "replay": {
         "title": "Rejouer l'historique",
         "desc": "Rejouez la chaîne sur les 30 derniers jours : systèmes et liens apparaissent et disparaissent comme ils l'ont fait, jusqu'à 8x plus vite, ou avancez pas à pas jusqu'à n'importe quel moment. Pour le propriétaire de la carte et les admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Outils",
-        "body": "Types de trous de ver, kills récents, le planificateur de sauts et l'analyseur de d-scan, dans un seul menu."
+        "body": "Types de trous de ver, kills récents, le planificateur de sauts, l'analyseur de d-scan, la vérification du transit de flotte et le rejeu de l'historique, dans un seul menu."
       },
       "mapTools": {
         "title": "Outils de la carte",
-        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte. Réglages et Réglages de la carte sont en haut."
+        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte, puis votre chaîne d'un coup d'œil : ce qu'il reste à faire, ce qui meurt bientôt, les derniers changements, qui est sur la carte, les notes et la légende. Faites glisser une section par sa poignée pour la déplacer. Réglages et Réglages de la carte sont en haut."
       },
       "searchNew": {
         "title": "Recherche",

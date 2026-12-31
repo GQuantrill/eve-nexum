@@ -1874,6 +1874,10 @@
         "title": "Notizen und Zeichnungen auf der Karte",
         "desc": "Setze Haftnotizen, schattierte Bereiche und Pfeile irgendwo auf die Karte. Alle auf der Karte sehen sie sofort, Strg+Z macht sie rückgängig, und sie gehen mit beim Kopieren, Zusammenführen und Exportieren."
       },
+      "sideLists": {
+        "title": "Deine Kette auf einen Blick",
+        "desc": "Die Kartenseitenleiste listet, was in der Kette noch zu tun ist (nicht gefundene Statics, nicht gescannte Signaturen), welche Wurmlöcher als Nächstes sterben, letzte Änderungen, wer sonst auf der Karte ist und die Notizen darauf. Ziehe die Abschnitte in deine eigene Reihenfolge."
+      },
       "replay": {
         "title": "Verlauf abspielen",
         "desc": "Spiele die Kette der letzten 30 Tage ab: Systeme und Verbindungen erscheinen und verschwinden wie damals, bis 8-fach schnell, oder springe schrittweise zu jedem Zeitpunkt. Für den Besitzer der Karte und Admins."
@@ -3990,11 +3994,11 @@
       },
       "toolsMenu": {
         "title": "Werkzeuge",
-        "body": "Wurmlochtypen, aktuelle Kills, der Sprungplaner und die D-Scan-Auswertung in einem Menü."
+        "body": "Wurmlochtypen, aktuelle Kills, der Sprungplaner, die D-Scan-Auswertung, die Flottentransit-Prüfung und das Abspielen des Verlaufs in einem Menü."
       },
       "mapTools": {
         "title": "Kartenwerkzeuge",
-        "body": "Filtern, was die Karte zeigt, das Layout aufräumen, Sprungreichweite, Aktivität und Flotte. Einstellungen und Karteneinstellungen stehen oben."
+        "body": "Filtern, was die Karte zeigt, das Layout aufräumen, Sprungreichweite, Aktivität und Flotte, dann deine Kette auf einen Blick: was noch zu tun ist, was als Nächstes stirbt, letzte Änderungen, wer auf der Karte ist, Notizen und die Kartenlegende. Ziehe einen Abschnitt an seinem Griff, um ihn umzusortieren. Einstellungen und Karteneinstellungen stehen oben."
       },
       "searchNew": {
         "title": "Suche",
