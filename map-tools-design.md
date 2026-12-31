@@ -1,5 +1,7 @@
 # New map tools: plan
 
+**Status (2026-12-31): all seven built on feat/map-tools, to ship together as v6.31.0.**
+
 Seven tools, built in an order where each one lays ground for the next. All of
 them live in the clean layout's map tools (sidebar) or the Content filter, and
 work in Classic too.
