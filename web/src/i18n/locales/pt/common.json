@@ -1572,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Planeador de rolling partilhado",
-        "desc": "Adiciona as naves que fazem rolling a um buraco e ele sugere cada passagem: que nave, ida ou volta, quente ou frio. Nunca envia uma nave numa passagem que possa fechar o buraco atrás dela, aprende a massa real do buraco com o que ele mostra após cada passagem (estável, desestabilizado, crítico) e mantém um temporizador de polarização de 5 minutos por nave. Um plano por ligação, em direto para todos os que fazem rolling. Testado em milhares de rollings simulados sem nenhuma nave encalhada."
+        "desc": "Adiciona as naves que fazem rolling a um buraco e ele sugere cada passagem: que nave, ida ou volta, quente ou frio. Nunca envia uma nave numa passagem que possa fechar o buraco atrás dela, aprende a massa real do buraco com o que ele mostra após cada passagem (estável, desestabilizado, crítico) e mantém um temporizador de polarização de 5 minutos por nave. Um plano por ligação, em direto para todos os que fazem rolling. Testado em milhares de rollings simulados sem nenhuma nave encalhada. Cola um fit para usar a massa real de uma nave."
       },
       "whPicker": {
         "title": "Seletor de tipo de buraco de minhoca",
@@ -1599,8 +1599,8 @@
         "desc": "Uma varredura por clique direito remove sistemas órfãos — os que não têm conexão ativa, ou apenas conexões quebradas — protegendo o teu sistema de origem e quaisquer sistemas bloqueados. Mantém uma cadeia ativa arrumada sem caçar perdidos à mão."
       },
       "lazyWhRemoval": {
-        "title": "Remoção automática de buracos de minhoca expirados",
-        "desc": "Ativável por mapa: uma varredura no servidor remove assinaturas de buraco de minhoca assim que ultrapassam a vida útil máxima do seu tipo, colocando em quarentena qualquer conexão que sustentavam. Funciona mesmo quando ninguém tem o mapa aberto, para que cadeias sincronizadas e de corp se mantenham atuais por si só."
+        "title": "Remoção automática de assinaturas antigas",
+        "desc": "Ativável por mapa e feita pelo servidor mesmo quando ninguém tem o mapa aberto: os buracos saem quando passam a duração do seu tipo, qualquer assinatura que ninguém voltou a colar em 1 a 60 dias também, e as ligações de portal distantes que ninguém usa expiram. As conexões que sustentavam ficam em quarentena."
       },
       "soloCorp": {
         "title": "Separação Solo / Corp",
@@ -1616,7 +1616,7 @@
       },
       "mergeMaps": {
         "title": "Fundir mapas",
-        "desc": "Integra um mapa noutro. O destino mantém-se como fonte de verdade — apenas os sistemas e conexões em falta são adicionados, com as assinaturas, estruturas e notas fundidas, e os novos sistemas encaixados na disposição existente. Os mapas de corp habilitam-se por função como origem e/ou destino de fusão."
+        "desc": "Integra um mapa noutro. O destino mantém-se como fonte de verdade — apenas os sistemas e conexões em falta são adicionados, com as assinaturas, estruturas e notas fundidas, e os novos sistemas encaixados na disposição existente. Os mapas de corp habilitam-se por função como origem e/ou destino de fusão. As notas e desenhos do mapa também vêm."
       },
       "crossMapSync": {
         "title": "Sincronização entre mapas",
@@ -1788,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Importação e cópias de segurança completas",
-        "desc": "Traz um mapa do Pathfinder (com aliases, marcadores de informações, massa e fim de vida) ou do Tripwire (experimental, com assinaturas e notas de sistema). Exporta uma cópia de segurança JSON completa com assinaturas, anomalias, estruturas e a massa e vida de cada buraco, e importa-a de volta como uma cópia exata de que és proprietário."
+        "desc": "Traz um mapa do Pathfinder (com aliases, marcadores de informações, massa e fim de vida) ou do Tripwire (experimental, com assinaturas e notas de sistema). Exporta uma cópia de segurança JSON completa com assinaturas, anomalias, estruturas e a massa e vida de cada buraco, e importa-a de volta como uma cópia exata de que és proprietário. Ao exportar, escolhe o que vai incluído."
       },
       "jumpConfirm": {
         "title": "Os saltos preenchem o buraco",
@@ -1824,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Sistemas mais próximos",
-        "desc": "Um painel lateral com a distância aos hubs comerciais e à tua própria lista de sistemas, contando portões, as tuas cadeias de buracos de minhoca, Thera e Turnur. Pode usar todos os mapas que consegues ver ou só o que está aberto, e cada salto por buraco de minhoca indica o mapa de onde veio."
+        "desc": "Um painel lateral com a distância aos hubs comerciais e à tua própria lista de sistemas, contando portões, as tuas cadeias de buracos de minhoca, Thera e Turnur. Pode usar todos os mapas que consegues ver ou só o que está aberto, e cada salto por buraco de minhoca indica o mapa de onde veio. Sistemas úteis encontra o mais próximo de cada tipo (centros de comércio, A0, estações com um serviço, quartéis de guerra dos impérios e mais), e podes ter as tuas próprias pastas."
       },
       "clones": {
         "title": "Painel de clones",
@@ -1849,6 +1849,66 @@
       "panelLayout": {
         "title": "Disposição dos painéis",
         "desc": "Coloca os painéis por baixo do mapa ou ao lado, divide-os em até três colunas redimensionáveis e escolhe o espaçamento Confortável, Compacto ou Denso. Oculta os painéis que não usas, abre-os em janelas à parte, e a tua disposição acompanha a tua conta em qualquer dispositivo."
+      },
+      "shipView": {
+        "title": "Onde a tua nave chega",
+        "desc": "Escolhe um casco, de fragata a capital, e cada ligação por onde não passa fica esbatida, tal como cada sistema a que não chega a partir de onde estás. Os buracos de minhoca contam pelo tamanho; portais, pontes de salto e ligações cyno pelas suas próprias regras."
+      },
+      "fleetTransit": {
+        "title": "Verificar a passagem da frota",
+        "desc": "Diz de onde parte a frota e para onde vai, lista as naves (escreve um casco ou cola um fit) e o Nexum encontra uma rota por onde todas passam, com o limite por salto e a massa que resta em cada buraco. Marca Ida e volta para contar a frota duas vezes."
+      },
+      "collapse": {
+        "title": "Previsão de colapso",
+        "desc": "Olha 1, 4, 12 ou 24 horas à frente: os buracos que já terão desaparecido ficam esbatidos, tal como cada sistema de que ficarias isolado, e o Nexum indica as saídas para k-space que perderias."
+      },
+      "missingStatics": {
+        "title": "Estáticos por encontrar",
+        "desc": "Destaca cada sistema com um estático que ninguém encontrou ainda e assinala-o no sistema, para que a cadeia sirva também de lista do que falta analisar."
+      },
+      "scanAge": {
+        "title": "Idade da análise",
+        "desc": "Contorna cada sistema conforme há quanto tempo foi analisado: verde menos de 2 horas, amarelo menos de 12, vermelho mais, e tracejado se ninguém o analisou."
+      },
+      "mapNotes": {
+        "title": "Notas e desenhos no mapa",
+        "desc": "Põe notas, áreas sombreadas e setas em qualquer ponto do mapa. Todos no mapa veem-nas de imediato, Ctrl+Z anula-as, e vão com as cópias, fusões e exportações."
+      },
+      "replay": {
+        "title": "Reproduzir o histórico",
+        "desc": "Reproduz a cadeia dos últimos 30 dias: sistemas e ligações aparecem e desaparecem como aconteceu, até 8x mais rápido, ou avança passo a passo até qualquer momento. Para o dono do mapa e os admins."
+      },
+      "copyMaps": {
+        "title": "Copiar mapas e sistemas",
+        "desc": "Copia um mapa inteiro e escolhe se as assinaturas, anomalias, estruturas, notas e desenhos vêm também, ou copia alguns sistemas e cola-os noutro mapa com as suas ligações e assinaturas."
+      },
+      "chainNumbers": {
+        "title": "Números da cadeia (L+1)",
+        "desc": "Cada sistema recebe um número no primeiro salto de buraco para lá: 1, 2, 3 a partir de casa, 51, 52 a partir do 5. Os marcadores dos buracos começam pelo número, por isso ficam por ordem da cadeia no EVE, e podes reservar um número antes de alguém saltar."
+      },
+      "whChart": {
+        "title": "Referência de tipos de buraco",
+        "desc": "Uma tabela de cada tipo de buraco de minhoca: onde aparece, para onde leva, a maior nave que aceita, massa total, duração e reaparecimento."
+      },
+      "heatmap": {
+        "title": "Registo de kills e mapas de calor",
+        "desc": "Kills nos sistemas do teu mapa, em direto à medida que acontecem, e um mapa de calor que colore sistemas por kills de naves, pods ou NPC, saltos, onde está a tua frota ou onde foi visto um piloto vigiado."
+      },
+      "intelTags": {
+        "title": "Etiquetas de intel e kill intel",
+        "desc": "Marca um sistema como Amigável, Hostil, Ocupado ou Vazio, ou com etiquetas tuas nas tuas cores. O kill intel lê os killmails dos últimos 90 dias: a mistura PvP / PvE e quando há movimento."
+      },
+      "tour": {
+        "title": "Visita de boas-vindas",
+        "desc": "Uma visita guiada curta ao mapa, assinaturas, painéis e ferramentas. Começa sozinha uma vez para pilotos novos, e podes repeti-la nas Definições."
+      },
+      "themes": {
+        "title": "Temas de cores",
+        "desc": "Temas de fação ou até dez teus, uma cor por mapa para os distinguires, um tema de corp ou aliança, e visuais festivos no Halloween e no Natal. Partilha o teu visual com um código."
+      },
+      "settingsSearch": {
+        "title": "Encontra qualquer definição",
+        "desc": "As definições estão agrupadas pelo que mudam, as mais usadas primeiro, e uma caixa de pesquisa encontra qualquer opção enquanto escreves. Ctrl+K encontra definições e ferramentas além de sistemas. Preferes o esquema antigo? O Clássico está a um clique."
       }
     },
     "corpFeatures": {
@@ -1966,10 +2026,6 @@
       "roadmap": {
         "q": "Tens um roadmap para novas funcionalidades?",
         "a": "Mais ou menos. O Nexum já funciona para pilotos a solo, corporações e alianças, e continuam a chegar funcionalidades novas, sobretudo a pedido dos jogadores. As mudanças estão nas notas de versão da app.<br></br>Desde que a vida real não se meta pelo meio!<br></br><br></br>Se precisares mesmo de uma funcionalidade, manda-me uma mensagem no jogo e falamos."
-      },
-      "donateIsk": {
-        "q": "Posso doar ISK?",
-        "a": "Preferia que não, a sério. Não faço isto pelas ISK, por isso guarda-as e gasta-as em algo com que voar pelos ares ou fazer voar outra pessoa!"
       }
     },
     "footer": "EVE Online e o logótipo EVE são marcas registadas da CCP hf. Todos os direitos reservados em todo o mundo. O Nexum é uma ferramenta de terceiros e não está afiliada à CCP hf nem conta com o seu apoio. · <license>Aviso de licença e de PI de EVE</license>",

@@ -17,6 +17,8 @@ import {
   MapPinSimpleIcon, ColumnsIcon,
   MegaphoneIcon, PushPinIcon, HardDrivesIcon, AppWindowIcon, DesktopIcon,
   WindowsLogoIcon, AppleLogoIcon, LinuxLogoIcon,
+  RocketIcon, HourglassHighIcon, SealQuestionIcon, ListNumbersIcon, FlameIcon, TagSimpleIcon, SignpostIcon,
+  PaletteIcon, ShootingStarIcon, NoteIcon, CopyIcon, ClockCounterClockwiseIcon, GearIcon,
 } from '../../icons';
 import { apiUrl } from '../../api/client';
 import { loginUrl, useScopeOptions } from '../../api/scopeOptions';
@@ -54,7 +56,9 @@ type FeatureId =
   | 'addConnect' | 'mapGlance' | 'regionBorders' | 'layoutTools' | 'flagPresets' | 'mapBackup' | 'jumpConfirm'
   | 'sharing' | 'mapHistory' | 'dscan' | 'pvpForecast' | 'holeState' | 'siteDetails'
   | 'chainExits' | 'closestSystems' | 'clones' | 'pilotsOnline' | 'announcer' | 'desktopAlerts' | 'multiDestination'
-  | 'panelLayout';
+  | 'panelLayout'
+  | 'shipView' | 'fleetTransit' | 'collapse' | 'missingStatics' | 'scanAge' | 'mapNotes' | 'replay'
+  | 'copyMaps' | 'chainNumbers' | 'whChart' | 'heatmap' | 'intelTags' | 'tour' | 'themes' | 'settingsSearch';
 type CorpFeatureId =
   | 'multiCorp' | 'allianceMaps' | 'allianceRoles' | 'accessControl' | 'adminDash' | 'userMgmt' | 'mapMgmt' | 'usersReport'
   | 'systemsReport' | 'timeWindowed' | 'auditLog' | 'corpTicker' | 'perCharAttr'
@@ -77,6 +81,7 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: ArrowsClockwiseIcon, id: 'rollingCalc'    },
       { icon: TargetIcon,          id: 'rollPlanner'    },
       { icon: MagnifyingGlassIcon, id: 'whPicker'       },
+      { icon: TableIcon,           id: 'whChart'        },
       { icon: SelectionIcon,       id: 'multiSelect'    },
       { icon: LinkSimpleIcon,      id: 'addConnect'     },
       { icon: ScanIcon,            id: 'mapGlance'      },
@@ -84,8 +89,15 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: SlidersHorizontalIcon, id: 'layoutTools'  },
       { icon: ShieldStarIcon,      id: 'flagPresets'    },
       { icon: FootprintsIcon,      id: 'jumpConfirm'    },
+      { icon: RocketIcon,          id: 'shipView'       },
+      { icon: HourglassHighIcon,   id: 'collapse'       },
+      { icon: SealQuestionIcon,    id: 'missingStatics' },
+      { icon: ClockIcon,           id: 'scanAge'        },
+      { icon: ListNumbersIcon,     id: 'chainNumbers'   },
+      { icon: NoteIcon,            id: 'mapNotes'       },
       { icon: ImageIcon,           id: 'pngExport'      },
       { icon: ArrowSquareInIcon,   id: 'mapBackup'      },
+      { icon: CopyIcon,            id: 'copyMaps'       },
       { icon: HourglassIcon,       id: 'sigAging'       },
       { icon: LinkBreakIcon,       id: 'brokenChain'    },
       { icon: BroomIcon,           id: 'orphanCleanup'  },
@@ -105,6 +117,7 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: LockIcon,        id: 'mapLocking' },
       { icon: ShieldCheckIcon, id: 'rbac'       },
       { icon: ClipboardTextIcon, id: 'mapHistory' },
+      { icon: ClockCounterClockwiseIcon, id: 'replay' },
     ],
   },
   {
@@ -115,11 +128,13 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: ClockCountdownIcon, id: 'holeState'    },
       { icon: CheckIcon,      id: 'siteDetails'    },
       { icon: TagIcon,        id: 'labels'         },
+      { icon: TagSimpleIcon,  id: 'intelTags'      },
       { icon: BuildingsIcon,  id: 'structImport'   },
       { icon: SparkleIcon,    id: 'autoStruct'     },
       { icon: ChartLineIcon,  id: 'activityCharts' },
       { icon: FlagBannerIcon, id: 'sovStation'     },
       { icon: SwordIcon,      id: 'killboard'      },
+      { icon: FlameIcon,      id: 'heatmap'        },
       { icon: FireIcon,       id: 'pvpForecast'    },
       { icon: CrosshairSimpleIcon, id: 'dscan'       },
       { icon: SparkleIcon,    id: 'effectDigest'   },
@@ -141,6 +156,7 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: ArrowBendUpRightIcon, id: 'chainExits'      },
       { icon: LineSegmentsIcon,    id: 'chains'           },
       { icon: NavigationArrowIcon, id: 'routePlanner'     },
+      { icon: ShootingStarIcon,    id: 'fleetTransit'     },
       { icon: CrosshairIcon,       id: 'closestSystems'   },
       { icon: NavigationArrowIcon, id: 'multiDestination' },
       { icon: TargetIcon,          id: 'jumpRange'        },
@@ -156,15 +172,18 @@ const FEATURE_SECTIONS: FeatureSection[] = [
     id: 'productivity',
     items: [
       { icon: CommandIcon,  id: 'commandPalette' },
+      { icon: GearIcon,     id: 'settingsSearch' },
       { icon: HouseIcon,    id: 'homeHotkey'     },
       { icon: SkullIcon,    id: 'killHighlights' },
       { icon: ChartBarIcon, id: 'userStats'      },
       { icon: IdentificationCardIcon, id: 'apiKeys' },
       { icon: PulseIcon,    id: 'serverStatus'   },
       { icon: EyeIcon,        id: 'demoMap'     },
+      { icon: SignpostIcon,   id: 'tour'        },
       { icon: SidebarIcon,    id: 'sidebar'     },
       { icon: ColumnsIcon,    id: 'panelLayout' },
       { icon: EyeglassesIcon, id: 'colorVision' },
+      { icon: PaletteIcon,    id: 'themes'      },
     ],
   },
 ];
@@ -815,12 +834,6 @@ export function LandingPage() {
               <h3 className="landing__faq-q">{t('landing.faq.roadmap.q')}</h3>
               <p className="landing__faq-a">
                 <Trans i18nKey="landing.faq.roadmap.a" />
-              </p>
-            </div>
-             <div className="landing__faq-item">
-              <h3 className="landing__faq-q">{t('landing.faq.donateIsk.q')}</h3>
-              <p className="landing__faq-a">
-                {t('landing.faq.donateIsk.a')}
               </p>
             </div>
 

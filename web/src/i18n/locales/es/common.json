@@ -1572,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Planificador de rolling compartido",
-        "desc": "Añade las naves que hacen rolling a un agujero y te sugiere cada pasada: qué nave, ida o vuelta, caliente o frío. Nunca envía una nave en una pasada que pueda cerrar el agujero tras ella, aprende la masa real del agujero con lo que muestra tras cada pasada (estable, desestabilizado, crítico) y lleva un temporizador de polarización de 5 minutos por nave. Un plan por conexión, en vivo para todos los que hacen rolling. Probado en miles de rollings simulados sin ninguna nave atrapada."
+        "desc": "Añade las naves que hacen rolling a un agujero y te sugiere cada pasada: qué nave, ida o vuelta, caliente o frío. Nunca envía una nave en una pasada que pueda cerrar el agujero tras ella, aprende la masa real del agujero con lo que muestra tras cada pasada (estable, desestabilizado, crítico) y lleva un temporizador de polarización de 5 minutos por nave. Un plan por conexión, en vivo para todos los que hacen rolling. Probado en miles de rollings simulados sin ninguna nave atrapada. Pega un fit para usar la masa real de una nave."
       },
       "whPicker": {
         "title": "Selector de tipo de agujero de gusano",
@@ -1604,7 +1604,7 @@
       },
       "mergeMaps": {
         "title": "Fusionar mapas",
-        "desc": "Integra un mapa en otro. El destino se mantiene como fuente de verdad — solo se añaden los sistemas y conexiones que faltan, con las firmas, estructuras y notas fusionadas, y los nuevos sistemas encajados en la disposición existente. Los mapas de corp se habilitan por rol como origen y/o destino de fusión."
+        "desc": "Integra un mapa en otro. El destino se mantiene como fuente de verdad — solo se añaden los sistemas y conexiones que faltan, con las firmas, estructuras y notas fusionadas, y los nuevos sistemas encajados en la disposición existente. Los mapas de corp se habilitan por rol como origen y/o destino de fusión. Las notas y dibujos del mapa también vienen."
       },
       "crossMapSync": {
         "title": "Sincronización entre mapas",
@@ -1743,8 +1743,8 @@
         "desc": "Un barrido con clic derecho elimina los sistemas huérfanos — los que no tienen conexión activa, o solo rotas — protegiendo tu sistema de origen y cualquier sistema bloqueado. Mantiene una cadena activa ordenada sin buscar los perdidos a mano."
       },
       "lazyWhRemoval": {
-        "title": "Eliminar automáticamente agujeros de gusano caducados",
-        "desc": "Opcional por mapa: un barrido en el servidor elimina las firmas de agujero de gusano una vez que superan la vida útil máxima de su tipo, poniendo en cuarentena cualquier conexión que sostuvieran. Se ejecuta incluso cuando nadie tiene el mapa abierto, para que las cadenas sincronizadas y de corp se mantengan al día por sí solas."
+        "title": "Borrado automático de firmas antiguas",
+        "desc": "Se activa por mapa y lo hace el servidor aunque nadie tenga el mapa abierto: los agujeros se van al pasar la duración de su tipo, cualquier firma que nadie haya vuelto a pegar en 1 a 60 días también, y los enlaces de portal lejanos que nadie usa caducan. Las conexiones que sostenían quedan en cuarentena."
       },
       "labels": {
         "title": "Etiquetas de sistema",
@@ -1788,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Importación y copias de seguridad completas",
-        "desc": "Trae un mapa desde Pathfinder (con alias, marcadores de inteligencia, masa y fin de vida) o desde Tripwire (experimental, con firmas y notas de sistema). Exporta una copia de seguridad JSON completa con firmas, anomalías, estructuras y la masa y vida de cada agujero, e impórtala de nuevo como una copia exacta de tu propiedad."
+        "desc": "Trae un mapa desde Pathfinder (con alias, marcadores de inteligencia, masa y fin de vida) o desde Tripwire (experimental, con firmas y notas de sistema). Exporta una copia de seguridad JSON completa con firmas, anomalías, estructuras y la masa y vida de cada agujero, e impórtala de nuevo como una copia exacta de tu propiedad. Al exportar, elige qué se incluye."
       },
       "jumpConfirm": {
         "title": "Los saltos completan el agujero",
@@ -1824,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Sistemas más cercanos",
-        "desc": "Un panel lateral con la distancia a los hubs comerciales y a tu propia lista de sistemas, contando puertas, tus cadenas de agujeros de gusano, Thera y Turnur. Puede usar todos los mapas que puedes ver o solo el abierto, y cada salto por agujero de gusano indica el mapa del que procede."
+        "desc": "Un panel lateral con la distancia a los hubs comerciales y a tu propia lista de sistemas, contando puertas, tus cadenas de agujeros de gusano, Thera y Turnur. Puede usar todos los mapas que puedes ver o solo el abierto, y cada salto por agujero de gusano indica el mapa del que procede. Sistemas útiles encuentra el más cercano de cada tipo (centros de comercio, A0, estaciones con un servicio, cuarteles de guerra de los imperios y más), y puedes tener tus propias carpetas."
       },
       "clones": {
         "title": "Panel de clones",
@@ -1849,6 +1849,66 @@
       "panelLayout": {
         "title": "Disposición de paneles",
         "desc": "Coloca los paneles debajo del mapa o a su lado, divídelos en hasta tres columnas redimensionables y elige un espaciado Cómodo, Compacto o Denso. Oculta los paneles que no uses, ábrelos en ventanas aparte, y tu disposición te sigue con tu cuenta a cualquier dispositivo."
+      },
+      "shipView": {
+        "title": "Adónde llega tu nave",
+        "desc": "Elige un casco, de fragata a capital, y cada enlace por el que no cabe se atenúa, junto con cada sistema al que no puede llegar desde donde estás. Los agujeros de gusano cuentan por su tamaño; portales, puentes de salto y enlaces cyno, por sus propias reglas."
+      },
+      "fleetTransit": {
+        "title": "Comprobar el paso de una flota",
+        "desc": "Indica dónde empieza la flota y adónde va, lista sus naves (escribe un casco o pega un fit) y Nexum encuentra una ruta por la que cabe cada nave, con el límite por salto y la masa restante de cada agujero. Marca Ida y vuelta para contar la flota dos veces."
+      },
+      "collapse": {
+        "title": "Previsión de colapso",
+        "desc": "Mira 1, 4, 12 o 24 horas adelante: los agujeros que habrán desaparecido para entonces se atenúan, junto con cada sistema del que quedarías aislado, y Nexum nombra las salidas a k-space que perderías."
+      },
+      "missingStatics": {
+        "title": "Estáticos sin encontrar",
+        "desc": "Resalta cada sistema con un estático que nadie ha encontrado aún y lo marca en el sistema, así la cadena sirve también de lista de lo que queda por escanear."
+      },
+      "scanAge": {
+        "title": "Antigüedad del escaneo",
+        "desc": "Contornea cada sistema según cuánto hace que se escaneó: verde menos de 2 horas, amarillo menos de 12, rojo más, y discontinuo si nadie lo ha escaneado."
+      },
+      "mapNotes": {
+        "title": "Notas y dibujos en el mapa",
+        "desc": "Añade notas, zonas sombreadas y flechas en cualquier parte del mapa. Todos en el mapa las ven al instante, Ctrl+Z las deshace y viajan con las copias, fusiones y exportaciones."
+      },
+      "replay": {
+        "title": "Reproducir el historial",
+        "desc": "Reproduce la cadena de los últimos 30 días: sistemas y enlaces aparecen y desaparecen como lo hicieron, hasta 8x de velocidad, o avanza paso a paso a cualquier momento. Para el propietario del mapa y los admins."
+      },
+      "copyMaps": {
+        "title": "Copiar mapas y sistemas",
+        "desc": "Copia un mapa entero eligiendo si vienen sus firmas, anomalías, estructuras, notas y dibujos, o copia unos sistemas y pégalos en otro mapa con sus enlaces y firmas."
+      },
+      "chainNumbers": {
+        "title": "Números de cadena (L+1)",
+        "desc": "Cada sistema recibe un número en el primer salto de agujero hacia él: 1, 2, 3 desde casa, 51, 52 desde el 5. Los marcadores de agujeros empiezan por el número, así se ordenan en orden de cadena en EVE, y puedes reservar un número antes de que nadie salte."
+      },
+      "whChart": {
+        "title": "Referencia de tipos de agujero",
+        "desc": "Una tabla de cada tipo de agujero de gusano: dónde aparece, adónde lleva, la nave más grande que admite, masa total, duración y reaparición."
+      },
+      "heatmap": {
+        "title": "Registro de kills y mapas de calor",
+        "desc": "Kills en los sistemas de tu mapa, en directo según ocurren, y un mapa de calor que colorea sistemas por kills de naves, pods o NPC, saltos, dónde está tu flota o dónde se vio a un piloto vigilado."
+      },
+      "intelTags": {
+        "title": "Etiquetas de inteligencia y kill intel",
+        "desc": "Marca un sistema como Amistoso, Hostil, Ocupado o Vacío, o con etiquetas propias en tus colores. Kill intel lee sus killmails de los últimos 90 días: la mezcla PvP / PvE y cuándo hay actividad."
+      },
+      "tour": {
+        "title": "Visita de bienvenida",
+        "desc": "Una breve visita guiada por el mapa, las firmas, los paneles y las herramientas. Empieza sola una vez para pilotos nuevos y puedes repetirla desde Ajustes."
+      },
+      "themes": {
+        "title": "Temas de color",
+        "desc": "Temas de facción o hasta diez propios, un color por mapa para distinguirlos, un tema de corp o alianza y aspectos festivos en Halloween y Navidad. Comparte tu aspecto con un código."
+      },
+      "settingsSearch": {
+        "title": "Encuentra cualquier ajuste",
+        "desc": "Los ajustes se agrupan según lo que cambian, los comunes primero, y un buscador encuentra cualquier opción mientras escribes. Ctrl+K encuentra ajustes y herramientas además de sistemas. ¿Prefieres el diseño antiguo? Clásico está a un clic."
       }
     },
     "corpFeatures": {
@@ -1966,10 +2026,6 @@
       "roadmap": {
         "q": "¿Tienes una hoja de ruta para nuevas funciones?",
         "a": "Más o menos. Nexum ya funciona para pilotos en solitario, corporaciones y alianzas, y siguen llegando funciones nuevas, sobre todo por lo que piden los jugadores. Los cambios están en las notas de versión de la app.<br></br>¡Siempre que la vida real no se meta por medio!<br></br><br></br>Si necesitas una función con urgencia, escríbeme en el juego y lo hablamos."
-      },
-      "donateIsk": {
-        "q": "¿Puedo donar ISK?",
-        "a": "Preferiría que no, de verdad. No hago esto por las ISK, así que guárdalas y gástalas en algo con lo que volar por los aires o hacer volar a otro."
       }
     },
     "footer": "EVE Online y el logotipo de EVE son marcas registradas de CCP hf. Todos los derechos reservados en todo el mundo. Nexum es una herramienta de terceros y no está afiliada a CCP hf ni cuenta con su respaldo. · <license>Aviso de licencia y de PI de EVE</license>",

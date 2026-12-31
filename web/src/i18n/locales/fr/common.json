@@ -1572,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Planificateur de rolling partagé",
-        "desc": "Ajoutez les vaisseaux qui rollent un trou et il suggère chaque passage : quel vaisseau, aller ou retour, chaud ou froid. Il n'envoie jamais un vaisseau sur un passage qui pourrait fermer le trou derrière lui, apprend la masse réelle du trou d'après ce qu'il affiche après chaque passage (intact, réduit, crit), et tient un minuteur de polarisation de 5 minutes par vaisseau. Un plan par connexion, en direct pour tous ceux qui rollent. Testé sur des milliers de rolls simulés sans aucun vaisseau bloqué."
+        "desc": "Ajoutez les vaisseaux qui rollent un trou et il suggère chaque passage : quel vaisseau, aller ou retour, chaud ou froid. Il n'envoie jamais un vaisseau sur un passage qui pourrait fermer le trou derrière lui, apprend la masse réelle du trou d'après ce qu'il affiche après chaque passage (intact, réduit, crit), et tient un minuteur de polarisation de 5 minutes par vaisseau. Un plan par connexion, en direct pour tous ceux qui rollent. Testé sur des milliers de rolls simulés sans aucun vaisseau bloqué. Collez un fit pour utiliser la masse réelle d'un vaisseau."
       },
       "whPicker": {
         "title": "Sélecteur de type de trou de ver",
@@ -1599,8 +1599,8 @@
         "desc": "Un balayage par clic droit retire les systèmes orphelins — ceux sans connexion active, ou uniquement rompues — tout en protégeant votre système d'origine et les systèmes verrouillés. Garde une chaîne active bien rangée sans traquer les égarés à la main."
       },
       "lazyWhRemoval": {
-        "title": "Suppression auto des trous de ver expirés",
-        "desc": "Activable par carte : un balayage côté serveur retire les sigs de trou de ver dès qu'elles dépassent la durée de vie maximale de leur type, en mettant en quarantaine toute connexion qu'elles soutenaient. Fonctionne même quand personne n'a la carte ouverte, pour que les chaînes synchronisées et de corpo restent à jour d'elles-mêmes."
+        "title": "Suppression auto des anciennes signatures",
+        "desc": "Activable par carte et exécuté par le serveur même quand personne n'a la carte ouverte : les wormholes partent une fois leur durée de vie dépassée, toute signature que personne n'a recollée depuis 1 à 60 jours aussi, et les liens de portail lointains inutilisés expirent. Les connexions qu'ils soutenaient sont mises en quarantaine."
       },
       "soloCorp": {
         "title": "Séparation Solo / Corp",
@@ -1616,7 +1616,7 @@
       },
       "mergeMaps": {
         "title": "Fusionner les cartes",
-        "desc": "Intégrez une carte dans une autre. La destination fait foi — seuls les systèmes et connexions manquants sont ajoutés, avec les signatures, structures et notes fusionnées, et les nouveaux systèmes insérés dans l'agencement existant. Les cartes de corp s'y autorisent par rôle comme source et/ou destination de fusion."
+        "desc": "Intégrez une carte dans une autre. La destination fait foi — seuls les systèmes et connexions manquants sont ajoutés, avec les signatures, structures et notes fusionnées, et les nouveaux systèmes insérés dans l'agencement existant. Les cartes de corp s'y autorisent par rôle comme source et/ou destination de fusion. Les notes et dessins de la carte suivent aussi."
       },
       "crossMapSync": {
         "title": "Synchronisation entre cartes",
@@ -1788,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Import et sauvegardes complètes",
-        "desc": "Importez une carte depuis Pathfinder (alias, marqueurs d'intel, masse et fin de vie inclus) ou depuis Tripwire (expérimental, avec signatures et notes de système). Exportez une sauvegarde JSON complète avec signatures, anomalies, structures et la masse et la durée de vie de chaque trou, et réimportez-la en copie exacte qui vous appartient."
+        "desc": "Importez une carte depuis Pathfinder (alias, marqueurs d'intel, masse et fin de vie inclus) ou depuis Tripwire (expérimental, avec signatures et notes de système). Exportez une sauvegarde JSON complète avec signatures, anomalies, structures et la masse et la durée de vie de chaque trou, et réimportez-la en copie exacte qui vous appartient. À l'export, choisissez ce qui est inclus."
       },
       "jumpConfirm": {
         "title": "Les sauts complètent le trou",
@@ -1824,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Systèmes les plus proches",
-        "desc": "Un panneau latéral indiquant la distance des hubs commerciaux et de votre propre liste de systèmes, en comptant les portails, vos chaînes de trous de ver, Thera et Turnur. Il peut utiliser toutes les cartes que vous voyez ou seulement celle ouverte, et chaque étape par trou de ver indique la carte dont elle provient."
+        "desc": "Un panneau latéral indiquant la distance des hubs commerciaux et de votre propre liste de systèmes, en comptant les portails, vos chaînes de trous de ver, Thera et Turnur. Il peut utiliser toutes les cartes que vous voyez ou seulement celle ouverte, et chaque étape par trou de ver indique la carte dont elle provient. Systèmes utiles trouve le plus proche de chaque type (hubs commerciaux, A0, stations avec un service, QG de guerre des empires et plus), et vous pouvez tenir vos propres dossiers."
       },
       "clones": {
         "title": "Panneau des clones",
@@ -1849,6 +1849,66 @@
       "panelLayout": {
         "title": "Dispositions des panneaux",
         "desc": "Placez les panneaux sous la carte ou à côté, répartissez-les sur jusqu'à trois colonnes redimensionnables, et choisissez un espacement Confortable, Compacte ou Dense. Masquez les panneaux que vous n'utilisez pas, détachez-les en fenêtres, et votre disposition suit votre compte sur n'importe quel appareil."
+      },
+      "shipView": {
+        "title": "Ce que votre vaisseau peut atteindre",
+        "desc": "Choisissez une coque, de la frégate au capital : chaque lien qu'elle ne peut pas franchir s'estompe, ainsi que chaque système qu'elle ne peut pas atteindre depuis votre position. Les wormholes comptent selon leur taille ; portails, ponts de saut et liens cyno selon leurs propres règles."
+      },
+      "fleetTransit": {
+        "title": "Vérifier le passage d'une flotte",
+        "desc": "Indiquez d'où part la flotte et où elle va, listez ses vaisseaux (tapez une coque ou collez un fit), et Nexum trouve une route que chaque vaisseau peut emprunter, avec la limite par saut et la masse restante de chaque trou. Cochez Aller-retour pour compter la flotte deux fois."
+      },
+      "collapse": {
+        "title": "Prévision d'effondrement",
+        "desc": "Regardez 1, 4, 12 ou 24 heures en avant : les trous qui auront disparu d'ici là s'estompent, ainsi que chaque système dont vous seriez coupé, et Nexum nomme les sorties en k-space que vous perdriez."
+      },
+      "missingStatics": {
+        "title": "Statics non trouvés",
+        "desc": "Met en évidence chaque système dont un static n'a pas encore été trouvé et entoure ce static sur le système : la chaîne sert aussi de liste de ce qu'il reste à scanner."
+      },
+      "scanAge": {
+        "title": "Âge du scan",
+        "desc": "Entoure chaque système selon l'ancienneté de son dernier scan : vert sous 2 heures, jaune sous 12, rouge au-delà, et en pointillés si personne ne l'a scanné."
+      },
+      "mapNotes": {
+        "title": "Notes et dessins sur la carte",
+        "desc": "Ajoutez des notes, des zones colorées et des flèches n'importe où sur la carte. Tout le monde sur la carte les voit aussitôt, Ctrl+Z les annule, et elles suivent les copies, fusions et exports."
+      },
+      "replay": {
+        "title": "Rejouer l'historique",
+        "desc": "Rejouez la chaîne sur les 30 derniers jours : systèmes et liens apparaissent et disparaissent comme ils l'ont fait, jusqu'à 8x plus vite, ou avancez pas à pas jusqu'à n'importe quel moment. Pour le propriétaire de la carte et les admins."
+      },
+      "copyMaps": {
+        "title": "Copier des cartes et des systèmes",
+        "desc": "Copiez une carte entière en choisissant si ses signatures, anomalies, structures, notes et dessins suivent, ou copiez quelques systèmes et collez-les sur une autre carte avec leurs liens et signatures."
+      },
+      "chainNumbers": {
+        "title": "Numéros de chaîne (L+1)",
+        "desc": "Chaque système reçoit un numéro au premier saut de wormhole qui y mène : 1, 2, 3 depuis la maison, 51, 52 depuis le 5. Les signets des trous commencent par ce numéro et se trient dans l'ordre de la chaîne dans EVE ; vous pouvez réserver un numéro avant que quiconque ne saute."
+      },
+      "whChart": {
+        "title": "Référence des types de wormhole",
+        "desc": "Un tableau de chaque type de wormhole : où il apparaît, où il mène, le plus gros vaisseau qu'il accepte, sa masse totale, sa durée de vie et sa réapparition."
+      },
+      "heatmap": {
+        "title": "Journal des kills et cartes de chaleur",
+        "desc": "Les kills dans les systèmes de votre carte, en direct, et une carte de chaleur qui colore les systèmes par kills de vaisseaux, de pods ou de PNJ, par sauts, selon la position de votre flotte ou là où un pilote surveillé a été vu."
+      },
+      "intelTags": {
+        "title": "Marqueurs d'intel et intel des kills",
+        "desc": "Marquez un système Ami, Hostile, Occupé ou Vide, ou avec vos propres marqueurs dans vos couleurs. L'intel des kills lit ses killmails des 90 derniers jours : la part PvP / PvE et les heures d'activité."
+      },
+      "tour": {
+        "title": "Visite de bienvenue",
+        "desc": "Une courte visite guidée de la carte, des signatures, des panneaux et des outils. Elle démarre seule une fois pour les nouveaux pilotes, et vous pouvez la refaire depuis les Paramètres."
+      },
+      "themes": {
+        "title": "Thèmes de couleur",
+        "desc": "Des thèmes de faction ou jusqu'à dix des vôtres, une couleur par carte pour les distinguer, un thème de corpo ou d'alliance, et des looks festifs à Halloween et Noël. Partagez votre look avec un code."
+      },
+      "settingsSearch": {
+        "title": "Trouver n'importe quel réglage",
+        "desc": "Les réglages sont regroupés selon ce qu'ils changent, les plus courants d'abord, et un champ de recherche trouve chaque option à la frappe. Ctrl+K trouve réglages et outils en plus des systèmes. Vous préférez l'ancienne disposition ? Classique est à un clic."
       }
     },
     "corpFeatures": {
@@ -1966,10 +2026,6 @@
       "roadmap": {
         "q": "As-tu une feuille de route pour les nouvelles fonctionnalités ?",
         "a": "Vaguement. Nexum fonctionne déjà pour les pilotes solo, les corporations et les alliances, et de nouvelles fonctions arrivent régulièrement, surtout à la demande des joueurs. Les changements sont dans les notes de version de l'app.<br></br>Tant que la vraie vie ne s'en mêle pas !<br></br><br></br>Si une fonction vous manque vraiment, envoyez-moi un message en jeu et on en parle."
-      },
-      "donateIsk": {
-        "q": "Puis-je faire un don d'ISK ?",
-        "a": "Je préférerais que non, vraiment. Je ne fais pas ça pour l'ISK, alors gardez-le et dépensez-le pour quelque chose dans quoi exploser ou faire exploser quelqu'un d'autre !"
       }
     },
     "footer": "EVE Online et le logo EVE sont des marques déposées de CCP hf. Tous droits réservés dans le monde entier. Nexum est un outil tiers et n'est ni affilié à CCP hf ni approuvé par lui. · <license>Mention de licence & PI EVE</license>",
