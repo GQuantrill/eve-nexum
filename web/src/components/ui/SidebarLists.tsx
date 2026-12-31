@@ -40,7 +40,9 @@ function useMinute(): number {
   return now;
 }
 
-function hopsText(t: TFunction, hops: number | null): string {
+/** Jumps from you; says so when you aren't in any of the map's systems. */
+function hopsText(t: TFunction, at: string | null, hops: number | null): string {
+  if (!at) return t('sideLists.youOffMap');
   return hops == null ? t('sideLists.offChain') : hops === 0 ? t('sideLists.here') : t('sideLists.hops', { count: hops });
 }
 
@@ -92,7 +94,7 @@ export function ChainTodoList() {
           const s = byId.get(r.systemId);
           return (
             <Row key={r.systemId} onClick={() => centre(r.systemId)}
-              title={s ? systemDisplayName(s) : '?'} sub={parts.join(' · ')} meta={at ? hopsText(t, r.hops) : undefined} />
+              title={s ? systemDisplayName(s) : '?'} sub={parts.join(' · ')} meta={hopsText(t, at, r.hops)} />
           );
         })}
       </div>
@@ -234,7 +236,7 @@ export function OnMapList() {
               </span>
               <span className="side-list__sub">{sys ? systemDisplayName(sys) : t('sideLists.onMap.elsewhere')}</span>
             </span>
-            {sys && at && <span className="side-list__meta">{hopsText(t, h)}</span>}
+            {sys && <span className="side-list__meta">{hopsText(t, at, h)}</span>}
           </button>
         ))}
       </div>

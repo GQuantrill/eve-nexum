@@ -4169,6 +4169,7 @@
       "notes": "Notes et dessins"
     },
     "offChain": "non relié",
+    "youOffMap": "Vous n'êtes pas sur la carte",
     "here": "ici",
     "hops_one": "{{count}} saut",
     "hops_other": "{{count}} sauts",

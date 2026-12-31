@@ -4158,6 +4158,7 @@
       "notes": "便签与绘图"
     },
     "offChain": "未连通",
+    "youOffMap": "你不在地图上",
     "here": "此处",
     "hops_one": "{{count}} 跳",
     "hops_other": "{{count}} 跳",

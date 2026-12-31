@@ -4158,6 +4158,7 @@
       "notes": "메모와 그림"
     },
     "offChain": "연결 안 됨",
+    "youOffMap": "나는 지도에 없음",
     "here": "여기",
     "hops_one": "{{count}}점프",
     "hops_other": "{{count}}점프",

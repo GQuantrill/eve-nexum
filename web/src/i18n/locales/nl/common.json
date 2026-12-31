@@ -4169,6 +4169,7 @@
       "notes": "Notities & tekeningen"
     },
     "offChain": "niet verbonden",
+    "youOffMap": "Jij staat niet op de kaart",
     "here": "hier",
     "hops_one": "{{count}} sprong",
     "hops_other": "{{count}} sprongen",

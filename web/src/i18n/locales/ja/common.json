@@ -4158,6 +4158,7 @@
       "notes": "メモと描画"
     },
     "offChain": "未接続",
+    "youOffMap": "あなたはマップ外",
     "here": "ここ",
     "hops_one": "{{count}} ジャンプ",
     "hops_other": "{{count}} ジャンプ",
