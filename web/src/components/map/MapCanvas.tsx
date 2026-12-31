@@ -49,7 +49,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import {
   PathIcon, MapPinSimpleIcon, HouseIcon, LockIcon, LockOpenIcon,
   XIcon, CheckIcon, PlusIcon, SelectionAllIcon, EyeIcon, CrosshairSimpleIcon, QuestionIcon,
-  FolderPlusIcon, NoteIcon, SelectionIcon, ArrowRightIcon, PencilSimpleIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
+  FolderPlusIcon, NoteIcon, SelectionIcon, ArrowRightIcon, PencilSimpleIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, SparkleIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
   HashIcon, ProhibitIcon, BroomIcon,
   CopyIcon,
   ClipboardTextIcon,
@@ -2355,16 +2355,24 @@ export function MapCanvas() {
       ...notesItems(contextMenu.flowX, contextMenu.flowY),
       { separator: true as const },
       {
-        label: t('ctxMenu.optimizeConnections'),
-        icon: <LinkSimpleIcon size={15} weight="regular" />,
-        action: () => optimizeConnections(),
-        disabled: connections.length === 0,
-      },
-      {
-        label: t('ctxMenu.spreadNodes'),
-        icon: <ArrowsOutIcon size={15} weight="regular" />,
-        action: () => requestAutoLayout(),
+        // Named as the map sidebar's section; the rest of it is there.
+        label: t('settingsUi.tidy'),
+        icon: <SparkleIcon size={15} weight="regular" />,
         disabled: nodes.length === 0,
+        submenu: [
+          {
+            label: t('ctxMenu.optimizeConnections'),
+            icon: <LinkSimpleIcon size={15} weight="regular" />,
+            action: () => optimizeConnections(),
+            disabled: connections.length === 0,
+          },
+          {
+            label: t('ctxMenu.spreadNodes'),
+            icon: <ArrowsOutIcon size={15} weight="regular" />,
+            action: () => requestAutoLayout(),
+            disabled: nodes.length === 0,
+          },
+        ],
       },
       { separator: true as const },
       {
