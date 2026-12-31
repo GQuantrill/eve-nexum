@@ -7,7 +7,7 @@ export const FILTER_ANOM_TYPES = ['combat', 'ore', 'homefront'] as const;
 
 /** Is any filter criterion set? When false the whole map shows normally. */
 export function contentFilterActive(f: ContentFilter): boolean {
-  return f.sigTypes.length > 0 || f.anomTypes.length > 0 || f.nameQuery.trim() !== '' || f.undivedWh;
+  return f.sigTypes.length > 0 || f.anomTypes.length > 0 || f.nameQuery.trim() !== '' || f.undivedWh || f.missingStatics;
 }
 
 /**
@@ -16,9 +16,10 @@ export function contentFilterActive(f: ContentFilter): boolean {
  * kept separate because it's derived from connections, not the sig/anom index.
  */
 export function systemMatchesContent(
-  c: SystemContent | undefined, f: ContentFilter, hasUndivedWh = false,
+  c: SystemContent | undefined, f: ContentFilter, hasUndivedWh = false, hasMissingStatic = false,
 ): boolean {
   if (f.undivedWh && hasUndivedWh) return true;
+  if (f.missingStatics && hasMissingStatic) return true;
   if (!c) return false;
   if (f.sigTypes.some((t) => c.sigTypes.includes(t))) return true;
   if (f.anomTypes.some((t) => c.anomTypes.includes(t))) return true;

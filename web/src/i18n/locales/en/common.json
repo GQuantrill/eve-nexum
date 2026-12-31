@@ -1002,6 +1002,8 @@
     "undivedWh": "Unexplored",
     "wormholeTip": "Systems with any wormhole signature, scanned or not, jumped or not",
     "undivedWhTip": "Systems with a hole nobody has gone through yet",
+    "missingStatics": "Statics not found",
+    "missingStaticsTip": "Systems with a static nobody has found yet: no scanned signature or connection of that type. The static is ringed on the system.",
     "namePlaceholder": "Site name contains…",
     "matchCount_one": "{{count}} system matches",
     "matchCount_other": "{{count}} systems match",

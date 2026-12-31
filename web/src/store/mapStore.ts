@@ -279,6 +279,7 @@ export interface ContentFilter {
   anomTypes: string[];
   nameQuery: string;
   undivedWh: boolean; // spotlight systems with a scanned-but-not-dived wormhole
+  missingStatics: boolean; // spotlight systems with a static nobody has found (utils/missingStatics.ts)
 }
 
 interface MapStore {
@@ -940,9 +941,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
       const v = shareRecord(s.undivedWhBySystem, next);
       return v === s.undivedWhBySystem ? s : { undivedWhBySystem: v };
     }),
-    contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false },
+    contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false },
     setContentFilter: (next) => set((s) => ({ contentFilter: { ...s.contentFilter, ...next } })),
-    clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),
+    clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } }),
     spaceView: 'all',
     setSpaceView: (spaceView) => set({ spaceView }),
     shipView: 'any',
@@ -1053,7 +1054,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
         const keepSel     = prev.sel     && map.systems.some((s) => s.id === prev.sel)      ? prev.sel     : null;
         const keepConn    = prev.conn    && map.connections.some((c) => c.id === prev.conn) ? prev.conn    : null;
         const keepCurrent = prev.current && map.systems.some((s) => s.id === prev.current)  ? prev.current : null;
-        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } });
+        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } });
       } catch (err) {
         // 403/404 — the grant was revoked, or the map was deleted. Reload
         // the list (which will trigger the revocation-detection path above

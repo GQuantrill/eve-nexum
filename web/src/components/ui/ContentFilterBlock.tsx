@@ -6,6 +6,7 @@ import { FILTER_SIG_TYPES, FILTER_ANOM_TYPES, contentFilterActive, systemMatches
 import { SPACE_VIEWS } from '../../utils/spaceView';
 import { SHIP_VIEWS } from '../../utils/chainReach';
 import { useMapReach } from '../../hooks/useMapReach';
+import { useMissingStatics } from '../../hooks/useMissingStatics';
 import { HelpTip } from './HelpTip';
 
 const COLLAPSE_HOURS = [0, 1, 4, 12, 24];
@@ -20,6 +21,7 @@ export function ContentFilterBlock() {
   const systems = useMapStore((s) => s.map.systems);
   const contentBySystem = useMapStore((s) => s.contentBySystem);
   const undivedWhBySystem = useMapStore((s) => s.undivedWhBySystem);
+  const missingStatics = useMissingStatics();
   const spaceView = useMapStore((s) => s.spaceView);
   const setSpaceView = useMapStore((s) => s.setSpaceView);
   const shipView = useMapStore((s) => s.shipView);
@@ -33,10 +35,10 @@ export function ContentFilterBlock() {
   const matchCount = useMemo(
     () => (active
       ? systems.filter((sys) => systemMatchesContent(
-          contentBySystem[sys.id], filter, (undivedWhBySystem[sys.id]?.length ?? 0) > 0,
+          contentBySystem[sys.id], filter, (undivedWhBySystem[sys.id]?.length ?? 0) > 0, !!missingStatics[sys.id],
         )).length
       : 0),
-    [active, systems, contentBySystem, undivedWhBySystem, filter],
+    [active, systems, contentBySystem, undivedWhBySystem, missingStatics, filter],
   );
 
   function toggle(kind: 'sigTypes' | 'anomTypes', value: string) {
@@ -151,6 +153,15 @@ export function ContentFilterBlock() {
           onClick={() => setContentFilter({ undivedWh: !filter.undivedWh })}
         >
           {t('contentFilter.undivedWh')}
+        </button>
+        <button
+          type="button"
+          className={`sig-filter-chip${filter.missingStatics ? ' sig-filter-chip--active' : ''}`}
+          aria-pressed={filter.missingStatics}
+          data-tooltip={t('contentFilter.missingStaticsTip')}
+          onClick={() => setContentFilter({ missingStatics: !filter.missingStatics })}
+        >
+          {t('contentFilter.missingStatics')}
         </button>
       </div>
 

@@ -1006,6 +1006,8 @@
     "undivedWh": "Inexploré",
     "wormholeTip": "Systèmes avec une signature de trou de ver, scannée ou non, franchie ou non",
     "undivedWhTip": "Systèmes avec un trou que personne n'a encore franchi",
+    "missingStatics": "Statiques non trouvés",
+    "missingStaticsTip": "Systèmes avec un statique que personne n'a encore trouvé : aucune signature scannée ni connexion de ce type. Le statique est entouré sur le système.",
     "space": {
       "label": "Afficher",
       "all": "Tout",

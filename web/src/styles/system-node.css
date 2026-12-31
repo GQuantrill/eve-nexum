@@ -1695,3 +1695,11 @@ div.system-node__easy-handle {
     stroke-dasharray: 5 4;
   }
 }
+
+/* A static nobody has found yet, while the Content filter's Statics not
+   found is on (utils/missingStatics.ts): ringed so it stands out to scan. */
+.system-node__static-tag--missing {
+  outline: 1px dashed var(--warning);
+  outline-offset: 1px;
+  border-radius: 3px;
+}

@@ -50,6 +50,7 @@ import { matchSystem } from '../../utils/watchMatch';
 import { contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
 import { inSpaceView } from '../../utils/spaceView';
 import { useMapReach } from '../../hooks/useMapReach';
+import { useMissingStatics } from '../../hooks/useMissingStatics';
 import { watchMarker } from '../../data/watchMarkers';
 import { useHeatmap } from '../../context/HeatmapContext';
 import { useShareMode } from '../../context/ShareModeContext';
@@ -251,9 +252,11 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // the app rather than the drift-prone hardcoded map.
   const whTypes         = useWormholeTypes();
   const filterOn        = contentFilterActive(contentFilter);
+  // Statics nobody has found (Content filter, Statics not found).
+  const missingStatics  = useMissingStatics()[sys.id];
   const contentMatch    = useMemo(
-    () => filterOn && systemMatchesContent(sysContent, contentFilter, (undivedHoles?.length ?? 0) > 0),
-    [filterOn, sysContent, contentFilter, undivedHoles],
+    () => filterOn && systemMatchesContent(sysContent, contentFilter, (undivedHoles?.length ?? 0) > 0, !!missingStatics),
+    [filterOn, sysContent, contentFilter, undivedHoles, missingStatics],
   );
   // J-space / K-space view (Content filter section): the other side fades too.
   const spaceView       = useMapStore((s) => s.spaceView);
@@ -701,7 +704,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
             const dest = whDestClass(s, whTypes);
             return (
               <WHTypeInfo key={s} code={s}>
-              <span className="system-node__static-tag">
+              <span className={`system-node__static-tag${contentFilter.missingStatics && missingStatics?.includes(s) ? ' system-node__static-tag--missing' : ''}`}>
                 {s}
                 {dest && (
                   <span
@@ -732,7 +735,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
             return (
               <WHTypeInfo key={s} code={s}>
                 <span
-                  className="system-node__static-mini"
+                  className={`system-node__static-mini${contentFilter.missingStatics && missingStatics?.includes(s) ? ' system-node__static-tag--missing' : ''}`}
                   style={dest ? { color: CLASS_COLORS[dest] } : undefined}
                 >
                   {dest ?? s}

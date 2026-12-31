@@ -1006,6 +1006,8 @@
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas con alguna firma de agujero de gusano, escaneada o no, cruzada o no",
     "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía",
+    "missingStatics": "Estáticos sin encontrar",
+    "missingStaticsTip": "Sistemas con un estático que nadie ha encontrado aún: ninguna firma escaneada ni conexión de ese tipo. El estático aparece rodeado en el sistema.",
     "space": {
       "label": "Mostrar",
       "all": "Todo",

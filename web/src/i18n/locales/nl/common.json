@@ -1002,6 +1002,8 @@
     "undivedWh": "Onverkend",
     "wormholeTip": "Systemen met een wormhole-signature, gescand of niet, doorgesprongen of niet",
     "undivedWhTip": "Systemen met een gat waar nog niemand doorheen is gegaan",
+    "missingStatics": "Statics niet gevonden",
+    "missingStaticsTip": "Systemen met een static die nog niemand gevonden heeft: geen gescande signature of verbinding van dat type. De static wordt bij het systeem omlijnd.",
     "namePlaceholder": "Sitenaam bevat…",
     "matchCount_one": "{{count}} systeem komt overeen",
     "matchCount_other": "{{count}} systemen komen overeen",

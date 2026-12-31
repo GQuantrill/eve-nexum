@@ -1006,6 +1006,8 @@
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas com qualquer assinatura de buraco de minhoca, escaneada ou não, atravessada ou não",
     "undivedWhTip": "Sistemas com um buraco que ninguém atravessou ainda",
+    "missingStatics": "Estáticos por encontrar",
+    "missingStaticsTip": "Sistemas com um estático que ninguém encontrou ainda: nenhuma assinatura analisada nem ligação desse tipo. O estático aparece contornado no sistema.",
     "space": {
       "label": "Mostrar",
       "all": "Tudo",

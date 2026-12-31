@@ -1006,6 +1006,8 @@
     "undivedWh": "Unerforscht",
     "wormholeTip": "Systeme mit irgendeiner Wurmloch-Signatur, gescannt oder nicht, durchflogen oder nicht",
     "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist",
+    "missingStatics": "Statics nicht gefunden",
+    "missingStaticsTip": "Systeme mit einem Static, den noch niemand gefunden hat: keine gescannte Signatur und keine Verbindung dieses Typs. Der Static wird am System umrandet.",
     "space": {
       "label": "Anzeigen",
       "all": "Alles",
