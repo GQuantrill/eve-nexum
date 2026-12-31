@@ -1684,7 +1684,7 @@
       },
       "storms": {
         "title": "Storm tracking",
-        "desc": "Active null-sec storms — Electric, Gamma, Exotic, Plasma — sourced from the community-maintained EveScout Rescue stormtrack feed surface as a colour-coded ⚡ on matching system nodes. Tooltip shows storm name, last report, and reporter. Refreshed every 30 minutes."
+        "desc": "Active null-sec storms — Electric, Gamma, Exotic, Plasma — sourced from the community-maintained EVE-Scout storm reports surface as a colour-coded ⚡ on matching system nodes. Tooltip shows storm name, last report, and reporter. Refreshed every 30 minutes."
       },
       "proximity": {
         "title": "Proximity alerts",

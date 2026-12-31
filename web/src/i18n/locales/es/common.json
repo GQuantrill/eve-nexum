@@ -1672,7 +1672,7 @@
       },
       "storms": {
         "title": "Seguimiento de tormentas",
-        "desc": "Las tormentas activas de null-sec — Electric, Gamma, Exotic, Plasma — obtenidas del feed stormtrack de EveScout Rescue mantenido por la comunidad aparecen como un ⚡ con código de color en los nodos de sistema correspondientes. La información emergente muestra el nombre de la tormenta, el último reporte y el informante. Actualizado cada 30 minutos."
+        "desc": "Las tormentas activas de null-sec — Electric, Gamma, Exotic, Plasma — obtenidas de los avisos de tormentas de EVE-Scout, mantenidos por la comunidad aparecen como un ⚡ con código de color en los nodos de sistema correspondientes. La información emergente muestra el nombre de la tormenta, el último reporte y el informante. Actualizado cada 30 minutos."
       },
       "proximity": {
         "title": "Alertas de proximidad",
