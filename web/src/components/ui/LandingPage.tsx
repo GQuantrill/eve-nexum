@@ -38,7 +38,7 @@ import { useOrgIds } from '../../hooks/useOrgLogos';
 import portraitImg from '../../assets/portrait.jpeg';
 interface LastCharacter { characterId: number; characterName: string; scopeGroups?: string[] }
 
-// Categorised feature sections that mirror the README's Key features tree.
+// Categorised feature sections: the site's full feature list (the README links here).
 // Cards still render through the same `landing__feature` template; each
 // section gets a heading rendered above its grid. Titles and descriptions
 // live in the `landing` i18n namespace, keyed by these ids.
@@ -202,7 +202,7 @@ const DESKTOP_FEATURES: { icon: Icon; id: DesktopFeatureId }[] = [
   { icon: HardDrivesIcon,   id: 'anyServer'      },
 ];
 
-// "For corporations" section in the README mirrored here. Hidden behind
+// "For corporations" feature cards. Hidden behind
 // CORP_ID at the deployment level; admin-only at the UI level.
 const CORP_FEATURES: { icon: Icon; id: CorpFeatureId }[] = [
   { icon: BuildingsIcon,          id: 'multiCorp'     },
