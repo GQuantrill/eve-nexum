@@ -1008,6 +1008,8 @@
     "undivedWhTip": "Systèmes avec un trou que personne n'a encore franchi",
     "missingStatics": "Statiques non trouvés",
     "missingStaticsTip": "Systèmes avec un statique que personne n'a encore trouvé : aucune signature scannée ni connexion de ce type. Le statique est entouré sur le système.",
+    "scanAge": "Âge du scan",
+    "scanAgeTip": "Entoure chaque système selon l'ancienneté de son dernier scan : vert moins de 2 heures, jaune moins de 12, rouge plus ancien, pointillé jamais. Le badge indique l'âge.",
     "space": {
       "label": "Afficher",
       "all": "Tout",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "inconnu",
     "undivedWhTitle": "Trou de ver inexploré",
     "regionBorderTitle": "Portail vers une autre région : {{regions}}",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "lastScanned": "Dernier scan {{when}}",
+    "neverScanned": "Jamais scanné"
   },
   "mapShares": {
     "hint": "Accordez à un autre personnage, une corp ou une alliance l'accès à cette carte — lecture seule ou modification. Les destinataires ne peuvent pas la renommer, la supprimer ou la repartager.",

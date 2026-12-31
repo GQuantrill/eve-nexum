@@ -28,6 +28,8 @@ export function ContentFilterBlock() {
   const setShipView = useMapStore((s) => s.setShipView);
   const shipReach = useMapReach();
   const collapseHours = useMapStore((s) => s.collapseHours);
+  const scanAgeView = useMapStore((s) => s.scanAgeView);
+  const setScanAgeView = useMapStore((s) => s.setScanAgeView);
   const setCollapseHours = useMapStore((s) => s.setCollapseHours);
   const nameOf = (id: string) => { const x = systems.find((y) => y.id === id); return x ? (x.alias || x.name) : '?'; };
 
@@ -162,6 +164,15 @@ export function ContentFilterBlock() {
           onClick={() => setContentFilter({ missingStatics: !filter.missingStatics })}
         >
           {t('contentFilter.missingStatics')}
+        </button>
+        <button
+          type="button"
+          className={`sig-filter-chip${scanAgeView ? ' sig-filter-chip--active' : ''}`}
+          aria-pressed={scanAgeView}
+          data-tooltip={t('contentFilter.scanAgeTip')}
+          onClick={() => setScanAgeView(!scanAgeView)}
+        >
+          {t('contentFilter.scanAge')}
         </button>
       </div>
 

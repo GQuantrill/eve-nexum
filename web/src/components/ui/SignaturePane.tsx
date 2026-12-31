@@ -1389,6 +1389,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     // N days" clock (Map controls > Remove old signatures), changed or not.
     // Best-effort, like the scan call above.
     const seenIds = toUpdate.length ? parsed.map((p) => p.sigId).filter(Boolean) : [];
+    // The scan age view (utils/scanAge.ts) counts this paste straight away.
+    if (parsed.length) useMapStore.getState().markScanned(systemId);
     if (seenIds.length) {
       api(`/api/maps/${activeMapId}/systems/${systemId}/signatures/seen`, {
         method: 'POST', body: JSON.stringify({ sigIds: seenIds }),

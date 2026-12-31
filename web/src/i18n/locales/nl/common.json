@@ -1004,6 +1004,8 @@
     "undivedWhTip": "Systemen met een gat waar nog niemand doorheen is gegaan",
     "missingStatics": "Statics niet gevonden",
     "missingStaticsTip": "Systemen met een static die nog niemand gevonden heeft: geen gescande signature of verbinding van dat type. De static wordt bij het systeem omlijnd.",
+    "scanAge": "Scanleeftijd",
+    "scanAgeTip": "Omlijnt elk systeem naar hoe lang geleden het voor het laatst gescand is: groen onder 2 uur, geel onder 12, rood ouder, gestreept nooit. Het label toont de leeftijd.",
     "namePlaceholder": "Sitenaam bevat…",
     "matchCount_one": "{{count}} systeem komt overeen",
     "matchCount_other": "{{count}} systemen komen overeen",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "onbekend",
     "undivedWhTitle": "Onverkend wormgat",
     "regionBorderTitle": "Gate naar een andere regio: {{regions}}",
-    "unknown": "Onbekend"
+    "unknown": "Onbekend",
+    "lastScanned": "Laatst gescand {{when}}",
+    "neverScanned": "Nooit gescand"
   },
   "mapShares": {
     "hint": "Geef een ander character, corp of alliance toegang tot deze kaart — alleen bekijken of ook bewerken. Ontvangers kunnen de kaart niet hernoemen, verwijderen of opnieuw delen.",

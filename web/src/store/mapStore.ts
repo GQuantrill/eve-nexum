@@ -504,6 +504,13 @@ interface MapStore {
   // so without this the badge would ignore every paste, add, edit and delete
   // until something remote happened or the map was reloaded.
   setSystemScan: (systemId: string, value: { total: number; scanned: number }) => void;
+  /** Newest signature / anomaly update per system, ms (utils/scanAge.ts). */
+  lastScanBySystem: Record<string, number>;
+  setLastScanBulk: (next: Record<string, number>) => void;
+  markScanned: (systemId: string) => void;
+  /** Scan age view (Content filter): session only. */
+  scanAgeView: boolean;
+  setScanAgeView: (on: boolean) => void;
   setSigTypesBulk: (next: Record<string, string[]>) => void;
   setSystemSigTypes: (systemId: string, types: string[]) => void;
 
@@ -903,6 +910,14 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setSigIndexMapId: (id) => set({ sigIndexMapId: id }),
     sigIndexRev: null,
     setSigIndexRev: (rev) => set({ sigIndexRev: rev }),
+    lastScanBySystem: {},
+    setLastScanBulk: (next) => set((s) => {
+      const v = shareRecord(s.lastScanBySystem, next);
+      return v === s.lastScanBySystem ? s : { lastScanBySystem: v };
+    }),
+    markScanned: (systemId) => set((st) => ({ lastScanBySystem: { ...st.lastScanBySystem, [systemId]: Date.now() } })),
+    scanAgeView: false,
+    setScanAgeView: (scanAgeView) => set({ scanAgeView, collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
     scanBySystem: {},
     setScanBulk: (next) => set((s) => {
       const v = shareRecord(s.scanBySystem, next);
@@ -1054,7 +1069,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
         const keepSel     = prev.sel     && map.systems.some((s) => s.id === prev.sel)      ? prev.sel     : null;
         const keepConn    = prev.conn    && map.connections.some((c) => c.id === prev.conn) ? prev.conn    : null;
         const keepCurrent = prev.current && map.systems.some((s) => s.id === prev.current)  ? prev.current : null;
-        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } });
+        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, lastScanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } });
       } catch (err) {
         // 403/404 — the grant was revoked, or the map was deleted. Reload
         // the list (which will trigger the revocation-detection path above

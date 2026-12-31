@@ -1008,6 +1008,8 @@
     "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía",
     "missingStatics": "Estáticos sin encontrar",
     "missingStaticsTip": "Sistemas con un estático que nadie ha encontrado aún: ninguna firma escaneada ni conexión de ese tipo. El estático aparece rodeado en el sistema.",
+    "scanAge": "Antigüedad del escaneo",
+    "scanAgeTip": "Rodea cada sistema según cuánto hace de su último escaneo: verde menos de 2 horas, amarillo menos de 12, rojo más, discontinuo nunca. La etiqueta muestra la antigüedad.",
     "space": {
       "label": "Mostrar",
       "all": "Todo",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "desconocido",
     "undivedWhTitle": "Agujero de gusano inexplorado",
     "regionBorderTitle": "Puerta hacia otra región: {{regions}}",
-    "unknown": "Desconocido"
+    "unknown": "Desconocido",
+    "lastScanned": "Último escaneo {{when}}",
+    "neverScanned": "Nunca escaneado"
   },
   "mapShares": {
     "hint": "Concede a otro personaje, corp o alianza acceso a este mapa — solo lectura o edición. Los destinatarios no pueden renombrarlo, eliminarlo ni volver a compartirlo.",

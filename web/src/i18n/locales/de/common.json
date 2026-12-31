@@ -1008,6 +1008,8 @@
     "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist",
     "missingStatics": "Statics nicht gefunden",
     "missingStaticsTip": "Systeme mit einem Static, den noch niemand gefunden hat: keine gescannte Signatur und keine Verbindung dieses Typs. Der Static wird am System umrandet.",
+    "scanAge": "Scan-Alter",
+    "scanAgeTip": "Umrandet jedes System danach, wie lange der letzte Scan her ist: grün unter 2 Stunden, gelb unter 12, rot älter, gestrichelt nie. Die Plakette zeigt das Alter.",
     "space": {
       "label": "Anzeigen",
       "all": "Alles",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "unbekannt",
     "undivedWhTitle": "Unerforschtes Wurmloch",
     "regionBorderTitle": "Stargate in eine andere Region: {{regions}}",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "lastScanned": "Zuletzt gescannt {{when}}",
+    "neverScanned": "Nie gescannt"
   },
   "mapShares": {
     "hint": "Gewähre einem anderen Charakter, einer Corp oder Allianz Zugriff auf diese Karte — nur ansehen oder bearbeiten. Empfänger können sie nicht umbenennen, löschen oder weiter teilen.",

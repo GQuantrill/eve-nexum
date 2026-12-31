@@ -1004,6 +1004,8 @@
     "undivedWhTip": "Systems with a hole nobody has gone through yet",
     "missingStatics": "Statics not found",
     "missingStaticsTip": "Systems with a static nobody has found yet: no scanned signature or connection of that type. The static is ringed on the system.",
+    "scanAge": "Scan age",
+    "scanAgeTip": "Outlines each system by how long ago it was last scanned: green under 2 hours, yellow under 12, red older, dashed never. The badge shows the age.",
     "namePlaceholder": "Site name contains…",
     "matchCount_one": "{{count}} system matches",
     "matchCount_other": "{{count}} systems match",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "unknown",
     "undivedWhTitle": "Unexplored Wormhole",
     "regionBorderTitle": "Stargate to another region: {{regions}}",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "lastScanned": "Last scanned {{when}}",
+    "neverScanned": "Never scanned"
   },
   "mapShares": {
     "hint": "Grant another character, corp, or alliance access to this map — view-only or edit. Recipients can't rename, delete, or re-share it.",

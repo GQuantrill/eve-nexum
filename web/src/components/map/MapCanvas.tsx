@@ -241,8 +241,8 @@ export function MapCanvas() {
   const spaceView            = useMapStore((s) => s.spaceView);
   // Ship-size view: links the picked hull can't use, and what it can't reach.
   const shipReach            = useMapReach();
-  // The collapse forecast counts from now: move "now" on once a minute.
-  const collapseOn           = useMapStore((s) => s.collapseHours > 0);
+  // The collapse forecast and scan age count from now: move "now" on once a minute.
+  const collapseOn           = useMapStore((s) => s.collapseHours > 0 || s.scanAgeView);
   useEffect(() => {
     if (!collapseOn) return;
     const id = setInterval(() => useMapStore.getState().tickCollapseNow(), 60_000);

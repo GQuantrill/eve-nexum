@@ -1008,6 +1008,8 @@
     "undivedWhTip": "有尚未有人穿过的虫洞的星系",
     "missingStatics": "未找到的固定虫洞",
     "missingStaticsTip": "有固定虫洞尚未被找到的星系：没有该类型的已扫描信号或连接。该固定虫洞会在星系上加框标出。",
+    "scanAge": "扫描时效",
+    "scanAgeTip": "按距上次扫描的时间为每个星系加框：2 小时内为绿色，12 小时内为黄色，更久为红色，从未扫描为虚线。标记显示距今时长。",
     "space": {
       "label": "显示",
       "all": "全部",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "未知",
     "undivedWhTitle": "未探索的虫洞",
     "regionBorderTitle": "星门通往其他星域：{{regions}}",
-    "unknown": "未知"
+    "unknown": "未知",
+    "lastScanned": "上次扫描 {{when}}",
+    "neverScanned": "从未扫描"
   },
   "mapShares": {
     "hint": "授予另一个角色、军团或联盟对此地图的访问权限 — 仅查看或可编辑。接收者不能重命名、删除或再次共享。",

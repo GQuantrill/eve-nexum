@@ -1008,6 +1008,8 @@
     "undivedWhTip": "Sistemas com um buraco que ninguém atravessou ainda",
     "missingStatics": "Estáticos por encontrar",
     "missingStaticsTip": "Sistemas com um estático que ninguém encontrou ainda: nenhuma assinatura analisada nem ligação desse tipo. O estático aparece contornado no sistema.",
+    "scanAge": "Idade da análise",
+    "scanAgeTip": "Contorna cada sistema conforme há quanto tempo foi analisado: verde menos de 2 horas, amarelo menos de 12, vermelho mais antigo, tracejado nunca. A etiqueta mostra a idade.",
     "space": {
       "label": "Mostrar",
       "all": "Tudo",
@@ -2099,7 +2101,9 @@
     "undivedUnknown": "desconhecido",
     "undivedWhTitle": "Buraco de minhoca inexplorado",
     "regionBorderTitle": "Portão para outra região: {{regions}}",
-    "unknown": "Desconhecido"
+    "unknown": "Desconhecido",
+    "lastScanned": "Última análise {{when}}",
+    "neverScanned": "Nunca analisado"
   },
   "mapShares": {
     "hint": "Concede a outra personagem, corp ou aliança acesso a este mapa — apenas ver ou editar. Os destinatários não podem renomeá-lo, eliminá-lo ou voltar a partilhá-lo.",

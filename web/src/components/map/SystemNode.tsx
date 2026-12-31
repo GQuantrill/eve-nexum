@@ -51,6 +51,7 @@ import { contentFilterActive, systemMatchesContent } from '../../utils/contentMa
 import { inSpaceView } from '../../utils/spaceView';
 import { useMapReach } from '../../hooks/useMapReach';
 import { useMissingStatics } from '../../hooks/useMissingStatics';
+import { scanAge, shortAge } from '../../utils/scanAge';
 import { watchMarker } from '../../data/watchMarkers';
 import { useHeatmap } from '../../context/HeatmapContext';
 import { useShareMode } from '../../context/ShareModeContext';
@@ -241,6 +242,11 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // matched by the content filter's "undived wormhole" state.
   const undivedHoles    = useMapStore((s) => s.undivedWhBySystem[sys.id]);
   const scan            = useMapStore((s) => s.scanBySystem[sys.id]);
+  // Scan age view (Content filter): how long since this system was scanned.
+  const scanAgeOn       = useMapStore((s) => s.scanAgeView);
+  const lastScan        = useMapStore((s) => s.lastScanBySystem[sys.id]);
+  const scanNow         = useMapStore((s) => s.collapseNow);
+  const ageClass        = scanAgeOn ? scanAge(lastScan, scanNow) : null;
   const [showUndivedWh] = useUserSetting<boolean>('nexum.map.showUndivedWh', true);
   // Region border (opt-in): the other regions this system's stargates lead to,
   // labelled on the node so the exit is visible without mapping the neighbour.
@@ -350,7 +356,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   return (
     <div
       ref={nodeRef}
-      className={`system-node${sys.locked ? ' nopan' : ''}${isTarget ? ' system-node--connect-target' : ''}${isConnectSource ? ' system-node--connect-source' : ''}${isStale ? ' system-node--stale' : ''}${isSovHostile ? ' system-node--sov-hostile' : ''}${isSovBlue ? ' system-node--sov-blue' : ''}${uniformSize ? ' system-node--uniform' : ''}${compactMode ? ' system-node--compact' : ''}${easyConnect ? ' system-node--easy' : ''}${watchDef ? ' system-node--watched' : ''}${filteredOut ? ' system-node--filtered-out' : ''}${contentMatch ? ' system-node--content-match' : ''}${sys.dimmed ? ' system-node--dimmed' : ''}${sys.routeHighlighted ? ' system-node--route' : ''}${sys.systemClass === 'unknown' ? ' system-node--unknown' : ''}${intelPulse ? ` system-node--intel system-node--intel-${intelPulse}` : ''}`}
+      className={`system-node${sys.locked ? ' nopan' : ''}${isTarget ? ' system-node--connect-target' : ''}${isConnectSource ? ' system-node--connect-source' : ''}${isStale ? ' system-node--stale' : ''}${isSovHostile ? ' system-node--sov-hostile' : ''}${isSovBlue ? ' system-node--sov-blue' : ''}${uniformSize ? ' system-node--uniform' : ''}${compactMode ? ' system-node--compact' : ''}${easyConnect ? ' system-node--easy' : ''}${watchDef ? ' system-node--watched' : ''}${filteredOut ? ' system-node--filtered-out' : ''}${contentMatch ? ' system-node--content-match' : ''}${sys.dimmed ? ' system-node--dimmed' : ''}${sys.routeHighlighted ? ' system-node--route' : ''}${sys.systemClass === 'unknown' ? ' system-node--unknown' : ''}${intelPulse ? ` system-node--intel system-node--intel-${intelPulse}` : ''}${ageClass ? ` system-node--age-${ageClass}` : ''}`}
       style={{
         '--class-color': color,
         ...(intelColor ? { '--intel-color': intelColor } : null),
@@ -417,7 +423,16 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
           Hidden when a system has no signatures — "0%" on every unvisited system
           would be noise. Amber below 100%, so a new unscanned signature landing
           in a system you had finished changes the node on its own. */}
-      {scan && scan.total > 0 && (
+      {ageClass && (
+        <span
+          className={`system-node__scan system-node__scan-age system-node__scan-age--${ageClass}`}
+          title={lastScan != null ? t('mapNode.lastScanned', { when: new Date(lastScan).toLocaleString() }) : t('mapNode.neverScanned')}
+        >
+          {lastScan != null ? shortAge(lastScan, scanNow) : '–'}
+          {scan && scan.total > 0 ? ` · ${Math.round((scan.scanned / scan.total) * 100)}%` : ''}
+        </span>
+      )}
+      {!ageClass && scan && scan.total > 0 && (
         <span
           className={`system-node__scan${scan.scanned < scan.total ? ' system-node__scan--partial' : ''}`}
           title={t('mapNode.scanned', { scanned: scan.scanned, total: scan.total })}
