@@ -88,7 +88,7 @@ const LEVELS: Record<string, Level> = {
   'leopard nebula': 4,
   // Frentix production facility: a gas site, level 4 in play.
   'pdw-09fx frentix production facility': 4,
-  'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
+  'crimson nebula': [3, 4],
   'cobra nebula': [3, 4], 'crab spider nebula': [3, 4],
   'hazy nebula': [3, 4], 'hidden nebula': [3, 4], 'whirling nebula': [3, 4],
   'bandit nebula': [3, 4], 'fluttering nebula': [3, 4],
@@ -105,8 +105,8 @@ const LEVELS: Record<string, Level> = {
   'snowy owl nebula': [3, 4], 'arctic fox nebula': [3, 4],
   'glistening nebula': [3, 4], 'murky nebula': [3, 4],
   'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
-  // Cardinal and Red Dragonfly: level 4 in play.
-  'cardinal nebula': 4, 'red dragonfly nebula': 4,
+  // Cardinal, Red Dragonfly and Rimy: level 4 in play.
+  'cardinal nebula': 4, 'red dragonfly nebula': 4, 'rimy nebula': 4,
   'wispy nebula': [3, 4],
   // Barren, Token, Minor and Ordinary: level 1 in play.
   'barren perimeter reservoir': 1, 'token perimeter reservoir': 1,
