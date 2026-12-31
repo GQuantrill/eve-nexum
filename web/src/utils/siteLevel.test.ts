@@ -154,6 +154,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('3');
     expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
     expect(siteLevelLabel('Minecore Harvester Depot')).toBe('2');
+    expect(siteLevelLabel('Ancient Ruins')).toBe('3');
     expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
     expect(siteLevelLabel('Red Dragonfly Nebula')).toBe('4');
   });
