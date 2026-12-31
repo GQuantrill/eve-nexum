@@ -2968,6 +2968,7 @@
     "chainWhichHole": "Este sistema recibe su número de cadena cuando indiques por qué agujero saltaste para llegar aquí. Haz clic para responder.",
     "chainNumbered": "Número de cadena {{label}}: haz clic para copiar el marcador",
     "chainReservedClear": "Número de cadena {{label}}, reservado: haz clic para copiar el marcador, doble clic para cambiar el número, clic derecho para devolverlo",
+    "chainSystemClear": "Número de cadena {{label}}, el del sistema al que lleva este agujero: clic para copiar el marcador, doble clic para cambiar el número, clic derecho para borrarlo (Restaurar lo devuelve)",
     "chainNumberAll": "Numerar todo",
     "chainNumberAllHint": "Reservar números de cadena para cada agujero sin número: estáticos primero, luego por ID de firma",
     "chainNumberedAll": "Números de cadena reservados: {{count}}",

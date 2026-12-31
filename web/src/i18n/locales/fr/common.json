@@ -2968,6 +2968,7 @@
     "chainWhichHole": "Ce système reçoit son numéro de chaîne dès que tu indiques par quel trou tu as sauté pour arriver ici. Clique pour répondre.",
     "chainNumbered": "Numéro de chaîne {{label}} : cliquez pour copier le marque-page",
     "chainReservedClear": "Numéro de chaîne {{label}}, réservé : cliquez pour copier le marque-page, double-cliquez pour changer le numéro, clic droit pour le rendre",
+    "chainSystemClear": "Numéro de chaîne {{label}}, celui du système où mène ce trou : clic pour copier le signet, double-clic pour changer le numéro, clic droit pour l'effacer (Restaurer le remet)",
     "chainNumberAll": "Tout numéroter",
     "chainNumberAllHint": "Réserver un numéro de chaîne pour chaque trou qui n'en a pas : statiques d'abord, puis par ID de signature",
     "chainNumberedAll": "Numéros de chaîne réservés : {{count}}",

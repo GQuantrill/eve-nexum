@@ -2968,6 +2968,7 @@
     "chainWhichHole": "Este sistema recebe o seu número de cadeia quando indicares por que buraco saltaste para chegar aqui. Clica para responder.",
     "chainNumbered": "Número de cadeia {{label}}: clique para copiar o marcador",
     "chainReservedClear": "Número de cadeia {{label}}, reservado: clica para copiar o marcador, duplo clique para mudar o número, clique direito para o devolver",
+    "chainSystemClear": "Número de cadeia {{label}}, o do sistema para onde este buraco leva: clica para copiar o marcador, duplo clique para mudar o número, clique direito para o limpar (Restaurar repõe-no)",
     "chainNumberAll": "Numerar tudo",
     "chainNumberAllHint": "Reservar números de cadeia para cada buraco sem número: estáticos primeiro, depois por ID de assinatura",
     "chainNumberedAll": "Números de cadeia reservados: {{count}}",

@@ -2968,6 +2968,7 @@
     "chainWhichHole": "This system gets its chain number once you say which hole you jumped to get here. Click to answer.",
     "chainNumbered": "Chain number {{label}}: click to copy the bookmark",
     "chainReservedClear": "Chain number {{label}}, reserved: click to copy the bookmark, double-click to change the number, right-click to give it back",
+    "chainSystemClear": "Chain number {{label}}, the system's this hole leads to: click to copy the bookmark, double-click to change the number, right-click to clear it (Restore puts it back)",
     "chainNumberAll": "Number all",
     "chainNumberAllHint": "Reserve chain numbers for every hole without one: statics first, then by signature ID",
     "chainNumberedAll": "Chain numbers reserved: {{count}}",

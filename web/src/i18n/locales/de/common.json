@@ -2968,6 +2968,7 @@
     "chainWhichHole": "Dieses System bekommt seine Kettennummer, sobald du angibst, durch welches Loch du hierher gesprungen bist. Klicke, um zu antworten.",
     "chainNumbered": "Kettennummer {{label}}: klicken, um das Lesezeichen zu kopieren",
     "chainReservedClear": "Kettennummer {{label}}, reserviert: klicken, um das Lesezeichen zu kopieren, Doppelklick ändert die Nummer, Rechtsklick gibt sie zurück",
+    "chainSystemClear": "Kettennummer {{label}}, die des Systems, zu dem dieses Loch führt: Klick kopiert das Lesezeichen, Doppelklick ändert die Nummer, Rechtsklick entfernt sie (Wiederherstellen holt sie zurück)",
     "chainNumberAll": "Alle nummerieren",
     "chainNumberAllHint": "Kettennummern für jedes Loch ohne Nummer reservieren: Statics zuerst, dann nach Signatur-ID",
     "chainNumberedAll": "Reservierte Kettennummern: {{count}}",

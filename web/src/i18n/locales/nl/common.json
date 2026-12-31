@@ -2968,6 +2968,7 @@
     "chainWhichHole": "Dit systeem krijgt zijn ketennummer zodra je zegt door welk gat je hierheen bent gesprongen. Klik om te antwoorden.",
     "chainNumbered": "Ketennummer {{label}}: klik om de bookmark te kopiëren",
     "chainReservedClear": "Ketennummer {{label}}, gereserveerd: klik om de bookmark te kopiëren, dubbelklik om het nummer te wijzigen, rechtsklik om het terug te geven",
+    "chainSystemClear": "Ketennummer {{label}}, van het systeem waar dit gat naartoe leidt: klik om de bladwijzer te kopiëren, dubbelklik om het nummer te wijzigen, rechtsklik om het te wissen (Herstellen zet het terug)",
     "chainNumberAll": "Alles nummeren",
     "chainNumberAllHint": "Reserveer ketennummers voor elk gat zonder nummer: statics eerst, daarna op signature-ID",
     "chainNumberedAll": "Gereserveerde ketennummers: {{count}}",

@@ -2966,6 +2966,7 @@
     "chainWhichHole": "告诉我们你是通过哪个虫洞跳到这里的，这个星系才会获得链编号。点击回答。",
     "chainNumbered": "链编号 {{label}}：点击复制书签",
     "chainReservedClear": "链编号 {{label}}（已预留）：点击复制书签，双击修改编号，右键归还编号",
+    "chainSystemClear": "链编号 {{label}}，即此虫洞通往的星系的编号：单击复制书签，双击修改编号，右键清除（“恢复”可找回）",
     "chainNumberAll": "全部编号",
     "chainNumberAllHint": "为每个没有编号的虫洞预留链编号：先常驻洞，再按信号 ID",
     "chainNumberedAll": "已预留的链编号：{{count}}",

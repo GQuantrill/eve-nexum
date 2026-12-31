@@ -2966,6 +2966,7 @@
     "chainWhichHole": "어느 웜홀로 점프해 여기에 왔는지 알려 주면 이 성계에 체인 번호가 붙습니다. 클릭해서 답하세요.",
     "chainNumbered": "체인 번호 {{label}}: 클릭하면 북마크를 복사합니다",
     "chainReservedClear": "체인 번호 {{label}} (예약됨): 클릭하면 북마크를 복사하고, 더블클릭하면 번호를 바꾸고, 우클릭하면 번호를 반납합니다",
+    "chainSystemClear": "체인 번호 {{label}}(이 웜홀이 이어지는 성계의 번호): 클릭하면 북마크 복사, 더블클릭하면 번호 변경, 우클릭하면 지우기(복원으로 되돌림)",
     "chainNumberAll": "모두 번호 매기기",
     "chainNumberAllHint": "번호가 없는 모든 웜홀에 체인 번호를 예약합니다: 스태틱 먼저, 그다음 시그니처 ID 순",
     "chainNumberedAll": "예약된 체인 번호: {{count}}",
