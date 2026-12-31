@@ -12,6 +12,7 @@ import { JumpRangePane } from "./JumpRangePane";
 import { AnnouncerSection } from "./AnnouncerSection";
 import { MapSharesSection } from "./MapSharesSection";
 import { MapAuditModal } from "./MapAuditModal";
+import { ChainTodoList, DyingNextList, RecentChangesList, OnMapList, LegendList, NotesList } from "./SidebarLists";
 import { CustomIntelBlock } from "./CustomIntelBlock";
 import { FlagPresetsBlock } from "./FlagPresetsBlock";
 // Loaded when opened: it pulls in the markdown renderer.
@@ -128,6 +129,12 @@ type SectionId =
   | "export"
   | "shortcuts"
   | "tidy"
+  | "todo"
+  | "dying"
+  | "recent"
+  | "onMap"
+  | "legend"
+  | "notes"
   | null;
 
 // The shared bookmark section: only rendered for users who can edit it (so
@@ -299,6 +306,26 @@ export function MapSidebar() {
             <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
               <FleetTool />
             </CollapsibleSection>
+            <CollapsibleSection title={t("sideLists.sections.todo")} {...sectionProps("todo")} titleOnly>
+              <ChainTodoList />
+            </CollapsibleSection>
+            <CollapsibleSection title={t("sideLists.sections.dying")} {...sectionProps("dying")} titleOnly>
+              <DyingNextList />
+            </CollapsibleSection>
+            {canShare && (
+              <CollapsibleSection title={t("sideLists.sections.recent")} {...sectionProps("recent")} titleOnly>
+                <RecentChangesList />
+              </CollapsibleSection>
+            )}
+            <CollapsibleSection title={t("sideLists.sections.onMap")} {...sectionProps("onMap")} titleOnly>
+              <OnMapList />
+            </CollapsibleSection>
+            <CollapsibleSection title={t("sideLists.sections.notes")} {...sectionProps("notes")} titleOnly>
+              <NotesList />
+            </CollapsibleSection>
+            <CollapsibleSection title={t("mapKey.title")} {...sectionProps("legend")} titleOnly>
+              <LegendList />
+            </CollapsibleSection>
           </>
         ) : (
           <>
@@ -388,6 +415,26 @@ export function MapSidebar() {
 
         <CollapsibleSection title={t("mapSidebar.sections.fleet")} {...sectionProps("fleet")} titleOnly>
           <FleetTool />
+        </CollapsibleSection>
+        <CollapsibleSection title={t("sideLists.sections.todo")} {...sectionProps("todo")} titleOnly>
+          <ChainTodoList />
+        </CollapsibleSection>
+        <CollapsibleSection title={t("sideLists.sections.dying")} {...sectionProps("dying")} titleOnly>
+          <DyingNextList />
+        </CollapsibleSection>
+        {canShare && (
+          <CollapsibleSection title={t("sideLists.sections.recent")} {...sectionProps("recent")} titleOnly>
+            <RecentChangesList />
+          </CollapsibleSection>
+        )}
+        <CollapsibleSection title={t("sideLists.sections.onMap")} {...sectionProps("onMap")} titleOnly>
+          <OnMapList />
+        </CollapsibleSection>
+        <CollapsibleSection title={t("sideLists.sections.notes")} {...sectionProps("notes")} titleOnly>
+          <NotesList />
+        </CollapsibleSection>
+        <CollapsibleSection title={t("mapKey.title")} {...sectionProps("legend")} titleOnly>
+          <LegendList />
         </CollapsibleSection>
 
         {!hideTopologyTools && (

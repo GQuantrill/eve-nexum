@@ -4148,5 +4148,78 @@
     "counts": "{{systems}} 个星系，{{links}} 条连接",
     "added_other": "新增 {{count}}",
     "gone_other": "消失 {{count}}"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "链条待办",
+      "dying": "即将消失",
+      "recent": "最近更改",
+      "onMap": "地图上的人",
+      "notes": "便签与绘图"
+    },
+    "offChain": "未连通",
+    "here": "此处",
+    "hops_one": "{{count}} 跳",
+    "hops_other": "{{count}} 跳",
+    "todo": {
+      "hint": "链条上还要做的事，离你最近的在前。点击一行可在地图上找到它。",
+      "empty": "已无待办：每个星系都已扫描，每个固定虫洞都已找到。",
+      "statics": "固定虫洞 {{codes}} 未找到",
+      "unscanned_one": "{{count}} 个信号未扫描",
+      "unscanned_other": "{{count}} 个信号未扫描",
+      "untyped_one": "{{count}} 个虫洞未设类型",
+      "untyped_other": "{{count}} 个虫洞未设类型",
+      "stale": "上次扫描于 {{age}} 前",
+      "never": "从未扫描"
+    },
+    "dying": {
+      "hint": "链条上的每个虫洞，最先关闭的在最上面，并显示没有它你会被隔断多少星系。",
+      "empty": "此地图上没有开放的虫洞。",
+      "left": "剩余 {{time}}",
+      "overdue": "已超过寿命",
+      "unknown": "寿命未知",
+      "crit": "质量临界",
+      "reduced": "质量减少",
+      "lost_one": "其后 {{count}} 个星系",
+      "lost_other": "其后 {{count}} 个星系"
+    },
+    "recent": {
+      "hint": "此地图的最近更改，最新的在前。",
+      "empty": "最近 30 天没有更改。",
+      "error": "无法加载更改。",
+      "more": "打开地图历史",
+      "noAccess": "只有地图所有者和管理员能看到更改。"
+    },
+    "onMap": {
+      "hint": "所有打开此地图的人及其位置，最近的在前。隐藏自己位置的飞行员不会列出。",
+      "empty": "目前没有人在此地图上显示位置。",
+      "you": "你",
+      "elsewhere": "不在此地图上"
+    },
+    "legend": {
+      "hint": "已开启视图的标记含义。",
+      "views": "已开启的视图",
+      "noViews": "在内容筛选中开启一个视图（扫描时效、未找到的固定虫洞、舰船或坍塌预测），这里就会解释它。",
+      "scanFresh": "2 小时内扫描过",
+      "scanRecent": "12 小时内扫描过",
+      "scanOld": "更早扫描",
+      "scanNever": "从未扫描",
+      "staticMissing": "固定虫洞尚未找到",
+      "faded": "变淡：所选舰船或时间下无法到达",
+      "intelFriendly": "情报：友好",
+      "intelHostile": "情报：敌对",
+      "intelOccupied": "情报：已占据",
+      "intelEmpty": "情报：空置",
+      "openKey": "查看每种连接样式的含义"
+    },
+    "notes": {
+      "hint": "此地图上的每个便签、区域和箭头。点击即可前往。",
+      "hidden": "地图便签已对你隐藏，重新加载后恢复。",
+      "empty": "还没有便签或绘图。右键点击地图空白处并选择绘制即可添加。",
+      "noText": "（无文字）",
+      "note": "便签",
+      "area": "区域",
+      "arrow": "箭头"
+    }
   }
 }

@@ -4159,5 +4159,78 @@
     "added_other": "{{count}} nouveaux",
     "gone_one": "{{count}} disparu",
     "gone_other": "{{count}} disparus"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "À faire sur la chaîne",
+      "dying": "Ce qui meurt ensuite",
+      "recent": "Changements récents",
+      "onMap": "Qui est sur la carte",
+      "notes": "Notes et dessins"
+    },
+    "offChain": "non relié",
+    "here": "ici",
+    "hops_one": "{{count}} saut",
+    "hops_other": "{{count}} sauts",
+    "todo": {
+      "hint": "Ce qu'il reste à faire sur la chaîne, le plus proche d'abord. Cliquez une ligne pour la trouver sur la carte.",
+      "empty": "Plus rien à faire : chaque système est scanné et chaque static trouvé.",
+      "statics": "Static {{codes}} non trouvé",
+      "unscanned_one": "{{count}} signature non scannée",
+      "unscanned_other": "{{count}} signatures non scannées",
+      "untyped_one": "{{count}} trou sans type",
+      "untyped_other": "{{count}} trous sans type",
+      "stale": "Scanné il y a {{age}}",
+      "never": "Jamais scanné"
+    },
+    "dying": {
+      "hint": "Chaque wormhole de la chaîne, celui qui fermera en premier en haut, avec le nombre de systèmes dont vous seriez coupé sans lui.",
+      "empty": "Aucun wormhole ouvert sur cette carte.",
+      "left": "encore {{time}}",
+      "overdue": "Durée de vie dépassée",
+      "unknown": "Durée de vie inconnue",
+      "crit": "Masse critique",
+      "reduced": "Masse réduite",
+      "lost_one": "{{count}} système derrière",
+      "lost_other": "{{count}} systèmes derrière"
+    },
+    "recent": {
+      "hint": "Les derniers changements de cette carte, les plus récents d'abord.",
+      "empty": "Aucun changement ces 30 derniers jours.",
+      "error": "Impossible de charger les changements.",
+      "more": "Ouvrir l'historique de la carte",
+      "noAccess": "Seuls le propriétaire de la carte et les admins voient ses changements."
+    },
+    "onMap": {
+      "hint": "Tous ceux qui ont cette carte ouverte et où ils sont, les plus proches d'abord. Les pilotes qui masquent leur présence n'y figurent pas.",
+      "empty": "Personne ne montre sa position sur cette carte en ce moment.",
+      "you": "vous",
+      "elsewhere": "Pas sur cette carte"
+    },
+    "legend": {
+      "hint": "Ce que signifient les marques des vues activées.",
+      "views": "Vues activées",
+      "noViews": "Activez une vue dans le filtre de contenu (âge du scan, statics non trouvés, vaisseau ou prévision d'effondrement) et elle est expliquée ici.",
+      "scanFresh": "Scanné il y a moins de 2 heures",
+      "scanRecent": "Scanné il y a moins de 12 heures",
+      "scanOld": "Scanné il y a plus longtemps",
+      "scanNever": "Jamais scanné",
+      "staticMissing": "Static pas encore trouvé",
+      "faded": "Estompé : hors de portée pour le vaisseau ou le délai choisi",
+      "intelFriendly": "Intel : ami",
+      "intelHostile": "Intel : hostile",
+      "intelOccupied": "Intel : occupé",
+      "intelEmpty": "Intel : vide",
+      "openKey": "Voir ce que signifie chaque aspect de lien"
+    },
+    "notes": {
+      "hint": "Chaque note, zone et flèche de cette carte. Cliquez-en une pour y aller.",
+      "hidden": "Les notes de carte sont masquées pour vous jusqu'au rechargement.",
+      "empty": "Pas encore de notes ni de dessins. Faites un clic droit sur une partie vide de la carte et choisissez Dessiner.",
+      "noText": "(sans texte)",
+      "note": "Note",
+      "area": "Zone",
+      "arrow": "Flèche"
+    }
   }
 }

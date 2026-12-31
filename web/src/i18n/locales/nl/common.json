@@ -4159,5 +4159,78 @@
     "added_other": "{{count}} nieuw",
     "gone_one": "{{count}} weg",
     "gone_other": "{{count}} weg"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "Keten-takenlijst",
+      "dying": "Wat sterft hierna",
+      "recent": "Recente wijzigingen",
+      "onMap": "Wie is er op de kaart",
+      "notes": "Notities & tekeningen"
+    },
+    "offChain": "niet verbonden",
+    "here": "hier",
+    "hops_one": "{{count}} sprong",
+    "hops_other": "{{count}} sprongen",
+    "todo": {
+      "hint": "Wat er nog te doen is op de keten, het dichtstbijzijnde eerst. Klik op een rij om het op de kaart te vinden.",
+      "empty": "Niets meer te doen: elk systeem is gescand en elke static gevonden.",
+      "statics": "Static {{codes}} niet gevonden",
+      "unscanned_one": "{{count}} signature niet gescand",
+      "unscanned_other": "{{count}} signatures niet gescand",
+      "untyped_one": "{{count}} gat zonder type",
+      "untyped_other": "{{count}} gaten zonder type",
+      "stale": "{{age}} geleden voor het laatst gescand",
+      "never": "Nooit gescand"
+    },
+    "dying": {
+      "hint": "Elk wormhole op de keten, het eerst sluitende bovenaan, met hoeveel systemen je zonder kwijt zou zijn.",
+      "empty": "Geen open wormholes op deze kaart.",
+      "left": "nog {{time}}",
+      "overdue": "Levensduur voorbij",
+      "unknown": "Levensduur onbekend",
+      "crit": "Massa kritiek",
+      "reduced": "Massa verminderd",
+      "lost_one": "{{count}} systeem erachter",
+      "lost_other": "{{count}} systemen erachter"
+    },
+    "recent": {
+      "hint": "De laatste wijzigingen aan deze kaart, nieuwste eerst.",
+      "empty": "Geen wijzigingen in de afgelopen 30 dagen.",
+      "error": "De wijzigingen konden niet worden geladen.",
+      "more": "Kaartgeschiedenis openen",
+      "noAccess": "Alleen de eigenaar van de kaart en admins zien de wijzigingen."
+    },
+    "onMap": {
+      "hint": "Iedereen met deze kaart open en waar ze zijn, dichtstbijzijnde eerst. Piloten die hun aanwezigheid verbergen staan er niet bij.",
+      "empty": "Niemand laat op dit moment op deze kaart zien waar hij is.",
+      "you": "jij",
+      "elsewhere": "Niet op deze kaart"
+    },
+    "legend": {
+      "hint": "Wat de markeringen van de ingeschakelde weergaven betekenen.",
+      "views": "Ingeschakelde weergaven",
+      "noViews": "Zet een weergave aan in het inhoudsfilter (scanouderdom, statics niet gevonden, schip of instortingsvoorspelling) en die wordt hier uitgelegd.",
+      "scanFresh": "Minder dan 2 uur geleden gescand",
+      "scanRecent": "Minder dan 12 uur geleden gescand",
+      "scanOld": "Langer geleden gescand",
+      "scanNever": "Nooit gescand",
+      "staticMissing": "Static nog niet gevonden",
+      "faded": "Vervaagd: buiten bereik voor het gekozen schip of de gekozen tijd",
+      "intelFriendly": "Intel: vriendelijk",
+      "intelHostile": "Intel: vijandig",
+      "intelOccupied": "Intel: bezet",
+      "intelEmpty": "Intel: leeg",
+      "openKey": "Tonen wat elk uiterlijk van een verbinding betekent"
+    },
+    "notes": {
+      "hint": "Elke notitie, elk gebied en elke pijl op deze kaart. Klik erop om erheen te gaan.",
+      "hidden": "Kaartnotities zijn voor jou verborgen tot je herlaadt.",
+      "empty": "Nog geen notities of tekeningen. Klik met rechts op een leeg deel van de kaart en kies Tekenen.",
+      "noText": "(geen tekst)",
+      "note": "Notitie",
+      "area": "Gebied",
+      "arrow": "Pijl"
+    }
   }
 }

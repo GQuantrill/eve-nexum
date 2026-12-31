@@ -4159,5 +4159,78 @@
     "added_other": "{{count}} nuevos",
     "gone_one": "{{count}} ido",
     "gone_other": "{{count}} idos"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "Pendientes de la cadena",
+      "dying": "Qué muere después",
+      "recent": "Cambios recientes",
+      "onMap": "Quién está en el mapa",
+      "notes": "Notas y dibujos"
+    },
+    "offChain": "sin enlace",
+    "here": "aquí",
+    "hops_one": "{{count}} salto",
+    "hops_other": "{{count}} saltos",
+    "todo": {
+      "hint": "Lo que queda por hacer en la cadena, lo más cercano primero. Haz clic en una fila para encontrarla en el mapa.",
+      "empty": "No queda nada: cada sistema está escaneado y cada estático encontrado.",
+      "statics": "Estático {{codes}} sin encontrar",
+      "unscanned_one": "{{count}} firma sin escanear",
+      "unscanned_other": "{{count}} firmas sin escanear",
+      "untyped_one": "{{count}} agujero sin tipo",
+      "untyped_other": "{{count}} agujeros sin tipo",
+      "stale": "Escaneado hace {{age}}",
+      "never": "Nunca escaneado"
+    },
+    "dying": {
+      "hint": "Cada agujero de gusano de la cadena, el que cerrará primero arriba, con cuántos sistemas quedarías aislado sin él.",
+      "empty": "No hay agujeros de gusano abiertos en este mapa.",
+      "left": "quedan {{time}}",
+      "overdue": "Pasada su vida",
+      "unknown": "Vida desconocida",
+      "crit": "Masa crítica",
+      "reduced": "Masa reducida",
+      "lost_one": "{{count}} sistema detrás",
+      "lost_other": "{{count}} sistemas detrás"
+    },
+    "recent": {
+      "hint": "Los últimos cambios de este mapa, los más nuevos primero.",
+      "empty": "Sin cambios en los últimos 30 días.",
+      "error": "No se pudieron cargar los cambios.",
+      "more": "Abrir el historial del mapa",
+      "noAccess": "Solo el propietario del mapa y los admins ven sus cambios."
+    },
+    "onMap": {
+      "hint": "Todos los que tienen este mapa abierto y dónde están, los más cercanos primero. Los pilotos que ocultan su presencia no aparecen.",
+      "empty": "Nadie muestra ahora dónde está en este mapa.",
+      "you": "tú",
+      "elsewhere": "No está en este mapa"
+    },
+    "legend": {
+      "hint": "Qué significan las marcas de las vistas activadas.",
+      "views": "Vistas activadas",
+      "noViews": "Activa una vista en el filtro de contenido (antigüedad del escaneo, estáticos sin encontrar, nave o previsión de colapso) y se explica aquí.",
+      "scanFresh": "Escaneado hace menos de 2 horas",
+      "scanRecent": "Escaneado hace menos de 12 horas",
+      "scanOld": "Escaneado hace más",
+      "scanNever": "Nunca escaneado",
+      "staticMissing": "Estático aún sin encontrar",
+      "faded": "Atenuado: fuera de alcance para la nave o el tiempo elegidos",
+      "intelFriendly": "Intel: amistoso",
+      "intelHostile": "Intel: hostil",
+      "intelOccupied": "Intel: ocupado",
+      "intelEmpty": "Intel: vacío",
+      "openKey": "Ver qué significa cada aspecto de enlace"
+    },
+    "notes": {
+      "hint": "Cada nota, zona y flecha de este mapa. Haz clic en una para ir a ella.",
+      "hidden": "Las notas del mapa están ocultas para ti hasta que recargues.",
+      "empty": "Aún no hay notas ni dibujos. Haz clic derecho en una parte vacía del mapa y elige Dibujar.",
+      "noText": "(sin texto)",
+      "note": "Nota",
+      "area": "Zona",
+      "arrow": "Flecha"
+    }
   }
 }

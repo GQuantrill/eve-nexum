@@ -375,6 +375,9 @@ interface MapStore {
   // Distinct from the eve-id request so it works for custom systems too.
   centerRequestNodeId: string | null;
   requestCenterOnNode: (nodeId: string) => void;
+  /** A spot on the map, in map coordinates, to centre on (a map note). */
+  centerRequestPoint: { x: number; y: number } | null;
+  requestCenterOnPoint: (p: { x: number; y: number }) => void;
   clearCenterRequest: () => void;
 
   // Transient "highlight this saved chain on the map" — set while a chain row
@@ -900,6 +903,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
     fitViewPending: false,
     centerRequestEveId: null,
     centerRequestNodeId: null,
+    centerRequestPoint: null,
     routeHighlight: null,
     pinnedRouteHighlight: null,
     routeOrigin: null,
@@ -1312,7 +1316,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
 
     requestCenterOnEveSystem: (eveSystemId) => set({ centerRequestEveId: eveSystemId }),
     requestCenterOnNode: (nodeId) => set({ centerRequestNodeId: nodeId }),
-    clearCenterRequest: () => set({ centerRequestEveId: null, centerRequestNodeId: null }),
+    requestCenterOnPoint: (centerRequestPoint) => set({ centerRequestPoint }),
+    clearCenterRequest: () => set({ centerRequestEveId: null, centerRequestNodeId: null, centerRequestPoint: null }),
     setRouteHighlight: (v) => set({ routeHighlight: v }),
     setPinnedRouteHighlight: (v) => set({ pinnedRouteHighlight: v }),
 

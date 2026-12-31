@@ -4148,5 +4148,78 @@
     "counts": "성계 {{systems}}개, 연결 {{links}}개",
     "added_other": "{{count}}개 추가",
     "gone_other": "{{count}}개 사라짐"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "체인 할 일",
+      "dying": "다음에 사라질 것",
+      "recent": "최근 변경",
+      "onMap": "지도에 있는 사람",
+      "notes": "메모와 그림"
+    },
+    "offChain": "연결 안 됨",
+    "here": "여기",
+    "hops_one": "{{count}}점프",
+    "hops_other": "{{count}}점프",
+    "todo": {
+      "hint": "체인에서 남은 할 일, 가까운 순서입니다. 행을 클릭하면 지도에서 찾습니다.",
+      "empty": "남은 일이 없습니다. 모든 성계를 스캔했고 모든 스태틱을 찾았습니다.",
+      "statics": "스태틱 {{codes}} 미발견",
+      "unscanned_one": "스캔 안 된 시그니처 {{count}}개",
+      "unscanned_other": "스캔 안 된 시그니처 {{count}}개",
+      "untyped_one": "유형 없는 홀 {{count}}개",
+      "untyped_other": "유형 없는 홀 {{count}}개",
+      "stale": "{{age}} 전에 마지막 스캔",
+      "never": "스캔한 적 없음"
+    },
+    "dying": {
+      "hint": "체인의 모든 웜홀, 가장 먼저 닫힐 것이 위에 있고, 그것이 없으면 고립될 성계 수를 보여 줍니다.",
+      "empty": "이 지도에 열린 웜홀이 없습니다.",
+      "left": "{{time}} 남음",
+      "overdue": "수명 지남",
+      "unknown": "수명 알 수 없음",
+      "crit": "질량 위험",
+      "reduced": "질량 감소",
+      "lost_one": "뒤에 성계 {{count}}개",
+      "lost_other": "뒤에 성계 {{count}}개"
+    },
+    "recent": {
+      "hint": "이 지도의 최근 변경, 최신순입니다.",
+      "empty": "지난 30일 동안 변경이 없습니다.",
+      "error": "변경 내역을 불러올 수 없습니다.",
+      "more": "지도 기록 열기",
+      "noAccess": "지도 소유자와 관리자만 변경 내역을 볼 수 있습니다."
+    },
+    "onMap": {
+      "hint": "이 지도를 연 모든 사람과 위치, 가까운 순서입니다. 위치를 숨긴 파일럿은 나오지 않습니다.",
+      "empty": "지금 이 지도에서 위치를 보여 주는 사람이 없습니다.",
+      "you": "나",
+      "elsewhere": "이 지도에 없음"
+    },
+    "legend": {
+      "hint": "켜 둔 보기의 표시가 뜻하는 것.",
+      "views": "켜진 보기",
+      "noViews": "콘텐츠 필터에서 보기(스캔 경과 시간, 찾지 못한 스태틱, 함선 또는 붕괴 예측)를 켜면 여기에서 설명합니다.",
+      "scanFresh": "2시간 이내 스캔",
+      "scanRecent": "12시간 이내 스캔",
+      "scanOld": "그보다 오래 전 스캔",
+      "scanNever": "스캔한 적 없음",
+      "staticMissing": "아직 찾지 못한 스태틱",
+      "faded": "흐림: 고른 함선이나 시간으로는 갈 수 없음",
+      "intelFriendly": "정보: 우호",
+      "intelHostile": "정보: 적대",
+      "intelOccupied": "정보: 점령",
+      "intelEmpty": "정보: 비어 있음",
+      "openKey": "연결 모양별 의미 보기"
+    },
+    "notes": {
+      "hint": "이 지도의 모든 메모, 영역, 화살표. 클릭하면 그곳으로 갑니다.",
+      "hidden": "다시 불러올 때까지 지도 메모가 숨겨져 있습니다.",
+      "empty": "아직 메모나 그림이 없습니다. 지도의 빈 곳을 오른쪽 클릭하고 그리기를 고르세요.",
+      "noText": "(텍스트 없음)",
+      "note": "메모",
+      "area": "영역",
+      "arrow": "화살표"
+    }
   }
 }
