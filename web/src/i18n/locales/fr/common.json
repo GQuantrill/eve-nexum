@@ -1943,7 +1943,7 @@
       },
       "roadmap": {
         "q": "As-tu une feuille de route pour les nouvelles fonctionnalités ?",
-        "a": "Vaguement. Actuellement, le système ne fonctionne qu'avec les joueurs solo. La prochaine étape logique serait de l'implémenter pour les Corporations et les Alliances. Une fois les bugs de ce premier lancement réglés, je commencerai à travailler dessus.<br></br>Cela suppose que la vraie vie ne s'en mêle pas !<br></br><br></br>Si une fonctionnalité vous tient à cœur, écrivez-moi en jeu et on en discutera."
+        "a": "Vaguement. Nexum fonctionne déjà pour les pilotes solo, les corporations et les alliances, et de nouvelles fonctions arrivent régulièrement, surtout à la demande des joueurs. Les changements sont dans les notes de version de l'app.<br></br>Tant que la vraie vie ne s'en mêle pas !<br></br><br></br>Si une fonction vous manque vraiment, envoyez-moi un message en jeu et on en parle."
       },
       "donateIsk": {
         "q": "Puis-je faire un don d'ISK ?",
