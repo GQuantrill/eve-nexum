@@ -6,6 +6,7 @@ import { FILTER_SIG_TYPES, FILTER_ANOM_TYPES, contentFilterActive, systemMatches
 import { SPACE_VIEWS } from '../../utils/spaceView';
 import { SHIP_VIEWS } from '../../utils/chainReach';
 import { useShipReach } from '../../hooks/useShipReach';
+import { HelpTip } from './HelpTip';
 
 // Map-wide content filter: tick the sig / anomaly types (or type a site name)
 // you're looking for; matching systems stay lit and the rest fade out.
@@ -40,7 +41,7 @@ export function ContentFilterBlock() {
 
   return (
     <div className="content-filter">
-      <div className="map-sidebar__label">{t('contentFilter.space.label')}</div>
+      <div className="map-sidebar__label">{t('contentFilter.space.label')}<HelpTip text={t('contentFilter.space.hint')} /></div>
       <div className="content-filter__chips" role="group" aria-label={t('contentFilter.space.label')}>
         {SPACE_VIEWS.map((v) => (
           <button
@@ -54,9 +55,8 @@ export function ContentFilterBlock() {
           </button>
         ))}
       </div>
-      <div className="map-sidebar__hint">{t('contentFilter.space.hint')}</div>
 
-      <div className="map-sidebar__label">{t('contentFilter.ship.label')}</div>
+      <div className="map-sidebar__label">{t('contentFilter.ship.label')}<HelpTip text={t('contentFilter.ship.hint')} /></div>
       <div className="content-filter__chips" role="group" aria-label={t('contentFilter.ship.label')}>
         {SHIP_VIEWS.map((v) => (
           <button
@@ -70,13 +70,13 @@ export function ContentFilterBlock() {
           </button>
         ))}
       </div>
-      <div className="map-sidebar__hint">
-        {t(shipView !== 'any' && shipReach && !shipReach.reach ? 'contentFilter.ship.hintAway' : 'contentFilter.ship.hint')}
-      </div>
+      {/* Not help but what is happening now, so it stays in view. */}
+      {shipView !== 'any' && shipReach && !shipReach.reach && (
+        <div className="map-sidebar__hint">{t('contentFilter.ship.hintAway')}</div>
+      )}
 
-      <div className="map-sidebar__hint">{t('contentFilter.hint')}</div>
 
-      <div className="map-sidebar__label">{t('contentFilter.sigs')}</div>
+      <div className="map-sidebar__label">{t('contentFilter.sigs')}<HelpTip text={t('contentFilter.hint')} /></div>
       <div className="content-filter__chips">
         {FILTER_SIG_TYPES.map((st) => (
           <button

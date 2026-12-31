@@ -28,7 +28,7 @@ const MARGIN = 6; // keep at least this far from every viewport edge
 const GAP = 6;     // distance between trigger and chip
 
 type Placement = 'below' | 'above' | 'right';
-type Trigger = { text: string; rect: DOMRect; placement: Placement };
+type Trigger = { text: string; rect: DOMRect; placement: Placement; help?: boolean };
 
 export function TooltipLayer() {
   const [trigger, setTrigger] = useState<Trigger | null>(null);
@@ -74,7 +74,7 @@ export function TooltipLayer() {
       }
       active = el;
       setPos(null); // hide until measured at the new size
-      setTrigger({ text, rect: el.getBoundingClientRect(), placement: placementFor(el) });
+      setTrigger({ text, rect: el.getBoundingClientRect(), placement: placementFor(el), help: el.classList.contains('help-tip') });
     };
 
     const close = () => {
@@ -159,7 +159,7 @@ export function TooltipLayer() {
   return createPortal(
     <div
       ref={chipRef}
-      className={`floating-tooltip floating-tooltip--auto${trigger.text.includes('\n') ? ' floating-tooltip--lines' : ''}`}
+      className={`floating-tooltip floating-tooltip--auto${trigger.text.includes('\n') ? ' floating-tooltip--lines' : ''}${trigger.help ? ' floating-tooltip--help' : ''}`}
       role="tooltip"
       style={{
         top: pos?.top ?? 0,
