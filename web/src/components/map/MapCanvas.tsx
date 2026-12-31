@@ -314,6 +314,9 @@ export function MapCanvas() {
   const minimapDodgesSidebar = minimapPosition === 'bottom-right' || minimapPosition === 'top-right';
   const easyConnect          = useMapStore((s) => s.easyConnect);
   const mapOptionsOpen       = useMapStore((s) => s.mapOptionsOpen);
+  // Room to leave on the right while the sidebar is open: its width, less the
+  // strip of it that sits off the canvas.
+  const sidebarDodge         = useMapStore((s) => s.mapSidebarWidth) - 22;
   const edgeStyle            = useMapStore((s) => s.edgeStyle);
   const connectionThickness  = useMapStore((s) => s.connectionThickness);
   const whSigsBySystem       = useMapStore((s) => s.whSigsBySystem);
@@ -2427,7 +2430,7 @@ export function MapCanvas() {
               // the right two corners; left-anchored minimaps don't need
               // the dodge.
               ...(minimapDodgesSidebar
-                ? { right: mapOptionsOpen ? 228 : 8, transition: 'right 0.2s ease' }
+                ? { right: mapOptionsOpen ? sidebarDodge : 8, transition: 'right 0.2s ease' }
                 : {}),
               ...(adLift && minimapPosition === 'bottom-right' ? { marginBottom: 15 + adLift } : {}),
             }}
@@ -2435,7 +2438,7 @@ export function MapCanvas() {
         )}
       </ReactFlow>
 
-      {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? 228 : 8} />}
+      {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? sidebarDodge : 8} />}
 
       {showCanvasHint && <div className="map-canvas__hint">{t('ctxMenu.canvasHint')}</div>}
 

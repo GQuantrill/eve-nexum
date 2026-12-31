@@ -20,6 +20,9 @@ import { saveMapLayout } from '../../utils/mapLayout';
  * makes the map flower in this pilot's direction, if it wasn't already.
  */
 export function FlowerRedraw({ canEdit, position }: { canEdit: boolean; position: 'top-right' | 'top-left' }) {
+  const sidebarOpen = useMapStore((s) => s.mapOptionsOpen);
+  const sidebarWidth = useMapStore((s) => s.mapSidebarWidth);
+
   const { t } = useTranslation();
   const [myPattern] = useUserSetting<string>(PLACEMENT_PATTERN_KEY, 'clockwise');
   const [myPlacement] = useUserSetting<string>('nexum.map.placement', 'east');
@@ -67,7 +70,9 @@ export function FlowerRedraw({ canEdit, position }: { canEdit: boolean; position
   };
 
   return (
-    <Panel position={position} className="flower-redraw">
+    <Panel position={position} className="flower-redraw"
+      // In a right-hand corner, keep clear of the map sidebar while it's open.
+      style={position.endsWith('right') ? { marginRight: sidebarOpen ? sidebarWidth - 22 + 15 : 15, transition: 'margin-right 0.2s ease' } : undefined}>
       {systemCount >= 2 && (
         <button type="button" className="btn btn--sm" onClick={() => redraw()} data-tooltip={t(mapPattern ? 'mapControls.redrawTooltipMap' : 'mapControls.redrawTooltipOwn',
             { direction: t(`mapControls.dir_${direction}`) })}>

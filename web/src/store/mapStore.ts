@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import type { SpaceView } from '../utils/spaceView';
 import type { ShipView } from '../utils/chainReach';
+import { loadMapSidebarWidth } from '../utils/mapSidebarWidth';
 import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
@@ -544,6 +545,10 @@ interface MapStore {
    *  from where you are (utils/chainReach.ts). */
   shipView: ShipView;
   setShipView: (v: ShipView) => void;
+  /** The right-hand map sidebar's width (hooks/useMapSidebarWidth.ts), so the
+   *  minimap and advert can move aside by as much. */
+  mapSidebarWidth: number;
+  setMapSidebarWidth: (w: number) => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -931,6 +936,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setSpaceView: (spaceView) => set({ spaceView }),
     shipView: 'any',
     setShipView: (shipView) => set({ shipView }),
+    mapSidebarWidth: loadMapSidebarWidth(),
+    setMapSidebarWidth: (mapSidebarWidth) => set({ mapSidebarWidth }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 
