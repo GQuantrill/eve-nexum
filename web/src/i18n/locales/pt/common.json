@@ -4003,6 +4003,19 @@
       "searchNew": {
         "title": "Pesquisa",
         "body": "Carrega em Ctrl+K (Cmd+K num Mac) para encontrar qualquer sistema nos teus mapas, qualquer definição ou ferramenta."
+      },
+      "rightClick": {
+        "title": "Clique direito para mais",
+        "body": "Clica com o botão direito num sistema, numa ligação ou num espaço vazio do mapa: é aí que está a maioria das ações do mapa, dos números de cadeia e pastas à lista de vigilância e à limpeza."
+      },
+      "contentViews": {
+        "title": "O que consegues alcançar",
+        "body": "O filtro de conteúdo na barra lateral do mapa tem vistas que mudam o mapa: por onde a tua nave passa, o que terá colapsado dentro de algumas horas, há quanto tempo cada sistema foi analisado e os estáticos que ninguém encontrou ainda."
+      },
+      "chainNumbers": {
+        "title": "Números de cadeia (L+1)",
+        "body": "Se o teu mapa numera a cadeia, +1 no painel de assinaturas dá a um buraco o número seguinte antes de alguém saltar e copia o marcador. Numerar tudo faz todos os buracos de uma vez.",
+        "missing": "Clique em qualquer sistema do mapa para ver as assinaturas dele."
       }
     }
   },

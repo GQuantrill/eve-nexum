@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { readUserSetting } from '../hooks/useUserSetting';
+import { useMapStore } from '../store/mapStore';
 
 // The welcome tour: a few stops that point at the parts of nexum a new pilot
 // needs first. It starts on its own once, for an account whose first character
@@ -14,7 +15,7 @@ export const NEW_PILOT_DAYS = 7;
 export type TourStepId =
   | 'welcome' | 'map' | 'pilot' | 'maps' | 'signatures' | 'panes' | 'tools' | 'settings'
   | 'whChart' | 'killLog' | 'jumpPlanner' | 'dscan' | 'heatmap' | 'exits' | 'mapOptions' | 'trackJumps' | 'search' | 'help'
-  | 'settingsNew' | 'toolsMenu' | 'mapTools' | 'searchNew';
+  | 'settingsNew' | 'toolsMenu' | 'mapTools' | 'searchNew' | 'rightClick' | 'contentViews' | 'chainNumbers';
 
 export interface TourStep {
   /** The stop's text: tour.steps.<id>.title / .body */
@@ -26,11 +27,14 @@ export interface TourStep {
   help?: string;
   /** Only in this settings layout (settings/layout.ts). */
   layout?: 'classic' | 'new';
+  /** Only on a map that numbers its chain (L+1). */
+  chainNumbering?: true;
 }
 
 export const TOUR_STEPS: TourStep[] = [
   { id: 'welcome', help: 'start' },
   { id: 'map', target: 'map', help: 'mapping' },
+  { id: 'rightClick', target: 'map', help: 'rightClick' },
   { id: 'pilot', target: 'pilot', help: 'track' },
   { id: 'maps', target: 'maps', help: 'multiMap' },
   { id: 'signatures', target: 'signatures', help: 'sigPaste' },
@@ -50,6 +54,8 @@ export const TOUR_MORE_STEPS: TourStep[] = [
   { id: 'toolsMenu', target: 'toolsmenu', help: 'tools', layout: 'new' },
   { id: 'heatmap', target: 'heatmap', help: 'heatmap' },
   { id: 'exits', target: 'exits', help: 'chainExits' },
+  { id: 'contentViews', target: 'mapoptions', help: 'shipReach' },
+  { id: 'chainNumbers', target: 'numberall', help: 'chainNum', chainNumbering: true },
   { id: 'mapOptions', target: 'mapoptions', help: 'layout', layout: 'classic' },
   { id: 'mapTools', target: 'mapoptions', help: 'sideLists', layout: 'new' },
   { id: 'trackJumps', target: 'trackjumps', help: 'track' },
@@ -67,8 +73,10 @@ export const tourSteps = (long: boolean): TourStep[] =>
   (long ? [...TOUR_STEPS, ...TOUR_MORE_STEPS] : TOUR_STEPS).filter((s) => forLayout(s));
 
 /** Stops the tour can bring on screen itself even when their part isn't
- *  showing (see WelcomeTour: it opens a system for the signatures stop). */
-const SHOWN_BY_TOUR = new Set(['map', 'signatures']);
+ *  showing (see WelcomeTour: it opens a system for the signatures panel). */
+const SHOWN_BY_TOUR = new Set(['map', 'signatures', 'numberall']);
+/** Targets inside the signatures panel: the tour opens a system for them. */
+export const IN_SIG_PANEL = new Set(['signatures', 'numberall']);
 
 /**
  * Is this stop worth showing? A stop for a toolbar button the pilot has
@@ -76,6 +84,7 @@ const SHOWN_BY_TOUR = new Set(['map', 'signatures']);
  * target, or ones the tour opens itself, always count.
  */
 export function stopPresent(s: TourStep): boolean {
+  if (s.chainNumbering && !useMapStore.getState().map?.chainNumbering) return false;
   if (!s.target || SHOWN_BY_TOUR.has(s.target) || typeof document === 'undefined') return true;
   return !!document.querySelector(`[data-tour="${s.target}"]`);
 }

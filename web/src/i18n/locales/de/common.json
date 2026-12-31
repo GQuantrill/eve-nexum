@@ -4003,6 +4003,19 @@
       "searchNew": {
         "title": "Suche",
         "body": "Drücke Strg+K (Cmd+K auf dem Mac), um jedes System auf deinen Karten, jede Einstellung oder jedes Werkzeug zu finden."
+      },
+      "rightClick": {
+        "title": "Rechtsklick für mehr",
+        "body": "Rechtsklick auf ein System, eine Verbindung oder eine leere Stelle der Karte: Dort liegen die meisten Kartenaktionen, von Kettennummern und Ordnern bis zur Beobachtungsliste und zum Aufräumen."
+      },
+      "contentViews": {
+        "title": "Was du erreichen kannst",
+        "body": "Der Inhaltsfilter in der Kartenseitenleiste hat Ansichten, die die Karte verändern: wodurch dein Schiff passt, was in ein paar Stunden kollabiert sein wird, wie lange jedes System nicht gescannt wurde und Statics, die noch niemand gefunden hat."
+      },
+      "chainNumbers": {
+        "title": "Kettennummern (L+1)",
+        "body": "Wenn deine Karte die Kette nummeriert, gibt +1 im Signaturen-Panel einem Loch die nächste Nummer, bevor jemand hindurchspringt, und kopiert sein Lesezeichen. Alle nummerieren erledigt alle Löcher auf einmal.",
+        "missing": "Klick auf ein beliebiges System auf der Karte, um seine Signaturen zu sehen."
       }
     }
   },

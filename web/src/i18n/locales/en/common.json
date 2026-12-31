@@ -4003,6 +4003,19 @@
       "searchNew": {
         "title": "Search",
         "body": "Press Ctrl+K (Cmd+K on a Mac) to find any system on your maps, any setting or any tool."
+      },
+      "rightClick": {
+        "title": "Right-click for more",
+        "body": "Right-click a system, a link or an empty spot on the map: most map actions live there, from chain numbers and folders to the watchlist and clean-up."
+      },
+      "contentViews": {
+        "title": "What you can reach",
+        "body": "The Content filter in the map sidebar has views that change the map: what your ship can fit through, what will have collapsed in a few hours, how long since each system was scanned, and statics nobody has found yet."
+      },
+      "chainNumbers": {
+        "title": "Chain numbers (L+1)",
+        "body": "If your map numbers the chain, +1 in the signatures panel gives a hole the next number before anyone jumps it and copies its bookmark. Number all does every hole at once.",
+        "missing": "Click any system on the map to see its signatures."
       }
     }
   },

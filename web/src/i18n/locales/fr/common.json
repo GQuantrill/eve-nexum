@@ -4003,6 +4003,19 @@
       "searchNew": {
         "title": "Recherche",
         "body": "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour trouver n'importe quel système de vos cartes, réglage ou outil."
+      },
+      "rightClick": {
+        "title": "Clic droit pour plus",
+        "body": "Clic droit sur un système, un lien ou un endroit vide de la carte : la plupart des actions de carte s'y trouvent, des numéros de chaîne et dossiers à la liste de surveillance et au nettoyage."
+      },
+      "contentViews": {
+        "title": "Ce que vous pouvez atteindre",
+        "body": "Le filtre de contenu de la barre latérale de la carte a des vues qui changent la carte : par où votre vaisseau peut passer, ce qui aura collapsé dans quelques heures, depuis quand chaque système n'a pas été scanné, et les statiques que personne n'a encore trouvés."
+      },
+      "chainNumbers": {
+        "title": "Numéros de chaîne (L+1)",
+        "body": "Si votre carte numérote la chaîne, +1 dans le panneau des signatures donne à un trou le numéro suivant avant que quelqu'un ne le traverse et copie son signet. Tout numéroter fait tous les trous d'un coup.",
+        "missing": "Cliquez sur un système de la carte pour voir ses signatures."
       }
     }
   },

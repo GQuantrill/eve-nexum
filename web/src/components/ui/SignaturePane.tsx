@@ -1671,7 +1671,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         <div className="sig-pane__toolbar">
           <button className="sig-toolbar-btn" onClick={addSig} title={t('signatures.addSignature')}>{t('signatures.addSignature')}</button>
           {unnumbered.length > 0 && (
-            <button className="sig-toolbar-btn" onClick={() => void numberAll()} data-tooltip={t('signatures.chainNumberAllHint')}>
+            <button className="sig-toolbar-btn" onClick={() => void numberAll()} data-tooltip={t('signatures.chainNumberAllHint')} data-tour="numberall">
               {t('signatures.chainNumberAll')}
             </button>
           )}

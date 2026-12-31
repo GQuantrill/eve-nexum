@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { shouldAutoStartTour, placeCard, useTour, TOUR_STEPS as ALL_STEPS, TOUR_MORE_STEPS as ALL_MORE, forLayout } from './tour';
+import { shouldAutoStartTour, placeCard, useTour, TOUR_STEPS as ALL_STEPS, TOUR_MORE_STEPS as ALL_MORE, forLayout, stopPresent } from './tour';
+import { useMapStore } from '../store/mapStore';
 
 // The stops a classic-layout pilot gets (no layout chosen = classic).
 const TOUR_STEPS = ALL_STEPS.filter((s) => forLayout(s, 'classic'));
@@ -101,5 +102,18 @@ describe('"Learn more" links', () => {
     for (const s of [...TOUR_STEPS, ...TOUR_MORE_STEPS]) {
       if (s.help) expect(page, `#${s.help}`).toContain(`id="${s.help}"`);
     }
+  });
+});
+
+describe('the chain numbers stop', () => {
+  const stop = ALL_MORE.find((s) => s.id === 'chainNumbers')!;
+  it('shows only on a map that numbers its chain', () => {
+    const map = useMapStore.getState().map;
+    useMapStore.setState({ map: { ...map, chainNumbering: false } });
+    expect(stopPresent(stop)).toBe(false);
+    // On: the tour opens a system for it, so its button needn't be on screen yet.
+    useMapStore.setState({ map: { ...map, chainNumbering: true } });
+    expect(stopPresent(stop)).toBe(true);
+    useMapStore.setState({ map });
   });
 });

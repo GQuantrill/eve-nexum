@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useUserSetting } from '../../hooks/useUserSetting';
 import { useEscapeClose } from '../../hooks/useEscapeClose';
 import { useMapStore } from '../../store/mapStore';
-import { TOUR_MORE_STEPS, stopPresent, forLayout, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, type Rect } from '../../utils/tour';
+import { TOUR_MORE_STEPS, stopPresent, forLayout, TOUR_SEEN_KEY, shouldAutoStartTour, placeCard, useTour, IN_SIG_PANEL, type Rect } from '../../utils/tour';
 
 // The welcome tour (utils/tour.ts): the page dimmed but for the part being
 // explained, with a card beside it. Clicks outside the card do nothing, so a
@@ -71,7 +71,7 @@ export function WelcomeTour() {
   const selectSystem = useMapStore((s) => s.selectSystem);
   const openedForTour = useRef<string | null>(null);
   useEffect(() => {
-    if (!open || current?.id !== 'signatures') return;
+    if (!open || !current?.target || !IN_SIG_PANEL.has(current.target)) return;
     const st = useMapStore.getState();
     if (st.selectedSystemId || document.querySelector('[data-tour="signatures"]')) return;
     const systems = st.map?.systems ?? [];

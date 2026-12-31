@@ -4003,6 +4003,19 @@
       "searchNew": {
         "title": "Zoeken",
         "body": "Druk op Ctrl+K (Cmd+K op een Mac) om elk systeem op je kaarten, elke instelling of elk gereedschap te vinden."
+      },
+      "rightClick": {
+        "title": "Rechtsklik voor meer",
+        "body": "Rechtsklik op een systeem, een verbinding of een lege plek op de kaart: daar zitten de meeste kaartacties, van ketennummers en mappen tot de volglijst en opruimen."
+      },
+      "contentViews": {
+        "title": "Wat je kunt bereiken",
+        "body": "Het inhoudsfilter in de kaartzijbalk heeft weergaven die de kaart veranderen: waar je schip doorheen past, wat over een paar uur ingestort is, hoe lang geleden elk systeem gescand is en statics die nog niemand gevonden heeft."
+      },
+      "chainNumbers": {
+        "title": "Ketennummers (L+1)",
+        "body": "Als je kaart de keten nummert, geeft +1 in het signaturenpaneel een gat het volgende nummer voordat iemand erdoor springt en kopieert de bladwijzer. Alles nummeren doet alle gaten tegelijk.",
+        "missing": "Klik op een systeem op de kaart om de signatures te zien."
       }
     }
   },
