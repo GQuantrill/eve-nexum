@@ -4211,7 +4211,8 @@
       "intelHostile": "정보: 적대",
       "intelOccupied": "정보: 점령",
       "intelEmpty": "정보: 비어 있음",
-      "openKey": "연결 모양별 의미 보기"
+      "openKey": "연결 모양별 의미 보기",
+      "closeKey": "연결 모양별 의미 숨기기"
     },
     "notes": {
       "hint": "이 지도의 모든 메모, 영역, 화살표. 클릭하면 그곳으로 갑니다.",

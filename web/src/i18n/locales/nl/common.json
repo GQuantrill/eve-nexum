@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel: vijandig",
       "intelOccupied": "Intel: bezet",
       "intelEmpty": "Intel: leeg",
-      "openKey": "Tonen wat elk uiterlijk van een verbinding betekent"
+      "openKey": "Tonen wat elk uiterlijk van een verbinding betekent",
+      "closeKey": "Verbergen wat elk uiterlijk van een verbinding betekent"
     },
     "notes": {
       "hint": "Elke notitie, elk gebied en elke pijl op deze kaart. Klik erop om erheen te gaan.",

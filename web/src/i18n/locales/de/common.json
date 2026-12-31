@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel: feindlich",
       "intelOccupied": "Intel: besetzt",
       "intelEmpty": "Intel: leer",
-      "openKey": "Zeigen, was jedes Verbindungsaussehen bedeutet"
+      "openKey": "Zeigen, was jedes Verbindungsaussehen bedeutet",
+      "closeKey": "Ausblenden, was jedes Verbindungsaussehen bedeutet"
     },
     "notes": {
       "hint": "Jede Notiz, jeder Bereich und jeder Pfeil auf dieser Karte. Klicke einen an, um hinzugehen.",

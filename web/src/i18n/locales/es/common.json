@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel: hostil",
       "intelOccupied": "Intel: ocupado",
       "intelEmpty": "Intel: vacío",
-      "openKey": "Ver qué significa cada aspecto de enlace"
+      "openKey": "Ver qué significa cada aspecto de enlace",
+      "closeKey": "Ocultar qué significa cada aspecto de enlace"
     },
     "notes": {
       "hint": "Cada nota, zona y flecha de este mapa. Haz clic en una para ir a ella.",

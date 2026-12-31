@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel : hostile",
       "intelOccupied": "Intel : occupé",
       "intelEmpty": "Intel : vide",
-      "openKey": "Voir ce que signifie chaque aspect de lien"
+      "openKey": "Voir ce que signifie chaque aspect de lien",
+      "closeKey": "Masquer ce que signifie chaque aspect de lien"
     },
     "notes": {
       "hint": "Chaque note, zone et flèche de cette carte. Cliquez-en une pour y aller.",

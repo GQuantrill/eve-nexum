@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel: hostil",
       "intelOccupied": "Intel: ocupado",
       "intelEmpty": "Intel: vazio",
-      "openKey": "Ver o que significa cada aspeto de ligação"
+      "openKey": "Ver o que significa cada aspeto de ligação",
+      "closeKey": "Esconder o que significa cada aspeto de ligação"
     },
     "notes": {
       "hint": "Cada nota, área e seta deste mapa. Clica numa para ires até ela.",

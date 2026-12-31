@@ -20,7 +20,6 @@ import { timeAgo } from '../../i18n/format';
 import { api } from '../../api/client';
 import { charPortrait } from '../../utils/eveImages';
 import { MapAuditModal } from './MapAuditModal';
-import { openMapKey } from '../../utils/toolEvents';
 import type { MapSystem } from '../../types';
 
 const LIST_MAX = 30;
@@ -261,11 +260,14 @@ export function LegendList() {
   const missingOn = useMapStore((s) => s.contentFilter.missingStatics);
   const reachOn = useMapStore((s) => s.shipView !== 'any' || s.collapseHours > 0);
   const hasIntel = useMapStore((s) => s.map.systems.some((x) => x.intel));
+  const keyOpen = useMapStore((s) => s.mapKeyOpen);
+  const setKeyOpen = useMapStore((s) => s.setMapKeyOpen);
   return (
     <>
       <div className="map-sidebar__hint">{t('sideLists.legend.hint')}</div>
-      <button type="button" className="map-sidebar__action" onClick={openMapKey}>
-        {t('sideLists.legend.openKey')}
+      <button type="button" className="map-sidebar__action" aria-expanded={keyOpen}
+        onClick={() => setKeyOpen((o) => !o)}>
+        {keyOpen ? t('sideLists.legend.closeKey') : t('sideLists.legend.openKey')}
       </button>
       <div className="side-legend__head">{t('sideLists.legend.views')}</div>
       {!scanAgeOn && !missingOn && !reachOn && !hasIntel && (

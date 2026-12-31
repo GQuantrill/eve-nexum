@@ -44,7 +44,6 @@ import type { ContextMenuItem, ContextMenuStripButton } from '../ui/ContextMenu'
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { clearChainNumbers } from '../../utils/chainClear';
 import { MapKey } from './MapKey';
-import { OPEN_MAP_KEY_EVENT } from '../../utils/toolEvents';
 import { shouldSkipConfirm } from '../../utils/confirmPref';
 import { systemDisplayName } from '../../utils/systemName';
 import {
@@ -468,13 +467,9 @@ export function MapCanvas() {
   // Pending "remove orphan systems" sweep, held while the confirm modal is up.
   const [orphanConfirm, setOrphanConfirm]     = useState<{ ids: string[] } | null>(null);
   // The connection key, opened from the zoom controls.
-  const [keyOpen, setKeyOpen]                 = useState(false);
-  const closeKey                              = useCallback(() => setKeyOpen(false), []);
-  useEffect(() => {
-    const open = () => setKeyOpen(true);
-    window.addEventListener(OPEN_MAP_KEY_EVENT, open);
-    return () => window.removeEventListener(OPEN_MAP_KEY_EVENT, open);
-  }, []);
+  const keyOpen                               = useMapStore((s) => s.mapKeyOpen);
+  const setKeyOpen                            = useMapStore((s) => s.setMapKeyOpen);
+  const closeKey                              = useCallback(() => setKeyOpen(false), [setKeyOpen]);
   // Pending "remove systems with no route home" sweep, held while its confirm is up.
   const [strandedConfirm, setStrandedConfirm] = useState<{ ids: string[]; home: string } | null>(null);
   // Gate-adjacent systems per k-space eveSystemId, fetched lazily when a node's

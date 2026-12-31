@@ -6,10 +6,3 @@ export type ToolId = 'whchart' | 'kills' | 'jumpplanner' | 'dscan' | 'fleet' | '
 export function openTool(id: ToolId): void {
   window.dispatchEvent(new CustomEvent<ToolId>(OPEN_TOOL_EVENT, { detail: id }));
 }
-
-// Open the connection key (MapCanvas owns it, beside the zoom controls).
-export const OPEN_MAP_KEY_EVENT = 'nexum:open-map-key';
-
-export function openMapKey(): void {
-  window.dispatchEvent(new Event(OPEN_MAP_KEY_EVENT));
-}

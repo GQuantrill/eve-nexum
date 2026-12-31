@@ -4222,7 +4222,8 @@
       "intelHostile": "Intel: hostile",
       "intelOccupied": "Intel: occupied",
       "intelEmpty": "Intel: empty",
-      "openKey": "Show what each link look means"
+      "openKey": "Show what each link look means",
+      "closeKey": "Hide what each link look means"
     },
     "notes": {
       "hint": "Every note, area and arrow on this map. Click one to go to it.",

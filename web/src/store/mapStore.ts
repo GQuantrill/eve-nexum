@@ -375,6 +375,10 @@ interface MapStore {
   // Distinct from the eve-id request so it works for custom systems too.
   centerRequestNodeId: string | null;
   requestCenterOnNode: (nodeId: string) => void;
+  /** The connection key (MapKey) is open: the zoom controls' ? button and the
+   *  sidebar's Map key section both toggle it. */
+  mapKeyOpen: boolean;
+  setMapKeyOpen: (open: boolean | ((o: boolean) => boolean)) => void;
   /** A spot on the map, in map coordinates, to centre on (a map note). */
   centerRequestPoint: { x: number; y: number } | null;
   requestCenterOnPoint: (p: { x: number; y: number }) => void;
@@ -904,6 +908,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     centerRequestEveId: null,
     centerRequestNodeId: null,
     centerRequestPoint: null,
+    mapKeyOpen: false,
+    setMapKeyOpen: (open) => set((st) => ({ mapKeyOpen: typeof open === 'function' ? open(st.mapKeyOpen) : open })),
     routeHighlight: null,
     pinnedRouteHighlight: null,
     routeOrigin: null,

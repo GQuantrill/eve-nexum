@@ -4211,7 +4211,8 @@
       "intelHostile": "情报：敌对",
       "intelOccupied": "情报：已占据",
       "intelEmpty": "情报：空置",
-      "openKey": "查看每种连接样式的含义"
+      "openKey": "查看每种连接样式的含义",
+      "closeKey": "隐藏每种连接样式的含义"
     },
     "notes": {
       "hint": "此地图上的每个便签、区域和箭头。点击即可前往。",
