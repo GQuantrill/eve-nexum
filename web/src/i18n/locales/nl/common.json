@@ -3011,7 +3011,7 @@
     "whSizeFromType": "volgens type",
     "whSizeUnknown": "Niet genoteerd",
     "colLevel": "Niv",
-    "levelHint": "Scanmoeilijkheid (niveau). Verschijnt zodra de sitenaam bekend is; leeg als het niveau onbekend is. Een bereik zoals 2-3 betekent dat de site op beide niveaus kan spawnen.",
+    "levelHint": "Scanmoeilijkheid (niveau). Verschijnt zodra de sitenaam bekend is; leeg als het niveau onbekend is.",
     "levelTitle": "Scanmoeilijkheid: niveau {{n}}",
     "levelStrength": "Scansterkte: {{min}}+ nodig, {{rec}}+ comfortabel.",
     "levelShip_1": "Elk schip zonder bonussen met een T1 Core Probe Launcher.",

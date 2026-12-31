@@ -3011,7 +3011,7 @@
     "whSizeFromType": "según su tipo",
     "whSizeUnknown": "Sin anotar",
     "colLevel": "Niv",
-    "levelHint": "Dificultad de escaneo (nivel). Aparece cuando se conoce el nombre del sitio; vacío si no se conoce el nivel. Un rango como 2-3 significa que aparece en cualquiera de los dos.",
+    "levelHint": "Dificultad de escaneo (nivel). Aparece cuando se conoce el nombre del sitio; vacío si no se conoce el nivel.",
     "levelTitle": "Dificultad de escaneo: nivel {{n}}",
     "levelStrength": "Fuerza de escaneo: {{min}}+ necesaria, {{rec}}+ cómoda.",
     "levelShip_1": "Cualquier nave sin bonificaciones con un Core Probe Launcher T1.",

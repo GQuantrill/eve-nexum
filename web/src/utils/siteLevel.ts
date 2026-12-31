@@ -13,9 +13,10 @@
 /** Where a site is, as far as its level cares. */
 export type LevelSpace = 'wh' | 'null' | 'other';
 
-// A number; a pair for a kind whose level depends on wormhole vs null space;
-// or a [low, high] range for a kind listed at either of two levels.
-type Level = number | { wh: number; null: number } | [number, number];
+// A number, or a pair for a kind whose level depends on wormhole vs null
+// space. A site is only ever one level in game: where lists give two, the
+// lower one is kept.
+type Level = number | { wh: number; null: number };
 
 const LEVELS: Record<string, Level> = {
   // Relic: high-sec
@@ -36,12 +37,12 @@ const LEVELS: Record<string, Level> = {
   'local data processing center': 2, 'local shattered life-support unit': 2,
   'local data terminal': 3, 'local production installation': 3,
   'local backup server': 4, 'local minor shipyard': 4,
-  'local data mining site': [1, 2],
+  'local data mining site': 1,
   // Data: low-sec. EVE University lists "Regional Data Mining Site" at both
   // III and IV; in play it's level 2, sometimes 3 in deep low-sec.
   'regional data fortress': 1, 'regional mainframe': 1,
   'regional command center': 2, 'regional data processing center': 2,
-  'regional data terminal': 3, 'regional data mining site': [2, 3],
+  'regional data terminal': 3, 'regional data mining site': 2,
   'regional backup server': 4, 'regional secure server': 4,
   // Data: null-sec and wormholes
   // Survey Site: level 2 in play (EVE University says 1).
@@ -54,7 +55,7 @@ const LEVELS: Record<string, Level> = {
   'gallente operation center': 3, 'minmatar operation center': 3,
   // Seasonal event hacking sites: level 2 or 3 by tier and space. Names
   // change each event, so only the ones seen so far.
-  'crimson network node': [2, 3], 'crimson network hub': [2, 3],
+  'crimson network node': 2, 'crimson network hub': 2,
   // Wightstorm: both levelled in play.
   'wightstorm comms relay': 3, 'wightstorm crypto facility': 4,
   // Rogue drone cache: new, and named inconsistently, so every spelling.
@@ -63,70 +64,72 @@ const LEVELS: Record<string, Level> = {
   'rampant drone fabricator': 2,
   'deepflow rift': 1,
   'minecore harvester depot': 2,
+  'ancient ruins': 3,
   // Data site in shattered holes only.
   'the silent battleground': 5,
   // Drifter relic site (unguarded): level 3 wherever it's found.
   'collapsed drifter cache': 3,
   // Sleeper caches (k-space)
   'limited sleeper cache': 4, 'standard sleeper cache': 4, 'superior sleeper cache': 5,
-  // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are level 1-2,
-  // Cytoserocin 3-4. Wormhole fullerite reservoirs are 1-2, except the C5/C6
-  // Core ones at 3. Chemical labs scan as gas but are combat sites: 2-3.
-  'sister nebula': [1, 2], 'helix nebula': [1, 2], 'wild nebula': [1, 2],
-  'blackeye nebula': [1, 2], 'sunspark nebula': [1, 2],
-  'diablo nebula': [1, 2], 'smoking nebula': [1, 2], 'ring nebula': [1, 2],
-  'calabash nebula': [1, 2], 'glass nebula': [1, 2], 'bright nebula': [1, 2],
-  'sparking nebula': [1, 2], 'ghost nebula': [1, 2],
-  'flame nebula': [1, 2], 'pipe nebula': [1, 2],
+  // Gas signatures. Booster gas nebulae (k-space): Mykoserocin are listed at
+  // 1-2 and Cytoserocin at 3-4, so 1 and 3 here. Wormhole fullerite
+  // reservoirs: 1, except the C5/C6 Core ones at 3.
+  'sister nebula': 1, 'helix nebula': 1, 'wild nebula': 1,
+  'blackeye nebula': 1, 'sunspark nebula': 1,
+  'diablo nebula': 1, 'smoking nebula': 1, 'ring nebula': 1,
+  'calabash nebula': 1, 'glass nebula': 1, 'bright nebula': 1,
+  'sparking nebula': 1, 'ghost nebula': 1,
+  'flame nebula': 1, 'pipe nebula': 1,
   // Eagle: level 3 in play, above the rest of its group.
   'eagle nebula': 3,
   // Cheetah: level 2 in play, below the rest of its group.
   'cheetah nebula': 2,
-  'emerald nebula': [3, 4], 'duo nebula': [3, 4],
+  'emerald nebula': 3,
+  // Duo: level 3 in play, the low end of its group.
+  'duo nebula': 3,
   // Leopard: level 4 in play.
   'leopard nebula': 4,
   // Frentix production facility: a gas site, level 4 in play.
   'pdw-09fx frentix production facility': 4,
-  'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
-  'cobra nebula': [3, 4], 'crab spider nebula': [3, 4],
-  'hazy nebula': [3, 4], 'hidden nebula': [3, 4], 'whirling nebula': [3, 4],
-  'bandit nebula': [3, 4], 'fluttering nebula': [3, 4],
-  'rocky nebula': [3, 4], 'dewy nebula': [3, 4], 'foggy nebula': [3, 4],
-  'shimmering nebula': [3, 4], 'spacious nebula': [3, 4],
-  'profiteer nebula': [3, 4], 'moth nebula': [3, 4], 'swarm nebula': [3, 4],
-  'lion nebula': [3, 4], 'shiny nebula': [3, 4], 'gaseous nebula': [3, 4],
-  'phoenix nebula': [3, 4], 'flowing nebula': [3, 4], 'thick nebula': [3, 4],
-  'diamond nebula': [3, 4], 'massive nebula': [3, 4],
-  'peacock nebula': [3, 4], 'forgotten nebula': [3, 4],
-  'frosty nebula': [3, 4], 'goose nebula': [3, 4], 'icy nebula': [3, 4],
-  'pale nebula': [3, 4], 'polar bear nebula': [3, 4],
-  'rapture nebula': [3, 4], 'crystal nebula': [3, 4],
-  'snowy owl nebula': [3, 4], 'arctic fox nebula': [3, 4],
-  'glistening nebula': [3, 4], 'murky nebula': [3, 4],
-  'saintly nebula': [3, 4], 'boisterous nebula': [3, 4],
-  // Cardinal and Red Dragonfly: level 4 in play.
-  'cardinal nebula': 4, 'red dragonfly nebula': 4,
-  'wispy nebula': [3, 4],
+  'crimson nebula': 3,
+  'cobra nebula': 3, 'crab spider nebula': 3,
+  'hazy nebula': 3, 'hidden nebula': 3, 'whirling nebula': 3,
+  'bandit nebula': 3, 'fluttering nebula': 3,
+  'rocky nebula': 3, 'dewy nebula': 3, 'foggy nebula': 3,
+  'shimmering nebula': 3, 'spacious nebula': 3,
+  'profiteer nebula': 3, 'moth nebula': 3, 'swarm nebula': 3,
+  'lion nebula': 3, 'shiny nebula': 3, 'gaseous nebula': 3,
+  'phoenix nebula': 3, 'flowing nebula': 3, 'thick nebula': 3,
+  'diamond nebula': 3, 'massive nebula': 3,
+  'peacock nebula': 3, 'forgotten nebula': 3,
+  'frosty nebula': 3, 'goose nebula': 3, 'icy nebula': 3,
+  'pale nebula': 3, 'polar bear nebula': 3,
+  'rapture nebula': 3, 'crystal nebula': 3,
+  'snowy owl nebula': 3, 'arctic fox nebula': 3,
+  'glistening nebula': 3, 'murky nebula': 3,
+  'saintly nebula': 3, 'boisterous nebula': 3,
+  // Cardinal, Red Dragonfly and Rimy: level 4 in play.
+  'cardinal nebula': 4, 'red dragonfly nebula': 4, 'rimy nebula': 4,
+  'wispy nebula': 3,
   // Barren, Token, Minor and Ordinary: level 1 in play.
   'barren perimeter reservoir': 1, 'token perimeter reservoir': 1,
   'minor perimeter reservoir': 1, 'ordinary perimeter reservoir': 1,
   // Spelt both ways in the community lists. Level 1 in play.
   'sizable perimeter reservoir': 1, 'sizeable perimeter reservoir': 1,
-  'bountiful frontier reservoir': [1, 2], 'vast frontier reservoir': [1, 2],
+  'bountiful frontier reservoir': 1, 'vast frontier reservoir': 1,
   'instrumental core reservoir': 3, 'vital core reservoir': 3,
   // Chemical Lab (any faction): level 3 in play.
   'chemical lab': 3,
   // Ore signatures. These three are level 2; any other "Hidden ... Deposit"
-  // is 1-2 (see siteLevelLabel).
+  // is level 1 (see baseLevel).
   'hidden omber deposit': 2, 'hidden gneiss deposit': 2,
   'hidden dark ochre and gneiss deposit': 2,
   // Combat signatures (scanned, not anomalies)
   'observatory infiltration': 2,
   'overmind nursery grove': 3,
   // Unrated complexes ("Angel Hideout", "Guristas Military Complex", ...; the
-  // faction drops out of the key). Watch is sometimes level 2 in lower-sec
-  // systems, hence the range. Vigil (any faction): level 3 in play.
-  'hideout': 1, 'lookout': 1, 'watch': [1, 2], 'vigil': 3,
+  // faction drops out of the key). Vigil (any faction): level 3 in play.
+  'hideout': 1, 'lookout': 1, 'watch': 1, 'vigil': 3,
   'provisional outpost': 2, 'outpost': 2,
   'minor annex': 2, 'annex': 2,
   // Base (any faction): level 1 in play (listed at 3). Fortress (any
@@ -135,21 +138,21 @@ const LEVELS: Record<string, Level> = {
   // faction): level 3 in play.
   'base': 1, 'fortress': 1, 'military complex': 2, 'provincial hq': 3,
   // Their rogue drone equivalents.
-  'haunted yard': 1, 'desolate site': 1, 'chemical yard': [1, 2],
+  'haunted yard': 1, 'desolate site': 1, 'chemical yard': 1,
   'rogue trial yard': 2, 'dirty site': 2,
   // Null-sec rogue drone unrated complexes.
   // Radiance: level 1 in play (listed at 2).
-  'independence': 1, 'radiance': 1, 'hierarchy': 3, 'infested carrier': [2, 3],
-  // Rogue drone data sites (drone regions). Some are listed at either of two
-  // levels with nothing in the name to tell which, so they show the range.
+  'independence': 1, 'radiance': 1, 'hierarchy': 3, 'infested carrier': 2,
+  // Rogue drone data sites (drone regions). Where a list gives two levels,
+  // the lower one.
   'abandoned research complex da005': 1,
   'abandoned research complex da015': 2,
   'abandoned research complex da025': 3,
   'abandoned research complex dc007': 1,
-  'abandoned research complex dc035': [2, 3],
-  'abandoned research complex dg003': [1, 2],
-  'abandoned research complex dg018': [2, 3],
-  'abandoned research complex dm083': [2, 3],
+  'abandoned research complex dc035': 2,
+  'abandoned research complex dg003': 1,
+  'abandoned research complex dg018': 2,
+  'abandoned research complex dm083': 2,
 };
 
 // Longest first, so "Blood Raiders" goes before "Blood Raider".
@@ -207,9 +210,9 @@ const DED: Array<[string, Level]> = [
   // 10/10
   ['Angel Cartel Naval Shipyard', 3], ['Blood Raider Naval Shipyard', 3],
   ['The Maze', 3], ['Centus Assembly T.P. Co.', 3], ['Serpentis Fleet Shipyard', 3],
-  // Outgrowth Rogue Drone Hive comes as both a 5/10 and a 10/10 under the
-  // same name, so it's either level.
-  ['Outgrowth Rogue Drone Hive', [2, 3]],
+  // Outgrowth Rogue Drone Hive is listed as both a 5/10 and a 10/10 under the
+  // same name: the lower.
+  ['Outgrowth Rogue Drone Hive', 2],
 ];
 for (const [n, l] of DED) LEVELS[siteKey(n)] = l;
 
@@ -262,10 +265,10 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
   if (key.endsWith('covert research facility')) return 3;
   // Digital chemical labs (Digital Network, Complex, Plexus, Convolution,
-  // Circuitry, Compound, Tessellation) are level 4; Digital Matrix is level 3
-  // in play.
-  if (/^digital matrix\b/.test(key)) return 3;
-  if (/^digital (?:network|complex|plexus|convolution|circuitry|compound|tessellation)\b/.test(key)) return 4;
+  // Compound, Tessellation) are level 4; Digital Matrix and Digital Circuitry
+  // are level 3 in play.
+  if (/^digital (?:matrix|circuitry)\b/.test(key)) return 3;
+  if (/^digital (?:network|complex|plexus|convolution|compound|tessellation)\b/.test(key)) return 4;
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;
@@ -279,24 +282,17 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   const wh = inWh(key, systemClass);
   if (wh != null) return wh;
   const l = LEVELS[key];
-  if (l == null || Array.isArray(l)) return null;
+  if (l == null) {
+    // Hidden ore deposits not named in LEVELS are level 1.
+    return /^hidden .+ deposit$/.test(key) ? 1 : null;
+  }
   if (typeof l === 'number') return l;
   const space = levelSpace(systemClass);
   return space === 'wh' ? l.wh : space === 'null' ? l.null : null;
 }
 
-/**
- * The level as shown in the Lvl column: "3", or "2-3" for a kind listed at
- * either of two levels, or null when there's nothing to show.
- */
+/** The level as shown in the Lvl column: "3", or null when there's nothing to show. */
 export function siteLevelLabel(name: string | null | undefined, systemClass?: string | null): string | null {
-  const key = siteKey(name);
-  const wh = inWh(key, systemClass);
-  if (wh != null) return String(wh);
-  const range = LEVELS[key];
-  if (Array.isArray(range)) return `${range[0]}-${range[1]}`;
-  // Hidden ore deposits not named above are level 1 or 2.
-  if (range == null && /^hidden .+ deposit$/.test(key)) return '1-2';
   const l = siteLevel(name, systemClass);
   return l == null ? null : String(l);
 }

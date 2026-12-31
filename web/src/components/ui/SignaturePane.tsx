@@ -429,20 +429,13 @@ const LEVEL_STRENGTH: Record<number, { min: number; rec: string }> = {
 // Sig types that have a scanning level.
 const LEVEL_SIG_TYPES = new Set(['relic', 'data', 'ghost', 'combat', 'gas', 'ore']);
 
-// What a level label ("3" or "2-3") takes to scan: the strength, then the
-// kind of ship. A range gets a block per level, each under its own heading.
+// What a level ("3") takes to scan: the strength, then the kind of ship.
 function levelReqLines(t: TFunction, lvl: string): string[] {
-  const [lo, hi = lo] = lvl.split('-').map(Number);
-  const lines: string[] = [];
-  for (let n = lo; n <= hi; n++) {
-    const req = LEVEL_STRENGTH[n];
-    if (!req) continue;
-    lines.push('');
-    if (hi > lo) lines.push(t('signatures.levelOption', { n }));
-    lines.push(t('signatures.levelStrength', { min: req.min, rec: req.rec }));
-    lines.push(t(`signatures.levelShip_${n}` as 'signatures.levelShip_1'));
-  }
-  return lines;
+  const n = Number(lvl);
+  const req = LEVEL_STRENGTH[n];
+  if (!req) return [];
+  return ['', t('signatures.levelStrength', { min: req.min, rec: req.rec }),
+    t(`signatures.levelShip_${n}` as 'signatures.levelShip_1')];
 }
 
 // The "Lvl" cell: the site's scanning difficulty. Worked out from the name

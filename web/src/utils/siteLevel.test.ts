@@ -43,14 +43,14 @@ describe('siteLevel', () => {
     expect(siteLevel('Superior Blood Raider Covert Research Facility', 'C3')).toBe(3);
   });
 
-  it('levels the rogue drone data sites, as a range where listed at two', () => {
+  it('levels the rogue drone data sites, at the lower level where listed at two', () => {
     expect(siteLevel('Abandoned Research Complex DA005')).toBe(1);
     expect(siteLevel('abandoned research complex da025')).toBe(3);
     expect(siteLevelLabel('Abandoned Research Complex DA015')).toBe('2');
-    expect(siteLevelLabel('Abandoned Research Complex DG003')).toBe('1-2');
-    expect(siteLevelLabel('Abandoned Research Complex DM083')).toBe('2-3');
-    // A range is never a single number.
-    expect(siteLevel('Abandoned Research Complex DC035')).toBeNull();
+    expect(siteLevelLabel('Abandoned Research Complex DG003')).toBe('1');
+    expect(siteLevelLabel('Abandoned Research Complex DM083')).toBe('2');
+    // Never a range: a site is one level in game.
+    expect(siteLevel('Abandoned Research Complex DC035')).toBe(2);
     expect(siteLevelLabel('Ruined Sansha Crystal Quarry', 'NS')).toBe('4');
     expect(siteLevelLabel('Something Else')).toBeNull();
   });
@@ -60,14 +60,14 @@ describe('siteLevel', () => {
   });
 
   it('levels gas sites', () => {
-    expect(siteLevelLabel('Calabash Nebula')).toBe('1-2');
+    expect(siteLevelLabel('Calabash Nebula')).toBe('1');
     expect(siteLevelLabel('Cheetah Nebula')).toBe('2');
     expect(siteLevelLabel('Leopard Nebula')).toBe('4');
     expect(siteLevelLabel('PDW-09FX Frentix Production Facility')).toBe('4');
-    expect(siteLevelLabel('Emerald Nebula')).toBe('3-4');
-    expect(siteLevelLabel('Polar Bear Nebula')).toBe('3-4');
+    expect(siteLevelLabel('Emerald Nebula')).toBe('3');
+    expect(siteLevelLabel('Polar Bear Nebula')).toBe('3');
     // A gas site, not a Sleeper relic site, whatever the hole.
-    expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3-4');
+    expect(siteLevelLabel('Forgotten Nebula', 'C2')).toBe('3');
     expect(siteLevelLabel('Barren Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Token Perimeter Reservoir', 'C1')).toBe('1');
     expect(siteLevelLabel('Minor Perimeter Reservoir', 'C1')).toBe('1');
@@ -88,12 +88,12 @@ describe('siteLevel', () => {
     expect(siteLevel('Angel Military Operations Complex')).toBe(3);
     expect(siteLevel('The Maze')).toBe(3);
     expect(siteLevel('Centus Assembly T.P. Co.')).toBe(3);
-    expect(siteLevelLabel('Outgrowth Rogue Drone Hive')).toBe('2-3');
+    expect(siteLevelLabel('Outgrowth Rogue Drone Hive')).toBe('2');
   });
 
   it('levels unrated complexes and their drone equivalents', () => {
     expect(siteLevel('Angel Hideout', 'HS')).toBe(1);
-    expect(siteLevelLabel('Guristas Watch')).toBe('1-2');
+    expect(siteLevelLabel('Guristas Watch')).toBe('1');
     expect(siteLevelLabel('Blood Raider Vigil', 'NS')).toBe('3');
     expect(siteLevel('Angel Vigil')).toBe(3);
     expect(siteLevel('Serpentis Outpost', 'LS')).toBe(2);
@@ -108,19 +108,20 @@ describe('siteLevel', () => {
     expect(siteLevel('Angel Provincial HQ', 'NS')).toBe(3);
     expect(siteLevel('Guristas Provincial HQ')).toBe(3);
     expect(siteLevel('Haunted Yard')).toBe(1);
-    expect(siteLevelLabel('Chemical Yard')).toBe('1-2');
+    expect(siteLevelLabel('Chemical Yard')).toBe('1');
     expect(siteLevel('Rogue Trial Yard')).toBe(2);
     expect(siteLevel('Independence', 'NS')).toBe(1);
     expect(siteLevel('Rogue Drone Radiance')).toBe(1);
     expect(siteLevel('Hierarchy')).toBe(3);
-    expect(siteLevelLabel('Infested Carrier')).toBe('2-3');
+    expect(siteLevelLabel('Infested Carrier')).toBe('2');
     // Not to be confused with the DED ones.
     expect(siteLevel('Angel Military Operations Complex')).toBe(3);
     expect(siteLevel('Sansha Military Outpost')).toBe(1);
   });
 
-  it('puts every digital chemical lab at level 4, bar Digital Matrix at 3', () => {
+  it('puts every digital chemical lab at level 4, bar Digital Matrix and Circuitry at 3', () => {
     expect(siteLevel('Digital Matrix', 'NS')).toBe(3);
+    expect(siteLevel('Digital Circuitry')).toBe(3);
     expect(siteLevel('Digital Tessellation')).toBe(4);
     expect(siteLevel('digital  plexus chemical lab')).toBe(4);
     expect(siteLevelLabel('Guristas Chemical Lab')).toBe('3');
@@ -131,9 +132,9 @@ describe('siteLevel', () => {
     expect(siteLevel('Hidden Omber Deposit', 'HS')).toBe(2);
     expect(siteLevel('Hidden Gneiss Deposit')).toBe(2);
     expect(siteLevel('Hidden Dark Ochre and Gneiss Deposit')).toBe(2);
-    expect(siteLevelLabel('Hidden Arkonor Deposit', 'NS')).toBe('1-2');
-    expect(siteLevelLabel('Hidden Mercoxit Deposit')).toBe('1-2');
-    expect(siteLevel('Hidden Arkonor Deposit')).toBeNull();
+    expect(siteLevelLabel('Hidden Arkonor Deposit', 'NS')).toBe('1');
+    expect(siteLevelLabel('Hidden Mercoxit Deposit')).toBe('1');
+    expect(siteLevel('Hidden Arkonor Deposit')).toBe(1);
   });
 
   it('levels the other data and combat sites', () => {
@@ -150,17 +151,20 @@ describe('siteLevel', () => {
     expect(siteLevel('Overmind Nursery Grove', 'Pochven')).toBe(3);
     expect(siteLevel('Caldari Operation Center', 'LS')).toBe(3);
     expect(siteLevel('Minmatar Operation Center')).toBe(3);
-    expect(siteLevelLabel('Crimson Network Hub')).toBe('2-3');
+    expect(siteLevelLabel('Crimson Network Hub')).toBe('2');
     expect(siteLevelLabel('Wightstorm Comms Relay')).toBe('3');
     expect(siteLevelLabel('Wightstorm Crypto Facility')).toBe('4');
     expect(siteLevelLabel('Minecore Harvester Depot')).toBe('2');
+    expect(siteLevelLabel('Ancient Ruins')).toBe('3');
     expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
+    expect(siteLevelLabel('Rimy Nebula')).toBe('4');
+    expect(siteLevelLabel('Duo Nebula')).toBe('3');
     expect(siteLevelLabel('Red Dragonfly Nebula')).toBe('4');
   });
 
   it('shows low-sec Regional Data Mining Site as 2-3', () => {
-    expect(siteLevelLabel('Regional Sansha Data Mining Site', 'LS')).toBe('2-3');
-    expect(siteLevelLabel('Local Serpentis Data Mining Site', 'HS')).toBe('1-2');
+    expect(siteLevelLabel('Regional Sansha Data Mining Site', 'LS')).toBe('2');
+    expect(siteLevelLabel('Local Serpentis Data Mining Site', 'HS')).toBe('1');
   });
 
   it('gives a Detected site the plain level, bar the Guristas crystal', () => {
