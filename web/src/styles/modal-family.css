@@ -308,57 +308,62 @@
 }
 
 /* "Settings" button at the top of the sidebar — opens the preferences modal. */
-/* Branding block at the top of the map menu: logo + name, "Powered by", version
-   and the patch-notes button. */
+/* Branding row at the top of the map menu: logo, name and version, "Powered
+   by", then patch notes and Discord as icon buttons. Kept to one short row so
+   the tools below start near the top. */
 .map-sidebar__brand {
-  padding: 2px 2px 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px 8px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--surface-hover);
 }
-.map-sidebar__brand-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
 .map-sidebar__brand-logo {
-  width: 40px;
-  height: 40px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   flex-shrink: 0;
 }
+.map-sidebar__brand-text { flex: 1; min-width: 0; line-height: 1.25; }
 .map-sidebar__brand-name {
-  font-size: calc(16px * var(--font-scale, 1));
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 700;
   color: var(--text-bright);
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-sidebar__brand-version {
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 400;
+  color: var(--text-subtle);
+  letter-spacing: 0;
 }
 .map-sidebar__brand-by {
-  font-size: calc(12px * var(--font-scale, 1));
+  font-size: calc(11px * var(--font-scale, 1));
   color: var(--text-dim);
 }
 .map-sidebar__brand-by a { color: var(--accent); text-decoration: none; }
 .map-sidebar__brand-by a:hover { text-decoration: underline; }
-.map-sidebar__brand-version {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  font-size: calc(12px * var(--font-scale, 1));
-  color: var(--text-subtle);
-}
-.map-sidebar__patchnotes-btn {
+.map-sidebar__brand-btn {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   background: transparent;
-  border: 1px solid var(--border-strong);
-  border-radius: 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
   color: var(--accent-pale);
-  font-family: inherit;
-  font-size: calc(12px * var(--font-scale, 1));
-  padding: 3px 8px;
   cursor: pointer;
+
+  &:hover { border-color: var(--accent); color: var(--text-bright); }
 }
-.map-sidebar__patchnotes-btn:hover { border-color: var(--accent); color: var(--text-bright); }
+.map-sidebar__brand-btn--discord { color: #5865f2; }
+.map-sidebar__brand-btn--discord:hover { border-color: #5865f2; background: rgba(88, 101, 242, 0.14); color: #5865f2; }
 
 /* Patch-notes modal (reuses the generic .modal / .modal-overlay shell). Flex
    column so the header stays put and only the body scrolls. */
@@ -413,11 +418,12 @@
   &:hover { background: var(--surface-overlay); border-color: var(--border-accent); color: var(--accent-pale); }
 }
 
-.map-sidebar__discord-btn { text-decoration: none; }
-.map-sidebar__discord-btn:hover {
-  background: rgba(88, 101, 242, 0.14);
-  border-color: #5865f2;
-  color: var(--text-primary);
+/* Settings and Map settings side by side, half the width each. */
+.map-sidebar__settings-links {
+  display: flex;
+  gap: 6px;
+
+  & .map-sidebar__settings-btn { flex: 1; min-width: 0; width: auto; margin-bottom: 0; padding: 6px 8px; justify-content: center; }
 }
 
 
