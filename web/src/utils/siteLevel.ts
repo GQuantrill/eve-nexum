@@ -63,7 +63,6 @@ const LEVELS: Record<string, Level> = {
   'rampant drone fabricator': 2,
   'deepflow rift': 1,
   'minecore harvester depot': 2,
-  'pdw-09fx frentix production factory': 4,
   // Data site in shattered holes only.
   'the silent battleground': 5,
   // Drifter relic site (unguarded): level 3 wherever it's found.
@@ -86,6 +85,8 @@ const LEVELS: Record<string, Level> = {
   'emerald nebula': [3, 4], 'duo nebula': [3, 4],
   // Leopard: level 4 in play.
   'leopard nebula': 4,
+  // Frentix production facility: a gas site, level 4 in play.
+  'pdw-09fx frentix production facility': 4,
   'rimy nebula': [3, 4], 'crimson nebula': [3, 4],
   'cobra nebula': [3, 4], 'crab spider nebula': [3, 4],
   'hazy nebula': [3, 4], 'hidden nebula': [3, 4], 'whirling nebula': [3, 4],

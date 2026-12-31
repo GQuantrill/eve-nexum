@@ -43,8 +43,10 @@
   border-left-color: #8a6d2c;
 }
 
-/* The systems on the map: a little greener than the panels. */
-:root[data-festive='christmas'] .system-node {
+/* The systems on the map: a little greener than the panels. Home's own box
+   stays see-through (its outline is drawn behind it), so its fill gets it. */
+:root[data-festive='christmas'] .system-node:not([data-home='true']),
+:root[data-festive='christmas'] .system-node__home-shape > span::after {
   background: #142e21;
 }
 
@@ -82,7 +84,8 @@
   border-left-color: #5a3a80;
 }
 
-:root[data-festive='halloween'] .system-node {
+:root[data-festive='halloween'] .system-node:not([data-home='true']),
+:root[data-festive='halloween'] .system-node__home-shape > span::after {
   background: #1d1428;
 }
 
