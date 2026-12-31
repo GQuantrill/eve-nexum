@@ -10,7 +10,7 @@ import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type D
 import { SortableContext, verticalListSortingStrategy, arrayMove, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useUserSetting } from "../../hooks/useUserSetting";
-import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon, GearIcon } from "../../icons";
+import { CaretLeftIcon, CaretRightIcon, DiscordLogoIcon, GearIcon, NewspaperIcon, SlidersHorizontalIcon } from "../../icons";
 import { DISCORD_INVITE_URL } from "../../data/links";
 import { JumpRangePane } from "./JumpRangePane";
 import { AnnouncerSection } from "./AnnouncerSection";
@@ -281,34 +281,43 @@ export function MapSidebar() {
 
       <SidebarSearchContext.Provider value={sidebarQuery}>
       <div className="map-sidebar__content">
+        {/* One short row: who we are, the version, patch notes and Discord.
+            The tools below are what the sidebar is for. */}
         <div className="map-sidebar__brand">
-          <div className="map-sidebar__brand-top">
-            <img src="/screen.png" alt="" className="map-sidebar__brand-logo" />
-            <div className="map-sidebar__brand-text">
-              <div className="map-sidebar__brand-name">Eve Nexum</div>
-              <div className="map-sidebar__brand-by">
-                {t("mapSidebar.poweredBy")}{" "}
-                <a href="https://evewho.com/character/1841929906" target="_blank" rel="noopener noreferrer">Addelee</a>
-              </div>
+          <img src="/screen.png" alt="" className="map-sidebar__brand-logo" />
+          <div className="map-sidebar__brand-text">
+            <div className="map-sidebar__brand-name">
+              Eve Nexum <span className="map-sidebar__brand-version" title={t("mapSidebar.version")}>v{__APP_VERSION__}</span>
+            </div>
+            <div className="map-sidebar__brand-by">
+              {t("mapSidebar.poweredBy")}{" "}
+              <a href="https://evewho.com/character/1841929906" target="_blank" rel="noopener noreferrer">Addelee</a>
             </div>
           </div>
-          <div className="map-sidebar__brand-version">
-            <span>{t("mapSidebar.version")}: {__APP_VERSION__}</span>
-            <button type="button" className="map-sidebar__patchnotes-btn" onClick={() => setPatchNotesOpen(true)}>
-              {t("mapSidebar.showPatchNotes")}
-            </button>
-          </div>
+          <button type="button" className="map-sidebar__brand-btn" onClick={() => setPatchNotesOpen(true)}
+            title={t("mapSidebar.showPatchNotes")} aria-label={t("mapSidebar.showPatchNotes")}>
+            <NewspaperIcon size={16} />
+          </button>
+          <a className="map-sidebar__brand-btn map-sidebar__brand-btn--discord" href={DISCORD_INVITE_URL}
+            target="_blank" rel="noopener noreferrer"
+            title={t("actions.joinDiscord")} aria-label={t("actions.joinDiscord")}>
+            <DiscordLogoIcon size={16} weight="fill" />
+          </a>
         </div>
 
-        <a
-          className="map-sidebar__settings-btn map-sidebar__discord-btn"
-          href={DISCORD_INVITE_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <DiscordLogoIcon size={14} weight="fill" color="#5865F2" />
-          {t("actions.joinDiscord")}
-        </a>
+        {uiLayout === "new" && (
+          // Settings live in their own windows (settings/SettingsWindows).
+          <div className="map-sidebar__settings-links">
+            <button type="button" className="map-sidebar__settings-btn" onClick={() => openSettingsAt(null)}>
+              <GearIcon size={14} weight="regular" />
+              {t("mapSidebar.settings")}
+            </button>
+            <button type="button" className="map-sidebar__settings-btn" onClick={() => setMapConfigOpen(true)}>
+              <SlidersHorizontalIcon size={14} weight="regular" />
+              {t("settingsUi.mapSettings")}
+            </button>
+          </div>
+        )}
 
         <div className="map-sidebar__search">
           <input type="search" className="map-sidebar__select map-sidebar__select--full" value={sidebarQuery}
@@ -321,19 +330,6 @@ export function MapSidebar() {
 
         {uiLayout === "new" ? (
           <>
-            {/* New layout: the sidebar keeps the map tools; settings live in
-                the Settings and Map settings windows (settings/SettingsWindows). */}
-            <div className="map-sidebar__settings-links">
-              <button type="button" className="map-sidebar__settings-btn" onClick={() => openSettingsAt(null)}>
-                <GearIcon size={14} weight="regular" />
-                {t("mapSidebar.settings")}
-              </button>
-              <button type="button" className="map-sidebar__settings-btn" onClick={() => setMapConfigOpen(true)}>
-                <GearIcon size={14} weight="regular" />
-                {t("settingsUi.mapSettings")}
-              </button>
-            </div>
-
             <SortableSections storageKey="nexum.mapSidebar.order.clean" items={[
               sec("contentFilter", t("mapSidebar.sections.contentFilter"), <ContentFilterBlock />),
               !hideTopologyTools && sec("tidy", t("settingsUi.tidy"), <TidyTools />),
