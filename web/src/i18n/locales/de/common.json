@@ -1022,7 +1022,17 @@
       "freighter": "Frachter",
       "capital": "Capital",
       "hint": "Verbindungen, die dieses Schiff nicht nutzen kann, treten zurück, ebenso alles, was es von deinem Standort aus nicht erreicht. Nur für dich, bis zum Neuladen.",
-      "hintAway": "Du bist nicht in der Kette dieser Karte, deshalb treten nur die Verbindungen zurück, die das Schiff nicht nutzen kann."
+      "hintAway": "Du bist nicht in der Kette dieser Karte, deshalb treten nur die Verbindungen zurück."
+    },
+    "collapse": {
+      "label": "Kollaps-Prognose",
+      "hint": "Verbindungen, deren Loch bis dahin weg sein dürfte, treten zurück, ebenso alles, wovon du dann abgeschnitten wärst. Die Zeiten ergeben sich aus dem Typ jedes Lochs und wann es gefunden oder als EOL markiert wurde; ein Loch kann also früher verschwinden. Wirkt zusammen mit der Schiffswahl. Nur für dich, bis zum Neuladen.",
+      "off": "Jetzt",
+      "in": "+{{h}} Std.",
+      "lost": "Bis +{{h}} Std. verlierst du: {{list}}.",
+      "noLoss": "Bis +{{h}} Std. verlierst du keinen K-Space-Ausgang.",
+      "kept": "Noch offen: {{list}}.",
+      "noneKept": "Kein K-Space-Ausgang bleibt offen."
     }
   },
   "copyMap": {

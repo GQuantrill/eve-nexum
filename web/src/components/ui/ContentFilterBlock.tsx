@@ -5,8 +5,10 @@ import { useMapStore } from '../../store/mapStore';
 import { FILTER_SIG_TYPES, FILTER_ANOM_TYPES, contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
 import { SPACE_VIEWS } from '../../utils/spaceView';
 import { SHIP_VIEWS } from '../../utils/chainReach';
-import { useShipReach } from '../../hooks/useShipReach';
+import { useMapReach } from '../../hooks/useMapReach';
 import { HelpTip } from './HelpTip';
+
+const COLLAPSE_HOURS = [0, 1, 4, 12, 24];
 
 // Map-wide content filter: tick the sig / anomaly types (or type a site name)
 // you're looking for; matching systems stay lit and the rest fade out.
@@ -22,7 +24,10 @@ export function ContentFilterBlock() {
   const setSpaceView = useMapStore((s) => s.setSpaceView);
   const shipView = useMapStore((s) => s.shipView);
   const setShipView = useMapStore((s) => s.setShipView);
-  const shipReach = useShipReach();
+  const shipReach = useMapReach();
+  const collapseHours = useMapStore((s) => s.collapseHours);
+  const setCollapseHours = useMapStore((s) => s.setCollapseHours);
+  const nameOf = (id: string) => { const x = systems.find((y) => y.id === id); return x ? (x.alias || x.name) : '?'; };
 
   const active = contentFilterActive(filter);
   const matchCount = useMemo(
@@ -70,9 +75,36 @@ export function ContentFilterBlock() {
           </button>
         ))}
       </div>
+
+      <div className="map-sidebar__label">{t('contentFilter.collapse.label')}<HelpTip text={t('contentFilter.collapse.hint')} /></div>
+      <div className="content-filter__chips" role="group" aria-label={t('contentFilter.collapse.label')}>
+        {COLLAPSE_HOURS.map((h) => (
+          <button
+            key={h}
+            type="button"
+            className={`sig-filter-chip${collapseHours === h ? ' sig-filter-chip--active' : ''}`}
+            aria-pressed={collapseHours === h}
+            onClick={() => setCollapseHours(h)}
+          >
+            {h === 0 ? t('contentFilter.collapse.off') : t('contentFilter.collapse.in', { h })}
+          </button>
+        ))}
+      </div>
+
       {/* Not help but what is happening now, so it stays in view. */}
-      {shipView !== 'any' && shipReach && !shipReach.reach && (
+      {(shipView !== 'any' || collapseHours > 0) && shipReach && !shipReach.reach && (
         <div className="map-sidebar__hint">{t('contentFilter.ship.hintAway')}</div>
+      )}
+      {collapseHours > 0 && shipReach?.reach && (
+        <div className="map-sidebar__hint content-filter__exits">
+          {shipReach.lostExits.length === 0
+            ? t('contentFilter.collapse.noLoss', { h: collapseHours })
+            : t('contentFilter.collapse.lost', { h: collapseHours, list: shipReach.lostExits.slice(0, 6).map(nameOf).join(', ') + (shipReach.lostExits.length > 6 ? ' …' : '') })}
+          {' '}
+          {shipReach.keptExits.length === 0
+            ? t('contentFilter.collapse.noneKept')
+            : t('contentFilter.collapse.kept', { list: shipReach.keptExits.slice(0, 6).map(nameOf).join(', ') + (shipReach.keptExits.length > 6 ? ' …' : '') })}
+        </div>
       )}
 
 

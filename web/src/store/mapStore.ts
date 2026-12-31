@@ -545,6 +545,12 @@ interface MapStore {
    *  from where you are (utils/chainReach.ts). */
   shipView: ShipView;
   setShipView: (v: ShipView) => void;
+  /** Collapse forecast (hooks/useMapReach.ts): hours ahead, 0 = off. */
+  collapseHours: number;
+  /** The forecast's "now", to the minute: set with it, ticked by MapCanvas. */
+  collapseNow: number;
+  setCollapseHours: (h: number) => void;
+  tickCollapseNow: () => void;
   /** The right-hand map sidebar's width (hooks/useMapSidebarWidth.ts), so the
    *  minimap and advert can move aside by as much. */
   mapSidebarWidth: number;
@@ -941,6 +947,10 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setSpaceView: (spaceView) => set({ spaceView }),
     shipView: 'any',
     setShipView: (shipView) => set({ shipView }),
+    collapseHours: 0,
+    collapseNow: 0,
+    setCollapseHours: (collapseHours) => set({ collapseHours, collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
+    tickCollapseNow: () => set({ collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
     mapSidebarWidth: loadMapSidebarWidth(),
     setMapSidebarWidth: (mapSidebarWidth) => set({ mapSidebarWidth }),
     fleetTransit: null,

@@ -1022,7 +1022,17 @@
       "freighter": "Cargueiro",
       "capital": "Capital",
       "hint": "As ligações que essa nave não pode usar esbatem-se, tal como tudo o que ela não alcança a partir de onde estás. Só para ti, até recarregares.",
-      "hintAway": "Não estás na cadeia deste mapa, por isso só se esbatem as ligações que essa nave não pode usar."
+      "hintAway": "Não estás na cadeia deste mapa, por isso só as ligações se esbatem."
+    },
+    "collapse": {
+      "label": "Previsão de colapso",
+      "hint": "As ligações cujo buraco já deverá ter desaparecido nessa altura esbatem-se, tal como tudo aquilo de que ficarias isolado. As horas vêm do tipo de cada buraco e de quando foi encontrado ou marcado em fim de vida, por isso um buraco pode ir antes. Funciona com a escolha de nave. Só para ti, até recarregares.",
+      "off": "Agora",
+      "in": "+{{h}} h",
+      "lost": "Até +{{h}} h perdes: {{list}}.",
+      "noLoss": "Até +{{h}} h não perdes nenhuma saída para k-space.",
+      "kept": "Continuam abertas: {{list}}.",
+      "noneKept": "Nenhuma saída para k-space fica aberta."
     }
   },
   "copyMap": {

@@ -1022,7 +1022,17 @@
       "freighter": "Freighter",
       "capital": "Capital",
       "hint": "Links that ship can't use fade, and so does whatever it can't reach from where you are. Only for you, until you reload.",
-      "hintAway": "You aren't on this map's chain, so only the links that ship can't use fade."
+      "hintAway": "You aren't on this map's chain, so only the links fade."
+    },
+    "collapse": {
+      "label": "Collapse forecast",
+      "hint": "Links whose hole is due to be gone by then fade, and so does whatever you'd be cut off from. Times come from each hole's type and when it was found or marked end of life, so a hole can go sooner. Works with the Ship choice. Only for you, until you reload.",
+      "off": "Now",
+      "in": "+{{h}}h",
+      "lost": "By +{{h}}h you lose: {{list}}.",
+      "noLoss": "By +{{h}}h you lose no k-space exit.",
+      "kept": "Still open: {{list}}.",
+      "noneKept": "No k-space exit stays open."
     }
   },
   "copyMap": {

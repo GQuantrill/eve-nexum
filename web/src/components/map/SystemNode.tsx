@@ -49,7 +49,7 @@ import { useWatchlist } from '../../hooks/useWatchlist';
 import { matchSystem } from '../../utils/watchMatch';
 import { contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
 import { inSpaceView } from '../../utils/spaceView';
-import { useShipReach } from '../../hooks/useShipReach';
+import { useMapReach } from '../../hooks/useMapReach';
 import { watchMarker } from '../../data/watchMarkers';
 import { useHeatmap } from '../../context/HeatmapContext';
 import { useShareMode } from '../../context/ShareModeContext';
@@ -258,7 +258,7 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // J-space / K-space view (Content filter section): the other side fades too.
   const spaceView       = useMapStore((s) => s.spaceView);
   // Ship-size view: a system the picked hull can't reach from here fades too.
-  const shipReach       = useShipReach();
+  const shipReach       = useMapReach();
   const filteredOut     = (filterOn && !contentMatch) || !inSpaceView(sys.systemClass, spaceView)
     || (!!shipReach?.reach && !shipReach.reach.has(sys.id));
 

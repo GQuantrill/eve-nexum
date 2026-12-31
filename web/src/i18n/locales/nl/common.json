@@ -1022,7 +1022,17 @@
       "freighter": "Vrachtschip",
       "capital": "Capital",
       "hint": "Verbindingen die dat schip niet kan gebruiken vervagen, net als alles wat het vanaf je locatie niet kan bereiken. Alleen voor jou, tot je herlaadt.",
-      "hintAway": "Je zit niet in de keten van deze kaart, dus alleen de verbindingen die dat schip niet kan gebruiken vervagen."
+      "hintAway": "Je zit niet in de keten van deze kaart, dus alleen de verbindingen vervagen."
+    },
+    "collapse": {
+      "label": "Instortingsvoorspelling",
+      "hint": "Verbindingen waarvan het gat tegen die tijd weg zou moeten zijn vervagen, net als alles waarvan je dan afgesneden zou zijn. De tijden komen uit het type van elk gat en wanneer het gevonden of als EOL gemarkeerd is, dus een gat kan eerder verdwijnen. Werkt samen met de scheepskeuze. Alleen voor jou, tot je herlaadt.",
+      "off": "Nu",
+      "in": "+{{h}} u",
+      "lost": "Tegen +{{h}} u verlies je: {{list}}.",
+      "noLoss": "Tegen +{{h}} u verlies je geen k-space-uitgang.",
+      "kept": "Nog open: {{list}}.",
+      "noneKept": "Geen k-space-uitgang blijft open."
     }
   },
   "copyMap": {

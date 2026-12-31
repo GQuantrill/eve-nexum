@@ -26,7 +26,7 @@ import { useLeadsToIndex } from '../../hooks/useLeadsToIndex';
 import { useReviveBackedConnections } from '../../hooks/useReviveBackedConnections';
 import { useJumpRange } from '../../hooks/useJumpRange';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
-import { useShipReach } from '../../hooks/useShipReach';
+import { useMapReach } from '../../hooks/useMapReach';
 import { knownMaxLifeHours, effectiveExpiryMs, lifeBucket, type TimeBucket } from '../../utils/whLifetime';
 import { useCanEdit } from '../../hooks/useCanEdit';
 import { useMinimapPosition } from '../../hooks/useMinimapPosition';
@@ -240,7 +240,14 @@ export function MapCanvas() {
   const systems              = useMapStore((s) => s.map.systems);
   const spaceView            = useMapStore((s) => s.spaceView);
   // Ship-size view: links the picked hull can't use, and what it can't reach.
-  const shipReach            = useShipReach();
+  const shipReach            = useMapReach();
+  // The collapse forecast counts from now: move "now" on once a minute.
+  const collapseOn           = useMapStore((s) => s.collapseHours > 0);
+  useEffect(() => {
+    if (!collapseOn) return;
+    const id = setInterval(() => useMapStore.getState().tickCollapseNow(), 60_000);
+    return () => clearInterval(id);
+  }, [collapseOn]);
 
   // Where this map's K-space systems lie on the star map, so the next gate
   // jump (or Add connected) from one is placed on the side it really lies,

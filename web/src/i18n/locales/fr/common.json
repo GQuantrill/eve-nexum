@@ -1022,7 +1022,17 @@
       "freighter": "Cargo",
       "capital": "Capital",
       "hint": "Les liens que ce vaisseau ne peut pas emprunter s'estompent, ainsi que tout ce qu'il ne peut pas atteindre depuis votre position. Pour vous seul, jusqu'au rechargement.",
-      "hintAway": "Vous n'êtes pas sur la chaîne de cette carte : seuls les liens que ce vaisseau ne peut pas emprunter s'estompent."
+      "hintAway": "Vous n'êtes pas sur la chaîne de cette carte : seuls les liens s'estompent."
+    },
+    "collapse": {
+      "label": "Prévision d'effondrement",
+      "hint": "Les liens dont le trou devrait avoir disparu d'ici là s'estompent, ainsi que tout ce dont vous seriez coupé. Les heures viennent du type de chaque trou et du moment où il a été trouvé ou marqué en fin de vie : un trou peut partir plus tôt. Fonctionne avec le choix du vaisseau. Pour vous seul, jusqu'au rechargement.",
+      "off": "Maintenant",
+      "in": "+{{h}} h",
+      "lost": "D'ici +{{h}} h, vous perdez : {{list}}.",
+      "noLoss": "D'ici +{{h}} h, vous ne perdez aucune sortie en k-space.",
+      "kept": "Toujours ouvert : {{list}}.",
+      "noneKept": "Aucune sortie en k-space ne reste ouverte."
     }
   },
   "copyMap": {

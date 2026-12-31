@@ -1022,7 +1022,17 @@
       "freighter": "Carguero",
       "capital": "Capital",
       "hint": "Los enlaces que esa nave no puede usar se atenúan, y también todo lo que no puede alcanzar desde donde estás. Solo para ti, hasta que recargues.",
-      "hintAway": "No estás en la cadena de este mapa, así que solo se atenúan los enlaces que esa nave no puede usar."
+      "hintAway": "No estás en la cadena de este mapa, así que solo se atenúan los enlaces."
+    },
+    "collapse": {
+      "label": "Previsión de colapso",
+      "hint": "Los enlaces cuyo agujero debería haber desaparecido para entonces se atenúan, y también todo lo que quedaría aislado. Las horas salen del tipo de cada agujero y de cuándo se encontró o se marcó como fin de vida, así que un agujero puede irse antes. Funciona junto con la elección de nave. Solo para ti, hasta que recargues.",
+      "off": "Ahora",
+      "in": "+{{h}} h",
+      "lost": "Para +{{h}} h pierdes: {{list}}.",
+      "noLoss": "Para +{{h}} h no pierdes ninguna salida a k-space.",
+      "kept": "Siguen abiertas: {{list}}.",
+      "noneKept": "No queda abierta ninguna salida a k-space."
     }
   },
   "copyMap": {
