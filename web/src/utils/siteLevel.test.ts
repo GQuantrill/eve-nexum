@@ -157,6 +157,7 @@ describe('siteLevel', () => {
     expect(siteLevelLabel('Ancient Ruins')).toBe('3');
     expect(siteLevelLabel('Cardinal Nebula')).toBe('4');
     expect(siteLevelLabel('Rimy Nebula')).toBe('4');
+    expect(siteLevelLabel('Duo Nebula')).toBe('3');
     expect(siteLevelLabel('Red Dragonfly Nebula')).toBe('4');
   });
 
