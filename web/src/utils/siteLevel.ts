@@ -265,10 +265,10 @@ function baseLevel(name: string | null | undefined, systemClass?: string | null)
   // Ghost sites (any "... Covert Research Facility") are level 3 everywhere.
   if (key.endsWith('covert research facility')) return 3;
   // Digital chemical labs (Digital Network, Complex, Plexus, Convolution,
-  // Circuitry, Compound, Tessellation) are level 4; Digital Matrix is level 3
-  // in play.
-  if (/^digital matrix\b/.test(key)) return 3;
-  if (/^digital (?:network|complex|plexus|convolution|circuitry|compound|tessellation)\b/.test(key)) return 4;
+  // Compound, Tessellation) are level 4; Digital Matrix and Digital Circuitry
+  // are level 3 in play.
+  if (/^digital (?:matrix|circuitry)\b/.test(key)) return 3;
+  if (/^digital (?:network|complex|plexus|convolution|compound|tessellation)\b/.test(key)) return 4;
   // AEGIS data sites (Secure Transfer Facility, Capital Ship Security
   // Facility, ...) are all level 3, wherever they spawn.
   if (key.startsWith('aegis ')) return 3;

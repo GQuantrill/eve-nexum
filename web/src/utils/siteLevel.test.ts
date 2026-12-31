@@ -119,8 +119,9 @@ describe('siteLevel', () => {
     expect(siteLevel('Sansha Military Outpost')).toBe(1);
   });
 
-  it('puts every digital chemical lab at level 4, bar Digital Matrix at 3', () => {
+  it('puts every digital chemical lab at level 4, bar Digital Matrix and Circuitry at 3', () => {
     expect(siteLevel('Digital Matrix', 'NS')).toBe(3);
+    expect(siteLevel('Digital Circuitry')).toBe(3);
     expect(siteLevel('Digital Tessellation')).toBe(4);
     expect(siteLevel('digital  plexus chemical lab')).toBe(4);
     expect(siteLevelLabel('Guristas Chemical Lab')).toBe('3');
