@@ -1874,6 +1874,10 @@
         "title": "Map notes and drawings",
         "desc": "Add sticky notes, shaded areas and arrows anywhere on the map. Everyone on it sees them at once, Ctrl+Z undoes them, and they go with copies, merges and exports."
       },
+      "sideLists": {
+        "title": "Your chain at a glance",
+        "desc": "The map sidebar lists what's left to do on the chain (statics not found, signatures not scanned), which wormholes die next, recent changes, who else is on the map, and the notes on it. Drag the sections into your own order."
+      },
       "replay": {
         "title": "History replay",
         "desc": "Play the chain back over the last 30 days: systems and links appear and fade as they did, at up to 8x speed, or step and scrub to any moment. For the map's owner and admins."
@@ -2968,6 +2972,7 @@
     "chainWhichHole": "This system gets its chain number once you say which hole you jumped to get here. Click to answer.",
     "chainNumbered": "Chain number {{label}}: click to copy the bookmark",
     "chainReservedClear": "Chain number {{label}}, reserved: click to copy the bookmark, double-click to change the number, right-click to give it back",
+    "chainSystemClear": "Chain number {{label}}, the system's this hole leads to: click to copy the bookmark, double-click to change the number, right-click to clear it (Restore puts it back)",
     "chainNumberAll": "Number all",
     "chainNumberAllHint": "Reserve chain numbers for every hole without one: statics first, then by signature ID",
     "chainNumberedAll": "Chain numbers reserved: {{count}}",
@@ -3989,15 +3994,28 @@
       },
       "toolsMenu": {
         "title": "Tools",
-        "body": "Wormhole types, recent kills, the jump planner and the d-scan analyser, in one menu."
+        "body": "Wormhole types, recent kills, the jump planner, the d-scan analyser, the fleet transit check and the history replay, in one menu."
       },
       "mapTools": {
         "title": "Map tools",
-        "body": "Filter what the map shows, tidy the layout, jump range, activity and fleet. Settings and Map settings sit at the top."
+        "body": "Filter what the map shows, tidy the layout, jump range, activity and fleet, then your chain at a glance: what's left to do, what dies next, recent changes, who's on the map, notes and the map key. Drag a section by its handle to reorder. Settings and Map settings sit at the top."
       },
       "searchNew": {
         "title": "Search",
         "body": "Press Ctrl+K (Cmd+K on a Mac) to find any system on your maps, any setting or any tool."
+      },
+      "rightClick": {
+        "title": "Right-click for more",
+        "body": "Right-click a system, a link or an empty spot on the map: most map actions live there, from chain numbers and folders to the watchlist and clean-up."
+      },
+      "contentViews": {
+        "title": "What you can reach",
+        "body": "The Content filter in the map sidebar has views that change the map: what your ship can fit through, what will have collapsed in a few hours, how long since each system was scanned, and statics nobody has found yet."
+      },
+      "chainNumbers": {
+        "title": "Chain numbers (L+1)",
+        "body": "If your map numbers the chain, +1 in the signatures panel gives a hole the next number before anyone jumps it and copies its bookmark. Number all does every hole at once.",
+        "missing": "Click any system on the map to see its signatures."
       }
     }
   },

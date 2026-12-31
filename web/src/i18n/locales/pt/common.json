@@ -1874,6 +1874,10 @@
         "title": "Notas e desenhos no mapa",
         "desc": "Põe notas, áreas sombreadas e setas em qualquer ponto do mapa. Todos no mapa veem-nas de imediato, Ctrl+Z anula-as, e vão com as cópias, fusões e exportações."
       },
+      "sideLists": {
+        "title": "A tua cadeia num relance",
+        "desc": "A barra lateral do mapa lista o que falta fazer na cadeia (estáticos por encontrar, assinaturas por analisar), que buracos de verme morrem primeiro, as alterações recentes, quem mais está no mapa e as notas nele. Arrasta as secções para a tua própria ordem."
+      },
       "replay": {
         "title": "Reproduzir o histórico",
         "desc": "Reproduz a cadeia dos últimos 30 dias: sistemas e ligações aparecem e desaparecem como aconteceu, até 8x mais rápido, ou avança passo a passo até qualquer momento. Para o dono do mapa e os admins."
@@ -2968,6 +2972,7 @@
     "chainWhichHole": "Este sistema recebe o seu número de cadeia quando indicares por que buraco saltaste para chegar aqui. Clica para responder.",
     "chainNumbered": "Número de cadeia {{label}}: clique para copiar o marcador",
     "chainReservedClear": "Número de cadeia {{label}}, reservado: clica para copiar o marcador, duplo clique para mudar o número, clique direito para o devolver",
+    "chainSystemClear": "Número de cadeia {{label}}, o do sistema para onde este buraco leva: clica para copiar o marcador, duplo clique para mudar o número, clique direito para o limpar (Restaurar repõe-no)",
     "chainNumberAll": "Numerar tudo",
     "chainNumberAllHint": "Reservar números de cadeia para cada buraco sem número: estáticos primeiro, depois por ID de assinatura",
     "chainNumberedAll": "Números de cadeia reservados: {{count}}",
@@ -3989,15 +3994,28 @@
       },
       "toolsMenu": {
         "title": "Ferramentas",
-        "body": "Tipos de wormhole, kills recentes, o planeador de saltos e o analisador de d-scan, num só menu."
+        "body": "Tipos de wormhole, kills recentes, o planeador de saltos, o analisador de d-scan, a verificação de trânsito de frota e a reprodução do histórico, num só menu."
       },
       "mapTools": {
         "title": "Ferramentas do mapa",
-        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota. Definições e Definições do mapa ficam no topo."
+        "body": "Filtrar o que o mapa mostra, arrumar a disposição, alcance de salto, atividade e frota, e depois a tua cadeia num relance: o que falta fazer, o que morre primeiro, as alterações recentes, quem está no mapa, as notas e a legenda. Arrasta uma secção pela pega para a reordenar. Definições e Definições do mapa ficam no topo."
       },
       "searchNew": {
         "title": "Pesquisa",
         "body": "Carrega em Ctrl+K (Cmd+K num Mac) para encontrar qualquer sistema nos teus mapas, qualquer definição ou ferramenta."
+      },
+      "rightClick": {
+        "title": "Clique direito para mais",
+        "body": "Clica com o botão direito num sistema, numa ligação ou num espaço vazio do mapa: é aí que está a maioria das ações do mapa, dos números de cadeia e pastas à lista de vigilância e à limpeza."
+      },
+      "contentViews": {
+        "title": "O que consegues alcançar",
+        "body": "O filtro de conteúdo na barra lateral do mapa tem vistas que mudam o mapa: por onde a tua nave passa, o que terá colapsado dentro de algumas horas, há quanto tempo cada sistema foi analisado e os estáticos que ninguém encontrou ainda."
+      },
+      "chainNumbers": {
+        "title": "Números de cadeia (L+1)",
+        "body": "Se o teu mapa numera a cadeia, +1 no painel de assinaturas dá a um buraco o número seguinte antes de alguém saltar e copia o marcador. Numerar tudo faz todos os buracos de uma vez.",
+        "missing": "Clique em qualquer sistema do mapa para ver as assinaturas dele."
       }
     }
   },

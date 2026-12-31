@@ -46,11 +46,11 @@ export function holeMass(link: Link, specOf: (code: string) => HoleSpec | undefi
   const tHi = spec.totalMass * (1 + VARIANCE);
   const [fLo, fHi] = LEFT_BY_STATUS[link.massStatus ?? 'stable'] ?? LEFT_BY_STATUS.stable;
   const used = Math.max(0, link.massUsed || 0);
-  // The state a scout saw sets the range. Mass logged through is only what
-  // somebody logged (jumps go unlogged), so it can lower the top, never
-  // raise the bottom.
+  // The state a scout saw sets the range. Mass logged through went through
+  // for certain, so it lowers both ends: the state may predate it. It is only
+  // what somebody logged (jumps go unlogged), so it never raises the bottom.
   const hi = Math.min(fHi * tHi, tHi - used);
-  const lo = Math.min(fLo * tLo, hi);
+  const lo = Math.min(fLo * tLo, tLo - used, hi);
   return { perJump, typeKnown: true, left: { lo: Math.max(0, lo), hi: Math.max(0, hi) }, totalLo: tLo };
 }
 

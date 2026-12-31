@@ -9,7 +9,7 @@ import {
   CardsIcon, WaveformIcon, BuildingsIcon, SparkleIcon, ChartLineIcon, FlagBannerIcon, SwordIcon, HandshakeIcon,
   PathIcon, StarIcon, SnowflakeIcon, LightningIcon, WarningIcon, NavigationArrowIcon, TargetIcon, PlanetIcon, MapPinIcon, BroadcastIcon, BellRingingIcon, DiscordLogoIcon, BinocularsIcon,
   CommandIcon, HouseIcon, SkullIcon, ChartBarIcon, PulseIcon, EyeIcon, SidebarIcon, EyeglassesIcon,
-  SquaresFourIcon, UserGearIcon, TableIcon, ChartDonutIcon, ClockIcon, ClipboardTextIcon, TagIcon, IdentificationCardIcon,
+  SquaresFourIcon, UserGearIcon, TableIcon, ChartDonutIcon, ClockIcon, ClipboardTextIcon, ListChecksIcon, TagIcon, IdentificationCardIcon,
   KeyIcon,
   LineSegmentsIcon,
   LinkSimpleIcon, ScanIcon, DiamondsFourIcon, SlidersHorizontalIcon, ShieldStarIcon, FootprintsIcon, ArrowSquareInIcon,
@@ -57,7 +57,7 @@ type FeatureId =
   | 'sharing' | 'mapHistory' | 'dscan' | 'pvpForecast' | 'holeState' | 'siteDetails'
   | 'chainExits' | 'closestSystems' | 'clones' | 'pilotsOnline' | 'announcer' | 'desktopAlerts' | 'multiDestination'
   | 'panelLayout'
-  | 'shipView' | 'fleetTransit' | 'collapse' | 'missingStatics' | 'scanAge' | 'mapNotes' | 'replay'
+  | 'shipView' | 'fleetTransit' | 'collapse' | 'missingStatics' | 'scanAge' | 'mapNotes' | 'sideLists' | 'replay'
   | 'copyMaps' | 'chainNumbers' | 'whChart' | 'heatmap' | 'intelTags' | 'tour' | 'themes' | 'settingsSearch';
 type CorpFeatureId =
   | 'multiCorp' | 'allianceMaps' | 'allianceRoles' | 'accessControl' | 'adminDash' | 'userMgmt' | 'mapMgmt' | 'usersReport'
@@ -95,6 +95,7 @@ const FEATURE_SECTIONS: FeatureSection[] = [
       { icon: ClockIcon,           id: 'scanAge'        },
       { icon: ListNumbersIcon,     id: 'chainNumbers'   },
       { icon: NoteIcon,            id: 'mapNotes'       },
+      { icon: ListChecksIcon,      id: 'sideLists'      },
       { icon: ImageIcon,           id: 'pngExport'      },
       { icon: ArrowSquareInIcon,   id: 'mapBackup'      },
       { icon: CopyIcon,            id: 'copyMaps'       },

@@ -1,8 +1,9 @@
 import {
-  withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, setChainReservation,
+  withChain, sigChainState, numberAllOrder, reserveChainNumbers, clearChainReservation, setChainReservation, CHAIN_LABEL_RE,
   type SigChainState,
   useChainWait,
 } from '../../utils/chainNumber';
+import { clearChainNumbers } from '../../utils/chainClear';
 import { maybeConfirmWhJump } from '../../hooks/whJumpConfirm';
 import { linkFill } from '../../utils/whSigFill';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -841,6 +842,10 @@ export function SignaturePane({ systemId }: { systemId: string }) {
   // L+1: what a wormhole row's bookmark button shows. The number of where the
   // hole leads when it's a step further from home; else a number reserved on
   // the hole before the jump; else +1 to reserve one (utils/chainNumber.ts).
+  const chainDestOf = useCallback((sig: Signature) => {
+    const leadsTo = (sig.whLeadsTo ?? '').trim().toUpperCase();
+    return leadsTo ? mapSystems.find((x) => x.name?.trim().toUpperCase() === leadsTo) : undefined;
+  }, [mapSystems]);
   const chainStateOf = useCallback((sig: Signature): SigChainState => {
     const leadsTo = (sig.whLeadsTo ?? '').trim().toUpperCase();
     return sigChainState(sig, mapSystems.find((x) => x.id === systemId),
@@ -896,6 +901,35 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       toast.error(t('signatures.chainClearFailed'));
     }
   }, [activeMapId, systemId, applyReserved, t]);
+
+  // Once the hole leads to a numbered system the number is the system's:
+  // right-click clears it (kept for Restore, as on the map), double-click
+  // changes it (the map's Set chain number).
+  const clearDestNumber = useCallback(async (sig: Signature) => {
+    const dest = chainDestOf(sig);
+    if (!activeMapId || !dest?.chainLabel) return;
+    try {
+      const n = await clearChainNumbers(activeMapId, [dest.id]);
+      toast.success(t('chainNumber.cleared', { count: n }));
+    } catch {
+      toast.error(t('signatures.chainClearFailed'));
+    }
+  }, [activeMapId, chainDestOf, t]);
+  const saveDestNumber = useCallback(async (sig: Signature, value: string) => {
+    const dest = chainDestOf(sig);
+    const label = value.trim();
+    if (!activeMapId || !dest || !label || label === dest.chainLabel) return;
+    if (!CHAIN_LABEL_RE.test(label)) { toast.error(t('chainNumber.invalid')); return; }
+    try {
+      await api(`/api/maps/${activeMapId}/systems/${dest.id}`, { method: 'PATCH', body: JSON.stringify({ chainLabel: label }) });
+      useMapStore.getState().applyRemote({ type: 'system.update', id: dest.id, updates: { chainLabel: label } });
+      toast.success(t('signatures.chainChanged', { label }));
+    } catch (err) {
+      const key = !(err instanceof ApiError) || err.status !== 409 ? 'chainNumber.saveFailed'
+        : err.code === 'chain_label_beneath_own' ? 'chainNumber.beneathOwn' : 'chainNumber.inUse';
+      toast.error(t(key, { label, from: dest.chainLabel ?? '' }));
+    }
+  }, [activeMapId, chainDestOf, t]);
 
   // Double-click a reserved number: type another in its place (right-click
   // still gives it back). The row's id while its number is being edited.
@@ -1637,7 +1671,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         <div className="sig-pane__toolbar">
           <button className="sig-toolbar-btn" onClick={addSig} title={t('signatures.addSignature')}>{t('signatures.addSignature')}</button>
           {unnumbered.length > 0 && (
-            <button className="sig-toolbar-btn" onClick={() => void numberAll()} data-tooltip={t('signatures.chainNumberAllHint')}>
+            <button className="sig-toolbar-btn" onClick={() => void numberAll()} data-tooltip={t('signatures.chainNumberAllHint')} data-tour="numberall">
               {t('signatures.chainNumberAll')}
             </button>
           )}
@@ -2065,7 +2099,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                     );
                   }
                   if (chain.kind === 'number') {
-                    const clearable = chain.reserved && canEdit;
+                    // Reserved: the hole's own number. Else the system's it leads to.
+                    const clearable = canEdit && (chain.reserved || !!chainDestOf(sig)?.chainLabel);
                     if (clearable && chainEdit?.id === sig.id) {
                       return (
                         <td className="sig-td--bookmark">
@@ -2088,7 +2123,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                             }}
                             onBlur={(e) => {
                               if (e.currentTarget.dataset.cancel) setChainEdit(null);
-                              else void saveChainEdit(sig, e.currentTarget.value);
+                              else if (chain.reserved) void saveChainEdit(sig, e.currentTarget.value);
+                              else { setChainEdit(null); void saveDestNumber(sig, e.currentTarget.value); }
                             }}
                             aria-label={t('signatures.chainEditLabel')}
                           />
@@ -2102,8 +2138,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                           // The second click of a double-click doesn't copy again.
                           onClick={(e) => { if (e.detail < 2) copyBookmark(sig); }}
                           onDoubleClick={clearable ? () => setChainEdit({ id: sig.id, value: chain.label }) : undefined}
-                          onContextMenu={clearable ? (e) => { e.preventDefault(); void clearReserved(sig); } : undefined}
-                          data-tooltip={t(clearable ? 'signatures.chainReservedClear' : 'signatures.chainNumbered', { label: chain.label })}
+                          onContextMenu={clearable ? (e) => { e.preventDefault(); void (chain.reserved ? clearReserved(sig) : clearDestNumber(sig)); } : undefined}
+                          data-tooltip={t(!clearable ? 'signatures.chainNumbered' : chain.reserved ? 'signatures.chainReservedClear' : 'signatures.chainSystemClear', { label: chain.label })}
                         >{chain.label}</button>
                       </td>
                     );

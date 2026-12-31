@@ -146,3 +146,4 @@ export { SignpostIcon } from '@phosphor-icons/react/dist/csr/Signpost';
 export { PaletteIcon } from '@phosphor-icons/react/dist/csr/Palette';
 export { ShootingStarIcon } from '@phosphor-icons/react/dist/csr/ShootingStar';
 export { NewspaperIcon } from '@phosphor-icons/react/dist/csr/Newspaper';
+export { ListChecksIcon } from '@phosphor-icons/react/dist/csr/ListChecks';

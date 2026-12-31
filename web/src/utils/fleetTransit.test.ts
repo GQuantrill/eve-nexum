@@ -19,6 +19,8 @@ describe('holeMass', () => {
   it('mass logged through lowers what is left', () => {
     const h = holeMass(hole({ massUsed: 2000 * M }), specOf);
     expect(h.left!.hi).toBeCloseTo(1300 * M);
+    // At worst the real total was 2.7B: 700M left, whatever the state said.
+    expect(h.left!.lo).toBeCloseTo(700 * M);
   });
   it('a critical hole has under a tenth left', () => {
     const h = holeMass(hole({ massStatus: 'critical' }), specOf);

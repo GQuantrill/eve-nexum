@@ -1874,6 +1874,10 @@
         "title": "Notizen und Zeichnungen auf der Karte",
         "desc": "Setze Haftnotizen, schattierte Bereiche und Pfeile irgendwo auf die Karte. Alle auf der Karte sehen sie sofort, Strg+Z macht sie rückgängig, und sie gehen mit beim Kopieren, Zusammenführen und Exportieren."
       },
+      "sideLists": {
+        "title": "Deine Kette auf einen Blick",
+        "desc": "Die Kartenseitenleiste listet, was in der Kette noch zu tun ist (nicht gefundene Statics, nicht gescannte Signaturen), welche Wurmlöcher als Nächstes sterben, letzte Änderungen, wer sonst auf der Karte ist und die Notizen darauf. Ziehe die Abschnitte in deine eigene Reihenfolge."
+      },
       "replay": {
         "title": "Verlauf abspielen",
         "desc": "Spiele die Kette der letzten 30 Tage ab: Systeme und Verbindungen erscheinen und verschwinden wie damals, bis 8-fach schnell, oder springe schrittweise zu jedem Zeitpunkt. Für den Besitzer der Karte und Admins."
@@ -2968,6 +2972,7 @@
     "chainWhichHole": "Dieses System bekommt seine Kettennummer, sobald du angibst, durch welches Loch du hierher gesprungen bist. Klicke, um zu antworten.",
     "chainNumbered": "Kettennummer {{label}}: klicken, um das Lesezeichen zu kopieren",
     "chainReservedClear": "Kettennummer {{label}}, reserviert: klicken, um das Lesezeichen zu kopieren, Doppelklick ändert die Nummer, Rechtsklick gibt sie zurück",
+    "chainSystemClear": "Kettennummer {{label}}, die des Systems, zu dem dieses Loch führt: Klick kopiert das Lesezeichen, Doppelklick ändert die Nummer, Rechtsklick entfernt sie (Wiederherstellen holt sie zurück)",
     "chainNumberAll": "Alle nummerieren",
     "chainNumberAllHint": "Kettennummern für jedes Loch ohne Nummer reservieren: Statics zuerst, dann nach Signatur-ID",
     "chainNumberedAll": "Reservierte Kettennummern: {{count}}",
@@ -3989,15 +3994,28 @@
       },
       "toolsMenu": {
         "title": "Werkzeuge",
-        "body": "Wurmlochtypen, aktuelle Kills, der Sprungplaner und die D-Scan-Auswertung in einem Menü."
+        "body": "Wurmlochtypen, aktuelle Kills, der Sprungplaner, die D-Scan-Auswertung, die Flottentransit-Prüfung und das Abspielen des Verlaufs in einem Menü."
       },
       "mapTools": {
         "title": "Kartenwerkzeuge",
-        "body": "Filtern, was die Karte zeigt, das Layout aufräumen, Sprungreichweite, Aktivität und Flotte. Einstellungen und Karteneinstellungen stehen oben."
+        "body": "Filtern, was die Karte zeigt, das Layout aufräumen, Sprungreichweite, Aktivität und Flotte, dann deine Kette auf einen Blick: was noch zu tun ist, was als Nächstes stirbt, letzte Änderungen, wer auf der Karte ist, Notizen und die Kartenlegende. Ziehe einen Abschnitt an seinem Griff, um ihn umzusortieren. Einstellungen und Karteneinstellungen stehen oben."
       },
       "searchNew": {
         "title": "Suche",
         "body": "Drücke Strg+K (Cmd+K auf dem Mac), um jedes System auf deinen Karten, jede Einstellung oder jedes Werkzeug zu finden."
+      },
+      "rightClick": {
+        "title": "Rechtsklick für mehr",
+        "body": "Rechtsklick auf ein System, eine Verbindung oder eine leere Stelle der Karte: Dort liegen die meisten Kartenaktionen, von Kettennummern und Ordnern bis zur Beobachtungsliste und zum Aufräumen."
+      },
+      "contentViews": {
+        "title": "Was du erreichen kannst",
+        "body": "Der Inhaltsfilter in der Kartenseitenleiste hat Ansichten, die die Karte verändern: wodurch dein Schiff passt, was in ein paar Stunden kollabiert sein wird, wie lange jedes System nicht gescannt wurde und Statics, die noch niemand gefunden hat."
+      },
+      "chainNumbers": {
+        "title": "Kettennummern (L+1)",
+        "body": "Wenn deine Karte die Kette nummeriert, gibt +1 im Signaturen-Panel einem Loch die nächste Nummer, bevor jemand hindurchspringt, und kopiert sein Lesezeichen. Alle nummerieren erledigt alle Löcher auf einmal.",
+        "missing": "Klick auf ein beliebiges System auf der Karte, um seine Signaturen zu sehen."
       }
     }
   },

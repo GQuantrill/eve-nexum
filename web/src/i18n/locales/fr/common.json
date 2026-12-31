@@ -1874,6 +1874,10 @@
         "title": "Notes et dessins sur la carte",
         "desc": "Ajoutez des notes, des zones colorées et des flèches n'importe où sur la carte. Tout le monde sur la carte les voit aussitôt, Ctrl+Z les annule, et elles suivent les copies, fusions et exports."
       },
+      "sideLists": {
+        "title": "Votre chaîne d'un coup d'œil",
+        "desc": "La barre latérale de la carte liste ce qu'il reste à faire dans la chaîne (statiques non trouvés, signatures non scannées), les trous de ver qui meurent bientôt, les derniers changements, qui d'autre est sur la carte et ses notes. Faites glisser les sections dans votre propre ordre."
+      },
       "replay": {
         "title": "Rejouer l'historique",
         "desc": "Rejouez la chaîne sur les 30 derniers jours : systèmes et liens apparaissent et disparaissent comme ils l'ont fait, jusqu'à 8x plus vite, ou avancez pas à pas jusqu'à n'importe quel moment. Pour le propriétaire de la carte et les admins."
@@ -2968,6 +2972,7 @@
     "chainWhichHole": "Ce système reçoit son numéro de chaîne dès que tu indiques par quel trou tu as sauté pour arriver ici. Clique pour répondre.",
     "chainNumbered": "Numéro de chaîne {{label}} : cliquez pour copier le marque-page",
     "chainReservedClear": "Numéro de chaîne {{label}}, réservé : cliquez pour copier le marque-page, double-cliquez pour changer le numéro, clic droit pour le rendre",
+    "chainSystemClear": "Numéro de chaîne {{label}}, celui du système où mène ce trou : clic pour copier le signet, double-clic pour changer le numéro, clic droit pour l'effacer (Restaurer le remet)",
     "chainNumberAll": "Tout numéroter",
     "chainNumberAllHint": "Réserver un numéro de chaîne pour chaque trou qui n'en a pas : statiques d'abord, puis par ID de signature",
     "chainNumberedAll": "Numéros de chaîne réservés : {{count}}",
@@ -3989,15 +3994,28 @@
       },
       "toolsMenu": {
         "title": "Outils",
-        "body": "Types de trous de ver, kills récents, le planificateur de sauts et l'analyseur de d-scan, dans un seul menu."
+        "body": "Types de trous de ver, kills récents, le planificateur de sauts, l'analyseur de d-scan, la vérification du transit de flotte et le rejeu de l'historique, dans un seul menu."
       },
       "mapTools": {
         "title": "Outils de la carte",
-        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte. Réglages et Réglages de la carte sont en haut."
+        "body": "Filtrer ce que montre la carte, ranger la disposition, portée de saut, activité et flotte, puis votre chaîne d'un coup d'œil : ce qu'il reste à faire, ce qui meurt bientôt, les derniers changements, qui est sur la carte, les notes et la légende. Faites glisser une section par sa poignée pour la déplacer. Réglages et Réglages de la carte sont en haut."
       },
       "searchNew": {
         "title": "Recherche",
         "body": "Appuyez sur Ctrl+K (Cmd+K sur Mac) pour trouver n'importe quel système de vos cartes, réglage ou outil."
+      },
+      "rightClick": {
+        "title": "Clic droit pour plus",
+        "body": "Clic droit sur un système, un lien ou un endroit vide de la carte : la plupart des actions de carte s'y trouvent, des numéros de chaîne et dossiers à la liste de surveillance et au nettoyage."
+      },
+      "contentViews": {
+        "title": "Ce que vous pouvez atteindre",
+        "body": "Le filtre de contenu de la barre latérale de la carte a des vues qui changent la carte : par où votre vaisseau peut passer, ce qui aura collapsé dans quelques heures, depuis quand chaque système n'a pas été scanné, et les statiques que personne n'a encore trouvés."
+      },
+      "chainNumbers": {
+        "title": "Numéros de chaîne (L+1)",
+        "body": "Si votre carte numérote la chaîne, +1 dans le panneau des signatures donne à un trou le numéro suivant avant que quelqu'un ne le traverse et copie son signet. Tout numéroter fait tous les trous d'un coup.",
+        "missing": "Cliquez sur un système de la carte pour voir ses signatures."
       }
     }
   },
