@@ -328,7 +328,8 @@ export function MapCanvas() {
   const mapOptionsOpen       = useMapStore((s) => s.mapOptionsOpen);
   // Room to leave on the right while the sidebar is open: its width, less the
   // strip of it that sits off the canvas.
-  const sidebarDodge         = useMapStore((s) => s.mapSidebarWidth) - 22;
+  // Not a store subscription: a sidebar resize drag would re-render the map on every move.
+  const sidebarDodge         = 'calc(var(--map-sidebar-w) - 22px)';
   const edgeStyle            = useMapStore((s) => s.edgeStyle);
   const connectionThickness  = useMapStore((s) => s.connectionThickness);
   const whSigsBySystem       = useMapStore((s) => s.whSigsBySystem);

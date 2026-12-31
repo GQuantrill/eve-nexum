@@ -52,19 +52,35 @@ export function registerMapNotes(router: Router, deps: Deps): void {
     const kind = body.kind as NoteKind;
     const c = cleanNoteFields(body, kind, false);
     if (!c.ok) { res.status(400).json({ error: c.error }); return; }
-    const { rows: [count] } = await db.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM map_notes WHERE map_id = $1`, [mapId]);
-    if (count.n >= MAX_NOTES_PER_MAP) { res.status(409).json({ error: 'too_many_notes', message: `A map holds at most ${MAX_NOTES_PER_MAP} notes and drawings.` }); return; }
     // The client may name the id, so its optimistic copy and the saved one match.
     const id = typeof body.id === 'string' && /^[0-9a-f-]{36}$/i.test(body.id) ? body.id : randomUUID();
     const who = authUser(req);
     const name = who.characterName ?? null;
-    const { rows } = await db.query<MapNote>(
-      `INSERT INTO map_notes (id, map_id, kind, x, y, w, h, text, color, created_by_user_id, created_by, updated_by)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
-       ON CONFLICT (id) DO NOTHING
-       RETURNING ${SELECT}`,
-      [id, mapId, kind, c.v.x, c.v.y, c.v.w, c.v.h, c.v.text ?? '', c.v.color ?? 'yellow', who.userId ?? null, name],
-    );
+    // The cap is checked in the insert itself, under a per-map lock, so a burst
+    // of adds at once can't all see room and go over it.
+    const client = await db.connect();
+    let rows: MapNote[];
+    let full = false;
+    try {
+      await client.query('BEGIN');
+      await client.query(`SELECT pg_advisory_xact_lock(hashtext('map_notes:' || $1))`, [mapId]);
+      const { rows: [count] } = await client.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM map_notes WHERE map_id = $1`, [mapId]);
+      full = count.n >= MAX_NOTES_PER_MAP;
+      ({ rows } = full ? { rows: [] } : await client.query<MapNote>(
+        `INSERT INTO map_notes (id, map_id, kind, x, y, w, h, text, color, created_by_user_id, created_by, updated_by)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $11)
+         ON CONFLICT (id) DO NOTHING
+         RETURNING ${SELECT}`,
+        [id, mapId, kind, c.v.x, c.v.y, c.v.w, c.v.h, c.v.text ?? '', c.v.color ?? 'yellow', who.userId ?? null, name],
+      ));
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+    if (full) { res.status(409).json({ error: 'too_many_notes', message: `A map holds at most ${MAX_NOTES_PER_MAP} notes and drawings.` }); return; }
     if (!rows[0]) { res.status(409).json({ error: 'That note already exists' }); return; }
     publishToMap(mapId, { type: 'note.upsert', actor: actor(req), note: rows[0] });
     recordMapAudit(req, mapId, { action: `${kind}.add`, subject: subjectOf(rows[0].text), targetId: id });

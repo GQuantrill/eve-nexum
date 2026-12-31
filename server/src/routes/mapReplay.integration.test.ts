@@ -53,9 +53,13 @@ describe.skipIf(!dbReady)('history replay (integration)', () => {
     const list = await request(app).get(`/api/maps/${mapId}/replay`);
     expect(list.status).toBe(200);
     expect(list.body.frames.map((f: { systems: number }) => f.systems)).toEqual([1, 2]);
-    const last = await request(app).get(`/api/maps/${mapId}/replay/${list.body.frames[1].id}`);
-    expect(last.body.s.map((s: unknown[]) => s[2]).sort()).toEqual(['J100001', 'J100002']);
-    expect(last.body.c).toHaveLength(1);
+    const ids = list.body.frames.map((f: { id: string }) => f.id);
+    const got = await request(app).get(`/api/maps/${mapId}/replay/${ids.join(',')}`);
+    const last = got.body.frames[ids[1]];
+    expect(last.s.map((s: unknown[]) => s[2]).sort()).toEqual(['J100001', 'J100002']);
+    expect(last.c).toHaveLength(1);
+    expect(Object.keys(got.body.frames)).toHaveLength(2);
+    expect((await request(app).get(`/api/maps/${mapId}/replay/${Array(21).fill(ids[0]).join(',')}`)).status).toBe(400);
   });
 
   it('marks from events and takes one frame a minute at most', async () => {
@@ -76,7 +80,23 @@ describe.skipIf(!dbReady)('history replay (integration)', () => {
     expect((await request(makeApp(other)).get(`/api/maps/${mapId}/replay`)).status).toBe(404);
     const { rows: [f] } = await db.query<{ id: string }>(`SELECT id::text FROM map_replay WHERE map_id = $1`, [mapId]);
     expect((await request(makeApp(other)).get(`/api/maps/${mapId}/replay/${f.id}`)).status).toBe(404);
+    // Another map's frame id isn't served from this one.
+    const { rows: [m2] } = await db.query<{ id: string }>(`INSERT INTO maps (user_id, name) VALUES ($1, 'R2') RETURNING id`, [me]);
+    expect((await request(makeApp(me)).get(`/api/maps/${m2.id}/replay/${f.id}`)).body.frames).toEqual({});
     expect((await request(makeApp(me, true)).get(`/api/maps/${mapId}/replay`)).status).toBe(404);
+  });
+
+  it('thins frames past a day to one a quarter hour', async () => {
+    // Three in one quarter hour two days ago, one in the next: the last of each stays.
+    const base = `date_trunc('hour', NOW() - interval '2 days')`;
+    for (const [m, h] of [[1, 'a'], [5, 'b'], [9, 'c'], [20, 'd']] as const) {
+      await db.query(
+        `INSERT INTO map_replay (map_id, taken_at, hash, systems, connections, data)
+         VALUES ($1, ${base} + ($2 || ' minutes')::interval, $3, 0, 0, '\\x00')`, [mapId, String(m), h]);
+    }
+    await pruneReplay();
+    const { rows } = await db.query<{ hash: string }>(`SELECT hash FROM map_replay WHERE map_id = $1 ORDER BY taken_at`, [mapId]);
+    expect(rows.map((r) => r.hash)).toEqual(['c', 'd']);
   });
 
   it('prunes past 30 days but keeps the last frame before as the start', async () => {

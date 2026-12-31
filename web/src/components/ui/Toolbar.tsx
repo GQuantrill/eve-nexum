@@ -74,6 +74,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import { useUiLayout } from '../../settings/layout';
 import { ToolsMenu } from './ToolsMenu';
 import { useReplayStore } from '../../store/replayStore';
+import { useMapAccess } from '../../settings/access';
 import { FleetTransitModal } from './FleetTransitModal';
 import { OPEN_TOOL_EVENT, type ToolId } from '../../utils/toolEvents';
 
@@ -454,6 +455,8 @@ export function Toolbar() {
   const [showJumpPlanner, setShowJumpPlanner] = useState(false);
   const [showDscan, setShowDscan] = useState(false);
   const fleetTransit = useMapStore((s) => s.fleetTransit);
+  // History replay: the same people as the map's history (owner, org admins).
+  const { canShare } = useMapAccess();
   // A d-scan copied in EVE (desktop app) opens the analyser with it filled in;
   // a newer copy replaces it (the key remounts the modal).
   const dscanReq = useDscanRequest();
@@ -790,7 +793,7 @@ export function Toolbar() {
             { id: 'jumpplanner', label: t('jumpPlanner.title'), icon: <NavigationArrowIcon size={16} weight="regular" />, onClick: () => setShowJumpPlanner(true) },
             { id: 'dscan', label: t('dscan.title'), icon: <ScanIcon size={16} weight="regular" />, onClick: () => setShowDscan(true) },
             { id: 'fleet', label: t('fleetTransit.title'), icon: <UsersThreeIcon size={16} weight="regular" />, onClick: () => useMapStore.getState().openFleetTransit() },
-            { id: 'replay', label: t('replay.title'), icon: <ClockCounterClockwiseIcon size={16} weight="regular" />, onClick: () => { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); } },
+            ...(canShare ? [{ id: 'replay', label: t('replay.title'), icon: <ClockCounterClockwiseIcon size={16} weight="regular" />, onClick: () => { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); } }] : []),
           ]} />
         ) : (
           <>

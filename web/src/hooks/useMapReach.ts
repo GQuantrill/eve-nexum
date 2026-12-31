@@ -77,3 +77,18 @@ export function useMapReach(): MapReach | null {
   const minute = useMapStore((s) => s.collapseNow) / 60_000;
   return mapReach({ conns, systems, at, ship, hours, minute, types });
 }
+
+/** Whether this system is out of reach under the ship-size view or collapse
+ *  forecast (false when neither is on, or you aren't on the chain). A boolean,
+ *  so a node re-renders only when its own answer changes. */
+export function useSystemOutOfReach(systemId: string): boolean {
+  const types = useWormholeTypes();
+  return useMapStore((s) => {
+    if (s.shipView === 'any' && s.collapseHours <= 0) return false;
+    const r = mapReach({
+      conns: s.map.connections, systems: s.map.systems, at: s.currentSystemId, ship: s.shipView,
+      hours: s.collapseHours, minute: s.collapseNow / 60_000, types,
+    });
+    return !!r?.reach && !r.reach.has(systemId);
+  });
+}

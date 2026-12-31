@@ -21,6 +21,11 @@ const TICK_MS = 15_000;
 const PER_TICK = 25;
 /** Places are kept to this grid, so a nudge of a few pixels isn't a new frame. */
 const GRID = 10;
+/** The most frames a map keeps (the newest); also what the list serves. */
+export const MAX_FRAMES_PER_MAP = 5_000;
+/** Past a day old, one frame per this many minutes is kept (the last of each). */
+const THIN_AFTER_HOURS = 24;
+const THIN_TO_MINUTES = 15;
 
 /** The event types that change what a frame holds. */
 const MARKS = new Set([
@@ -80,7 +85,14 @@ export async function takeReplayFrame(mapId: string): Promise<boolean> {
      SELECT $1, $2, $3, $4, $5 WHERE EXISTS (SELECT 1 FROM maps WHERE id = $1)`,
     [mapId, hash, frame.s.length, frame.c.length, gzipSync(json)]);
   lastHash.set(mapId, hash);
-  return (rowCount ?? 0) > 0;
+  const saved = (rowCount ?? 0) > 0;
+  // Hard cap, so a map changed on purpose every minute can't grow without end.
+  if (saved) {
+    await db.query(
+      `DELETE FROM map_replay WHERE id IN (
+         SELECT id FROM map_replay WHERE map_id = $1 ORDER BY taken_at DESC OFFSET ${MAX_FRAMES_PER_MAP})`, [mapId]);
+  }
+  return saved;
 }
 
 export function decodeReplayFrame(data: Buffer): ReplayFrame {
@@ -110,8 +122,20 @@ export async function replayTick(now = Date.now()): Promise<number> {
   return taken;
 }
 
-/** Drop frames past the window, keeping each map's last one before it as the replay's start. */
+/**
+ * Drop frames past the window, keeping each map's last one before it as the
+ * replay's start; and past a day old, keep only the last frame of each
+ * quarter hour (a day in detail, the month in outline).
+ */
 export async function pruneReplay(): Promise<number> {
+  const { rowCount: thinned } = await db.query(
+    `DELETE FROM map_replay r
+      WHERE r.taken_at < NOW() - ($1 || ' hours')::interval
+        AND EXISTS (SELECT 1 FROM map_replay n
+                     WHERE n.map_id = r.map_id AND n.taken_at > r.taken_at
+                       AND n.taken_at < NOW() - ($1 || ' hours')::interval
+                       AND floor(extract(epoch FROM n.taken_at) / ($2 * 60)) = floor(extract(epoch FROM r.taken_at) / ($2 * 60)))`,
+    [String(THIN_AFTER_HOURS), THIN_TO_MINUTES]);
   const { rowCount } = await db.query(
     `DELETE FROM map_replay r
       WHERE r.taken_at < NOW() - ($1 || ' days')::interval
@@ -119,7 +143,7 @@ export async function pruneReplay(): Promise<number> {
                      WHERE n.map_id = r.map_id AND n.taken_at > r.taken_at
                        AND n.taken_at < NOW() - ($1 || ' days')::interval)`,
     [String(REPLAY_RETENTION_DAYS)]);
-  return rowCount ?? 0;
+  return (thinned ?? 0) + (rowCount ?? 0);
 }
 
 export function startMapReplay(): void {

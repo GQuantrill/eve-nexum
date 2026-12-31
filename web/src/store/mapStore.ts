@@ -265,6 +265,14 @@ export type UndoCommand =
 
 const MAX_UNDO = 50;
 
+/** The map sidebar's width as a CSS variable too, so what sits clear of it on
+ *  the map (minimap, advert) follows a resize drag without the whole map
+ *  re-rendering on every move. */
+function setSidebarWidthVar(w: number): number {
+  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--map-sidebar-w', `${w}px`);
+  return w;
+}
+
 // Per-system scanned content for the content filter. sigTypes/anomTypes are the
 // distinct type strings present; names are all sig + anomaly site names,
 // lowercased for substring search.
@@ -967,8 +975,8 @@ export const useMapStore = create<MapStore>()((set, get) => {
     collapseNow: 0,
     setCollapseHours: (collapseHours) => set({ collapseHours, collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
     tickCollapseNow: () => set({ collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
-    mapSidebarWidth: loadMapSidebarWidth(),
-    setMapSidebarWidth: (mapSidebarWidth) => set({ mapSidebarWidth }),
+    mapSidebarWidth: setSidebarWidthVar(loadMapSidebarWidth()),
+    setMapSidebarWidth: (mapSidebarWidth) => { setSidebarWidthVar(mapSidebarWidth); set({ mapSidebarWidth }); },
     fleetTransit: null,
     openFleetTransit: (to = null) => set({ fleetTransit: { to } }),
     closeFleetTransit: () => set({ fleetTransit: null, routeHighlight: null }),

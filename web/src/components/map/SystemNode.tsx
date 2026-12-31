@@ -49,8 +49,8 @@ import { useWatchlist } from '../../hooks/useWatchlist';
 import { matchSystem } from '../../utils/watchMatch';
 import { contentFilterActive, systemMatchesContent } from '../../utils/contentMatch';
 import { inSpaceView } from '../../utils/spaceView';
-import { useMapReach } from '../../hooks/useMapReach';
-import { useMissingStatics } from '../../hooks/useMissingStatics';
+import { useSystemOutOfReach } from '../../hooks/useMapReach';
+import { useSystemMissingStatics } from '../../hooks/useMissingStatics';
 import { scanAge, shortAge } from '../../utils/scanAge';
 import { watchMarker } from '../../data/watchMarkers';
 import { useHeatmap } from '../../context/HeatmapContext';
@@ -259,7 +259,8 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   const whTypes         = useWormholeTypes();
   const filterOn        = contentFilterActive(contentFilter);
   // Statics nobody has found (Content filter, Statics not found).
-  const missingStatics  = useMissingStatics()[sys.id];
+  const missingJoined   = useSystemMissingStatics(sys.id);
+  const missingStatics  = useMemo(() => (missingJoined ? missingJoined.split(',') : undefined), [missingJoined]);
   const contentMatch    = useMemo(
     () => filterOn && systemMatchesContent(sysContent, contentFilter, (undivedHoles?.length ?? 0) > 0, !!missingStatics),
     [filterOn, sysContent, contentFilter, undivedHoles, missingStatics],
@@ -267,9 +268,8 @@ export const SystemNode = memo(({ data, selected }: NodeProps) => {
   // J-space / K-space view (Content filter section): the other side fades too.
   const spaceView       = useMapStore((s) => s.spaceView);
   // Ship-size view: a system the picked hull can't reach from here fades too.
-  const shipReach       = useMapReach();
-  const filteredOut     = (filterOn && !contentMatch) || !inSpaceView(sys.systemClass, spaceView)
-    || (!!shipReach?.reach && !shipReach.reach.has(sys.id));
+  const outOfReach      = useSystemOutOfReach(sys.id);
+  const filteredOut     = (filterOn && !contentMatch) || !inSpaceView(sys.systemClass, spaceView) || outOfReach;
 
   // Tooltip label: dedupe by scout system name (Thera / Turnur). Multiple
   // connections from the same scout are summarised, mixed scouts are listed.

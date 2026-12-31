@@ -84,15 +84,19 @@ export function ReplayView() {
   useEscapeClose(close, open);
 
   // Fetch this frame and the one before (for what changed), then show both.
+  // While the slider is being dragged, wait for it to settle before loading.
   useEffect(() => {
     if (!open || !frames?.length) return;
     let live = true;
-    void Promise.all([frame(index), index > 0 ? frame(index - 1) : Promise.resolve(null)]).then(([f, p]) => {
-      if (live && f) setShown({ frame: f, prev: p });
-    });
-    // Have the next few ready while playing.
-    if (playing) for (let i = 1; i <= 3; i++) if (index + i < frames.length) void frame(index + i);
-    return () => { live = false; };
+    const load = () => {
+      void Promise.all([frame(index), index > 0 ? frame(index - 1) : Promise.resolve(null)]).then(([f, p]) => {
+        if (live && f) setShown({ frame: f, prev: p });
+      });
+      // The next batch, before playing reaches it.
+      if (playing && index + 10 < frames.length) void frame(index + 10);
+    };
+    const id = window.setTimeout(load, playing ? 0 : 120);
+    return () => { live = false; window.clearTimeout(id); };
   }, [open, frames, index, playing, frame]);
 
   // Playing steps forward on a timer, and stops at the end.

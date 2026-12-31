@@ -5812,4 +5812,4 @@ async function touchMap(mapId: string) {
 
 // Map notes and drawings (routes/mapNotes.ts).
 registerMapNotes(mapsRouter, { getMapAccess, requireMapContentWrite });
-registerMapReplay(mapsRouter, { getMapAccess });
+registerMapReplay(mapsRouter, { requireHistoryAccess: (res, mapId, req) => requireMapAdmin(res, mapId, req, 'audit') });

@@ -20,3 +20,12 @@ export function useMissingStatics(): Record<string, string[]> {
   const sigs = useMapStore((s) => s.whSigsBySystem);
   return cachedIndex(systems, conns, sigs);
 }
+
+/** One system's missing statics, joined ('' for none), only while the Content
+ *  filter's Missing statics is on. A string, so a node re-renders only when its
+ *  own answer changes, not on every change to the map. */
+export function useSystemMissingStatics(systemId: string): string {
+  return useMapStore((s) => (s.contentFilter.missingStatics
+    ? (cachedIndex(s.map.systems, s.map.connections, s.whSigsBySystem)[systemId] ?? []).join(',')
+    : ''));
+}

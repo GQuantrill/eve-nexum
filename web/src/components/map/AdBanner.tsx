@@ -22,7 +22,7 @@ const siteName = (url: string) => { try { return new URL(url).hostname.replace(/
  * utils/adCycle). Which slot shows is read off the clock, so all pilots see
  * the same corp at the same time.
  */
-export function AdBanner({ info, right }: { info: AdsInfo; right: number }) {
+export function AdBanner({ info, right }: { info: AdsInfo; right: number | string }) {
   const { t } = useTranslation();
   const slotSeconds = info.slotSeconds ?? 60;
   const [now, setNow] = useState(() => Date.now());
