@@ -1,11 +1,14 @@
 import crypto from 'node:crypto';
 import { db } from '../db.js';
+import { MAX_NOTES_PER_MAP } from './mapNotes.js';
 
 export interface CopyInclude {
   notes:      boolean;   // system notes (map_systems.notes)
   signatures: boolean;
   structures: boolean;
   anomalies:  boolean;
+  /** Map notes and drawings (map_notes; routes/mapNotes.ts). */
+  drawings?:  boolean;
 }
 
 // Chunked multi-row insert — keeps each statement well under Postgres' 65535
@@ -194,6 +197,18 @@ export async function copyMap(params: {
       await insertBatch(client, 'map_anomalies',
         ['system_id', 'anom_id', 'anom_type', 'name', 'notes', 'created_by_user_id'],
         anRes.rows.map((a) => [sysIdMap.get(a.systemId), a.anomId, a.anomType, a.name, a.notes, userId]),
+      );
+    }
+
+    // ── Map notes and drawings (optional) ───────────────────────────────────
+    // Free-floating on the map, so they keep their places as they are.
+    if (include.drawings) {
+      await client.query(
+        `INSERT INTO map_notes (id, map_id, kind, x, y, w, h, text, color, created_by_user_id, created_by, updated_by, created_at, updated_at)
+         SELECT gen_random_uuid(), $2, kind, x, y, w, h, text, color, created_by_user_id, created_by, updated_by, created_at, updated_at
+           FROM map_notes WHERE map_id = $1
+          ORDER BY created_at LIMIT ${MAX_NOTES_PER_MAP}`,
+        [sourceMapId, newMapId],
       );
     }
 

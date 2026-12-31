@@ -1071,7 +1071,8 @@
     "typeLabel": "새 맵 유형",
     "typePersonal": "개인",
     "typeCorp": "군단",
-    "typeAlliance": "연합"
+    "typeAlliance": "연합",
+    "copyDrawings": "맵 메모와 그리기"
   },
   "createMap": {
     "title": "새 지도",
@@ -2679,7 +2680,8 @@
     "merging": "병합 중…",
     "merge": "병합",
     "merged": "병합 완료: +{{systems}} 성계, +{{connections}} 연결, +{{signatures}} 시그니처, +{{structures}} 구조물",
-    "mergeFailed": "병합 실패"
+    "mergeFailed": "병합 실패",
+    "drawings": "맵 메모와 그리기"
   },
   "npcStations": {
     "loading": "정거장 불러오는 중…",
@@ -4059,5 +4061,19 @@
     "addedBy": "{{who}} 추가, {{when}}",
     "editedBy": "{{who}} 편집, {{when}}",
     "saveFailed": "맵 메모를 저장하지 못했습니다"
+  },
+  "exportMap": {
+    "title": "맵 내보내기",
+    "include": "포함",
+    "parts": {
+      "signatures": "시그니처",
+      "anomalies": "어노멀리",
+      "structures": "구조물",
+      "notes": "성계 메모",
+      "drawings": "맵 메모와 그리기"
+    },
+    "hint": "성계와 연결은 항상 포함됩니다. 파일은 새 맵으로 가져오거나 다른 맵에 병합할 수 있습니다.",
+    "submit": "내보내기",
+    "exporting": "내보내는 중…"
   }
 }

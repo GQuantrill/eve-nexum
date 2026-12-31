@@ -1071,7 +1071,8 @@
     "typeLabel": "New map type",
     "typePersonal": "Personal",
     "typeCorp": "Corp",
-    "typeAlliance": "Alliance"
+    "typeAlliance": "Alliance",
+    "copyDrawings": "Map notes & drawings"
   },
   "createMap": {
     "title": "New Map",
@@ -2679,7 +2680,8 @@
     "merging": "Merging…",
     "merge": "Merge",
     "merged": "Merged: +{{systems}} systems, +{{connections}} links, +{{signatures}} sigs, +{{structures}} structures",
-    "mergeFailed": "Merge failed"
+    "mergeFailed": "Merge failed",
+    "drawings": "Map notes & drawings"
   },
   "npcStations": {
     "loading": "Loading stations…",
@@ -4068,5 +4070,19 @@
     "addedBy": "Added by {{who}}, {{when}}",
     "editedBy": "edited by {{who}}, {{when}}",
     "saveFailed": "Couldn't save the map note"
+  },
+  "exportMap": {
+    "title": "Export map",
+    "include": "Include",
+    "parts": {
+      "signatures": "Signatures",
+      "anomalies": "Anomalies",
+      "structures": "Structures",
+      "notes": "System notes",
+      "drawings": "Map notes & drawings"
+    },
+    "hint": "Systems and links always go in. The file can be imported as a new map or merged into one.",
+    "submit": "Export",
+    "exporting": "Exporting…"
   }
 }

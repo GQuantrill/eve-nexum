@@ -44,6 +44,7 @@ export function CopyMapModal({ onClose }: { onClose: () => void }) {
   const [signatures, setSignatures] = useState(true);
   const [structures, setStructures] = useState(true);
   const [anomalies, setAnomalies]   = useState(true);
+  const [drawings, setDrawings]     = useState(true);
   const [busy, setBusy]   = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -64,7 +65,7 @@ export function CopyMapModal({ onClose }: { onClose: () => void }) {
           name: trimmed,
           isCorpMap:     showTypePicker && mapType === 'corp',
           isAllianceMap: showTypePicker && mapType === 'alliance',
-          include: { notes, signatures, structures, anomalies },
+          include: { notes, signatures, structures, anomalies, drawings },
         }),
       });
       toast.success(t('copyMap.success', { name: trimmed }));
@@ -146,6 +147,11 @@ export function CopyMapModal({ onClose }: { onClose: () => void }) {
               <span className="map-sidebar__label">{t('copyMap.copyAnomalies')}</span>
               <input type="checkbox" className="map-sidebar__toggle-input"
                 checked={anomalies} onChange={(e) => setAnomalies(e.target.checked)} />
+            </label>
+            <label className="map-sidebar__row map-sidebar__toggle-row">
+              <span className="map-sidebar__label">{t('copyMap.copyDrawings')}</span>
+              <input type="checkbox" className="map-sidebar__toggle-input"
+                checked={drawings} onChange={(e) => setDrawings(e.target.checked)} />
             </label>
           </div>
 

@@ -1071,7 +1071,8 @@
     "typeLabel": "Type de la nouvelle carte",
     "typePersonal": "Personnelle",
     "typeCorp": "Corpo",
-    "typeAlliance": "Alliance"
+    "typeAlliance": "Alliance",
+    "copyDrawings": "Notes & dessins de carte"
   },
   "createMap": {
     "title": "Nouvelle carte",
@@ -2679,7 +2680,8 @@
     "merging": "Fusion…",
     "merge": "Fusionner",
     "merged": "Fusionné : +{{systems}} systèmes, +{{connections}} liens, +{{signatures}} sigs, +{{structures}} structures",
-    "mergeFailed": "Échec de la fusion"
+    "mergeFailed": "Échec de la fusion",
+    "drawings": "Notes & dessins de carte"
   },
   "npcStations": {
     "loading": "Chargement des stations…",
@@ -4068,5 +4070,19 @@
     "addedBy": "Ajouté par {{who}}, {{when}}",
     "editedBy": "modifié par {{who}}, {{when}}",
     "saveFailed": "Impossible d'enregistrer la note de carte"
+  },
+  "exportMap": {
+    "title": "Exporter la carte",
+    "include": "Inclure",
+    "parts": {
+      "signatures": "Signatures",
+      "anomalies": "Anomalies",
+      "structures": "Structures",
+      "notes": "Notes de système",
+      "drawings": "Notes & dessins de carte"
+    },
+    "hint": "Les systèmes et les liens sont toujours inclus. Le fichier peut être importé comme nouvelle carte ou fusionné dans une carte.",
+    "submit": "Exporter",
+    "exporting": "Export…"
   }
 }

@@ -1081,7 +1081,8 @@
     "typeLabel": "Тип новой карты",
     "typePersonal": "Личная",
     "typeCorp": "Корп",
-    "typeAlliance": "Альянс"
+    "typeAlliance": "Альянс",
+    "copyDrawings": "Заметки и рисунки карты"
   },
   "createMap": {
     "title": "Новая карта",
@@ -2707,7 +2708,8 @@
     "merging": "Объединение…",
     "merge": "Объединить",
     "merged": "Объединено: +{{systems}} систем, +{{connections}} связей, +{{signatures}} сиг, +{{structures}} структур",
-    "mergeFailed": "Не удалось объединить"
+    "mergeFailed": "Не удалось объединить",
+    "drawings": "Заметки и рисунки карты"
   },
   "npcStations": {
     "loading": "Загрузка станций…",
@@ -4154,5 +4156,19 @@
     "addedBy": "Добавил {{who}}, {{when}}",
     "editedBy": "изменил {{who}}, {{when}}",
     "saveFailed": "Не удалось сохранить заметку на карте"
+  },
+  "exportMap": {
+    "title": "Экспорт карты",
+    "include": "Включить",
+    "parts": {
+      "signatures": "Сигнатуры",
+      "anomalies": "Аномалии",
+      "structures": "Структуры",
+      "notes": "Заметки систем",
+      "drawings": "Заметки и рисунки карты"
+    },
+    "hint": "Системы и связи включаются всегда. Файл можно импортировать как новую карту или объединить с картой.",
+    "submit": "Экспорт",
+    "exporting": "Экспорт…"
   }
 }

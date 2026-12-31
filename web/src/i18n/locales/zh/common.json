@@ -1071,7 +1071,8 @@
     "typeLabel": "新地图类型",
     "typePersonal": "个人",
     "typeCorp": "军团",
-    "typeAlliance": "联盟"
+    "typeAlliance": "联盟",
+    "copyDrawings": "地图便签与绘图"
   },
   "createMap": {
     "title": "新建地图",
@@ -2679,7 +2680,8 @@
     "merging": "合并中…",
     "merge": "合并",
     "merged": "已合并：+{{systems}} 星系，+{{connections}} 连接，+{{signatures}} 信号，+{{structures}} 建筑",
-    "mergeFailed": "合并失败"
+    "mergeFailed": "合并失败",
+    "drawings": "地图便签与绘图"
   },
   "npcStations": {
     "loading": "正在加载空间站…",
@@ -4059,5 +4061,19 @@
     "addedBy": "由 {{who}} 添加，{{when}}",
     "editedBy": "由 {{who}} 编辑，{{when}}",
     "saveFailed": "无法保存地图便签"
+  },
+  "exportMap": {
+    "title": "导出地图",
+    "include": "包含",
+    "parts": {
+      "signatures": "信号",
+      "anomalies": "异常",
+      "structures": "建筑",
+      "notes": "星系备注",
+      "drawings": "地图便签与绘图"
+    },
+    "hint": "星系和连接总会包含在内。该文件可作为新地图导入，或合并到某张地图中。",
+    "submit": "导出",
+    "exporting": "正在导出…"
   }
 }

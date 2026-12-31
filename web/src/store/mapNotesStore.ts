@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { api } from '../api/client';
 import { toast } from '../utils/toastStore';
 import i18n from 'i18next';
+import { useMapStore } from './mapStore';
 
 // Map notes and drawings (server/src/routes/mapNotes.ts): sticky notes,
 // shaded areas and arrows, shared live with everyone on the map. Changes
@@ -46,12 +47,17 @@ interface State {
   setEditing: (id: string | null) => void;
   load: (mapId: string | null) => Promise<void>;
   add: (kind: MapNoteKind, x: number, y: number, by: string | null) => void;
-  update: (id: string, patch: Partial<Pick<MapNote, 'x' | 'y' | 'w' | 'h' | 'text' | 'color'>>) => void;
+  update: (id: string, patch: Partial<Pick<MapNote, 'x' | 'y' | 'w' | 'h' | 'text' | 'color'>>, undoable?: boolean) => void;
   /** Moves it here only: the drag sends the end place once, with update. */
   moveLocal: (id: string, patch: Partial<Pick<MapNote, 'x' | 'y' | 'w' | 'h'>>) => void;
-  remove: (id: string) => void;
+  remove: (id: string, undoable?: boolean) => void;
   applyRemote: (e: { type: string; note?: MapNote; id?: string }) => void;
+  /** Puts back a removed one, same id (undo). */
+  restore: (note: MapNote) => Promise<void>;
 }
+
+/** Ctrl+Z on the map takes these back too, in turn with everything else. */
+const pushUndo = (run: () => Promise<void>) => useMapStore.getState().pushUndo({ type: 'run', run });
 
 const failed = () => toast.error(i18n.t('mapNotes.saveFailed'));
 
@@ -87,7 +93,10 @@ export const useMapNotesStore = create<State>()((set, get) => ({
       method: 'POST',
       body: JSON.stringify({ id: note.id, kind, x, y, w: note.w, h: note.h, color: note.color }),
     })
-      .then((saved) => set((s) => (s.notes[saved.id] ? { notes: { ...s.notes, [saved.id]: { ...saved, text: s.notes[saved.id].text } } } : s)))
+      .then((saved) => {
+        set((s) => (s.notes[saved.id] ? { notes: { ...s.notes, [saved.id]: { ...saved, text: s.notes[saved.id].text } } } : s));
+        pushUndo(async () => { get().remove(note.id, false); });
+      })
       .catch(() => {
         set((s) => { const { [note.id]: _gone, ...rest } = s.notes; void _gone; return { notes: rest }; });
         failed();
@@ -96,23 +105,44 @@ export const useMapNotesStore = create<State>()((set, get) => ({
 
   moveLocal: (id, patch) => set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], ...patch } } } : s)),
 
-  update: (id, patch) => {
+  update: (id, patch, undoable = true) => {
     const { mapId, notes } = get();
     const before = notes[id];
     if (!mapId || !before) return;
     set((s) => ({ notes: { ...s.notes, [id]: { ...s.notes[id], ...patch } } }));
     api<MapNote>(`/api/maps/${mapId}/notes/${id}`, { method: 'PATCH', body: JSON.stringify(patch) })
-      .then((saved) => set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], updatedBy: saved.updatedBy, updatedAt: saved.updatedAt } } } : s)))
+      .then((saved) => {
+        set((s) => (s.notes[id] ? { notes: { ...s.notes, [id]: { ...s.notes[id], updatedBy: saved.updatedBy, updatedAt: saved.updatedAt } } } : s));
+        if (undoable) {
+          const prev = Object.fromEntries(Object.keys(patch).map((k) => [k, before[k as keyof typeof patch]])) as typeof patch;
+          pushUndo(async () => { get().update(id, prev, false); });
+        }
+      })
       .catch(() => { set((s) => ({ notes: { ...s.notes, [id]: before } })); failed(); });
   },
 
-  remove: (id) => {
+  remove: (id, undoable = true) => {
     const { mapId, notes } = get();
     const before = notes[id];
     if (!mapId || !before) return;
     set((s) => { const { [id]: _gone, ...rest } = s.notes; void _gone; return { notes: rest, editingId: s.editingId === id ? null : s.editingId }; });
     api(`/api/maps/${mapId}/notes/${id}`, { method: 'DELETE' })
+      .then(() => { if (undoable) pushUndo(() => get().restore(before)); })
       .catch(() => { set((s) => ({ notes: { ...s.notes, [id]: before } })); failed(); });
+  },
+
+  restore: async (note) => {
+    const mapId = get().mapId;
+    if (!mapId) return;
+    set((s) => ({ notes: { ...s.notes, [note.id]: note } }));
+    try {
+      const { id, kind, x, y, w, h, text, color } = note;
+      const saved = await api<MapNote>(`/api/maps/${mapId}/notes`, { method: 'POST', body: JSON.stringify({ id, kind, x, y, w, h, text, color }) });
+      set((s) => ({ notes: { ...s.notes, [saved.id]: saved } }));
+    } catch {
+      set((s) => { const { [note.id]: _gone, ...rest } = s.notes; void _gone; return { notes: rest }; });
+      failed();
+    }
   },
 
   applyRemote: (e) => {

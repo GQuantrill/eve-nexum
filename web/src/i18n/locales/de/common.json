@@ -1071,7 +1071,8 @@
     "typeLabel": "Neuer Kartentyp",
     "typePersonal": "Persönlich",
     "typeCorp": "Corp",
-    "typeAlliance": "Allianz"
+    "typeAlliance": "Allianz",
+    "copyDrawings": "Kartennotizen & Zeichnungen"
   },
   "createMap": {
     "title": "Neue Karte",
@@ -2679,7 +2680,8 @@
     "merging": "Führt zusammen…",
     "merge": "Zusammenführen",
     "merged": "Zusammengeführt: +{{systems}} Systeme, +{{connections}} Verbindungen, +{{signatures}} Sigs, +{{structures}} Strukturen",
-    "mergeFailed": "Zusammenführen fehlgeschlagen"
+    "mergeFailed": "Zusammenführen fehlgeschlagen",
+    "drawings": "Kartennotizen & Zeichnungen"
   },
   "npcStations": {
     "loading": "Lade Stationen…",
@@ -4068,5 +4070,19 @@
     "addedBy": "Hinzugefügt von {{who}}, {{when}}",
     "editedBy": "bearbeitet von {{who}}, {{when}}",
     "saveFailed": "Kartennotiz konnte nicht gespeichert werden"
+  },
+  "exportMap": {
+    "title": "Karte exportieren",
+    "include": "Enthalten",
+    "parts": {
+      "signatures": "Signaturen",
+      "anomalies": "Anomalien",
+      "structures": "Strukturen",
+      "notes": "Systemnotizen",
+      "drawings": "Kartennotizen & Zeichnungen"
+    },
+    "hint": "Systeme und Verbindungen sind immer enthalten. Die Datei lässt sich als neue Karte importieren oder in eine Karte zusammenführen.",
+    "submit": "Exportieren",
+    "exporting": "Exportiere…"
   }
 }

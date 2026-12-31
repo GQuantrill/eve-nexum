@@ -16,6 +16,7 @@ import { MAP_BG_COLOR_KEY, MAP_BG_COLOR_DEFAULT, MAP_BG_THEME } from "../../util
 import type { WormholeMap } from "../../types";
 import { TripwireImportModal } from "../../components/ui/TripwireImportModal";
 import { ImportSystemsModal } from "../../components/ui/ImportSystemsModal";
+import { ExportMapModal } from "../../components/ui/ExportMapModal";
 import { SettingToggle } from "../parts";
 import { useMapAccess } from "../access";
 
@@ -161,6 +162,7 @@ export function ImportExportTool() {
   const maxMaps = useMapStore((s) => s.maxMaps);
   const systemCount = useMapStore((s) => s.map.systems.length);
   const auditMapId = useMapStore((s) => s.map.id);
+  const exportMapName = useMapStore((s) => s.map.name);
   const [mapBgColor] = useUserSetting<string>(MAP_BG_COLOR_KEY, MAP_BG_COLOR_DEFAULT);
   const { hideTopologyTools } = useMapAccess();
 
@@ -208,21 +210,8 @@ export function ImportExportTool() {
   const atMapLimit = countPersonalMaps(maps) >= maxMaps;
 
 
-  // A full backup from the server: systems, connections with their clocks and
-  // flags, signatures, anomalies and structures. (The old export was the
-  // browser's copy of the map, which left the scan data behind and carried the
-  // share-link token.)
-  async function handleExport() {
-    const { map } = useMapStore.getState();
-    try {
-      const backup = await api<unknown>(`/api/maps/${map.id}/export`);
-      const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
-      const name = `${map.name.replace(/[^a-z0-9]/gi, "_")}.json`;
-      toastSaved(name, await saveFile(name, blob));
-    } catch (err) {
-      toast.error(t("mapSidebar.exportFailed", { error: err instanceof Error ? err.message : String(err) }));
-    }
-  }
+  // A full backup from the server; the window picks what goes in.
+  const [exportOpen, setExportOpen] = useState(false);
 
   async function handleImport(file: File) {
     let parsed: Partial<WormholeMap> & Record<string, unknown>;
@@ -257,6 +246,7 @@ export function ImportExportTool() {
           signatures: parsed.signatures,
           anomalies: parsed.anomalies,
           structures: parsed.structures,
+          drawings: parsed.drawings,
         }),
       });
       await useMapStore.getState().loadMaps();
@@ -451,7 +441,7 @@ export function ImportExportTool() {
           <ActionLabel text={t("mapSidebar.importSystems")} />
         </button>
 
-        <button className="map-sidebar__action" onClick={handleExport}>
+        <button className="map-sidebar__action" onClick={() => setExportOpen(true)}>
           <ActionLabel text={t("mapSidebar.exportJson")} />
         </button>
         <button type="button" className="map-sidebar__action" onClick={handleExportPng} disabled={systemCount === 0}>
@@ -466,6 +456,9 @@ export function ImportExportTool() {
             onChange={(e) => { const file = e.target.files?.[0]; if (file) void handleImportWanderer(file); e.target.value = ""; }} />
           <input ref={pathfinderInputRef} type="file" accept=".json,application/json" style={{ display: "none" }}
             onChange={(e) => { const file = e.target.files?.[0]; if (file) void handleImportPathfinder(file); e.target.value = ""; }} />
+          {exportOpen && (
+            <ExportMapModal mapId={auditMapId} mapName={exportMapName} onClose={() => setExportOpen(false)} />
+          )}
           {importSystemsOpen && auditMapId && (
             <ImportSystemsModal mapId={auditMapId} anchor={null} onClose={() => setImportSystemsOpen(false)} />
           )}

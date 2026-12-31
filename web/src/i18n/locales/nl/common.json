@@ -1071,7 +1071,8 @@
     "typeLabel": "Type nieuwe kaart",
     "typePersonal": "Persoonlijk",
     "typeCorp": "Corp",
-    "typeAlliance": "Alliance"
+    "typeAlliance": "Alliance",
+    "copyDrawings": "Kaartnotities & tekeningen"
   },
   "createMap": {
     "title": "Nieuwe kaart",
@@ -2679,7 +2680,8 @@
     "merging": "Samenvoegen…",
     "merge": "Samenvoegen",
     "merged": "Samengevoegd: +{{systems}} systemen, +{{connections}} verbindingen, +{{signatures}} sigs, +{{structures}} structures",
-    "mergeFailed": "Samenvoegen mislukt"
+    "mergeFailed": "Samenvoegen mislukt",
+    "drawings": "Kaartnotities & tekeningen"
   },
   "npcStations": {
     "loading": "Stations laden…",
@@ -4068,5 +4070,19 @@
     "addedBy": "Toegevoegd door {{who}}, {{when}}",
     "editedBy": "bewerkt door {{who}}, {{when}}",
     "saveFailed": "Kaartnotitie kon niet worden opgeslagen"
+  },
+  "exportMap": {
+    "title": "Kaart exporteren",
+    "include": "Meenemen",
+    "parts": {
+      "signatures": "Signatures",
+      "anomalies": "Anomalieën",
+      "structures": "Structuren",
+      "notes": "Systeemnotities",
+      "drawings": "Kaartnotities & tekeningen"
+    },
+    "hint": "Systemen en verbindingen gaan altijd mee. Het bestand kan als nieuwe kaart worden geïmporteerd of in een kaart worden samengevoegd.",
+    "submit": "Exporteren",
+    "exporting": "Exporteren…"
   }
 }

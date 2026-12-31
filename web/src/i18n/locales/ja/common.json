@@ -1071,7 +1071,8 @@
     "typeLabel": "新しいマップの種類",
     "typePersonal": "個人",
     "typeCorp": "コーポ",
-    "typeAlliance": "アライアンス"
+    "typeAlliance": "アライアンス",
+    "copyDrawings": "マップのメモと図形"
   },
   "createMap": {
     "title": "新規マップ",
@@ -2679,7 +2680,8 @@
     "merging": "統合中…",
     "merge": "統合",
     "merged": "統合完了: +{{systems}} 星系、+{{connections}} 接続、+{{signatures}} シグネチャ、+{{structures}} ストラクチャ",
-    "mergeFailed": "統合に失敗しました"
+    "mergeFailed": "統合に失敗しました",
+    "drawings": "マップのメモと図形"
   },
   "npcStations": {
     "loading": "ステーションを読み込み中…",
@@ -4059,5 +4061,19 @@
     "addedBy": "{{who}} が追加、{{when}}",
     "editedBy": "{{who}} が編集、{{when}}",
     "saveFailed": "マップメモを保存できませんでした"
+  },
+  "exportMap": {
+    "title": "マップをエクスポート",
+    "include": "含める",
+    "parts": {
+      "signatures": "シグネチャ",
+      "anomalies": "アノマリー",
+      "structures": "ストラクチャー",
+      "notes": "星系メモ",
+      "drawings": "マップのメモと図形"
+    },
+    "hint": "星系と接続は常に含まれます。ファイルは新しいマップとしてインポートするか、マップに統合できます。",
+    "submit": "エクスポート",
+    "exporting": "エクスポート中…"
   }
 }

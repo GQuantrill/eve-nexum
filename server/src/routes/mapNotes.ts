@@ -11,58 +11,12 @@ import { db } from '../db.js';
 import { authUser } from '../middleware/authContext.js';
 import { publishToMap } from '../services/mapEvents.js';
 import { recordMapAudit } from '../services/mapAudit.js';
+import { NOTE_KINDS, MAX_NOTES_PER_MAP, cleanNoteFields, MIN_SIZE, type MapNote, type NoteKind } from '../services/mapNotes.js';
 
-export const NOTE_KINDS = ['note', 'area', 'arrow'] as const;
-export const NOTE_COLORS = ['yellow', 'green', 'blue', 'purple', 'red', 'grey'] as const;
-export const MAX_NOTES_PER_MAP = 200;
-export const MAX_NOTE_TEXT = 1000;
-/** Map coordinates and sizes stay inside this, so a bad value can't fling one off. */
-const MAX_COORD = 1_000_000;
-const MIN_SIZE = 20;
-const MAX_SIZE = 20_000;
-
-type Kind = typeof NOTE_KINDS[number];
-
-export interface MapNote {
-  id: string; kind: Kind; x: number; y: number; w: number; h: number;
-  text: string; color: string; createdBy: string | null; updatedBy: string | null;
-  createdAt: string; updatedAt: string;
-}
+export { MAX_NOTES_PER_MAP };
 
 const SELECT = `id, kind, x, y, w, h, text, color, created_by AS "createdBy", updated_by AS "updatedBy",
   created_at AS "createdAt", updated_at AS "updatedAt"`;
-
-const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-
-/** The fields a request may set, checked one by one; an error names the first bad one. */
-export function cleanNoteFields(body: Record<string, unknown>, kind: Kind, partial: boolean): { ok: true; v: Partial<MapNote> } | { ok: false; error: string } {
-  const v: Partial<MapNote> = {};
-  for (const k of ['x', 'y'] as const) {
-    if (!(k in body)) { if (!partial) return { ok: false, error: `${k} is required` }; continue; }
-    if (!num(body[k]) || Math.abs(body[k] as number) > MAX_COORD) return { ok: false, error: `${k} must be a number` };
-    v[k] = body[k] as number;
-  }
-  for (const k of ['w', 'h'] as const) {
-    if (!(k in body)) { if (!partial) return { ok: false, error: `${k} is required` }; continue; }
-    const n = body[k];
-    // An arrow's w/h is the offset to its head, so it may point any way.
-    const okSize = num(n) && (kind === 'arrow' ? Math.abs(n) <= MAX_SIZE : n >= MIN_SIZE && n <= MAX_SIZE);
-    if (!okSize) return { ok: false, error: `${k} is out of range` };
-    v[k] = n as number;
-  }
-  if (kind === 'arrow' && v.w !== undefined && v.h !== undefined && Math.hypot(v.w, v.h) < MIN_SIZE) {
-    return { ok: false, error: 'An arrow needs some length' };
-  }
-  if ('text' in body) {
-    if (typeof body.text !== 'string' || body.text.length > MAX_NOTE_TEXT) return { ok: false, error: `text must be at most ${MAX_NOTE_TEXT} characters` };
-    v.text = body.text;
-  }
-  if ('color' in body) {
-    if (!(NOTE_COLORS as readonly unknown[]).includes(body.color)) return { ok: false, error: 'Unknown colour' };
-    v.color = body.color as string;
-  }
-  return { ok: true, v };
-}
 
 /** Its words, quoted and cut short, for the map history ('' when it has none). */
 function subjectOf(text: string): string {
@@ -95,7 +49,7 @@ export function registerMapNotes(router: Router, deps: Deps): void {
     if (!(await requireWrite(res, mapId, req))) return;
     const body = (req.body ?? {}) as Record<string, unknown>;
     if (!(NOTE_KINDS as readonly unknown[]).includes(body.kind)) { res.status(400).json({ error: 'kind must be note, area or arrow' }); return; }
-    const kind = body.kind as Kind;
+    const kind = body.kind as NoteKind;
     const c = cleanNoteFields(body, kind, false);
     if (!c.ok) { res.status(400).json({ error: c.error }); return; }
     const { rows: [count] } = await db.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM map_notes WHERE map_id = $1`, [mapId]);
@@ -120,7 +74,7 @@ export function registerMapNotes(router: Router, deps: Deps): void {
   router.patch('/:mapId/notes/:noteId', async (req, res) => {
     const { mapId, noteId } = req.params;
     if (!(await requireWrite(res, mapId, req))) return;
-    const { rows: [cur] } = await db.query<{ kind: Kind; w: number; h: number }>(
+    const { rows: [cur] } = await db.query<{ kind: NoteKind; w: number; h: number }>(
       `SELECT kind, w, h FROM map_notes WHERE id = $1 AND map_id = $2`, [noteId, mapId]);
     if (!cur) { res.status(404).json({ error: 'Note not found' }); return; }
     const body = (req.body ?? {}) as Record<string, unknown>;

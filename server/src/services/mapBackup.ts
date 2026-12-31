@@ -16,6 +16,8 @@ import crypto from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { db } from '../db.js';
 
+import { NOTE_KINDS, MAX_NOTES_PER_MAP, cleanNoteFields, type NoteKind } from './mapNotes.js';
+
 export const BACKUP_FORMAT = 'nexum-map';
 export const BACKUP_VERSION = 2;
 
@@ -72,6 +74,12 @@ export interface BackupStructure {
   ownerCorpId: number | null; eveId: string | null; notes: string;
 }
 
+/** A map note or drawing (services/mapNotes.ts). Free-floating, no system. */
+export interface BackupDrawing {
+  kind: NoteKind; x: number; y: number; w: number; h: number; text: string; color: string;
+  createdBy: string | null; createdAt: string | null;
+}
+
 export interface BackupSettings {
   lazyRemoveWormholes: boolean;
   collapseGraceHours: number | null;
@@ -90,6 +98,8 @@ export interface MapBackup {
   signatures: BackupSignature[];
   anomalies: BackupAnomaly[];
   structures: BackupStructure[];
+  /** Map notes and drawings; missing in files from before v6.31. */
+  drawings: BackupDrawing[];
 }
 
 // ── Export ───────────────────────────────────────────────────────────────────
@@ -97,7 +107,17 @@ export interface MapBackup {
 const iso = (d: Date | null | undefined) => (d ? d.toISOString() : null);
 
 /** Everything a backup holds, for one map. The caller checks access. */
-export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
+/** What an export carries beyond the systems and links (all of it by default). */
+export interface BackupInclude {
+  signatures: boolean; anomalies: boolean; structures: boolean;
+  /** System notes. */
+  notes: boolean;
+  /** Map notes and drawings. */
+  drawings: boolean;
+}
+export const BACKUP_INCLUDE_ALL: BackupInclude = { signatures: true, anomalies: true, structures: true, notes: true, drawings: true };
+
+export async function buildMapBackup(mapId: string, include: BackupInclude = BACKUP_INCLUDE_ALL): Promise<MapBackup | null> {
   const { rows: maps } = await db.query<{
     name: string; lazy: boolean; grace: number | null; bm: string | null; sbm: string | null;
   }>(
@@ -107,7 +127,7 @@ export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
   const map = maps[0];
   if (!map) return null;
 
-  const [sys, conns, sigs, anoms, structs] = await Promise.all([
+  const [sys, conns, sigs, anoms, structs, draws] = await Promise.all([
     db.query<BackupSystem & { x: number; y: number }>(
       `SELECT id, eve_system_id AS "eveSystemId", name, alias, system_class AS "systemClass", effect, statics,
               region_name AS "regionName", npc_type AS "npcType", position_x AS x, position_y AS y, status,
@@ -142,6 +162,9 @@ export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
               t.owner_corp AS "ownerCorp", t.owner_corp_id AS "ownerCorpId", t.eve_id::text AS "eveId", t.notes
          FROM map_structures t JOIN map_systems s ON s.id = t.system_id
         WHERE s.map_id = $1 ORDER BY t.created_at, t.id`, [mapId]),
+    db.query<Omit<BackupDrawing, 'createdAt'> & { createdAt: Date | null }>(
+      `SELECT kind, x, y, w, h, text, color, created_by AS "createdBy", created_at AS "createdAt"
+         FROM map_notes WHERE map_id = $1 ORDER BY created_at, id`, [mapId]),
   ]);
 
   return {
@@ -155,14 +178,16 @@ export async function buildMapBackup(mapId: string): Promise<MapBackup | null> {
       bookmarkFormat: map.bm,
       siteBookmarkFormat: map.sbm,
     },
-    systems: sys.rows.map(({ x, y, ...s }) => ({ ...s, position: { x, y } })),
+    systems: sys.rows.map(({ x, y, ...s }) => ({ ...s, notes: include.notes ? s.notes : '', position: { x, y } })),
     connections: conns.rows.map((c) => ({
       ...c, massUsed: Number(c.massUsed) || 0,
+      ...(include.signatures ? {} : { sourceSignatureId: null, targetSignatureId: null }),
       eolAt: iso(c.eolAt), lifetimeExpiresAt: iso(c.lifetimeExpiresAt), brokenAt: iso(c.brokenAt), createdAt: iso(c.createdAt),
     })),
-    signatures: sigs.rows.map((g) => ({ ...g, createdAt: iso(g.createdAt), updatedAt: iso(g.updatedAt) })),
-    anomalies: anoms.rows.map((a) => ({ ...a, createdAt: iso(a.createdAt), updatedAt: iso(a.updatedAt) })),
-    structures: structs.rows,
+    signatures: include.signatures ? sigs.rows.map((g) => ({ ...g, createdAt: iso(g.createdAt), updatedAt: iso(g.updatedAt) })) : [],
+    anomalies: include.anomalies ? anoms.rows.map((a) => ({ ...a, createdAt: iso(a.createdAt), updatedAt: iso(a.updatedAt) })) : [],
+    structures: include.structures ? structs.rows : [],
+    drawings: include.drawings ? draws.rows.map((d) => ({ ...d, createdAt: iso(d.createdAt) })) : [],
   };
 }
 
@@ -364,6 +389,20 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
     };
   });
 
+  // Map notes and drawings: the same checks as adding one by hand. A bad one
+  // is left out rather than failing the whole file.
+  const drawings = list(raw.drawings, MAX_NOTES_PER_MAP, 'drawings', (o): BackupDrawing | null => {
+    if (!(NOTE_KINDS as readonly unknown[]).includes(o.kind)) return null;
+    const kind = o.kind as NoteKind;
+    const c = cleanNoteFields({ x: o.x, y: o.y, w: o.w, h: o.h, text: o.text ?? '', color: o.color ?? 'yellow' }, kind, false);
+    if (!c.ok) return null;
+    const by = typeof o.createdBy === 'string' ? o.createdBy.slice(0, 100) : null;
+    return {
+      kind, x: c.v.x!, y: c.v.y!, w: c.v.w!, h: c.v.h!, text: c.v.text ?? '', color: c.v.color ?? 'yellow',
+      createdBy: by || null, createdAt: time(o.createdAt, now),
+    };
+  });
+
   return {
     name: str(raw.name, 200, 'Imported Map').trim() || 'Imported Map',
     settings: {
@@ -372,7 +411,7 @@ export function parseMapBackup(raw: unknown, now = Date.now()): Omit<MapBackup, 
       bookmarkFormat: fmt(s.bookmarkFormat),
       siteBookmarkFormat: fmt(s.siteBookmarkFormat),
     },
-    systems, connections, signatures, anomalies, structures,
+    systems, connections, signatures, anomalies, structures, drawings,
   };
 }
 
@@ -425,7 +464,7 @@ export async function lookupSde(
 }
 
 export interface RestoreCounts {
-  systems: number; connections: number; signatures: number; anomalies: number; structures: number;
+  systems: number; connections: number; signatures: number; anomalies: number; structures: number; drawings: number;
 }
 
 /**
@@ -534,5 +573,12 @@ export async function restoreMapBackup(
       return sys ? [[sys, t.name, t.structureType, t.ownerCorp, t.eveId, t.notes, userId, t.ownerCorpId]] : [];
     }));
 
-  return { systems, connections, signatures, anomalies, structures };
+  const drawings = await insertBatch(client, 'map_notes',
+    ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by', 'updated_by', 'created_at', 'updated_at'],
+    b.drawings.slice(0, MAX_NOTES_PER_MAP).map((d) => {
+      const at = d.createdAt ?? new Date().toISOString();
+      return [crypto.randomUUID(), mapId, d.kind, d.x, d.y, d.w, d.h, d.text, d.color, d.createdBy, d.createdBy, at, at];
+    }));
+
+  return { systems, connections, signatures, anomalies, structures, drawings };
 }

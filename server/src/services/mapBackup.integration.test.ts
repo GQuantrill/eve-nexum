@@ -103,7 +103,7 @@ describe.skipIf(!dbReady)('map backup (integration)', () => {
     const backup = (await request(makeApp(owner)).get(`/api/maps/${mapId}/export`)).body;
     const imp = await request(makeApp(outsider)).post('/api/maps/import').send(backup);
     expect(imp.status).toBe(201);
-    expect(imp.body.imported).toEqual({ systems: 3, connections: 2, signatures: 2, anomalies: 1, structures: 1 });
+    expect(imp.body.imported).toEqual({ systems: 3, connections: 2, signatures: 2, anomalies: 1, structures: 1, drawings: 0 });
     const newId = imp.body.id as string;
     expect(newId).not.toBe(mapId);
 

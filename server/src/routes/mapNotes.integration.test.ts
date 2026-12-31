@@ -11,7 +11,7 @@ vi.mock('../config.js', async (importActual) => {
 import { ensureIntegrationDb, truncateAll, seedUser } from '../test/integrationDb.js';
 import { db } from '../db.js';
 import { mapsRouter } from './maps.js';
-import { MAX_NOTES_PER_MAP } from './mapNotes.js';
+import { MAX_NOTES_PER_MAP } from '../services/mapNotes.js';
 
 const dbReady = await ensureIntegrationDb();
 
@@ -98,5 +98,41 @@ describe.skipIf(!dbReady)('map notes (integration)', () => {
     const vals = Array.from({ length: MAX_NOTES_PER_MAP }, (_, i) => `(gen_random_uuid(), '${mapId}', 'note', ${i}, 0, 100, 100)`).join(',');
     await db.query(`INSERT INTO map_notes (id, map_id, kind, x, y, w, h) VALUES ${vals}`);
     expect((await request(app).post(`/api/maps/${mapId}/notes`).send({ kind: 'note', x: 0, y: 0, w: 100, h: 100 })).status).toBe(409);
+  });
+
+  it('go with a map copy, an export (when picked), an import and a merge', async () => {
+    const app = makeApp(me, 'full');
+    await db.query(
+      `INSERT INTO map_systems (id, map_id, eve_system_id, name, system_class, position_x, position_y) VALUES (gen_random_uuid(), $1, 31000005, 'J100001', 'c3', 0, 0)`, [mapId]);
+    await request(app).post(`/api/maps/${mapId}/notes`).send({ kind: 'area', x: 0, y: 0, w: 300, h: 200, text: 'Staging', color: 'blue' });
+    await request(app).post(`/api/maps/${mapId}/notes`).send({ kind: 'arrow', x: 10, y: 10, w: 100, h: 50, text: 'Out', color: 'red' });
+
+    const copy = await request(app).post(`/api/maps/${mapId}/copy`).send({ name: 'C', include: { drawings: true } });
+    expect(copy.status).toBe(201);
+    expect((await request(app).get(`/api/maps/${copy.body.id}/notes`)).body).toHaveLength(2);
+    const bare = await request(app).post(`/api/maps/${mapId}/copy`).send({ name: 'D', include: {} });
+    expect((await request(app).get(`/api/maps/${bare.body.id}/notes`)).body).toHaveLength(0);
+
+    const all = await request(app).get(`/api/maps/${mapId}/export`);
+    expect(all.body.drawings).toHaveLength(2);
+    const none = await request(app).get(`/api/maps/${mapId}/export?include=signatures`);
+    expect(none.body.drawings).toHaveLength(0);
+
+    // Import checks each one like a hand-made one: the bad colour is left out.
+    const file = { ...all.body, drawings: [...all.body.drawings, { kind: 'note', x: 0, y: 0, w: 100, h: 100, color: 'url(x)' }] };
+    const imp = await request(app).post('/api/maps/import').send(file);
+    expect(imp.status).toBe(201);
+    const got = (await request(app).get(`/api/maps/${imp.body.id}/notes`)).body as { text: string }[];
+    expect(got.map((n) => n.text).sort()).toEqual(['Out', 'Staging']);
+
+    // Merging the copy back adds nothing new: they are already there.
+    const { rows: [dest] } = await db.query<{ id: string }>(`INSERT INTO maps (user_id, name) VALUES ($1, 'E') RETURNING id`, [me]);
+    const m1 = await request(app).post(`/api/maps/${dest.id}/merge`).send({ sourceId: mapId });
+    expect(m1.status).toBe(200);
+    expect(m1.body.added.drawings).toBe(2);
+    const m2 = await request(app).post(`/api/maps/${dest.id}/merge`).send({ sourceId: copy.body.id });
+    expect(m2.body.added.drawings).toBe(0);
+    const m3 = await request(app).post(`/api/maps/${dest.id}/merge`).send({ sourceId: mapId, include: { drawings: false } });
+    expect(m3.body.added.drawings).toBe(0);
   });
 });

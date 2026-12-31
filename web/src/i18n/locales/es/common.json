@@ -1071,7 +1071,8 @@
     "typeLabel": "Tipo del nuevo mapa",
     "typePersonal": "Personal",
     "typeCorp": "Corp",
-    "typeAlliance": "Alianza"
+    "typeAlliance": "Alianza",
+    "copyDrawings": "Notas y dibujos del mapa"
   },
   "createMap": {
     "title": "Nuevo mapa",
@@ -2679,7 +2680,8 @@
     "merging": "Fusionando…",
     "merge": "Fusionar",
     "merged": "Fusionado: +{{systems}} sistemas, +{{connections}} enlaces, +{{signatures}} firmas, +{{structures}} estructuras",
-    "mergeFailed": "Error en la fusión"
+    "mergeFailed": "Error en la fusión",
+    "drawings": "Notas y dibujos del mapa"
   },
   "npcStations": {
     "loading": "Cargando estaciones…",
@@ -4068,5 +4070,19 @@
     "addedBy": "Añadida por {{who}}, {{when}}",
     "editedBy": "editada por {{who}}, {{when}}",
     "saveFailed": "No se pudo guardar la nota del mapa"
+  },
+  "exportMap": {
+    "title": "Exportar mapa",
+    "include": "Incluir",
+    "parts": {
+      "signatures": "Firmas",
+      "anomalies": "Anomalías",
+      "structures": "Estructuras",
+      "notes": "Notas de sistema",
+      "drawings": "Notas y dibujos del mapa"
+    },
+    "hint": "Los sistemas y enlaces siempre se incluyen. El archivo se puede importar como mapa nuevo o fusionar en uno.",
+    "submit": "Exportar",
+    "exporting": "Exportando…"
   }
 }
