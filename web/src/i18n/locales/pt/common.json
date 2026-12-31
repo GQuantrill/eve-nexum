@@ -4084,5 +4084,24 @@
     "hint": "Os sistemas e ligações vão sempre. O ficheiro pode ser importado como mapa novo ou fundido num mapa.",
     "submit": "Exportar",
     "exporting": "A exportar…"
+  },
+  "replay": {
+    "title": "Reproduzir histórico",
+    "viewOnly": "só ver",
+    "loading": "A carregar o histórico do mapa…",
+    "none": "Ainda não há nada guardado para este mapa. A reprodução vai-se enchendo à medida que a cadeia muda.",
+    "failed": "Não foi possível carregar a reprodução.",
+    "play": "Reproduzir",
+    "pause": "Pausa",
+    "back": "Passo atrás",
+    "forward": "Passo à frente",
+    "close": "Fechar reprodução",
+    "when": "Momento",
+    "speed": "Velocidade",
+    "counts": "{{systems}} sistemas, {{links}} ligações",
+    "added_one": "{{count}} novo",
+    "added_other": "{{count}} novos",
+    "gone_one": "{{count}} saiu",
+    "gone_other": "{{count}} saíram"
   }
 }

@@ -37,6 +37,7 @@ import { resolveEntityNames } from '../services/entityNames.js';
 import { audit } from '../services/audit.js';
 import { publishToMap } from '../services/mapEvents.js';
 import { registerMapNotes } from './mapNotes.js';
+import { registerMapReplay } from './mapReplay.js';
 import { streamMapEvents } from '../services/mapStream.js';
 import { trashSystem, trashConnection, restoreSystem, restoreConnection, type FarSig } from '../services/mapTrash.js';
 import { listVisibleMaps, loadFullMap, loadSystemSignatures, loadSystemAnomalies, loadSystemStructures, CONNECTION_COLS } from '../services/mapRead.js';
@@ -5811,3 +5812,4 @@ async function touchMap(mapId: string) {
 
 // Map notes and drawings (routes/mapNotes.ts).
 registerMapNotes(mapsRouter, { getMapAccess, requireMapContentWrite });
+registerMapReplay(mapsRouter, { getMapAccess });

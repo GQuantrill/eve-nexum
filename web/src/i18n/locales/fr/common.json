@@ -4084,5 +4084,24 @@
     "hint": "Les systèmes et les liens sont toujours inclus. Le fichier peut être importé comme nouvelle carte ou fusionné dans une carte.",
     "submit": "Exporter",
     "exporting": "Export…"
+  },
+  "replay": {
+    "title": "Rejouer l'historique",
+    "viewOnly": "lecture seule",
+    "loading": "Chargement de l'historique de la carte…",
+    "none": "Rien d'enregistré pour cette carte pour l'instant. Le rejeu se remplit à mesure que la chaîne change.",
+    "failed": "Impossible de charger le rejeu.",
+    "play": "Lire",
+    "pause": "Pause",
+    "back": "Reculer d'un pas",
+    "forward": "Avancer d'un pas",
+    "close": "Fermer le rejeu",
+    "when": "Moment",
+    "speed": "Vitesse",
+    "counts": "{{systems}} systèmes, {{links}} liens",
+    "added_one": "{{count}} nouveau",
+    "added_other": "{{count}} nouveaux",
+    "gone_one": "{{count}} disparu",
+    "gone_other": "{{count}} disparus"
   }
 }

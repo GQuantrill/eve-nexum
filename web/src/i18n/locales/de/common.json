@@ -4084,5 +4084,24 @@
     "hint": "Systeme und Verbindungen sind immer enthalten. Die Datei lässt sich als neue Karte importieren oder in eine Karte zusammenführen.",
     "submit": "Exportieren",
     "exporting": "Exportiere…"
+  },
+  "replay": {
+    "title": "Verlauf abspielen",
+    "viewOnly": "nur ansehen",
+    "loading": "Lade den Verlauf der Karte…",
+    "none": "Für diese Karte ist noch nichts gespeichert. Die Wiedergabe füllt sich, sobald sich die Kette ändert.",
+    "failed": "Wiedergabe konnte nicht geladen werden.",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "back": "Schritt zurück",
+    "forward": "Schritt vor",
+    "close": "Wiedergabe schließen",
+    "when": "Zeitpunkt",
+    "speed": "Tempo",
+    "counts": "{{systems}} Systeme, {{links}} Verbindungen",
+    "added_one": "{{count}} neu",
+    "added_other": "{{count}} neu",
+    "gone_one": "{{count}} weg",
+    "gone_other": "{{count}} weg"
   }
 }

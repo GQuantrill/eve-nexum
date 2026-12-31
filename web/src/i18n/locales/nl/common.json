@@ -4084,5 +4084,24 @@
     "hint": "Systemen en verbindingen gaan altijd mee. Het bestand kan als nieuwe kaart worden geïmporteerd of in een kaart worden samengevoegd.",
     "submit": "Exporteren",
     "exporting": "Exporteren…"
+  },
+  "replay": {
+    "title": "Geschiedenis afspelen",
+    "viewOnly": "alleen bekijken",
+    "loading": "Geschiedenis van de kaart laden…",
+    "none": "Nog niets opgeslagen voor deze kaart. De weergave vult zich naarmate de keten verandert.",
+    "failed": "Kon de weergave niet laden.",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "back": "Stap terug",
+    "forward": "Stap vooruit",
+    "close": "Weergave sluiten",
+    "when": "Wanneer",
+    "speed": "Snelheid",
+    "counts": "{{systems}} systemen, {{links}} verbindingen",
+    "added_one": "{{count}} nieuw",
+    "added_other": "{{count}} nieuw",
+    "gone_one": "{{count}} weg",
+    "gone_other": "{{count}} weg"
   }
 }

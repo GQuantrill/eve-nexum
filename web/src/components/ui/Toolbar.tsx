@@ -55,6 +55,7 @@ import {
   PlanetIcon,
   QuestionIcon,
   UsersThreeIcon,
+  ClockCounterClockwiseIcon,
   ShieldStarIcon,
   SignOutIcon,
   SkullIcon,
@@ -72,6 +73,7 @@ import { countPersonalMaps } from '../../utils/personalMaps';
 import { systemDisplayName } from '../../utils/systemName';
 import { useUiLayout } from '../../settings/layout';
 import { ToolsMenu } from './ToolsMenu';
+import { useReplayStore } from '../../store/replayStore';
 import { FleetTransitModal } from './FleetTransitModal';
 import { OPEN_TOOL_EVENT, type ToolId } from '../../utils/toolEvents';
 
@@ -465,6 +467,7 @@ export function Toolbar() {
       else if (id === 'jumpplanner') setShowJumpPlanner(true);
       else if (id === 'dscan') setShowDscan(true);
       else if (id === 'fleet') useMapStore.getState().openFleetTransit();
+      else if (id === 'replay') { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); }
     };
     window.addEventListener(OPEN_TOOL_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_TOOL_EVENT, onOpen);
@@ -787,6 +790,7 @@ export function Toolbar() {
             { id: 'jumpplanner', label: t('jumpPlanner.title'), icon: <NavigationArrowIcon size={16} weight="regular" />, onClick: () => setShowJumpPlanner(true) },
             { id: 'dscan', label: t('dscan.title'), icon: <ScanIcon size={16} weight="regular" />, onClick: () => setShowDscan(true) },
             { id: 'fleet', label: t('fleetTransit.title'), icon: <UsersThreeIcon size={16} weight="regular" />, onClick: () => useMapStore.getState().openFleetTransit() },
+            { id: 'replay', label: t('replay.title'), icon: <ClockCounterClockwiseIcon size={16} weight="regular" />, onClick: () => { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); } },
           ]} />
         ) : (
           <>

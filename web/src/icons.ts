@@ -133,3 +133,6 @@ export { WarningIcon } from '@phosphor-icons/react/dist/csr/Warning';
 export { WaveformIcon } from '@phosphor-icons/react/dist/csr/Waveform';
 export { XCircleIcon } from '@phosphor-icons/react/dist/csr/XCircle';
 export { XIcon } from '@phosphor-icons/react/dist/csr/X';
+export { ClockCounterClockwiseIcon } from '@phosphor-icons/react/dist/csr/ClockCounterClockwise';
+export { PlayIcon } from '@phosphor-icons/react/dist/csr/Play';
+export { PauseIcon } from '@phosphor-icons/react/dist/csr/Pause';

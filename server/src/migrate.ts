@@ -1734,6 +1734,21 @@ export async function migrate() {
       updated_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
     );
     CREATE INDEX IF NOT EXISTS idx_map_notes_map ON map_notes (map_id);
+
+    -- History replay (services/mapReplay.ts): the map's systems, places and
+    -- links, gzipped, saved after it changes (at most once a minute, only
+    -- when something differs). Kept 30 days, plus the last one before that
+    -- so the replay has a start. Goes with the map.
+    CREATE TABLE IF NOT EXISTS map_replay (
+      id          BIGSERIAL   PRIMARY KEY,
+      map_id      UUID        NOT NULL REFERENCES maps(id) ON DELETE CASCADE,
+      taken_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      hash        TEXT        NOT NULL,
+      systems     INTEGER     NOT NULL,
+      connections INTEGER     NOT NULL,
+      data        BYTEA       NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_map_replay_map_time ON map_replay (map_id, taken_at);
   `);
 
   await encryptLegacyTokens();

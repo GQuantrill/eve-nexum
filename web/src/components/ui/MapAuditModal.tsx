@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { XIcon } from '../../icons';
+import { XIcon, ClockCounterClockwiseIcon } from '../../icons';
+import { useMapStore } from '../../store/mapStore';
+import { useReplayStore } from '../../store/replayStore';
 import { api } from '../../api/client';
 import { charPortrait } from '../../utils/eveImages';
 import { timeAgo, europeanDate } from '../../i18n/format';
@@ -55,6 +57,7 @@ function detailText(t: TFunction, e: AuditEntry): string {
 interface Props { mapId: string; mapName: string; onClose: () => void; }
 
 export function MapAuditModal({ mapId, mapName, onClose }: Props) {
+  const isOpenMap = useMapStore((s) => s.activeMapId) === mapId;
   const { t } = useTranslation();
   const [kind, setKind]       = useState<Kind>('all');
   const [entries, setEntries] = useState<AuditEntry[]>([]);
@@ -89,6 +92,12 @@ export function MapAuditModal({ mapId, mapName, onClose }: Props) {
       <div className={`modal ${styles.modal}`} role="dialog" aria-modal="true" aria-label={t('audit.title')}>
         <div className="modal__header">
           <h2 className="modal__title">{t('audit.titleFor', { name: mapName })}</h2>
+          {/* Replay plays this map back on the map itself, so only for the open one. */}
+          {isOpenMap && (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => { onClose(); void useReplayStore.getState().open(mapId); }}>
+              <ClockCounterClockwiseIcon size={14} /> {t('replay.title')}
+            </button>
+          )}
           <button className="icon-btn" onClick={onClose} aria-label={t('actions.close')}>
             <XIcon size={14} weight="bold" />
           </button>

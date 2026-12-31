@@ -37,6 +37,7 @@ import { ConnectionEdge } from './ConnectionEdge';
 import { AddSystemModal } from '../ui/AddSystemModal';
 import { ContextMenu } from '../ui/ContextMenu';
 import { MapNotesLayer } from './MapNotesLayer';
+import { ReplayView } from './ReplayView';
 import { useMapNotesStore } from '../../store/mapNotesStore';
 import { useCanEditContent } from '../../hooks/useCanEditContent';
 import type { ContextMenuItem, ContextMenuStripButton } from '../ui/ContextMenu';
@@ -2519,6 +2520,7 @@ export function MapCanvas() {
         )}
         <MapNotesLayer />
       </ReactFlow>
+      <ReplayView />
 
       {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? sidebarDodge : 8} />}
 

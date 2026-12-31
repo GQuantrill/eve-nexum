@@ -4075,5 +4075,22 @@
     "hint": "星系和连接总会包含在内。该文件可作为新地图导入，或合并到某张地图中。",
     "submit": "导出",
     "exporting": "正在导出…"
+  },
+  "replay": {
+    "title": "历史回放",
+    "viewOnly": "仅查看",
+    "loading": "正在加载地图历史…",
+    "none": "此地图尚未保存任何内容。链路变化时回放会逐渐积累。",
+    "failed": "无法加载回放。",
+    "play": "播放",
+    "pause": "暂停",
+    "back": "后退一步",
+    "forward": "前进一步",
+    "close": "关闭回放",
+    "when": "时间",
+    "speed": "速度",
+    "counts": "{{systems}} 个星系，{{links}} 条连接",
+    "added_other": "新增 {{count}}",
+    "gone_other": "消失 {{count}}"
   }
 }

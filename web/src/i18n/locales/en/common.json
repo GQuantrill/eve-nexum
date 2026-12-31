@@ -4084,5 +4084,24 @@
     "hint": "Systems and links always go in. The file can be imported as a new map or merged into one.",
     "submit": "Export",
     "exporting": "Exporting…"
+  },
+  "replay": {
+    "title": "History replay",
+    "viewOnly": "view only",
+    "loading": "Loading the map's history…",
+    "none": "Nothing saved for this map yet. Replay builds up as the chain changes.",
+    "failed": "Couldn't load the replay.",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Step back",
+    "forward": "Step forward",
+    "close": "Close replay",
+    "when": "When",
+    "speed": "Speed",
+    "counts": "{{systems}} systems, {{links}} links",
+    "added_one": "{{count}} new",
+    "added_other": "{{count}} new",
+    "gone_one": "{{count}} gone",
+    "gone_other": "{{count}} gone"
   }
 }
