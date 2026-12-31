@@ -86,7 +86,7 @@ describe.skipIf(!dbReady)('map merge (integration)', () => {
     const res = await request(app).post(`/api/maps/${destMap}/merge`).send({ sourceId: srcMap });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      added:   { systems: 0, connections: 0, signatures: 1, structures: 1 },
+      added:   { systems: 0, connections: 0, signatures: 1, structures: 1, drawings: 0 },
       updated: { signatures: 1, structures: 1, systemNotes: 1 },
     });
 

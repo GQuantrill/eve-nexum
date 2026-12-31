@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { followPilotJump } from '../utils/followJumps';
+import { useMapNotesStore } from '../store/mapNotesStore';
 import { useMapStore, type RemoteEvent } from '../store/mapStore';
 import { usePresenceStore, type PresenceViewer } from '../store/presenceStore';
 import { useKillStore, type KillRow } from '../store/killStore';
@@ -135,6 +136,11 @@ export function useMapEventStream(): void {
         }
 
         if (data.actor === CLIENT_ID) return; // our own echo — already applied
+        // Map notes and drawings have their own store (store/mapNotesStore.ts).
+        if (data.type === 'note.upsert' || data.type === 'note.remove') {
+          useMapNotesStore.getState().applyRemote(data as Parameters<ReturnType<typeof useMapNotesStore.getState>['applyRemote']>[0]);
+          return;
+        }
         // Someone else just marked a hole end of life. Notification only — the
         // state change itself arrives as the usual connection.update.
         if (data.type === 'connection.eol') {

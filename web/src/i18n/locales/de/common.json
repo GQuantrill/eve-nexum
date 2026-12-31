@@ -723,6 +723,21 @@
           "update": "hat den Übertragungslink geändert",
           "revoke": "hat den Übertragungslink widerrufen"
         }
+      },
+      "note": {
+        "add": "hat eine Notiz hinzugefügt {{subject}}",
+        "update": "hat eine Notiz geändert {{subject}}",
+        "remove": "hat eine Notiz entfernt {{subject}}"
+      },
+      "area": {
+        "add": "hat einen Bereich schattiert {{subject}}",
+        "update": "hat einen Bereich geändert {{subject}}",
+        "remove": "hat einen Bereich entfernt {{subject}}"
+      },
+      "arrow": {
+        "add": "hat einen Pfeil hinzugefügt {{subject}}",
+        "update": "hat einen Pfeil geändert {{subject}}",
+        "remove": "hat einen Pfeil entfernt {{subject}}"
       }
     },
     "field": {
@@ -1006,12 +1021,37 @@
     "undivedWh": "Unerforscht",
     "wormholeTip": "Systeme mit irgendeiner Wurmloch-Signatur, gescannt oder nicht, durchflogen oder nicht",
     "undivedWhTip": "Systeme mit einem Loch, durch das noch niemand gesprungen ist",
+    "missingStatics": "Statics nicht gefunden",
+    "missingStaticsTip": "Systeme mit einem Static, den noch niemand gefunden hat: keine gescannte Signatur und keine Verbindung dieses Typs. Der Static wird am System umrandet.",
+    "scanAge": "Scan-Alter",
+    "scanAgeTip": "Umrandet jedes System danach, wie lange der letzte Scan her ist: grün unter 2 Stunden, gelb unter 12, rot älter, gestrichelt nie. Die Plakette zeigt das Alter.",
     "space": {
       "label": "Anzeigen",
       "all": "Alles",
       "j": "J-Space",
       "k": "K-Space",
       "hint": "Blendet die andere Seite ab, damit du dich auf eine konzentrieren kannst. Verbindungen zwischen beiden bleiben sichtbar. Nur für dich, bis zum Neuladen."
+    },
+    "ship": {
+      "label": "Schiff",
+      "any": "Alle",
+      "small": "Fregatte",
+      "medium": "Kreuzer",
+      "large": "Schlachtschiff",
+      "freighter": "Frachter",
+      "capital": "Capital",
+      "hint": "Verbindungen, die dieses Schiff nicht nutzen kann, treten zurück, ebenso alles, was es von deinem Standort aus nicht erreicht. Nur für dich, bis zum Neuladen.",
+      "hintAway": "Du bist nicht in der Kette dieser Karte, deshalb treten nur die Verbindungen zurück."
+    },
+    "collapse": {
+      "label": "Kollaps-Prognose",
+      "hint": "Verbindungen, deren Loch bis dahin weg sein dürfte, treten zurück, ebenso alles, wovon du dann abgeschnitten wärst. Die Zeiten ergeben sich aus dem Typ jedes Lochs und wann es gefunden oder als EOL markiert wurde; ein Loch kann also früher verschwinden. Wirkt zusammen mit der Schiffswahl. Nur für dich, bis zum Neuladen.",
+      "off": "Jetzt",
+      "in": "+{{h}} Std.",
+      "lost": "Bis +{{h}} Std. verlierst du: {{list}}.",
+      "noLoss": "Bis +{{h}} Std. verlierst du keinen K-Space-Ausgang.",
+      "kept": "Noch offen: {{list}}.",
+      "noneKept": "Kein K-Space-Ausgang bleibt offen."
     }
   },
   "copyMap": {
@@ -1031,7 +1071,8 @@
     "typeLabel": "Neuer Kartentyp",
     "typePersonal": "Persönlich",
     "typeCorp": "Corp",
-    "typeAlliance": "Allianz"
+    "typeAlliance": "Allianz",
+    "copyDrawings": "Kartennotizen & Zeichnungen"
   },
   "createMap": {
     "title": "Neue Karte",
@@ -1084,7 +1125,7 @@
     "aliasTitle": "System-Alias festlegen",
     "aliasMessage": "Zeigt auf dieser Karte einen eigenen Namen statt {{name}}. Der echte Name gilt überall sonst weiter.",
     "aliasConfirm": "Alias festlegen",
-    "setIntel": "Intel festlegen",
+    "setIntel": "Intel",
     "setIntelFor": "Intel für {{count}} festlegen",
     "intelFriendly": "Freundlich",
     "intelHostile": "Feindlich",
@@ -1146,7 +1187,13 @@
     "routeFromHere": "Route von hier",
     "stopRouteFromHere": "Nicht mehr von hier routen",
     "routeToHere": "Route hierher",
-    "tidySelected": "{{count}} Ausgewählte aufräumen"
+    "tidySelected": "{{count}} Ausgewählte aufräumen",
+    "connectMenu": "Verbinden",
+    "saveTo": "Speichern in",
+    "routeRange": "Route & Reichweite",
+    "copyExport": "Kopieren & exportieren",
+    "search": "Tippen zum Suchen…",
+    "noMatch": "Keine Treffer"
   },
   "customIntel": {
     "title": "Eigene Intel",
@@ -1525,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Geteilter Roll-Planer",
-        "desc": "Füge die Schiffe hinzu, die ein Loch rollen, und er schlägt jeden Durchgang vor: welches Schiff, raus oder zurück, heiß oder kalt. Er schickt nie ein Schiff auf einen Durchgang, der das Loch hinter ihm schließen könnte, lernt die echte Masse des Lochs aus dem, was es nach jedem Durchgang anzeigt (frisch, reduziert, crit), und führt pro Schiff einen 5-Minuten-Polarisations-Timer. Ein Plan pro Verbindung, live für alle, die rollen. An tausenden simulierten Rolls getestet, ohne dass ein Schiff gestrandet ist."
+        "desc": "Füge die Schiffe hinzu, die ein Loch rollen, und er schlägt jeden Durchgang vor: welches Schiff, raus oder zurück, heiß oder kalt. Er schickt nie ein Schiff auf einen Durchgang, der das Loch hinter ihm schließen könnte, lernt die echte Masse des Lochs aus dem, was es nach jedem Durchgang anzeigt (frisch, reduziert, crit), und führt pro Schiff einen 5-Minuten-Polarisations-Timer. Ein Plan pro Verbindung, live für alle, die rollen. An tausenden simulierten Rolls getestet, ohne dass ein Schiff gestrandet ist. Füge einen Fit ein, um die echte Masse eines Schiffs zu nutzen."
       },
       "whPicker": {
         "title": "Wurmlochtyp-Auswahl",
@@ -1552,8 +1599,8 @@
         "desc": "Ein Rechtsklick-Durchlauf entfernt verwaiste Systeme — solche ohne aktive Verbindung oder nur mit unterbrochenen — und schützt dabei dein Heimatsystem und alle gesperrten Systeme. Hält eine aktive Kette aufgeräumt, ohne dass du Streuner von Hand suchen musst."
       },
       "lazyWhRemoval": {
-        "title": "Veraltete Wurmlöcher automatisch entfernen",
-        "desc": "Pro Karte aktivierbar: Ein serverseitiger Durchlauf entfernt Wurmloch-Sigs, sobald sie die maximale Lebensdauer ihres Typs überschreiten, und stellt jede von ihnen gestützte Verbindung unter Quarantäne. Läuft auch, wenn niemand die Karte geöffnet hat, sodass synchronisierte und Corp-Ketten von selbst aktuell bleiben."
+        "title": "Alte Signaturen automatisch entfernen",
+        "desc": "Pro Karte aktivierbar und vom Server ausgeführt, auch wenn niemand die Karte geöffnet hat: Wurmlöcher verschwinden nach der Lebensdauer ihres Typs, jede Signatur, die 1 bis 60 Tage niemand erneut eingefügt hat, ebenfalls, und ferne Gate-Verbindungen, die niemand benutzt, laufen ab. Von ihnen gestützte Verbindungen kommen in Quarantäne."
       },
       "soloCorp": {
         "title": "Solo- / Corp-Trennung",
@@ -1569,7 +1616,7 @@
       },
       "mergeMaps": {
         "title": "Karten zusammenführen",
-        "desc": "Füge eine Karte in eine andere ein. Das Ziel bleibt die maßgebliche Quelle — nur fehlende Systeme und Verbindungen werden hinzugefügt, mit eingearbeiteten Signaturen, Strukturen und Notizen, und neue Systeme werden in das bestehende Layout eingefügt. Corp-Karten geben sich pro Rolle als Zusammenführungsquelle und/oder -ziel frei."
+        "desc": "Füge eine Karte in eine andere ein. Das Ziel bleibt die maßgebliche Quelle — nur fehlende Systeme und Verbindungen werden hinzugefügt, mit eingearbeiteten Signaturen, Strukturen und Notizen, und neue Systeme werden in das bestehende Layout eingefügt. Corp-Karten geben sich pro Rolle als Zusammenführungsquelle und/oder -ziel frei. Notizen und Zeichnungen auf der Karte kommen mit."
       },
       "crossMapSync": {
         "title": "Karten-übergreifende Synchronisierung",
@@ -1741,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Import und vollständige Backups",
-        "desc": "Übernimm eine Karte aus Pathfinder (Aliase, Intel-Markierungen, Masse und End-of-Life kommen mit) oder aus Tripwire (experimentell, mit Signaturen und Systemnotizen). Exportiere ein vollständiges JSON-Backup mit Signaturen, Anomalien, Strukturen sowie Masse und Lebensdauer jedes Lochs und importiere es wieder als exakte Kopie, die dir gehört."
+        "desc": "Übernimm eine Karte aus Pathfinder (Aliase, Intel-Markierungen, Masse und End-of-Life kommen mit) oder aus Tripwire (experimentell, mit Signaturen und Systemnotizen). Exportiere ein vollständiges JSON-Backup mit Signaturen, Anomalien, Strukturen sowie Masse und Lebensdauer jedes Lochs und importiere es wieder als exakte Kopie, die dir gehört. Beim Export wählst du, was hinein kommt."
       },
       "jumpConfirm": {
         "title": "Sprünge tragen das Loch ein",
@@ -1777,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Nächste Systeme",
-        "desc": "Ein Seitenpanel, das zeigt, wie weit Handelsknoten und deine eigene Systemliste entfernt sind, gezählt über Gates, deine Wurmlochketten, Thera und Turnur. Es kann jede Karte nutzen, die du siehst, oder nur die offene, und jeder Wurmlochsprung nennt die Karte, aus der er stammt."
+        "desc": "Ein Seitenpanel, das zeigt, wie weit Handelsknoten und deine eigene Systemliste entfernt sind, gezählt über Gates, deine Wurmlochketten, Thera und Turnur. Es kann jede Karte nutzen, die du siehst, oder nur die offene, und jeder Wurmlochsprung nennt die Karte, aus der er stammt. Nützliche Systeme findet das Nächste jeder Art (Handelszentren, A0-Systeme, Stationen mit einem Dienst, Kriegs-HQs des Imperiums und mehr), und du kannst eigene Ordner anlegen."
       },
       "clones": {
         "title": "Klon-Panel",
@@ -1802,6 +1849,66 @@
       "panelLayout": {
         "title": "Panel-Layouts",
         "desc": "Platziere die Panels unter oder neben der Karte, teile sie in bis zu drei größenveränderbare Spalten auf und wähle Komfortabel, Kompakt oder Dicht als Abstand. Blende ungenutzte Panels aus, löse sie als eigene Fenster ab, und dein Layout folgt deinem Konto auf jedes Gerät."
+      },
+      "shipView": {
+        "title": "Was dein Schiff erreicht",
+        "desc": "Wähle eine Hülle, von Fregatte bis Capital, und jede Verbindung, durch die sie nicht passt, wird blass, ebenso jedes System, das sie von deinem Standort aus nicht erreicht. Wurmlöcher zählen nach ihrer Größe; Gates, Sprungbrücken und Cyno-Verbindungen nach eigenen Regeln."
+      },
+      "fleetTransit": {
+        "title": "Flottendurchgang prüfen",
+        "desc": "Gib an, wo die Flotte startet und wohin sie will, liste ihre Schiffe auf (Hülle eintippen oder Fit einfügen), und Nexum findet eine Route, durch die jedes Schiff passt, mit dem Limit pro Sprung und der Restmasse jedes Lochs. Hake Hin und zurück an, um die Flotte doppelt zu zählen."
+      },
+      "collapse": {
+        "title": "Kollapsprognose",
+        "desc": "Schau 1, 4, 12 oder 24 Stunden voraus: Löcher, die bis dahin weg sein dürften, werden blass, ebenso jedes System, von dem du abgeschnitten wärst, und Nexum nennt die K-Space-Ausgänge, die du verlieren würdest."
+      },
+      "missingStatics": {
+        "title": "Nicht gefundene Statics",
+        "desc": "Hebt jedes System hervor, dessen Static noch niemand gefunden hat, und markiert diesen Static am System, sodass die Kette zugleich zeigt, was noch zu scannen ist."
+      },
+      "scanAge": {
+        "title": "Scan-Alter",
+        "desc": "Umrandet jedes System danach, wie lange der letzte Scan her ist: grün unter 2 Stunden, gelb unter 12, rot älter, gestrichelt, wenn es noch niemand gescannt hat."
+      },
+      "mapNotes": {
+        "title": "Notizen und Zeichnungen auf der Karte",
+        "desc": "Setze Haftnotizen, schattierte Bereiche und Pfeile irgendwo auf die Karte. Alle auf der Karte sehen sie sofort, Strg+Z macht sie rückgängig, und sie gehen mit beim Kopieren, Zusammenführen und Exportieren."
+      },
+      "replay": {
+        "title": "Verlauf abspielen",
+        "desc": "Spiele die Kette der letzten 30 Tage ab: Systeme und Verbindungen erscheinen und verschwinden wie damals, bis 8-fach schnell, oder springe schrittweise zu jedem Zeitpunkt. Für den Besitzer der Karte und Admins."
+      },
+      "copyMaps": {
+        "title": "Karten und Systeme kopieren",
+        "desc": "Kopiere eine ganze Karte und wähle, ob Signaturen, Anomalien, Strukturen, Notizen und Zeichnungen mitkommen, oder kopiere ein paar Systeme und füge sie mit ihren Verbindungen und Signaturen in eine andere Karte ein."
+      },
+      "chainNumbers": {
+        "title": "Kettennummern (L+1)",
+        "desc": "Jedes System bekommt beim ersten Wurmlochsprung hinein eine Nummer: 1, 2, 3 von zu Hause, 51, 52 von 5 aus. Loch-Lesezeichen beginnen mit der Nummer und sortieren sich in EVE so in Kettenreihenfolge; du kannst eine Nummer reservieren, bevor jemand springt."
+      },
+      "whChart": {
+        "title": "Wurmlochtyp-Übersicht",
+        "desc": "Eine Tabelle aller Wurmlochtypen: wo er entsteht, wohin er führt, das größte Schiff, das durchpasst, Gesamtmasse, Lebensdauer und Respawn."
+      },
+      "heatmap": {
+        "title": "Kill-Log und Heatmaps",
+        "desc": "Kills in den Systemen deiner Karte, live sobald sie passieren, und eine Heatmap, die Systeme nach Schiffs-, Pod- und NPC-Kills, Sprüngen, dem Standort deiner Flotte oder dem Ort eines beobachteten Piloten einfärbt."
+      },
+      "intelTags": {
+        "title": "Intel-Markierungen und Kill-Intel",
+        "desc": "Markiere ein System als Freundlich, Feindlich, Besetzt oder Leer oder mit eigenen Markierungen in eigenen Farben. Kill-Intel liest die Killmails der letzten 90 Tage: Verhältnis PvP / PvE und wann dort viel los ist."
+      },
+      "tour": {
+        "title": "Willkommenstour",
+        "desc": "Eine kurze geführte Tour durch Karte, Signaturen, Panels und Werkzeuge. Sie startet für neue Piloten einmal von selbst und lässt sich in den Einstellungen erneut starten."
+      },
+      "themes": {
+        "title": "Farbthemen",
+        "desc": "Fraktionsthemen oder bis zu zehn eigene, eine Farbe pro Karte, um sie auseinanderzuhalten, ein Corp- oder Allianzthema und festliche Looks zu Halloween und Weihnachten. Teile deinen Look per Code."
+      },
+      "settingsSearch": {
+        "title": "Jede Einstellung finden",
+        "desc": "Einstellungen sind danach gruppiert, was sie ändern, die häufigsten zuerst, und ein Suchfeld findet jede Option beim Tippen. Strg+K findet neben Systemen auch Einstellungen und Werkzeuge. Lieber das alte Layout? Klassisch ist einen Klick entfernt."
       }
     },
     "corpFeatures": {
@@ -1918,11 +2025,7 @@
       },
       "roadmap": {
         "q": "Hast du eine Roadmap für neue Features?",
-        "a": "Lose. Derzeit funktioniert das System nur mit Solo-Spielern. Der nächste logische Schritt wäre, dies für Corporations und Allianzen umzusetzen. Sobald ich etwaige Bugs aus diesem ersten Launch ausgebügelt habe, beginne ich daran zu arbeiten.<br></br>Das setzt voraus, dass das echte Leben nicht dazwischenkommt!<br></br><br></br>Wenn du ein dringendes Feature möchtest, schreib mir im Spiel und wir können plaudern."
-      },
-      "donateIsk": {
-        "q": "Kann ich ISK spenden?",
-        "a": "Ich hätte es lieber, wenn du das nicht tust, nein. Ich mache das nicht für ISK, also behalte es und gib es für etwas aus, in dem du in die Luft fliegen oder jemand anderen in die Luft jagen kannst!"
+        "a": "Grob. Nexum funktioniert bereits für Solo-Piloten, Corporations und Allianzen, und es kommen laufend neue Funktionen dazu, meist auf Wunsch der Spieler. Die Änderungen stehen in den Patch Notes in der App.<br></br>Vorausgesetzt, das echte Leben kommt nicht dazwischen!<br></br><br></br>Wenn du eine Funktion dringend brauchst, schreib mir ingame und wir reden darüber."
       }
     },
     "footer": "EVE Online und das EVE-Logo sind eingetragene Marken von CCP hf. Alle Rechte weltweit vorbehalten. Nexum ist ein Drittanbieter-Tool und steht in keiner Verbindung zu CCP hf und wird von ihnen nicht unterstützt. · <license>Lizenz- & EVE-IP-Hinweis</license>",
@@ -2076,7 +2179,9 @@
     "undivedUnknown": "unbekannt",
     "undivedWhTitle": "Unerforschtes Wurmloch",
     "regionBorderTitle": "Stargate in eine andere Region: {{regions}}",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "lastScanned": "Zuletzt gescannt {{when}}",
+    "neverScanned": "Nie gescannt"
   },
   "mapShares": {
     "hint": "Gewähre einem anderen Charakter, einer Corp oder Allianz Zugriff auf diese Karte — nur ansehen oder bearbeiten. Empfänger können sie nicht umbenennen, löschen oder weiter teilen.",
@@ -2631,7 +2736,8 @@
     "merging": "Führt zusammen…",
     "merge": "Zusammenführen",
     "merged": "Zusammengeführt: +{{systems}} Systeme, +{{connections}} Verbindungen, +{{signatures}} Sigs, +{{structures}} Strukturen",
-    "mergeFailed": "Zusammenführen fehlgeschlagen"
+    "mergeFailed": "Zusammenführen fehlgeschlagen",
+    "drawings": "Kartennotizen & Zeichnungen"
   },
   "npcStations": {
     "loading": "Lade Stationen…",
@@ -3945,5 +4051,113 @@
     "tabMap": "Diese Karte",
     "noteClassic": "Zu Klassisch wechseln",
     "noteOk": "Verstanden"
+  },
+  "fleetTransit": {
+    "title": "Flottentransit",
+    "ctx": "Kommt unsere Flotte hierher?",
+    "from": "Von",
+    "to": "Nach",
+    "pick": "System wählen",
+    "here": "du bist hier",
+    "fleet": "Flotte",
+    "count": "Anzahl {{ship}}",
+    "remove": "{{ship}} entfernen",
+    "hullPlaceholder": "Rumpf hinzufügen: Schiffsnamen eingeben",
+    "add": "Hinzufügen",
+    "pasteFit": "Fitting einfügen",
+    "roundTrip": "Hin und zurück (die Flotte kommt denselben Weg zurück)",
+    "load": "Flottenmasse {{total}}, schwerstes Schiff {{heaviest}}",
+    "pickEnds": "Wähle, wo die Flotte startet und wohin sie fliegt.",
+    "addShips": "Füge die Schiffe der Flotte hinzu.",
+    "noRoute": "Keine Route lässt jedes Schiff durch: Ein Loch unterwegs ist für eines zu klein, oder die beiden Systeme sind nicht verbunden.",
+    "jumps": "Sprünge: {{n}}.",
+    "perJump": "{{kg}} pro Sprung",
+    "left": "{{lo}} bis {{hi}} übrig",
+    "gate": "Stargate oder Jump Bridge",
+    "note": "Die Restmasse ergibt sich aus dem Typ jedes Lochs, seinem Massezustand und der darüber protokollierten Masse. Schiffe zählen mit ihrer kalten Masse (nichts aktiv); eingefügte Fittings berücksichtigen Platten und Rigs. Ein K162 zählt mit der Größe, die die Karte zeigt, seine Masse ist unbekannt.",
+    "verdict": {
+      "gate": "Die Flotte kommt durch.",
+      "ok": "Die Flotte kommt durch.",
+      "crits": "Die Flotte kommt durch, hinterlässt aber ein kritisches Loch.",
+      "unknown": "Prüfe die Löcher mit unbekannter Masse.",
+      "risky": "Ein Loch unterwegs hat vielleicht nicht genug Masse für die ganze Flotte.",
+      "no": "Ein Loch unterwegs hat nicht genug Masse für die ganze Flotte.",
+      "tooBig": "Ein Loch unterwegs ist für ein Schiff zu klein."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Wird kritisch",
+      "unknown": "Masse unbekannt",
+      "risky": "Hält vielleicht nicht",
+      "no": "Zu wenig Masse",
+      "tooBig": "Zu klein"
+    }
+  },
+  "mapNotes": {
+    "draw": "Zeichnen",
+    "addNote": "Notiz hinzufügen",
+    "addArea": "Bereich schattieren",
+    "addArrow": "Pfeil hinzufügen",
+    "hide": "Kartennotizen ausblenden",
+    "show": "Kartennotizen einblenden",
+    "editText": "Text bearbeiten",
+    "colour": "Farbe",
+    "colours": {
+      "yellow": "Gelb",
+      "green": "Grün",
+      "blue": "Blau",
+      "purple": "Lila",
+      "red": "Rot",
+      "grey": "Grau"
+    },
+    "remove": {
+      "note": "Notiz entfernen",
+      "area": "Bereich entfernen",
+      "arrow": "Pfeil entfernen"
+    },
+    "placeholder": {
+      "note": "Notiz schreiben…",
+      "area": "Bereich benennen",
+      "arrow": "Beschriftung (optional)"
+    },
+    "empty": "Doppelklick zum Schreiben",
+    "untitledArea": "Bereich",
+    "addedBy": "Hinzugefügt von {{who}}, {{when}}",
+    "editedBy": "bearbeitet von {{who}}, {{when}}",
+    "saveFailed": "Kartennotiz konnte nicht gespeichert werden"
+  },
+  "exportMap": {
+    "title": "Karte exportieren",
+    "include": "Enthalten",
+    "parts": {
+      "signatures": "Signaturen",
+      "anomalies": "Anomalien",
+      "structures": "Strukturen",
+      "notes": "Systemnotizen",
+      "drawings": "Kartennotizen & Zeichnungen"
+    },
+    "hint": "Systeme und Verbindungen sind immer enthalten. Die Datei lässt sich als neue Karte importieren oder in eine Karte zusammenführen.",
+    "submit": "Exportieren",
+    "exporting": "Exportiere…"
+  },
+  "replay": {
+    "title": "Verlauf abspielen",
+    "viewOnly": "nur ansehen",
+    "loading": "Lade den Verlauf der Karte…",
+    "none": "Für diese Karte ist noch nichts gespeichert. Die Wiedergabe füllt sich, sobald sich die Kette ändert.",
+    "failed": "Wiedergabe konnte nicht geladen werden.",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "back": "Schritt zurück",
+    "forward": "Schritt vor",
+    "close": "Wiedergabe schließen",
+    "when": "Zeitpunkt",
+    "speed": "Tempo",
+    "counts": "{{systems}} Systeme, {{links}} Verbindungen",
+    "added_one": "{{count}} neu",
+    "added_other": "{{count}} neu",
+    "gone_one": "{{count}} weg",
+    "gone_other": "{{count}} weg"
   }
 }

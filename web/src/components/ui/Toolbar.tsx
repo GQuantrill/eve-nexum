@@ -54,6 +54,8 @@ import {
   ScanIcon,
   PlanetIcon,
   QuestionIcon,
+  UsersThreeIcon,
+  ClockCounterClockwiseIcon,
   ShieldStarIcon,
   SignOutIcon,
   SkullIcon,
@@ -71,6 +73,9 @@ import { countPersonalMaps } from '../../utils/personalMaps';
 import { systemDisplayName } from '../../utils/systemName';
 import { useUiLayout } from '../../settings/layout';
 import { ToolsMenu } from './ToolsMenu';
+import { useReplayStore } from '../../store/replayStore';
+import { useMapAccess } from '../../settings/access';
+import { FleetTransitModal } from './FleetTransitModal';
 import { OPEN_TOOL_EVENT, type ToolId } from '../../utils/toolEvents';
 
 interface EveStatus {
@@ -449,6 +454,9 @@ export function Toolbar() {
   const [showKillLog, setShowKillLog] = useState(false);
   const [showJumpPlanner, setShowJumpPlanner] = useState(false);
   const [showDscan, setShowDscan] = useState(false);
+  const fleetTransit = useMapStore((s) => s.fleetTransit);
+  // History replay: the same people as the map's history (owner, org admins).
+  const { canShare } = useMapAccess();
   // A d-scan copied in EVE (desktop app) opens the analyser with it filled in;
   // a newer copy replaces it (the key remounts the modal).
   const dscanReq = useDscanRequest();
@@ -461,6 +469,8 @@ export function Toolbar() {
       else if (id === 'kills') setShowKillLog(true);
       else if (id === 'jumpplanner') setShowJumpPlanner(true);
       else if (id === 'dscan') setShowDscan(true);
+      else if (id === 'fleet') useMapStore.getState().openFleetTransit();
+      else if (id === 'replay') { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); }
     };
     window.addEventListener(OPEN_TOOL_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_TOOL_EVENT, onOpen);
@@ -782,6 +792,8 @@ export function Toolbar() {
             { id: 'kills', label: t('killLog.title'), icon: <SkullIcon size={16} weight="regular" />, onClick: () => setShowKillLog(true) },
             { id: 'jumpplanner', label: t('jumpPlanner.title'), icon: <NavigationArrowIcon size={16} weight="regular" />, onClick: () => setShowJumpPlanner(true) },
             { id: 'dscan', label: t('dscan.title'), icon: <ScanIcon size={16} weight="regular" />, onClick: () => setShowDscan(true) },
+            { id: 'fleet', label: t('fleetTransit.title'), icon: <UsersThreeIcon size={16} weight="regular" />, onClick: () => useMapStore.getState().openFleetTransit() },
+            ...(canShare ? [{ id: 'replay', label: t('replay.title'), icon: <ClockCounterClockwiseIcon size={16} weight="regular" />, onClick: () => { const m = useMapStore.getState().activeMapId; if (m) void useReplayStore.getState().open(m); } }] : []),
           ]} />
         ) : (
           <>
@@ -1105,6 +1117,7 @@ export function Toolbar() {
     {(showDscan || dscanReq.text !== null) && (
       <DscanModal key={dscanReq.seq} onClose={closeDscan} initialText={dscanReq.text ?? undefined} />
     )}
+    {fleetTransit && <FleetTransitModal key={fleetTransit.to ?? ''} />}
     {deleteConfirm && (
       <ConfirmModal
         message={t('toolbar.deleteMapConfirm', { name: mapName })}

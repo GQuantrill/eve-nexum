@@ -723,6 +723,21 @@
           "update": "changed the broadcast link",
           "revoke": "revoked the broadcast link"
         }
+      },
+      "note": {
+        "add": "added a note {{subject}}",
+        "update": "changed a note {{subject}}",
+        "remove": "removed a note {{subject}}"
+      },
+      "area": {
+        "add": "shaded an area {{subject}}",
+        "update": "changed an area {{subject}}",
+        "remove": "removed an area {{subject}}"
+      },
+      "arrow": {
+        "add": "added an arrow {{subject}}",
+        "update": "changed an arrow {{subject}}",
+        "remove": "removed an arrow {{subject}}"
       }
     },
     "field": {
@@ -1002,6 +1017,10 @@
     "undivedWh": "Unexplored",
     "wormholeTip": "Systems with any wormhole signature, scanned or not, jumped or not",
     "undivedWhTip": "Systems with a hole nobody has gone through yet",
+    "missingStatics": "Statics not found",
+    "missingStaticsTip": "Systems with a static nobody has found yet: no scanned signature or connection of that type. The static is ringed on the system.",
+    "scanAge": "Scan age",
+    "scanAgeTip": "Outlines each system by how long ago it was last scanned: green under 2 hours, yellow under 12, red older, dashed never. The badge shows the age.",
     "namePlaceholder": "Site name contains…",
     "matchCount_one": "{{count}} system matches",
     "matchCount_other": "{{count}} systems match",
@@ -1012,6 +1031,27 @@
       "j": "J-space",
       "k": "K-space",
       "hint": "Fades the other side back so you can focus on one. Links between the two stay lit. Only for you, until you reload."
+    },
+    "ship": {
+      "label": "Ship",
+      "any": "Any",
+      "small": "Frigate",
+      "medium": "Cruiser",
+      "large": "Battleship",
+      "freighter": "Freighter",
+      "capital": "Capital",
+      "hint": "Links that ship can't use fade, and so does whatever it can't reach from where you are. Only for you, until you reload.",
+      "hintAway": "You aren't on this map's chain, so only the links fade."
+    },
+    "collapse": {
+      "label": "Collapse forecast",
+      "hint": "Links whose hole is due to be gone by then fade, and so does whatever you'd be cut off from. Times come from each hole's type and when it was found or marked end of life, so a hole can go sooner. Works with the Ship choice. Only for you, until you reload.",
+      "off": "Now",
+      "in": "+{{h}}h",
+      "lost": "By +{{h}}h you lose: {{list}}.",
+      "noLoss": "By +{{h}}h you lose no k-space exit.",
+      "kept": "Still open: {{list}}.",
+      "noneKept": "No k-space exit stays open."
     }
   },
   "copyMap": {
@@ -1031,7 +1071,8 @@
     "typeLabel": "New map type",
     "typePersonal": "Personal",
     "typeCorp": "Corp",
-    "typeAlliance": "Alliance"
+    "typeAlliance": "Alliance",
+    "copyDrawings": "Map notes & drawings"
   },
   "createMap": {
     "title": "New Map",
@@ -1086,7 +1127,7 @@
     "aliasTitle": "Set system alias",
     "aliasMessage": "Show a custom name in place of {{name}} on this map. The real name still applies everywhere else.",
     "aliasConfirm": "Set alias",
-    "setIntel": "Set Intel",
+    "setIntel": "Intel",
     "setIntelFor": "Set Intel for {{count}}",
     "intelFriendly": "Friendly",
     "intelHostile": "Hostile",
@@ -1146,7 +1187,13 @@
     "routeFromHere": "Route from here",
     "stopRouteFromHere": "Stop routing from here",
     "routeToHere": "Route to here",
-    "tidySelected": "Tidy {{count}} Selected"
+    "tidySelected": "Tidy {{count}} Selected",
+    "connectMenu": "Connect",
+    "saveTo": "Save to",
+    "routeRange": "Route & range",
+    "copyExport": "Copy & export",
+    "search": "Type to search…",
+    "noMatch": "Nothing matches"
   },
   "customIntel": {
     "title": "Custom Intel",
@@ -1525,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Shared roll planner",
-        "desc": "Add the ships rolling a hole and it suggests every pass: which ship, out or back, hot or cold. It never sends a ship out on a pass that could close the hole behind it, learns the hole's real mass from what it shows after each pass (fresh, reduced, crit), and keeps a 5-minute polarization timer per ship. One plan per connection, live for everyone rolling. Tested on thousands of simulated rolls with no ship stranded."
+        "desc": "Add the ships rolling a hole and it suggests every pass: which ship, out or back, hot or cold. It never sends a ship out on a pass that could close the hole behind it, learns the hole's real mass from what it shows after each pass (fresh, reduced, crit), and keeps a 5-minute polarization timer per ship. One plan per connection, live for everyone rolling. Tested on thousands of simulated rolls with no ship stranded. Paste a fit to use a ship's real mass."
       },
       "whPicker": {
         "title": "Wormhole type picker",
@@ -1552,8 +1599,8 @@
         "desc": "One right-click sweep removes orphaned systems — those with no live connection, or only broken ones — while protecting your home and any locked systems. Keeps a working chain tidy without hunting down strays by hand."
       },
       "lazyWhRemoval": {
-        "title": "Auto-remove aged wormholes",
-        "desc": "Opt-in per map: a server-side sweep removes wormhole sigs once they pass their type's maximum lifetime, quarantining any connection they backed. Runs even when nobody has the map open, so synced and corp chains stay current on their own."
+        "title": "Auto-remove old signatures",
+        "desc": "Opt-in per map, run by the server even when nobody has the map open: wormholes go once they pass their type's lifetime, any signature nobody has pasted again in 1 to 60 days goes too, and far gate links nobody has used expire. Connections they backed are quarantined."
       },
       "soloCorp": {
         "title": "Solo / Corp split",
@@ -1569,7 +1616,7 @@
       },
       "mergeMaps": {
         "title": "Merge maps",
-        "desc": "Fold one map into another. The destination is kept as the source of truth — only missing systems and connections are added, with signatures, structures, and notes merged in, and new systems slotted into the existing layout. Corp maps opt in per role as a merge source and/or destination."
+        "desc": "Fold one map into another. The destination is kept as the source of truth — only missing systems and connections are added, with signatures, structures, and notes merged in, and new systems slotted into the existing layout. Corp maps opt in per role as a merge source and/or destination. Map notes and drawings come too."
       },
       "crossMapSync": {
         "title": "Cross-map sync",
@@ -1741,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Import and full backups",
-        "desc": "Bring a map over from Pathfinder (aliases, intel markers, mass and end-of-life come with it) or from Tripwire (experimental, with signatures and system notes). Export a full JSON backup with signatures, anomalies, structures and every hole's mass and life, and import it back as an exact copy you own."
+        "desc": "Bring a map over from Pathfinder (aliases, intel markers, mass and end-of-life come with it) or from Tripwire (experimental, with signatures and system notes). Export a full JSON backup with signatures, anomalies, structures and every hole's mass and life, and import it back as an exact copy you own. When exporting, pick what goes in."
       },
       "jumpConfirm": {
         "title": "Jumps fill in the hole",
@@ -1777,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Closest systems",
-        "desc": "A side panel with how far trade hubs and your own list of systems are, counting gates, your wormhole chains, Thera and Turnur. It can use every map you can see or just the open one, and each wormhole hop names the map it came from."
+        "desc": "A side panel with how far trade hubs and your own list of systems are, counting gates, your wormhole chains, Thera and Turnur. It can use every map you can see or just the open one, and each wormhole hop names the map it came from. Useful Systems finds the nearest of each kind (trade hubs, A0s, stations with a service, empire war HQs and more), and you can keep folders of your own."
       },
       "clones": {
         "title": "Clones panel",
@@ -1802,6 +1849,66 @@
       "panelLayout": {
         "title": "Panel layouts",
         "desc": "Put the panels under the map or beside it, split them into up to three resizable columns, and pick Comfortable, Compact or Dense spacing. Hide the panels you don't use, pop them out as windows, and your layout follows your account to any device."
+      },
+      "shipView": {
+        "title": "What your ship can reach",
+        "desc": "Pick a hull, from frigate to capital, and every link it can't fit through fades, along with every system it can't reach from where you are. Wormholes go by their size; gates, jump bridges and cyno links by their own rules."
+      },
+      "fleetTransit": {
+        "title": "Fleet transit check",
+        "desc": "Say where the fleet starts and where it's going, list its ships (type a hull or paste a fit), and Nexum finds a route every ship fits through, showing each hole's per-jump limit and the mass it has left. Tick Round trip to count the fleet twice."
+      },
+      "collapse": {
+        "title": "Collapse forecast",
+        "desc": "Look ahead 1, 4, 12 or 24 hours: holes due to be gone by then fade, along with every system you'd be cut off from, and Nexum names the k-space exits you'd lose."
+      },
+      "missingStatics": {
+        "title": "Statics not found",
+        "desc": "Lights every system with a static nobody has found yet and rings that static on the system, so the chain doubles as a list of what's left to scan."
+      },
+      "scanAge": {
+        "title": "Scan age",
+        "desc": "Outlines every system by how long ago it was last scanned: green under 2 hours, yellow under 12, red older, and dashed if nobody has scanned it."
+      },
+      "mapNotes": {
+        "title": "Map notes and drawings",
+        "desc": "Add sticky notes, shaded areas and arrows anywhere on the map. Everyone on it sees them at once, Ctrl+Z undoes them, and they go with copies, merges and exports."
+      },
+      "replay": {
+        "title": "History replay",
+        "desc": "Play the chain back over the last 30 days: systems and links appear and fade as they did, at up to 8x speed, or step and scrub to any moment. For the map's owner and admins."
+      },
+      "copyMaps": {
+        "title": "Copy maps and systems",
+        "desc": "Copy a whole map, choosing whether its signatures, anomalies, structures, notes and drawings come too, or copy a few systems and paste them onto another map with their links and signatures."
+      },
+      "chainNumbers": {
+        "title": "Chain numbers (L+1)",
+        "desc": "Each system gets a number on the first wormhole jump into it: 1, 2, 3 out of home, 51, 52 out of 5. Hole bookmarks start with the number, so they sort into chain order in EVE, and you can reserve a number before anyone jumps."
+      },
+      "whChart": {
+        "title": "Wormhole type reference",
+        "desc": "A chart of every wormhole type: where it spawns, where it leads, the largest ship it takes, total mass, lifetime and respawn."
+      },
+      "heatmap": {
+        "title": "Kill log and heatmaps",
+        "desc": "Kills in your map's systems, live as they happen, and a heatmap that colours systems by ship kills, pod kills, NPC kills, jumps, where your fleet is or where a watched pilot was seen."
+      },
+      "intelTags": {
+        "title": "Intel tags and kill intel",
+        "desc": "Flag a system Friendly, Hostile, Occupied or Empty, or with tags of your own in your own colours. Kill intel reads its last 90 days of killmails: the PvP / PvE mix and when it's busy."
+      },
+      "tour": {
+        "title": "Welcome tour",
+        "desc": "A short guided tour of the map, signatures, panels and tools. It starts by itself once for new pilots, and you can take it again from Settings."
+      },
+      "themes": {
+        "title": "Colour themes",
+        "desc": "Faction themes or up to ten of your own, a colour for each map so you can tell them apart, a corp or alliance theme, and festive looks at Halloween and Christmas. Share your look with a code."
+      },
+      "settingsSearch": {
+        "title": "Find any setting",
+        "desc": "Settings are grouped by what they change, with the common ones first, and a search box finds any option as you type. Ctrl+K finds settings and tools as well as systems. Prefer the old layout? Classic is one click away."
       }
     },
     "corpFeatures": {
@@ -1918,11 +2025,7 @@
       },
       "roadmap": {
         "q": "Do you have a roadmap for new features?",
-        "a": "Loosely. Currently the system only works with solo players. The next logical thing would be to implement this for Corporations and Alliances. Once I iron out any bugs from this initial launch, I'll start work on that.<br></br>This does assume real life work doesn't get in the way!<br></br><br></br>If you have any pressing feature you want, drop me a message ingame and we can chat."
-      },
-      "donateIsk": {
-        "q": "Can I donate ISK?",
-        "a": "I prefer it if you did not, no. I'm not doing this for ISK so keep it and spend it on something to blow up in or blow someone else up in!"
+        "a": "Loosely. Nexum already works for solo pilots, corporations and alliances, and new features keep landing, mostly from what players ask for. The changes are on the patch notes in the app.<br></br>This does assume real life work doesn't get in the way!<br></br><br></br>If you have any pressing feature you want, drop me a message ingame and we can chat."
       }
     },
     "footer": "EVE Online and the EVE logo are the registered trademarks of CCP hf. All rights reserved worldwide. Nexum is a third-party tool and is not affiliated with or endorsed by CCP hf. · <license>License & EVE IP notice</license>",
@@ -2076,7 +2179,9 @@
     "undivedUnknown": "unknown",
     "undivedWhTitle": "Unexplored Wormhole",
     "regionBorderTitle": "Stargate to another region: {{regions}}",
-    "unknown": "Unknown"
+    "unknown": "Unknown",
+    "lastScanned": "Last scanned {{when}}",
+    "neverScanned": "Never scanned"
   },
   "mapShares": {
     "hint": "Grant another character, corp, or alliance access to this map — view-only or edit. Recipients can't rename, delete, or re-share it.",
@@ -2631,7 +2736,8 @@
     "merging": "Merging…",
     "merge": "Merge",
     "merged": "Merged: +{{systems}} systems, +{{connections}} links, +{{signatures}} sigs, +{{structures}} structures",
-    "mergeFailed": "Merge failed"
+    "mergeFailed": "Merge failed",
+    "drawings": "Map notes & drawings"
   },
   "npcStations": {
     "loading": "Loading stations…",
@@ -3945,5 +4051,113 @@
     "tabMap": "This map",
     "noteClassic": "Switch to Classic",
     "noteOk": "Got it"
+  },
+  "fleetTransit": {
+    "title": "Fleet transit",
+    "ctx": "Can our fleet get here?",
+    "from": "From",
+    "to": "To",
+    "pick": "Pick a system",
+    "here": "you're here",
+    "fleet": "Fleet",
+    "count": "How many {{ship}}",
+    "remove": "Remove {{ship}}",
+    "hullPlaceholder": "Add a hull: type a ship name",
+    "add": "Add",
+    "pasteFit": "Paste a fit",
+    "roundTrip": "Round trip (the fleet comes back the same way)",
+    "load": "Fleet mass {{total}}, heaviest ship {{heaviest}}",
+    "pickEnds": "Pick where the fleet starts and where it's going.",
+    "addShips": "Add the fleet's ships.",
+    "noRoute": "No route lets every ship through: a hole on the way is too small for one of them, or the two systems aren't linked.",
+    "jumps": "Jumps: {{n}}.",
+    "perJump": "{{kg}} per jump",
+    "left": "{{lo}} to {{hi}} left",
+    "gate": "Stargate or jump bridge",
+    "note": "Mass left comes from each hole's type, its mass state and the mass logged through it. Ships count at their cold mass (nothing running); pasted fits include plates and rigs. A K162 counts at the size the map shows, with its mass unknown.",
+    "verdict": {
+      "gate": "The fleet gets through.",
+      "ok": "The fleet gets through.",
+      "crits": "The fleet gets through, but leaves a hole critical.",
+      "unknown": "Check the holes marked mass unknown.",
+      "risky": "A hole on the way may not have the mass left for the whole fleet.",
+      "no": "A hole on the way doesn't have the mass left for the whole fleet.",
+      "tooBig": "A hole on the way is too small for a ship."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Will crit",
+      "unknown": "Mass unknown",
+      "risky": "May not hold",
+      "no": "Not enough mass",
+      "tooBig": "Too small"
+    }
+  },
+  "mapNotes": {
+    "draw": "Draw",
+    "addNote": "Add a note",
+    "addArea": "Shade an area",
+    "addArrow": "Add an arrow",
+    "hide": "Hide map notes",
+    "show": "Show map notes",
+    "editText": "Edit text",
+    "colour": "Colour",
+    "colours": {
+      "yellow": "Yellow",
+      "green": "Green",
+      "blue": "Blue",
+      "purple": "Purple",
+      "red": "Red",
+      "grey": "Grey"
+    },
+    "remove": {
+      "note": "Remove note",
+      "area": "Remove area",
+      "arrow": "Remove arrow"
+    },
+    "placeholder": {
+      "note": "Write a note…",
+      "area": "Name this area",
+      "arrow": "Label (optional)"
+    },
+    "empty": "Double-click to write",
+    "untitledArea": "Area",
+    "addedBy": "Added by {{who}}, {{when}}",
+    "editedBy": "edited by {{who}}, {{when}}",
+    "saveFailed": "Couldn't save the map note"
+  },
+  "exportMap": {
+    "title": "Export map",
+    "include": "Include",
+    "parts": {
+      "signatures": "Signatures",
+      "anomalies": "Anomalies",
+      "structures": "Structures",
+      "notes": "System notes",
+      "drawings": "Map notes & drawings"
+    },
+    "hint": "Systems and links always go in. The file can be imported as a new map or merged into one.",
+    "submit": "Export",
+    "exporting": "Exporting…"
+  },
+  "replay": {
+    "title": "History replay",
+    "viewOnly": "view only",
+    "loading": "Loading the map's history…",
+    "none": "Nothing saved for this map yet. Replay builds up as the chain changes.",
+    "failed": "Couldn't load the replay.",
+    "play": "Play",
+    "pause": "Pause",
+    "back": "Step back",
+    "forward": "Step forward",
+    "close": "Close replay",
+    "when": "When",
+    "speed": "Speed",
+    "counts": "{{systems}} systems, {{links}} links",
+    "added_one": "{{count}} new",
+    "added_other": "{{count}} new",
+    "gone_one": "{{count}} gone",
+    "gone_other": "{{count}} gone"
   }
 }

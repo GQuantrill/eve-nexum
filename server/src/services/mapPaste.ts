@@ -50,6 +50,8 @@ export function selectClip(
     signatures,
     anomalies: b.anomalies.filter((a) => keep.has(a.systemId)),
     structures: b.structures.filter((t) => keep.has(t.systemId)),
+    // A clip is some systems; the map's drawings stay with the map.
+    drawings: [],
     chains: chains
       .map((c) => ({ name: c.name, systemIds: c.systemIds.filter((id) => keep.has(id)) }))
       .filter((c) => c.systemIds.length > 0),

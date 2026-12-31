@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { api } from '../api/client';
+import { lastScanIndex } from '../utils/scanAge';
 import { useMapStore, sigRevTotal } from '../store/mapStore';
 import type { SystemContent } from '../store/mapStore';
 import type { WhSig } from '../utils/undivedWormholes';
 import { useShareMode } from '../context/ShareModeContext';
 
-interface SigRow { id: string; sigId: string; systemId: string; sigType: string; name: string; whType: string; whLeadsTo: string }
-interface AnomRow { systemId: string; anomType: string; name: string }
+interface SigRow { id: string; sigId: string; systemId: string; sigType: string; name: string; whType: string; whLeadsTo: string; updatedAt?: string }
+interface AnomRow { systemId: string; anomType: string; name: string; updatedAt?: string }
 
 /** How long a burst of sig / anom changes has to go quiet before refetching. */
 const REFETCH_SETTLE_MS = 400;
@@ -29,6 +30,7 @@ export function useMapSignatureIndex() {
   const activeMapId = useMapStore((s) => s.activeMapId);
   const setSigTypesBulk = useMapStore((s) => s.setSigTypesBulk);
   const setScanBulk = useMapStore((s) => s.setScanBulk);
+  const setLastScanBulk = useMapStore((s) => s.setLastScanBulk);
   const setContentBulk = useMapStore((s) => s.setContentBulk);
   const setWhSigsBulk = useMapStore((s) => s.setWhSigsBulk);
   const setSigIndexMapId = useMapStore((s) => s.setSigIndexMapId);
@@ -42,7 +44,7 @@ export function useMapSignatureIndex() {
   const loadedFor = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!activeMapId || isShareMode) { loadedFor.current = null; setSigTypesBulk({}); setScanBulk({}); setContentBulk({}); setWhSigsBulk({}); setSigIndexMapId(null); setSigIndexRev(null); return; }
+    if (!activeMapId || isShareMode) { loadedFor.current = null; setSigTypesBulk({}); setScanBulk({}); setLastScanBulk({}); setContentBulk({}); setWhSigsBulk({}); setSigIndexMapId(null); setSigIndexRev(null); return; }
     let cancelled = false;
     const ctrl = new AbortController();
     // Changes arrive in bursts -- a paste or a sweep sends one event per
@@ -91,6 +93,7 @@ export function useMapSignatureIndex() {
           }
           setSigTypesBulk(whBySystem);
           setScanBulk(scan);
+          setLastScanBulk(lastScanIndex([...sigs, ...anoms]));
           setContentBulk(content);
           setWhSigsBulk(whSigs);
           setSigIndexMapId(activeMapId);
@@ -99,5 +102,5 @@ export function useMapSignatureIndex() {
         .catch(() => { /* non-fatal — filter/watchlist just won't see unopened content */ });
     }, delay);
     return () => { cancelled = true; clearTimeout(timer); ctrl.abort(); };
-  }, [activeMapId, isShareMode, rev, setSigTypesBulk, setScanBulk, setContentBulk, setWhSigsBulk, setSigIndexMapId, setSigIndexRev]);
+  }, [activeMapId, isShareMode, rev, setSigTypesBulk, setScanBulk, setLastScanBulk, setContentBulk, setWhSigsBulk, setSigIndexMapId, setSigIndexRev]);
 }

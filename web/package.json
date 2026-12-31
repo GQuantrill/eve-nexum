@@ -1,7 +1,7 @@
 {
   "name": "nexum-web",
   "private": true,
-  "version": "6.30.0",
+  "version": "6.31.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "author": {
@@ -65,7 +65,7 @@
     "browserslist": "^4.28.7",
     "kokoro-js": "1.2.1",
     "cross-spawn": "7.1.2",
-    "minimatch": "11.0.10",
+    "minimatch": "11.0.25",
     "nanoid": "^3.3.18",
     "onnxruntime-node": "1.22.0",
     "parse5": "8.1.1",

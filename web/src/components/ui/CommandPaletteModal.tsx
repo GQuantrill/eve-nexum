@@ -8,6 +8,7 @@ import { useUiLayout } from '../../settings/layout';
 import { SETTINGS, type MeCategory, type MapCategory } from '../../settings/registry';
 import { matchesQuery } from '../../utils/settingsFilter';
 import { openTool, type ToolId } from '../../utils/toolEvents';
+import { useMapAccess } from '../../settings/access';
 
 interface Result {
   mapId:        string;
@@ -22,8 +23,8 @@ interface Result {
   meta?: string;
 }
 
-const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 'dscan.title'][] = [
-  ['whchart', 'whChart.title'], ['kills', 'killLog.title'], ['jumpplanner', 'jumpPlanner.title'], ['dscan', 'dscan.title'],
+const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 'dscan.title' | 'fleetTransit.title' | 'replay.title'][] = [
+  ['whchart', 'whChart.title'], ['kills', 'killLog.title'], ['jumpplanner', 'jumpPlanner.title'], ['dscan', 'dscan.title'], ['fleet', 'fleetTransit.title'], ['replay', 'replay.title'],
 ];
 
 /**
@@ -33,6 +34,7 @@ const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 
  */
 export function CommandPaletteModal() {
   const { t } = useTranslation();
+  const { canShare } = useMapAccess();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -125,7 +127,7 @@ export function CommandPaletteModal() {
     const tools: [string, () => void][] = [
       [t('mapSidebar.settings'), () => st.openSettingsAt(null)],
       ...(currentMap.id ? [[t('settingsUi.mapSettings'), () => st.setMapConfigOpen(true)] as [string, () => void]] : []),
-      ...TOOLS.map(([id, key]) => [t(key), () => openTool(id)] as [string, () => void]),
+      ...TOOLS.filter(([id]) => id !== 'replay' || canShare).map(([id, key]) => [t(key), () => openTool(id)] as [string, () => void]),
     ];
     for (const [name, run] of tools) {
       if (matchesQuery(name, q)) extra.push(item(name, t('settingsUi.paletteTool'), run));
@@ -146,7 +148,7 @@ export function CommandPaletteModal() {
         () => (e.scope === 'me' ? st.openSettingsAt(e.category, name) : st.openMapConfigAt(e.category, name))));
     }
     return [...out.slice(0, 30), ...extra];
-  }, [open, query, currentMap, maps, t, uiLayout]);
+  }, [open, query, currentMap, maps, t, uiLayout, canShare]);
 
   function commit(r: Result) {
     if (r.action) {

@@ -723,6 +723,21 @@
           "update": "cambió el enlace de difusión",
           "revoke": "revocó el enlace de difusión"
         }
+      },
+      "note": {
+        "add": "añadió una nota {{subject}}",
+        "update": "cambió una nota {{subject}}",
+        "remove": "quitó una nota {{subject}}"
+      },
+      "area": {
+        "add": "sombreó un área {{subject}}",
+        "update": "cambió un área {{subject}}",
+        "remove": "quitó un área {{subject}}"
+      },
+      "arrow": {
+        "add": "añadió una flecha {{subject}}",
+        "update": "cambió una flecha {{subject}}",
+        "remove": "quitó una flecha {{subject}}"
       }
     },
     "field": {
@@ -1006,12 +1021,37 @@
     "undivedWh": "Inexplorado",
     "wormholeTip": "Sistemas con alguna firma de agujero de gusano, escaneada o no, cruzada o no",
     "undivedWhTip": "Sistemas con un agujero que nadie ha cruzado todavía",
+    "missingStatics": "Estáticos sin encontrar",
+    "missingStaticsTip": "Sistemas con un estático que nadie ha encontrado aún: ninguna firma escaneada ni conexión de ese tipo. El estático aparece rodeado en el sistema.",
+    "scanAge": "Antigüedad del escaneo",
+    "scanAgeTip": "Rodea cada sistema según cuánto hace de su último escaneo: verde menos de 2 horas, amarillo menos de 12, rojo más, discontinuo nunca. La etiqueta muestra la antigüedad.",
     "space": {
       "label": "Mostrar",
       "all": "Todo",
       "j": "Espacio J",
       "k": "Espacio K",
       "hint": "Atenúa el otro lado para centrarte en uno. Los enlaces entre ambos siguen visibles. Solo para ti, hasta que recargues."
+    },
+    "ship": {
+      "label": "Nave",
+      "any": "Todas",
+      "small": "Fragata",
+      "medium": "Crucero",
+      "large": "Acorazado",
+      "freighter": "Carguero",
+      "capital": "Capital",
+      "hint": "Los enlaces que esa nave no puede usar se atenúan, y también todo lo que no puede alcanzar desde donde estás. Solo para ti, hasta que recargues.",
+      "hintAway": "No estás en la cadena de este mapa, así que solo se atenúan los enlaces."
+    },
+    "collapse": {
+      "label": "Previsión de colapso",
+      "hint": "Los enlaces cuyo agujero debería haber desaparecido para entonces se atenúan, y también todo lo que quedaría aislado. Las horas salen del tipo de cada agujero y de cuándo se encontró o se marcó como fin de vida, así que un agujero puede irse antes. Funciona junto con la elección de nave. Solo para ti, hasta que recargues.",
+      "off": "Ahora",
+      "in": "+{{h}} h",
+      "lost": "Para +{{h}} h pierdes: {{list}}.",
+      "noLoss": "Para +{{h}} h no pierdes ninguna salida a k-space.",
+      "kept": "Siguen abiertas: {{list}}.",
+      "noneKept": "No queda abierta ninguna salida a k-space."
     }
   },
   "copyMap": {
@@ -1031,7 +1071,8 @@
     "typeLabel": "Tipo del nuevo mapa",
     "typePersonal": "Personal",
     "typeCorp": "Corp",
-    "typeAlliance": "Alianza"
+    "typeAlliance": "Alianza",
+    "copyDrawings": "Notas y dibujos del mapa"
   },
   "createMap": {
     "title": "Nuevo mapa",
@@ -1084,7 +1125,7 @@
     "aliasTitle": "Definir alias del sistema",
     "aliasMessage": "Muestra un nombre personalizado en lugar de {{name}} en este mapa. El nombre real se sigue usando en todo lo demás.",
     "aliasConfirm": "Definir alias",
-    "setIntel": "Establecer intel",
+    "setIntel": "Intel",
     "setIntelFor": "Establecer intel para {{count}}",
     "intelFriendly": "Amistoso",
     "intelHostile": "Hostil",
@@ -1146,7 +1187,13 @@
     "routeFromHere": "Ruta desde aquí",
     "stopRouteFromHere": "Dejar de calcular desde aquí",
     "routeToHere": "Ruta hasta aquí",
-    "tidySelected": "Ordenar {{count}} seleccionados"
+    "tidySelected": "Ordenar {{count}} seleccionados",
+    "connectMenu": "Conectar",
+    "saveTo": "Guardar en",
+    "routeRange": "Ruta y alcance",
+    "copyExport": "Copiar y exportar",
+    "search": "Escribe para buscar…",
+    "noMatch": "Sin resultados"
   },
   "customIntel": {
     "title": "Intel personalizada",
@@ -1525,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Planificador de rolling compartido",
-        "desc": "Añade las naves que hacen rolling a un agujero y te sugiere cada pasada: qué nave, ida o vuelta, caliente o frío. Nunca envía una nave en una pasada que pueda cerrar el agujero tras ella, aprende la masa real del agujero con lo que muestra tras cada pasada (estable, desestabilizado, crítico) y lleva un temporizador de polarización de 5 minutos por nave. Un plan por conexión, en vivo para todos los que hacen rolling. Probado en miles de rollings simulados sin ninguna nave atrapada."
+        "desc": "Añade las naves que hacen rolling a un agujero y te sugiere cada pasada: qué nave, ida o vuelta, caliente o frío. Nunca envía una nave en una pasada que pueda cerrar el agujero tras ella, aprende la masa real del agujero con lo que muestra tras cada pasada (estable, desestabilizado, crítico) y lleva un temporizador de polarización de 5 minutos por nave. Un plan por conexión, en vivo para todos los que hacen rolling. Probado en miles de rollings simulados sin ninguna nave atrapada. Pega un fit para usar la masa real de una nave."
       },
       "whPicker": {
         "title": "Selector de tipo de agujero de gusano",
@@ -1557,7 +1604,7 @@
       },
       "mergeMaps": {
         "title": "Fusionar mapas",
-        "desc": "Integra un mapa en otro. El destino se mantiene como fuente de verdad — solo se añaden los sistemas y conexiones que faltan, con las firmas, estructuras y notas fusionadas, y los nuevos sistemas encajados en la disposición existente. Los mapas de corp se habilitan por rol como origen y/o destino de fusión."
+        "desc": "Integra un mapa en otro. El destino se mantiene como fuente de verdad — solo se añaden los sistemas y conexiones que faltan, con las firmas, estructuras y notas fusionadas, y los nuevos sistemas encajados en la disposición existente. Los mapas de corp se habilitan por rol como origen y/o destino de fusión. Las notas y dibujos del mapa también vienen."
       },
       "crossMapSync": {
         "title": "Sincronización entre mapas",
@@ -1696,8 +1743,8 @@
         "desc": "Un barrido con clic derecho elimina los sistemas huérfanos — los que no tienen conexión activa, o solo rotas — protegiendo tu sistema de origen y cualquier sistema bloqueado. Mantiene una cadena activa ordenada sin buscar los perdidos a mano."
       },
       "lazyWhRemoval": {
-        "title": "Eliminar automáticamente agujeros de gusano caducados",
-        "desc": "Opcional por mapa: un barrido en el servidor elimina las firmas de agujero de gusano una vez que superan la vida útil máxima de su tipo, poniendo en cuarentena cualquier conexión que sostuvieran. Se ejecuta incluso cuando nadie tiene el mapa abierto, para que las cadenas sincronizadas y de corp se mantengan al día por sí solas."
+        "title": "Borrado automático de firmas antiguas",
+        "desc": "Se activa por mapa y lo hace el servidor aunque nadie tenga el mapa abierto: los agujeros se van al pasar la duración de su tipo, cualquier firma que nadie haya vuelto a pegar en 1 a 60 días también, y los enlaces de portal lejanos que nadie usa caducan. Las conexiones que sostenían quedan en cuarentena."
       },
       "labels": {
         "title": "Etiquetas de sistema",
@@ -1741,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Importación y copias de seguridad completas",
-        "desc": "Trae un mapa desde Pathfinder (con alias, marcadores de inteligencia, masa y fin de vida) o desde Tripwire (experimental, con firmas y notas de sistema). Exporta una copia de seguridad JSON completa con firmas, anomalías, estructuras y la masa y vida de cada agujero, e impórtala de nuevo como una copia exacta de tu propiedad."
+        "desc": "Trae un mapa desde Pathfinder (con alias, marcadores de inteligencia, masa y fin de vida) o desde Tripwire (experimental, con firmas y notas de sistema). Exporta una copia de seguridad JSON completa con firmas, anomalías, estructuras y la masa y vida de cada agujero, e impórtala de nuevo como una copia exacta de tu propiedad. Al exportar, elige qué se incluye."
       },
       "jumpConfirm": {
         "title": "Los saltos completan el agujero",
@@ -1777,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Sistemas más cercanos",
-        "desc": "Un panel lateral con la distancia a los hubs comerciales y a tu propia lista de sistemas, contando puertas, tus cadenas de agujeros de gusano, Thera y Turnur. Puede usar todos los mapas que puedes ver o solo el abierto, y cada salto por agujero de gusano indica el mapa del que procede."
+        "desc": "Un panel lateral con la distancia a los hubs comerciales y a tu propia lista de sistemas, contando puertas, tus cadenas de agujeros de gusano, Thera y Turnur. Puede usar todos los mapas que puedes ver o solo el abierto, y cada salto por agujero de gusano indica el mapa del que procede. Sistemas útiles encuentra el más cercano de cada tipo (centros de comercio, A0, estaciones con un servicio, cuarteles de guerra de los imperios y más), y puedes tener tus propias carpetas."
       },
       "clones": {
         "title": "Panel de clones",
@@ -1802,6 +1849,66 @@
       "panelLayout": {
         "title": "Disposición de paneles",
         "desc": "Coloca los paneles debajo del mapa o a su lado, divídelos en hasta tres columnas redimensionables y elige un espaciado Cómodo, Compacto o Denso. Oculta los paneles que no uses, ábrelos en ventanas aparte, y tu disposición te sigue con tu cuenta a cualquier dispositivo."
+      },
+      "shipView": {
+        "title": "Adónde llega tu nave",
+        "desc": "Elige un casco, de fragata a capital, y cada enlace por el que no cabe se atenúa, junto con cada sistema al que no puede llegar desde donde estás. Los agujeros de gusano cuentan por su tamaño; portales, puentes de salto y enlaces cyno, por sus propias reglas."
+      },
+      "fleetTransit": {
+        "title": "Comprobar el paso de una flota",
+        "desc": "Indica dónde empieza la flota y adónde va, lista sus naves (escribe un casco o pega un fit) y Nexum encuentra una ruta por la que cabe cada nave, con el límite por salto y la masa restante de cada agujero. Marca Ida y vuelta para contar la flota dos veces."
+      },
+      "collapse": {
+        "title": "Previsión de colapso",
+        "desc": "Mira 1, 4, 12 o 24 horas adelante: los agujeros que habrán desaparecido para entonces se atenúan, junto con cada sistema del que quedarías aislado, y Nexum nombra las salidas a k-space que perderías."
+      },
+      "missingStatics": {
+        "title": "Estáticos sin encontrar",
+        "desc": "Resalta cada sistema con un estático que nadie ha encontrado aún y lo marca en el sistema, así la cadena sirve también de lista de lo que queda por escanear."
+      },
+      "scanAge": {
+        "title": "Antigüedad del escaneo",
+        "desc": "Contornea cada sistema según cuánto hace que se escaneó: verde menos de 2 horas, amarillo menos de 12, rojo más, y discontinuo si nadie lo ha escaneado."
+      },
+      "mapNotes": {
+        "title": "Notas y dibujos en el mapa",
+        "desc": "Añade notas, zonas sombreadas y flechas en cualquier parte del mapa. Todos en el mapa las ven al instante, Ctrl+Z las deshace y viajan con las copias, fusiones y exportaciones."
+      },
+      "replay": {
+        "title": "Reproducir el historial",
+        "desc": "Reproduce la cadena de los últimos 30 días: sistemas y enlaces aparecen y desaparecen como lo hicieron, hasta 8x de velocidad, o avanza paso a paso a cualquier momento. Para el propietario del mapa y los admins."
+      },
+      "copyMaps": {
+        "title": "Copiar mapas y sistemas",
+        "desc": "Copia un mapa entero eligiendo si vienen sus firmas, anomalías, estructuras, notas y dibujos, o copia unos sistemas y pégalos en otro mapa con sus enlaces y firmas."
+      },
+      "chainNumbers": {
+        "title": "Números de cadena (L+1)",
+        "desc": "Cada sistema recibe un número en el primer salto de agujero hacia él: 1, 2, 3 desde casa, 51, 52 desde el 5. Los marcadores de agujeros empiezan por el número, así se ordenan en orden de cadena en EVE, y puedes reservar un número antes de que nadie salte."
+      },
+      "whChart": {
+        "title": "Referencia de tipos de agujero",
+        "desc": "Una tabla de cada tipo de agujero de gusano: dónde aparece, adónde lleva, la nave más grande que admite, masa total, duración y reaparición."
+      },
+      "heatmap": {
+        "title": "Registro de kills y mapas de calor",
+        "desc": "Kills en los sistemas de tu mapa, en directo según ocurren, y un mapa de calor que colorea sistemas por kills de naves, pods o NPC, saltos, dónde está tu flota o dónde se vio a un piloto vigilado."
+      },
+      "intelTags": {
+        "title": "Etiquetas de inteligencia y kill intel",
+        "desc": "Marca un sistema como Amistoso, Hostil, Ocupado o Vacío, o con etiquetas propias en tus colores. Kill intel lee sus killmails de los últimos 90 días: la mezcla PvP / PvE y cuándo hay actividad."
+      },
+      "tour": {
+        "title": "Visita de bienvenida",
+        "desc": "Una breve visita guiada por el mapa, las firmas, los paneles y las herramientas. Empieza sola una vez para pilotos nuevos y puedes repetirla desde Ajustes."
+      },
+      "themes": {
+        "title": "Temas de color",
+        "desc": "Temas de facción o hasta diez propios, un color por mapa para distinguirlos, un tema de corp o alianza y aspectos festivos en Halloween y Navidad. Comparte tu aspecto con un código."
+      },
+      "settingsSearch": {
+        "title": "Encuentra cualquier ajuste",
+        "desc": "Los ajustes se agrupan según lo que cambian, los comunes primero, y un buscador encuentra cualquier opción mientras escribes. Ctrl+K encuentra ajustes y herramientas además de sistemas. ¿Prefieres el diseño antiguo? Clásico está a un clic."
       }
     },
     "corpFeatures": {
@@ -1918,11 +2025,7 @@
       },
       "roadmap": {
         "q": "¿Tienes una hoja de ruta para nuevas funciones?",
-        "a": "Vagamente. Actualmente el sistema solo funciona con jugadores en solitario. El siguiente paso lógico sería implementarlo para corporaciones y alianzas. Una vez que resuelva los bugs de este lanzamiento inicial, empezaré a trabajar en ello.<br></br>¡Esto asume que la vida real no se interponga!<br></br><br></br>Si hay una función que te interese de verdad, escríbeme en el juego y lo hablamos."
-      },
-      "donateIsk": {
-        "q": "¿Puedo donar ISK?",
-        "a": "Preferiría que no, de verdad. No hago esto por las ISK, así que guárdalas y gástalas en algo con lo que volar por los aires o hacer volar a otro."
+        "a": "Más o menos. Nexum ya funciona para pilotos en solitario, corporaciones y alianzas, y siguen llegando funciones nuevas, sobre todo por lo que piden los jugadores. Los cambios están en las notas de versión de la app.<br></br>¡Siempre que la vida real no se meta por medio!<br></br><br></br>Si necesitas una función con urgencia, escríbeme en el juego y lo hablamos."
       }
     },
     "footer": "EVE Online y el logotipo de EVE son marcas registradas de CCP hf. Todos los derechos reservados en todo el mundo. Nexum es una herramienta de terceros y no está afiliada a CCP hf ni cuenta con su respaldo. · <license>Aviso de licencia y de PI de EVE</license>",
@@ -2076,7 +2179,9 @@
     "undivedUnknown": "desconocido",
     "undivedWhTitle": "Agujero de gusano inexplorado",
     "regionBorderTitle": "Puerta hacia otra región: {{regions}}",
-    "unknown": "Desconocido"
+    "unknown": "Desconocido",
+    "lastScanned": "Último escaneo {{when}}",
+    "neverScanned": "Nunca escaneado"
   },
   "mapShares": {
     "hint": "Concede a otro personaje, corp o alianza acceso a este mapa — solo lectura o edición. Los destinatarios no pueden renombrarlo, eliminarlo ni volver a compartirlo.",
@@ -2631,7 +2736,8 @@
     "merging": "Fusionando…",
     "merge": "Fusionar",
     "merged": "Fusionado: +{{systems}} sistemas, +{{connections}} enlaces, +{{signatures}} firmas, +{{structures}} estructuras",
-    "mergeFailed": "Error en la fusión"
+    "mergeFailed": "Error en la fusión",
+    "drawings": "Notas y dibujos del mapa"
   },
   "npcStations": {
     "loading": "Cargando estaciones…",
@@ -3945,5 +4051,113 @@
     "tabMap": "Este mapa",
     "noteClassic": "Cambiar a Clásico",
     "noteOk": "Entendido"
+  },
+  "fleetTransit": {
+    "title": "Tránsito de flota",
+    "ctx": "¿Puede llegar aquí nuestra flota?",
+    "from": "Desde",
+    "to": "Hasta",
+    "pick": "Elige un sistema",
+    "here": "estás aquí",
+    "fleet": "Flota",
+    "count": "Cantidad de {{ship}}",
+    "remove": "Quitar {{ship}}",
+    "hullPlaceholder": "Añadir un casco: escribe el nombre de una nave",
+    "add": "Añadir",
+    "pasteFit": "Pegar un fit",
+    "roundTrip": "Ida y vuelta (la flota vuelve por el mismo camino)",
+    "load": "Masa de la flota {{total}}, nave más pesada {{heaviest}}",
+    "pickEnds": "Elige dónde empieza la flota y adónde va.",
+    "addShips": "Añade las naves de la flota.",
+    "noRoute": "Ninguna ruta deja pasar a todas las naves: un agujero del camino es demasiado pequeño para alguna, o los dos sistemas no están enlazados.",
+    "jumps": "Saltos: {{n}}.",
+    "perJump": "{{kg}} por salto",
+    "left": "quedan de {{lo}} a {{hi}}",
+    "gate": "Portal o puente de salto",
+    "note": "La masa que queda sale del tipo de cada agujero, su estado de masa y la masa registrada a través de él. Las naves cuentan con su masa en frío (nada activo); los fits pegados incluyen placas y rigs. Un K162 cuenta con el tamaño que muestra el mapa, con masa desconocida.",
+    "verdict": {
+      "gate": "La flota pasa.",
+      "ok": "La flota pasa.",
+      "crits": "La flota pasa, pero deja un agujero crítico.",
+      "unknown": "Revisa los agujeros con masa desconocida.",
+      "risky": "Puede que un agujero del camino no tenga masa para toda la flota.",
+      "no": "Un agujero del camino no tiene masa para toda la flota.",
+      "tooBig": "Un agujero del camino es demasiado pequeño para una nave."
+    },
+    "hop": {
+      "gate": "Portal",
+      "ok": "OK",
+      "crits": "Quedará crítico",
+      "unknown": "Masa desconocida",
+      "risky": "Puede no aguantar",
+      "no": "Falta masa",
+      "tooBig": "Demasiado pequeño"
+    }
+  },
+  "mapNotes": {
+    "draw": "Dibujar",
+    "addNote": "Añadir una nota",
+    "addArea": "Sombrear un área",
+    "addArrow": "Añadir una flecha",
+    "hide": "Ocultar notas del mapa",
+    "show": "Mostrar notas del mapa",
+    "editText": "Editar texto",
+    "colour": "Color",
+    "colours": {
+      "yellow": "Amarillo",
+      "green": "Verde",
+      "blue": "Azul",
+      "purple": "Morado",
+      "red": "Rojo",
+      "grey": "Gris"
+    },
+    "remove": {
+      "note": "Quitar nota",
+      "area": "Quitar área",
+      "arrow": "Quitar flecha"
+    },
+    "placeholder": {
+      "note": "Escribe una nota…",
+      "area": "Pon nombre a esta área",
+      "arrow": "Etiqueta (opcional)"
+    },
+    "empty": "Doble clic para escribir",
+    "untitledArea": "Área",
+    "addedBy": "Añadida por {{who}}, {{when}}",
+    "editedBy": "editada por {{who}}, {{when}}",
+    "saveFailed": "No se pudo guardar la nota del mapa"
+  },
+  "exportMap": {
+    "title": "Exportar mapa",
+    "include": "Incluir",
+    "parts": {
+      "signatures": "Firmas",
+      "anomalies": "Anomalías",
+      "structures": "Estructuras",
+      "notes": "Notas de sistema",
+      "drawings": "Notas y dibujos del mapa"
+    },
+    "hint": "Los sistemas y enlaces siempre se incluyen. El archivo se puede importar como mapa nuevo o fusionar en uno.",
+    "submit": "Exportar",
+    "exporting": "Exportando…"
+  },
+  "replay": {
+    "title": "Reproducir historial",
+    "viewOnly": "solo ver",
+    "loading": "Cargando el historial del mapa…",
+    "none": "Aún no hay nada guardado para este mapa. La reproducción se llena a medida que cambia la cadena.",
+    "failed": "No se pudo cargar la reproducción.",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "back": "Paso atrás",
+    "forward": "Paso adelante",
+    "close": "Cerrar reproducción",
+    "when": "Momento",
+    "speed": "Velocidad",
+    "counts": "{{systems}} sistemas, {{links}} enlaces",
+    "added_one": "{{count}} nuevo",
+    "added_other": "{{count}} nuevos",
+    "gone_one": "{{count}} ido",
+    "gone_other": "{{count}} idos"
   }
 }

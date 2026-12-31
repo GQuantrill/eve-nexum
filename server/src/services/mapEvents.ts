@@ -1,4 +1,5 @@
 import type { Response } from 'express';
+import { markReplay } from './mapReplay.js';
 
 // In-memory registry of SSE subscribers, keyed by map id. One process only —
 // if Nexum is ever scaled to multiple server instances, replace the fan-out
@@ -60,6 +61,8 @@ export function onMapEvent(mapId: string, fn: MapEventListener): () => void {
 // registered callback listener. Cheap no-op when neither exists, so mutation
 // routes can fire-and-forget.
 export function publishToMap(mapId: string, event: MapEvent): void {
+  // History replay: a change to the systems or links means a new frame soon.
+  markReplay(mapId, event.type);
   const set = subscribers.get(mapId);
   if (set && set.size > 0) {
     // Default (unnamed) SSE message — the client dispatches on event.type via a

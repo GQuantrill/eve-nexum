@@ -723,6 +723,21 @@
           "update": "heeft de uitzendlink gewijzigd",
           "revoke": "heeft de uitzendlink ingetrokken"
         }
+      },
+      "note": {
+        "add": "voegde een notitie toe {{subject}}",
+        "update": "wijzigde een notitie {{subject}}",
+        "remove": "verwijderde een notitie {{subject}}"
+      },
+      "area": {
+        "add": "arceerde een gebied {{subject}}",
+        "update": "wijzigde een gebied {{subject}}",
+        "remove": "verwijderde een gebied {{subject}}"
+      },
+      "arrow": {
+        "add": "voegde een pijl toe {{subject}}",
+        "update": "wijzigde een pijl {{subject}}",
+        "remove": "verwijderde een pijl {{subject}}"
       }
     },
     "field": {
@@ -1002,6 +1017,10 @@
     "undivedWh": "Onverkend",
     "wormholeTip": "Systemen met een wormhole-signature, gescand of niet, doorgesprongen of niet",
     "undivedWhTip": "Systemen met een gat waar nog niemand doorheen is gegaan",
+    "missingStatics": "Statics niet gevonden",
+    "missingStaticsTip": "Systemen met een static die nog niemand gevonden heeft: geen gescande signature of verbinding van dat type. De static wordt bij het systeem omlijnd.",
+    "scanAge": "Scanleeftijd",
+    "scanAgeTip": "Omlijnt elk systeem naar hoe lang geleden het voor het laatst gescand is: groen onder 2 uur, geel onder 12, rood ouder, gestreept nooit. Het label toont de leeftijd.",
     "namePlaceholder": "Sitenaam bevat…",
     "matchCount_one": "{{count}} systeem komt overeen",
     "matchCount_other": "{{count}} systemen komen overeen",
@@ -1012,6 +1031,27 @@
       "j": "J-space",
       "k": "K-space",
       "hint": "Laat de andere kant vervagen zodat je je op één kunt richten. Verbindingen tussen beide blijven zichtbaar. Alleen voor jou, tot je herlaadt."
+    },
+    "ship": {
+      "label": "Schip",
+      "any": "Alle",
+      "small": "Fregat",
+      "medium": "Kruiser",
+      "large": "Slagschip",
+      "freighter": "Vrachtschip",
+      "capital": "Capital",
+      "hint": "Verbindingen die dat schip niet kan gebruiken vervagen, net als alles wat het vanaf je locatie niet kan bereiken. Alleen voor jou, tot je herlaadt.",
+      "hintAway": "Je zit niet in de keten van deze kaart, dus alleen de verbindingen vervagen."
+    },
+    "collapse": {
+      "label": "Instortingsvoorspelling",
+      "hint": "Verbindingen waarvan het gat tegen die tijd weg zou moeten zijn vervagen, net als alles waarvan je dan afgesneden zou zijn. De tijden komen uit het type van elk gat en wanneer het gevonden of als EOL gemarkeerd is, dus een gat kan eerder verdwijnen. Werkt samen met de scheepskeuze. Alleen voor jou, tot je herlaadt.",
+      "off": "Nu",
+      "in": "+{{h}} u",
+      "lost": "Tegen +{{h}} u verlies je: {{list}}.",
+      "noLoss": "Tegen +{{h}} u verlies je geen k-space-uitgang.",
+      "kept": "Nog open: {{list}}.",
+      "noneKept": "Geen k-space-uitgang blijft open."
     }
   },
   "copyMap": {
@@ -1031,7 +1071,8 @@
     "typeLabel": "Type nieuwe kaart",
     "typePersonal": "Persoonlijk",
     "typeCorp": "Corp",
-    "typeAlliance": "Alliance"
+    "typeAlliance": "Alliance",
+    "copyDrawings": "Kaartnotities & tekeningen"
   },
   "createMap": {
     "title": "Nieuwe kaart",
@@ -1086,7 +1127,7 @@
     "aliasTitle": "Systeemalias instellen",
     "aliasMessage": "Toon een eigen naam in plaats van {{name}} op deze kaart. De echte naam geldt overal elders nog.",
     "aliasConfirm": "Alias instellen",
-    "setIntel": "Intel instellen",
+    "setIntel": "Intel",
     "setIntelFor": "Intel instellen voor {{count}}",
     "intelFriendly": "Vriendelijk",
     "intelHostile": "Vijandig",
@@ -1146,7 +1187,13 @@
     "routeFromHere": "Route vanaf hier",
     "stopRouteFromHere": "Niet meer vanaf hier routeren",
     "routeToHere": "Route hierheen",
-    "tidySelected": "{{count}} geselecteerde opruimen"
+    "tidySelected": "{{count}} geselecteerde opruimen",
+    "connectMenu": "Verbinden",
+    "saveTo": "Opslaan in",
+    "routeRange": "Route & bereik",
+    "copyExport": "Kopiëren & exporteren",
+    "search": "Typ om te zoeken…",
+    "noMatch": "Niets gevonden"
   },
   "customIntel": {
     "title": "Eigen intel",
@@ -1525,7 +1572,7 @@
       },
       "rollPlanner": {
         "title": "Gedeelde rolplanner",
-        "desc": "Voeg de schepen toe die een gat rollen en hij stelt elke pass voor: welk schip, naar buiten of terug, warm of koud. Hij stuurt nooit een schip op een pass die het gat achter hem kan sluiten, leert de echte massa van het gat uit wat het na elke pass laat zien (vers, gereduceerd, crit) en houdt per schip een polarisatietimer van 5 minuten bij. Eén plan per verbinding, live voor iedereen die rolt. Getest op duizenden gesimuleerde rolls zonder gestrand schip."
+        "desc": "Voeg de schepen toe die een gat rollen en hij stelt elke pass voor: welk schip, naar buiten of terug, warm of koud. Hij stuurt nooit een schip op een pass die het gat achter hem kan sluiten, leert de echte massa van het gat uit wat het na elke pass laat zien (vers, gereduceerd, crit) en houdt per schip een polarisatietimer van 5 minuten bij. Eén plan per verbinding, live voor iedereen die rolt. Getest op duizenden gesimuleerde rolls zonder gestrand schip. Plak een fit om de echte massa van een schip te gebruiken."
       },
       "whPicker": {
         "title": "Kiezer voor wormgattypes",
@@ -1552,8 +1599,8 @@
         "desc": "Eén rechtsklik veegt verweesde systemen weg — die zonder actieve verbinding, of met alleen verbroken verbindingen — terwijl je thuissysteem en vergrendelde systemen beschermd blijven. Zo houd je een werkende keten netjes zonder met de hand naar losse eindjes te zoeken."
       },
       "lazyWhRemoval": {
-        "title": "Verouderde wormgaten automatisch verwijderen",
-        "desc": "Per kaart aan te zetten: een veegronde op de server verwijdert wormgat-signaturen zodra ze de maximale levensduur van hun type voorbij zijn en sluit elke verbinding die erop leunde uit van routering. Dit loopt ook als niemand de kaart open heeft, dus gesynchroniseerde en corp-ketens blijven vanzelf actueel."
+        "title": "Oude signatures automatisch verwijderen",
+        "desc": "Per kaart aan te zetten en door de server uitgevoerd, ook als niemand de kaart open heeft: wormholes verdwijnen zodra hun levensduur voorbij is, elke signature die niemand in 1 tot 60 dagen opnieuw heeft geplakt ook, en verre gateverbindingen die niemand gebruikt verlopen. Verbindingen die erop steunden gaan in quarantaine."
       },
       "soloCorp": {
         "title": "Scheiding tussen solo en corp",
@@ -1569,7 +1616,7 @@
       },
       "mergeMaps": {
         "title": "Kaarten samenvoegen",
-        "desc": "Vouw de ene kaart in de andere. De doelkaart blijft de bron van waarheid — alleen ontbrekende systemen en verbindingen worden toegevoegd, met signaturen, structures en notities erbij, en nieuwe systemen worden in de bestaande indeling geplaatst. Voor corpkaarten stel je per rol in of ze bron en/of doel van een samenvoeging mogen zijn."
+        "desc": "Vouw de ene kaart in de andere. De doelkaart blijft de bron van waarheid — alleen ontbrekende systemen en verbindingen worden toegevoegd, met signaturen, structures en notities erbij, en nieuwe systemen worden in de bestaande indeling geplaatst. Voor corpkaarten stel je per rol in of ze bron en/of doel van een samenvoeging mogen zijn. Notities en tekeningen op de kaart gaan mee."
       },
       "crossMapSync": {
         "title": "Synchroniseren tussen kaarten",
@@ -1741,7 +1788,7 @@
       },
       "mapBackup": {
         "title": "Import en volledige back-ups",
-        "desc": "Haal een kaart over uit Pathfinder (aliassen, intel-markeringen, massa en end-of-life komen mee) of uit Tripwire (experimenteel, met signaturen en systeemnotities). Exporteer een volledige JSON-back-up met signaturen, anomalieën, structuren en de massa en levensduur van elk gat, en importeer die terug als exacte kopie die van jou is."
+        "desc": "Haal een kaart over uit Pathfinder (aliassen, intel-markeringen, massa en end-of-life komen mee) of uit Tripwire (experimenteel, met signaturen en systeemnotities). Exporteer een volledige JSON-back-up met signaturen, anomalieën, structuren en de massa en levensduur van elk gat, en importeer die terug als exacte kopie die van jou is. Bij het exporteren kies je wat erin gaat."
       },
       "jumpConfirm": {
         "title": "Sprongen vullen het gat in",
@@ -1777,7 +1824,7 @@
       },
       "closestSystems": {
         "title": "Dichtstbijzijnde systemen",
-        "desc": "Een zijpaneel met hoe ver handelshubs en je eigen lijst met systemen weg zijn, geteld via gates, je wormgatketens, Thera en Turnur. Het kan elke kaart gebruiken die je kunt zien of alleen de open kaart, en elke wormgatstap noemt de kaart waar hij vandaan komt."
+        "desc": "Een zijpaneel met hoe ver handelshubs en je eigen lijst met systemen weg zijn, geteld via gates, je wormgatketens, Thera en Turnur. Het kan elke kaart gebruiken die je kunt zien of alleen de open kaart, en elke wormgatstap noemt de kaart waar hij vandaan komt. Nuttige systemen vindt het dichtstbijzijnde van elke soort (handelshubs, A0's, stations met een dienst, oorlogs-HQ's van de rijken en meer), en je kunt eigen mappen bijhouden."
       },
       "clones": {
         "title": "Kloonpaneel",
@@ -1802,6 +1849,66 @@
       "panelLayout": {
         "title": "Paneelindelingen",
         "desc": "Zet de panelen onder of naast de kaart, verdeel ze over maximaal drie kolommen waarvan je de breedte kunt aanpassen, en kies Ruim, Compact of Dicht als afstand. Verberg panelen die je niet gebruikt, maak ze los als vensters, en je indeling volgt je account naar elk apparaat."
+      },
+      "shipView": {
+        "title": "Wat je schip kan bereiken",
+        "desc": "Kies een romp, van fregat tot capital, en elke verbinding waar hij niet door past vervaagt, net als elk systeem dat hij vanaf jouw plek niet kan bereiken. Wormholes gaan op hun grootte; gates, jump bridges en cyno-verbindingen op hun eigen regels."
+      },
+      "fleetTransit": {
+        "title": "Vlootdoorgang controleren",
+        "desc": "Geef aan waar de vloot begint en waar hij heen gaat, zet de schepen erin (typ een romp of plak een fit), en Nexum vindt een route waar elk schip door past, met per gat de limiet per sprong en de massa die over is. Vink Heen en terug aan om de vloot twee keer te tellen."
+      },
+      "collapse": {
+        "title": "Instortingsvoorspelling",
+        "desc": "Kijk 1, 4, 12 of 24 uur vooruit: gaten die tegen dan weg zijn vervagen, net als elk systeem waarvan je afgesneden zou raken, en Nexum noemt de k-space-uitgangen die je kwijt zou zijn."
+      },
+      "missingStatics": {
+        "title": "Statics niet gevonden",
+        "desc": "Licht elk systeem op met een static die nog niemand heeft gevonden en omcirkelt die static op het systeem, zodat de keten meteen laat zien wat er nog te scannen is."
+      },
+      "scanAge": {
+        "title": "Scanouderdom",
+        "desc": "Omlijnt elk systeem naar hoe lang geleden het voor het laatst gescand is: groen onder 2 uur, geel onder 12, rood ouder, en gestippeld als niemand het gescand heeft."
+      },
+      "mapNotes": {
+        "title": "Notities en tekeningen op de kaart",
+        "desc": "Zet plakbriefjes, gearceerde gebieden en pijlen waar je wilt op de kaart. Iedereen op de kaart ziet ze meteen, Ctrl+Z maakt ze ongedaan, en ze gaan mee bij kopiëren, samenvoegen en exporteren."
+      },
+      "replay": {
+        "title": "Geschiedenis afspelen",
+        "desc": "Speel de keten van de afgelopen 30 dagen terug: systemen en verbindingen verschijnen en verdwijnen zoals toen, tot 8x zo snel, of stap en schuif naar elk moment. Voor de eigenaar van de kaart en admins."
+      },
+      "copyMaps": {
+        "title": "Kaarten en systemen kopiëren",
+        "desc": "Kopieer een hele kaart en kies of de signatures, anomalieën, structures, notities en tekeningen meegaan, of kopieer een paar systemen en plak ze met hun verbindingen en signatures op een andere kaart."
+      },
+      "chainNumbers": {
+        "title": "Ketennummers (L+1)",
+        "desc": "Elk systeem krijgt een nummer bij de eerste wormholesprong erin: 1, 2, 3 vanuit home, 51, 52 vanuit 5. Bookmarks van gaten beginnen met het nummer, zodat ze in EVE op ketenvolgorde staan, en je kunt een nummer reserveren voordat iemand springt."
+      },
+      "whChart": {
+        "title": "Overzicht van wormholetypes",
+        "desc": "Een tabel van elk wormholetype: waar het verschijnt, waar het heen leidt, het grootste schip dat erdoor kan, totale massa, levensduur en respawn."
+      },
+      "heatmap": {
+        "title": "Kill-log en heatmaps",
+        "desc": "Kills in de systemen van je kaart, live terwijl ze gebeuren, en een heatmap die systemen kleurt naar schip-, pod- en NPC-kills, sprongen, waar je vloot is of waar een gevolgde piloot gezien is."
+      },
+      "intelTags": {
+        "title": "Intel-labels en kill-intel",
+        "desc": "Markeer een systeem als Vriendelijk, Vijandig, Bezet of Leeg, of met eigen labels in eigen kleuren. Kill-intel leest de killmails van de afgelopen 90 dagen: de verhouding PvP / PvE en wanneer het er druk is."
+      },
+      "tour": {
+        "title": "Welkomstrondleiding",
+        "desc": "Een korte rondleiding langs de kaart, signatures, panelen en tools. Hij start één keer vanzelf voor nieuwe piloten, en je kunt hem opnieuw doen vanuit Instellingen."
+      },
+      "themes": {
+        "title": "Kleurthema's",
+        "desc": "Factiethema's of tot tien eigen thema's, een kleur per kaart zodat je ze uit elkaar houdt, een corp- of alliantiethema, en feestelijke looks rond Halloween en Kerst. Deel je look met een code."
+      },
+      "settingsSearch": {
+        "title": "Elke instelling vinden",
+        "desc": "Instellingen zijn gegroepeerd naar wat ze veranderen, de meest gebruikte eerst, en een zoekvak vindt elke optie terwijl je typt. Ctrl+K vindt naast systemen ook instellingen en tools. Liever de oude indeling? Klassiek is één klik weg."
       }
     },
     "corpFeatures": {
@@ -1918,11 +2025,7 @@
       },
       "roadmap": {
         "q": "Heb je een roadmap voor nieuwe functies?",
-        "a": "Losjes. Op dit moment werkt het systeem alleen voor solospelers. De volgende logische stap is dit voor corporations en alliances uitwerken. Zodra de bugs uit deze eerste versie zijn, begin ik daaraan.<br></br>Dat gaat er wel van uit dat het echte leven niet in de weg komt!<br></br><br></br>Heb je een functie die je echt wilt, stuur me dan in het spel een bericht en dan praten we."
-      },
-      "donateIsk": {
-        "q": "Kan ik ISK doneren?",
-        "a": "Liever niet, nee. Ik doe dit niet voor de ISK, dus hou het en koop er iets van om in opgeblazen te worden of om iemand anders mee op te blazen!"
+        "a": "Ongeveer. Nexum werkt al voor solo-piloten, corporations en allianties, en er komen steeds nieuwe functies bij, vooral op verzoek van spelers. De wijzigingen staan in de patch notes in de app.<br></br>Tenminste, als het echte leven niet tussenbeide komt!<br></br><br></br>Wil je dringend een functie, stuur me ingame een bericht en dan praten we."
       }
     },
     "footer": "EVE Online en het EVE-logo zijn geregistreerde handelsmerken van CCP hf. Alle rechten wereldwijd voorbehouden. Nexum is een tool van derden en is niet verbonden met of goedgekeurd door CCP hf. · <license>Licentie en EVE IP-vermelding</license>",
@@ -2076,7 +2179,9 @@
     "undivedUnknown": "onbekend",
     "undivedWhTitle": "Onverkend wormgat",
     "regionBorderTitle": "Gate naar een andere regio: {{regions}}",
-    "unknown": "Onbekend"
+    "unknown": "Onbekend",
+    "lastScanned": "Laatst gescand {{when}}",
+    "neverScanned": "Nooit gescand"
   },
   "mapShares": {
     "hint": "Geef een ander character, corp of alliance toegang tot deze kaart — alleen bekijken of ook bewerken. Ontvangers kunnen de kaart niet hernoemen, verwijderen of opnieuw delen.",
@@ -2631,7 +2736,8 @@
     "merging": "Samenvoegen…",
     "merge": "Samenvoegen",
     "merged": "Samengevoegd: +{{systems}} systemen, +{{connections}} verbindingen, +{{signatures}} sigs, +{{structures}} structures",
-    "mergeFailed": "Samenvoegen mislukt"
+    "mergeFailed": "Samenvoegen mislukt",
+    "drawings": "Kaartnotities & tekeningen"
   },
   "npcStations": {
     "loading": "Stations laden…",
@@ -3945,5 +4051,113 @@
     "tabMap": "Deze kaart",
     "noteClassic": "Naar Klassiek",
     "noteOk": "Begrepen"
+  },
+  "fleetTransit": {
+    "title": "Vlootdoorgang",
+    "ctx": "Kan onze vloot hier komen?",
+    "from": "Van",
+    "to": "Naar",
+    "pick": "Kies een systeem",
+    "here": "je bent hier",
+    "fleet": "Vloot",
+    "count": "Aantal {{ship}}",
+    "remove": "{{ship}} verwijderen",
+    "hullPlaceholder": "Romp toevoegen: typ een scheepsnaam",
+    "add": "Toevoegen",
+    "pasteFit": "Fitting plakken",
+    "roundTrip": "Heen en terug (de vloot komt dezelfde weg terug)",
+    "load": "Vlootmassa {{total}}, zwaarste schip {{heaviest}}",
+    "pickEnds": "Kies waar de vloot begint en waar hij heen gaat.",
+    "addShips": "Voeg de schepen van de vloot toe.",
+    "noRoute": "Geen route laat elk schip door: een gat onderweg is te klein voor een van hen, of de twee systemen zijn niet verbonden.",
+    "jumps": "Sprongen: {{n}}.",
+    "perJump": "{{kg}} per sprong",
+    "left": "{{lo}} tot {{hi}} over",
+    "gate": "Stargate of jump bridge",
+    "note": "De resterende massa komt uit het type van elk gat, de massastatus en de gelogde massa erdoor. Schepen tellen met hun koude massa (niets actief); geplakte fittings rekenen platen en rigs mee. Een K162 telt met de grootte die de kaart toont, met onbekende massa.",
+    "verdict": {
+      "gate": "De vloot komt erdoor.",
+      "ok": "De vloot komt erdoor.",
+      "crits": "De vloot komt erdoor, maar laat een gat kritiek achter.",
+      "unknown": "Controleer de gaten met onbekende massa.",
+      "risky": "Een gat onderweg heeft misschien niet genoeg massa voor de hele vloot.",
+      "no": "Een gat onderweg heeft niet genoeg massa voor de hele vloot.",
+      "tooBig": "Een gat onderweg is te klein voor een schip."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Wordt kritiek",
+      "unknown": "Massa onbekend",
+      "risky": "Houdt misschien niet",
+      "no": "Te weinig massa",
+      "tooBig": "Te klein"
+    }
+  },
+  "mapNotes": {
+    "draw": "Tekenen",
+    "addNote": "Notitie toevoegen",
+    "addArea": "Gebied arceren",
+    "addArrow": "Pijl toevoegen",
+    "hide": "Kaartnotities verbergen",
+    "show": "Kaartnotities tonen",
+    "editText": "Tekst bewerken",
+    "colour": "Kleur",
+    "colours": {
+      "yellow": "Geel",
+      "green": "Groen",
+      "blue": "Blauw",
+      "purple": "Paars",
+      "red": "Rood",
+      "grey": "Grijs"
+    },
+    "remove": {
+      "note": "Notitie verwijderen",
+      "area": "Gebied verwijderen",
+      "arrow": "Pijl verwijderen"
+    },
+    "placeholder": {
+      "note": "Schrijf een notitie…",
+      "area": "Geef dit gebied een naam",
+      "arrow": "Label (optioneel)"
+    },
+    "empty": "Dubbelklik om te schrijven",
+    "untitledArea": "Gebied",
+    "addedBy": "Toegevoegd door {{who}}, {{when}}",
+    "editedBy": "bewerkt door {{who}}, {{when}}",
+    "saveFailed": "Kaartnotitie kon niet worden opgeslagen"
+  },
+  "exportMap": {
+    "title": "Kaart exporteren",
+    "include": "Meenemen",
+    "parts": {
+      "signatures": "Signatures",
+      "anomalies": "Anomalieën",
+      "structures": "Structuren",
+      "notes": "Systeemnotities",
+      "drawings": "Kaartnotities & tekeningen"
+    },
+    "hint": "Systemen en verbindingen gaan altijd mee. Het bestand kan als nieuwe kaart worden geïmporteerd of in een kaart worden samengevoegd.",
+    "submit": "Exporteren",
+    "exporting": "Exporteren…"
+  },
+  "replay": {
+    "title": "Geschiedenis afspelen",
+    "viewOnly": "alleen bekijken",
+    "loading": "Geschiedenis van de kaart laden…",
+    "none": "Nog niets opgeslagen voor deze kaart. De weergave vult zich naarmate de keten verandert.",
+    "failed": "Kon de weergave niet laden.",
+    "play": "Afspelen",
+    "pause": "Pauze",
+    "back": "Stap terug",
+    "forward": "Stap vooruit",
+    "close": "Weergave sluiten",
+    "when": "Wanneer",
+    "speed": "Snelheid",
+    "counts": "{{systems}} systemen, {{links}} verbindingen",
+    "added_one": "{{count}} nieuw",
+    "added_other": "{{count}} nieuw",
+    "gone_one": "{{count}} weg",
+    "gone_other": "{{count}} weg"
   }
 }

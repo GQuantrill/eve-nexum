@@ -22,7 +22,8 @@ import { SCOPE } from '../utils/esiScopes.js';
 import { createLogger } from '../utils/logger.js';
 import { resolveOwnerId } from '../utils/owner.js';
 import { mapCapFor, countPersonalMaps, mapAllowanceFor } from '../services/mapAllowance.js';
-import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS } from '../services/mapBackup.js';
+import { parseMapBackup, restoreMapBackup, buildMapBackup, BackupError, MAX_BACKUP_SYSTEMS, insertBatch as insertBackupBatch, BACKUP_INCLUDE_ALL } from '../services/mapBackup.js';
+import { MAX_NOTES_PER_MAP } from '../services/mapNotes.js';
 import { selectClip, pasteIntoMap, MAX_PASTE_CHAINS } from '../services/mapPaste.js';
 import { SIG_MAX_AGE_DAYS_MAX } from '../services/sigAgeSweep.js';
 import { MAX_UNTANGLE_SYSTEMS } from '../services/untangleLayout.js';
@@ -35,6 +36,8 @@ import {
 import { resolveEntityNames } from '../services/entityNames.js';
 import { audit } from '../services/audit.js';
 import { publishToMap } from '../services/mapEvents.js';
+import { registerMapNotes } from './mapNotes.js';
+import { registerMapReplay } from './mapReplay.js';
 import { streamMapEvents } from '../services/mapStream.js';
 import { trashSystem, trashConnection, restoreSystem, restoreConnection, type FarSig } from '../services/mapTrash.js';
 import { listVisibleMaps, loadFullMap, loadSystemSignatures, loadSystemAnomalies, loadSystemStructures, CONNECTION_COLS } from '../services/mapRead.js';
@@ -1357,6 +1360,7 @@ mapsRouter.post('/:mapId/copy', async (req, res) => {
         signatures: inc.signatures === true,
         structures: inc.structures === true,
         anomalies:  inc.anomalies === true,
+        drawings:   inc.drawings === true,
       },
     });
     res.status(201).json({ id: newId });
@@ -1749,7 +1753,15 @@ mapsRouter.get('/:mapId/export', async (req, res) => {
   if (!UUID_RE.test(mapId)) { res.status(404).json({ error: 'Map not found' }); return; }
   const access = await getMapAccess(mapId, req);
   if (!access) { res.status(404).json({ error: 'Map not found' }); return; }
-  const backup = await buildMapBackup(mapId);
+  // ?include=signatures,anomalies,structures,notes,drawings picks what goes in
+  // beside the systems and links; no ?include means all of it, as before.
+  const raw = typeof req.query.include === 'string' ? req.query.include : null;
+  const want = raw === null ? null : new Set(raw.split(',').map((v) => v.trim()));
+  const include = want === null ? BACKUP_INCLUDE_ALL : {
+    signatures: want.has('signatures'), anomalies: want.has('anomalies'), structures: want.has('structures'),
+    notes: want.has('notes'), drawings: want.has('drawings'),
+  };
+  const backup = await buildMapBackup(mapId, include);
   if (!backup) { res.status(404).json({ error: 'Map not found' }); return; }
   res.json(backup);
 });
@@ -2436,7 +2448,7 @@ async function mergeMapContents(
   client: PoolClient,
   { sourceId, destId, sourceName, include, userId }: {
     sourceId: string; destId: string; sourceName: string; userId: number;
-    include: { signatures: boolean; structures: boolean; notes: boolean };
+    include: { signatures: boolean; structures: boolean; notes: boolean; drawings?: boolean };
   },
 ) {
   // ── Load both sides ─────────────────────────────────────────────────
@@ -2520,6 +2532,10 @@ async function mergeMapContents(
   // layout to the destination's frame). Fallback (no shared systems): drop
   // the source cluster to the right of the destination's bounding box.
   const placed = newSystems.map(({ row, newId }) => ({ row, newId, x: row.x, y: row.y }));
+  // The same move for the source's map notes and drawings (below), so they
+  // stay beside the systems they were drawn next to.
+  let moveNote: (x: number, y: number) => { x: number; y: number } = (x, y) => ({ x, y });
+  let noteScale = 1;
   if (matchedPairs.length > 0) {
     let msx = 0, msy = 0, mdx = 0, mdy = 0;
     for (const p of matchedPairs) { msx += p.sx; msy += p.sy; mdx += p.dx; mdy += p.dy; }
@@ -2537,6 +2553,8 @@ async function mergeMapContents(
       p.x = s * (p.row.x - msx) + mdx;
       p.y = s * (p.row.y - msy) + mdy;
     }
+    moveNote = (x, y) => ({ x: s * (x - msx) + mdx, y: s * (y - msy) + mdy });
+    noteScale = s;
   } else if (hasDest) {
     const GAP = 300;
     let srcMinX = Infinity, srcMinY = Infinity;
@@ -2544,6 +2562,7 @@ async function mergeMapContents(
     const offsetX = destMaxX + GAP - srcMinX;
     const offsetY = destMinY - srcMinY;
     for (const p of placed) { p.x = p.row.x + offsetX; p.y = p.row.y + offsetY; }
+    moveNote = (x, y) => ({ x: x + offsetX, y: y + offsetY });
   }
 
   // De-overlap the new nodes against the existing (fixed) destination nodes
@@ -2767,8 +2786,41 @@ async function mergeMapContents(
     );
   }
 
+  // ── Map notes and drawings ─────────────────────────────────────────
+  // Moved with the systems; one already on the destination (same kind,
+  // words and place) isn't added twice, and the destination's cap holds.
+  let addedDrawings = 0;
+  if (include.drawings !== false) {
+    const { rows: srcNotes } = await client.query<{ kind: string; x: number; y: number; w: number; h: number; text: string; color: string; byId: number | null; createdBy: string | null; createdAt: Date }>(
+      `SELECT kind, x, y, w, h, text, color, created_by_user_id AS "byId", created_by AS "createdBy", created_at AS "createdAt"
+         FROM map_notes WHERE map_id = $1 ORDER BY created_at`, [sourceId]);
+    if (srcNotes.length) {
+      const { rows: destNotes } = await client.query<{ kind: string; x: number; y: number; text: string }>(
+        `SELECT kind, x, y, text FROM map_notes WHERE map_id = $1`, [destId]);
+      const key = (k: string, x: number, y: number, t: string) => `${k}|${Math.round(x)}|${Math.round(y)}|${t}`;
+      const have = new Set(destNotes.map((n) => key(n.kind, n.x, n.y, n.text)));
+      const room = Math.max(0, MAX_NOTES_PER_MAP - destNotes.length);
+      const rows: unknown[][] = [];
+      for (const n of srcNotes) {
+        if (rows.length >= room) break;
+        const p = moveNote(n.x, n.y);
+        const k = key(n.kind, p.x, p.y, n.text);
+        if (have.has(k)) continue;
+        have.add(k);
+        // Notes and areas keep their size; an arrow is a direction, so it scales.
+        const w = n.kind === 'arrow' ? n.w * noteScale : n.w;
+        const h = n.kind === 'arrow' ? n.h * noteScale : n.h;
+        rows.push([crypto.randomUUID(), destId, n.kind, Math.round(p.x), Math.round(p.y), Math.round(w), Math.round(h), n.text, n.color, n.byId, n.createdBy, n.createdBy, n.createdAt]);
+      }
+      // From a map on this server (a merge-file source is an import, so its
+      // drawings already name the importer), so who added them stands.
+      addedDrawings = await insertBackupBatch(client, 'map_notes',
+        ['id', 'map_id', 'kind', 'x', 'y', 'w', 'h', 'text', 'color', 'created_by_user_id', 'created_by', 'updated_by', 'created_at'], rows);
+    }
+  }
+
   return {
-    added:   { systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures },
+    added:   { systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures, drawings: addedDrawings },
     updated: { signatures: updatedSignatures, structures: updatedStructures, systemNotes: noteMerges.length },
   };
 }
@@ -2782,7 +2834,7 @@ mapsRouter.post('/:mapId/merge', async (req, res) => {
   const destId = req.params.mapId;
   const body   = req.body as {
     sourceId?: string;
-    include?:  { signatures?: boolean; structures?: boolean; notes?: boolean };
+    include?:  { signatures?: boolean; structures?: boolean; notes?: boolean; drawings?: boolean };
   };
   const sourceId = typeof body.sourceId === 'string' ? body.sourceId : '';
   // Filters default ON — the modal always sends explicit booleans, but a
@@ -2791,6 +2843,7 @@ mapsRouter.post('/:mapId/merge', async (req, res) => {
     signatures: body.include?.signatures !== false,
     structures: body.include?.structures !== false,
     notes:      body.include?.notes      !== false,
+    drawings:   body.include?.drawings   !== false,
   };
 
   if (!sourceId)               { res.status(400).json({ error: 'sourceId is required' }); return; }
@@ -2887,7 +2940,7 @@ mapsRouter.post('/:mapId/merge-file', importBodyParser, async (req, res) => {
   if (!UUID_RE.test(destId)) { res.status(404).json({ error: 'Map not found' }); return; }
   const body = req.body as {
     format?: unknown; file?: unknown;
-    include?: { signatures?: boolean; structures?: boolean; notes?: boolean };
+    include?: { signatures?: boolean; structures?: boolean; notes?: boolean; drawings?: boolean };
   };
   const prepare = typeof body.format === 'string' && Object.hasOwn(MERGE_FILE_FORMATS, body.format)
     ? MERGE_FILE_FORMATS[body.format] : null;
@@ -2896,6 +2949,7 @@ mapsRouter.post('/:mapId/merge-file', importBodyParser, async (req, res) => {
     signatures: body.include?.signatures !== false,
     structures: body.include?.structures !== false,
     notes:      body.include?.notes      !== false,
+    drawings:   body.include?.drawings   !== false,
   };
 
   const destAccess = await requireMapWrite(res, destId, req);
@@ -5127,7 +5181,8 @@ mapsRouter.get('/:mapId/signatures', async (req, res) => {
   if (!access) { res.status(404).json({ error: 'Map not found' }); return; }
   const { rows } = await db.query(
     `SELECT s.id, s.sig_id AS "sigId", s.system_id AS "systemId", s.sig_type AS "sigType",
-            s.name, s.wh_type AS "whType", s.wh_leads_to AS "whLeadsTo"
+            s.name, s.wh_type AS "whType", s.wh_leads_to AS "whLeadsTo",
+            s.updated_at AS "updatedAt"
      FROM map_signatures s
      JOIN map_systems ms ON ms.id = s.system_id
      WHERE ms.map_id = $1`,
@@ -5143,7 +5198,7 @@ mapsRouter.get('/:mapId/anomalies', async (req, res) => {
   const access = await getMapAccess(mapId, req);
   if (!access) { res.status(404).json({ error: 'Map not found' }); return; }
   const { rows } = await db.query(
-    `SELECT a.system_id AS "systemId", a.anom_type AS "anomType", a.name
+    `SELECT a.system_id AS "systemId", a.anom_type AS "anomType", a.name, a.updated_at AS "updatedAt"
      FROM map_anomalies a
      JOIN map_systems ms ON ms.id = a.system_id
      WHERE ms.map_id = $1`,
@@ -5754,3 +5809,7 @@ async function touchMap(mapId: string) {
     [mapId],
   );
 }
+
+// Map notes and drawings (routes/mapNotes.ts).
+registerMapNotes(mapsRouter, { getMapAccess, requireMapContentWrite });
+registerMapReplay(mapsRouter, { requireHistoryAccess: (res, mapId, req) => requireMapAdmin(res, mapId, req, 'audit') });

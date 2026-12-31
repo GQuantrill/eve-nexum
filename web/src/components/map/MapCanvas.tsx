@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { loadStars } from '../../utils/starPositions';
 import { inSpaceView } from '../../utils/spaceView';
 import { routeTo } from '../../utils/routePlannerTarget';
@@ -26,6 +27,7 @@ import { useLeadsToIndex } from '../../hooks/useLeadsToIndex';
 import { useReviveBackedConnections } from '../../hooks/useReviveBackedConnections';
 import { useJumpRange } from '../../hooks/useJumpRange';
 import { useWormholeTypes } from '../../hooks/useWormholeTypes';
+import { useMapReach } from '../../hooks/useMapReach';
 import { knownMaxLifeHours, effectiveExpiryMs, lifeBucket, type TimeBucket } from '../../utils/whLifetime';
 import { useCanEdit } from '../../hooks/useCanEdit';
 import { useMinimapPosition } from '../../hooks/useMinimapPosition';
@@ -34,7 +36,11 @@ import { SystemNode } from './SystemNode';
 import { ConnectionEdge } from './ConnectionEdge';
 import { AddSystemModal } from '../ui/AddSystemModal';
 import { ContextMenu } from '../ui/ContextMenu';
-import type { ContextMenuItem } from '../ui/ContextMenu';
+import { MapNotesLayer } from './MapNotesLayer';
+import { ReplayView } from './ReplayView';
+import { useMapNotesStore } from '../../store/mapNotesStore';
+import { useCanEditContent } from '../../hooks/useCanEditContent';
+import type { ContextMenuItem, ContextMenuStripButton } from '../ui/ContextMenu';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { clearChainNumbers } from '../../utils/chainClear';
 import { MapKey } from './MapKey';
@@ -43,7 +49,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import {
   PathIcon, MapPinSimpleIcon, HouseIcon, LockIcon, LockOpenIcon,
   XIcon, CheckIcon, PlusIcon, SelectionAllIcon, EyeIcon, CrosshairSimpleIcon, QuestionIcon,
-  LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
+  FolderPlusIcon, NoteIcon, SelectionIcon, ArrowRightIcon, PencilSimpleIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
   HashIcon, ProhibitIcon, BroomIcon,
   CopyIcon,
   ClipboardTextIcon,
@@ -238,6 +244,15 @@ export function MapCanvas() {
   useExitAlerts();
   const systems              = useMapStore((s) => s.map.systems);
   const spaceView            = useMapStore((s) => s.spaceView);
+  // Ship-size view: links the picked hull can't use, and what it can't reach.
+  const shipReach            = useMapReach();
+  // The collapse forecast and scan age count from now: move "now" on once a minute.
+  const collapseOn           = useMapStore((s) => s.collapseHours > 0 || s.scanAgeView);
+  useEffect(() => {
+    if (!collapseOn) return;
+    const id = setInterval(() => useMapStore.getState().tickCollapseNow(), 60_000);
+    return () => clearInterval(id);
+  }, [collapseOn]);
 
   // Where this map's K-space systems lie on the star map, so the next gate
   // jump (or Add connected) from one is placed on the side it really lies,
@@ -311,6 +326,10 @@ export function MapCanvas() {
   const minimapDodgesSidebar = minimapPosition === 'bottom-right' || minimapPosition === 'top-right';
   const easyConnect          = useMapStore((s) => s.easyConnect);
   const mapOptionsOpen       = useMapStore((s) => s.mapOptionsOpen);
+  // Room to leave on the right while the sidebar is open: its width, less the
+  // strip of it that sits off the canvas.
+  // Not a store subscription: a sidebar resize drag would re-render the map on every move.
+  const sidebarDodge         = 'calc(var(--map-sidebar-w) - 22px)';
   const edgeStyle            = useMapStore((s) => s.edgeStyle);
   const connectionThickness  = useMapStore((s) => s.connectionThickness);
   const whSigsBySystem       = useMapStore((s) => s.whSigsBySystem);
@@ -350,6 +369,8 @@ export function MapCanvas() {
   const presenceBySystem     = usePresenceStore((s) => s.bySystem);
   const pushUndo            = useMapStore((s) => s.pushUndo);
   const canEdit              = useCanEdit();
+  const canEditContent       = useCanEditContent();
+  const notesHidden          = useMapNotesStore((s) => s.hidden);
   const { screenToFlowPosition, setViewport, getViewport, getNode, getNodes, getZoom, fitView, setCenter } = useReactFlow();
   // Invert mouse-wheel / trackpad zoom (per-user, cross-device). Off by default.
   const [invertZoom] = useUserSetting<boolean>('nexum.map.invertZoom', false);
@@ -1094,7 +1115,8 @@ export function MapCanvas() {
         const group = pairGroups.get(key)!;
         const inRoute = !!routeConns && routeConns.has(c.id);
         const dimmed = !!routeConns && !inRoute;
-        const spaceOut = !!outOfView && outOfView.has(c.sourceId) && outOfView.has(c.targetId);
+        const spaceOut = (!!outOfView && outOfView.has(c.sourceId) && outOfView.has(c.targetId))
+          || (!!shipReach && shipReach.blocked.has(c.id));
         return {
           id: c.id,
           source: c.sourceId,
@@ -1113,7 +1135,7 @@ export function MapCanvas() {
         };
       });
     },
-    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, outOfViewKey],
+    [connections, systemNames, whSigsBySystem, linkSigIds, selectedConnectionId, edgeStyle, connectionThickness, dragHandles, routeHighlight, spaceView, outOfViewKey, shipReach],
   );
 
   // Layer the hover highlight on top of the base edges. Only edges touching the
@@ -1455,6 +1477,30 @@ export function MapCanvas() {
     action: () => useIntelStore.getState().open(eveSystemId, name),
   }];
 
+  // Map notes and drawings, on the empty-map menu (MapNotesLayer). Content,
+  // not layout: offered to anyone who can write the map's content.
+  const notesItems = (fx: number, fy: number): ContextMenuItem[] => {
+    const add = (kind: 'note' | 'area' | 'arrow') => () => {
+      useMapNotesStore.getState().setHidden(false);
+      useMapNotesStore.getState().add(kind, Math.round(fx), Math.round(fy), null);
+    };
+    const toggle: ContextMenuItem = {
+      label: notesHidden ? t('mapNotes.show') : t('mapNotes.hide'),
+      icon: <EyeIcon size={16} weight="regular" />,
+      action: () => useMapNotesStore.getState().setHidden(!notesHidden),
+    };
+    if (!canEditContent || isShareMode) return [toggle];
+    return [{
+      label: t('mapNotes.draw'),
+      icon: <PencilSimpleIcon size={16} weight="regular" color="#e8c547" />,
+      submenu: [
+        { label: t('mapNotes.addNote'), icon: <NoteIcon size={16} weight="regular" color="#e8c547" />, action: add('note') },
+        { label: t('mapNotes.addArea'), icon: <SelectionIcon size={16} weight="regular" color="#5a9af8" />, action: add('area') },
+        { label: t('mapNotes.addArrow'), icon: <ArrowRightIcon size={16} weight="regular" color="#e25a5a" />, action: add('arrow') },
+      ],
+    }, toggle];
+  };
+
   const ctxItems = (() => {
     if (!contextMenu) return [];
 
@@ -1508,7 +1554,8 @@ export function MapCanvas() {
           }] : []),
         ];
       }
-      // Pane menu — only "Select All" survives.
+      // Pane menu — only "Select All" survives, and map notes for those who
+      // can write content.
       return [
         {
           label: t('ctxMenu.selectAll'),
@@ -1516,6 +1563,8 @@ export function MapCanvas() {
           action: () => setNodes((ns) => ns.map((n) => ({ ...n, selected: true }))),
           disabled: nodes.length === 0,
         },
+        { separator: true as const },
+        ...notesItems(contextMenu.flowX, contextMenu.flowY),
       ];
     }
 
@@ -1547,21 +1596,29 @@ export function MapCanvas() {
       const timeStatus  = conn?.timeStatus  ?? 'fresh';
       const massStatus  = conn?.massStatus  ?? 'stable';
       const eid = contextMenu.edgeId;
+      const linkLocked = !!conn && (conn.sourceHandleLocked || conn.targetHandleLocked);
+      // A real stargate can't be changed, so its menu is only the greyed
+      // Disconnect and the reason.
+      if (lockedGate) return [{
+        label: t('ctxMenu.disconnect'),
+        icon: <XIcon size={16} weight="regular" color="#e25a5a" />,
+        disabled: true,
+        tooltip: lockedTip,
+      }];
       return [
-        {
-          label: t('ctxMenu.disconnect'),
-          icon: <XIcon size={16} weight="regular" color="#e25a5a" />,
-          disabled: lockedGate,
-          tooltip: lockedTip,
-          action: () => removeConnection(eid),
-        },
-        // A real stargate can't be changed, so its menu is only the greyed
-        // Disconnect and the reason. Lifetime and mass only mean anything on a
-        // wormhole, so a gate / Ansiblex / cyno link doesn't offer them.
-        ...(lockedGate ? [] : [
-        { separator: true as const },
+        // One-click: keep the link's ends on their sides, and disconnect, as
+        // on the system menu's strip.
+        { strip: [
+          linkLocked
+            ? { label: t('linkLocks.unlockLink'), icon: <LockIcon size={16} weight="regular" color="#f5c518" />, active: true, action: () => setLinkLocked(eid, false) }
+            : { label: t('linkLocks.lockLink'), icon: <LockIcon size={16} weight="regular" color="#f5c518" />, tooltip: t('linkLocks.hint'), action: () => setLinkLocked(eid, true) },
+          { label: t('ctxMenu.disconnect'), icon: <XIcon size={16} weight="regular" color="#e25a5a" />, danger: true, action: () => removeConnection(eid) },
+        ] },
+        // Lifetime and mass only mean anything on a wormhole, so a gate /
+        // Ansiblex / cyno link doesn't offer them.
         {
           label: t('ctxMenu.jumpType'),
+          icon: <LinkSimpleIcon size={16} weight="regular" color="#5a9af8" />,
           submenu: [
             {
               label: t('ctxMenu.jumpWormhole'),
@@ -1592,10 +1649,10 @@ export function MapCanvas() {
             },
           ],
         },
-        ]),
         ...(connType !== 'standard' ? [] : [
         {
           label: t('ctxMenu.whLifetime'),
+          icon: <HourglassIcon size={16} weight="regular" color="#4dd9ac" />,
           submenu: (() => {
             // The checked row is the SAME live bucket the edge label shows, so the
             // menu never drifts from the label. Derived from the hole's effective
@@ -1660,6 +1717,7 @@ export function MapCanvas() {
         },
         {
           label: t('ctxMenu.massStability'),
+          icon: <GaugeIcon size={16} weight="regular" color="#f0a040" />,
           submenu: [
             {
               label: t('ctxMenu.massStable'),
@@ -1679,10 +1737,6 @@ export function MapCanvas() {
           ],
         },
         ]),
-        // Constraints: keep this link's ends on the sides they're on now.
-        conn && (conn.sourceHandleLocked || conn.targetHandleLocked)
-          ? { label: t('linkLocks.unlockLink'), icon: <LockOpenIcon size={16} weight="regular" />, action: () => setLinkLocked(eid, false) }
-          : { label: t('linkLocks.lockLink'), icon: <LockIcon size={16} weight="regular" />, tooltip: t('linkLocks.hint'), action: () => setLinkLocked(eid, true) },
       ];
     }
 
@@ -1717,9 +1771,13 @@ export function MapCanvas() {
           icon: <PathIcon size={16} weight="regular" color="#5a9af8" />,
           action: () => { addWaypoint(sys.eveSystemId!, sys.name).catch(() => {}); },
         },
-        ...sendToItem(sys.eveSystemId, sys.name),
-          ...systemIntelItem(sys.eveSystemId, sys.name),
       ] : [];
+      // Fleet transit check, to this system (FleetTransitModal).
+      const fleetItems = !multiSelected && sys ? [{
+        label: t('fleetTransit.ctx'),
+        icon: <UsersThreeIcon size={16} weight="regular" color="#5ac8a8" />,
+        action: () => useMapStore.getState().openFleetTransit(sys.id),
+      }] : [];
       const jumpRangeItems = !multiSelected && sys?.eveSystemId ? [
         {
           label: t('ctxMenu.jumpRangeFrom'),
@@ -2133,21 +2191,51 @@ export function MapCanvas() {
         },
       }] : [];
 
+      // Grouped so the menu stays short (#ctx menu redesign): one-click
+      // toggles as an icon strip on top, the most used rows (destination,
+      // waypoint) next, then submenus by intent. The menu has a search box,
+      // so anything in a submenu is also a few letters away.
+      const btn = (i: ContextMenuItem, more: Partial<ContextMenuStripButton> = {}): ContextMenuStripButton[] =>
+        'label' in i && i.action ? [{ label: i.label, icon: i.icon, action: i.action, ...more }] : [];
+      const stripItem: ContextMenuItem[] = !multiSelected && sys ? [{ strip: [
+        ...homeItem.flatMap((i) => btn(i, { active: !!sys.isHome })),
+        ...btn(lockItem, { active: !!sys.locked }),
+        ...btn(keepItem, { active: !!sys.keep }),
+        ...copyNameItem.flatMap((i) => btn(i)),
+        ...removeItem.flatMap((i) => btn(i, { danger: true })),
+      ] }] : [];
+      const sub = (label: string, icon: ReactNode, items: ContextMenuItem[]): ContextMenuItem[] =>
+        items.length ? [{ label, icon, submenu: items }] : [];
+      const connectMenu = sub(t('ctxMenu.connectMenu'), <LinkSimpleIcon size={16} weight="regular" color="#5a9af8" />,
+        [...connectItem, ...addConnectedItem, ...adjacentItem]);
+      // Kill intel sits with the intel marks: both are what's going on there.
+      const killIntel = !multiSelected && sys?.eveSystemId ? systemIntelItem(sys.eveSystemId, sys.name) : [];
+      const intelMenu: ContextMenuItem[] = intelItem.map((i) => ('submenu' in i && i.submenu && killIntel.length
+        ? { ...i, submenu: [...killIntel, { separator: true as const }, ...i.submenu] }
+        : i));
+      const saveToMenu = sub(t('ctxMenu.saveTo'), <FolderPlusIcon size={16} weight="regular" color="#f5a623" />,
+        [...watchItem, ...folderItem]);
+      const travelMenu = sub(t('ctxMenu.routeRange'), <NavigationArrowIcon size={16} weight="regular" color="#5a9af8" />,
+        [...routeFromItem, ...jumpRangeItems, ...fleetItems]);
+      const sendTo = !multiSelected && sys?.eveSystemId ? sendToItem(sys.eveSystemId, sys.name) : [];
+      const copyMenu = sub(t('ctxMenu.copyExport'), <CopyIcon size={16} weight="regular" />, copySystemsItem);
+
       // In groups, a divider between each; a group with nothing to offer
       // (multi-select, w-space, no eve id...) is left out with its divider.
       const groups: ContextMenuItem[][] = [
-        // The system's standing on the map
-        [...homeItem, lockItem, keepItem, ...multiItems],
+        stripItem,
+        // Most used: where your ship goes next
+        waypointItems,
+        // The selection as a whole
+        multiItems,
         // Linking it to others
-        [...connectItem, ...addConnectedItem, ...adjacentItem],
+        connectMenu,
         // Naming and marking it
-        [...aliasItem, ...chainItem, ...clearChainItem, ...tagItem, ...intelItem, ...labelItem, ...watchItem, ...folderItem],
-        // Taking it elsewhere
-        [...copyNameItem, ...copySystemsItem],
-        // Travel
-        [...waypointItems, ...routeFromItem, ...jumpRangeItems],
-        // Removing it
-        removeItem,
+        [...aliasItem, ...chainItem, ...clearChainItem, ...tagItem, ...intelMenu, ...labelItem, ...saveToMenu],
+        // Travel and taking it elsewhere
+        [...travelMenu, ...sendTo, ...copyMenu],
+        // Removing a selection (one system's remove is on the strip)
+        multiSelected ? removeItem : [],
       ];
       return groups
         .filter((g) => g.length > 0)
@@ -2247,6 +2335,8 @@ export function MapCanvas() {
         icon: <ClipboardTextIcon size={16} weight="regular" />,
         action: () => pasteFromMenu({ x: contextMenu.flowX, y: contextMenu.flowY }),
       },
+      { separator: true as const },
+      ...notesItems(contextMenu.flowX, contextMenu.flowY),
       { separator: true as const },
       {
         label: t('ctxMenu.optimizeConnections'),
@@ -2423,15 +2513,17 @@ export function MapCanvas() {
               // the right two corners; left-anchored minimaps don't need
               // the dodge.
               ...(minimapDodgesSidebar
-                ? { right: mapOptionsOpen ? 228 : 8, transition: 'right 0.2s ease' }
+                ? { right: mapOptionsOpen ? sidebarDodge : 8, transition: 'right 0.2s ease' }
                 : {}),
               ...(adLift && minimapPosition === 'bottom-right' ? { marginBottom: 15 + adLift } : {}),
             }}
           />
         )}
+        <MapNotesLayer />
       </ReactFlow>
+      <ReplayView />
 
-      {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? 228 : 8} />}
+      {adsInfo && !adsInfo.hidden && <AdBanner info={adsInfo} right={mapOptionsOpen ? sidebarDodge : 8} />}
 
       {showCanvasHint && <div className="map-canvas__hint">{t('ctxMenu.canvasHint')}</div>}
 

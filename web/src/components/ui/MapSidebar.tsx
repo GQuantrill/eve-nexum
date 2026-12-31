@@ -1,5 +1,6 @@
 import { createContext, lazy, Suspense, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { startTour } from '../../utils/tour';
+import { useMapSidebarWidth } from '../../hooks/useMapSidebarWidth';
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useMapStore } from "../../store/mapStore";
@@ -190,6 +191,8 @@ export function MapSidebar() {
     else root.removeAttribute("data-filter-empty");
   });
   const [patchNotesOpen, setPatchNotesOpen] = useState(false);
+  // Drag the left edge to widen it (useMapSidebarWidth): per device.
+  const [sidebarWidth, startSidebarResize, resetSidebarWidth] = useMapSidebarWidth();
   const { canShare, hideTopologyTools } = useMapAccess();
   // The audit log answers to the same people as sharing (requireMapAdmin on
   // the server): the owner, or the corp/alliance admins of an org map.
@@ -203,7 +206,11 @@ export function MapSidebar() {
   useEscapeClose(closeSettings, settingsOpen && uiLayout === "classic");
 
   return (
-    <div className={`map-sidebar${mapOptionsOpen ? " map-sidebar--open" : ""}`}>
+    <div className={`map-sidebar${mapOptionsOpen ? " map-sidebar--open" : ""}`} style={{ width: sidebarWidth }}>
+      {mapOptionsOpen && (
+        <div className="sidebar__resize-handle sidebar__resize-handle--right" role="separator" aria-orientation="vertical"
+          onPointerDown={startSidebarResize} onDoubleClick={resetSidebarWidth} />
+      )}
       <button
         className="map-sidebar__tab"
         onClick={() => setMapOptionsOpen(!mapOptionsOpen)}

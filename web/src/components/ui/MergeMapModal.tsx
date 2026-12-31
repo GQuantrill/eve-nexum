@@ -62,6 +62,7 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
   const [includeSignatures, setIncludeSignatures] = useState(true);
   const [includeStructures, setIncludeStructures] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(true);
+  const [includeDrawings, setIncludeDrawings] = useState(true);
   const [busy, setBusy]   = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,7 +84,7 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const include = { signatures: includeSignatures, structures: includeStructures, notes: includeNotes };
+      const include = { signatures: includeSignatures, structures: includeStructures, notes: includeNotes, drawings: includeDrawings };
       const r = sourceKind === 'file' && file?.payload
         ? await api<MergeResult>(`/api/maps/${destId}/merge-file`, {
           method: 'POST',
@@ -204,6 +205,15 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
                 className="map-sidebar__toggle-input"
                 checked={includeNotes}
                 onChange={(e) => setIncludeNotes(e.target.checked)}
+              />
+            </label>
+            <label className="map-sidebar__row map-sidebar__toggle-row">
+              <span className="map-sidebar__label">{t('merge.drawings')}</span>
+              <input
+                type="checkbox"
+                className="map-sidebar__toggle-input"
+                checked={includeDrawings}
+                onChange={(e) => setIncludeDrawings(e.target.checked)}
               />
             </label>
           </div>

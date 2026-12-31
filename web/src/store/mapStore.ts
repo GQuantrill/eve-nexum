@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { SpaceView } from '../utils/spaceView';
+import type { ShipView } from '../utils/chainReach';
+import { loadMapSidebarWidth } from '../utils/mapSidebarWidth';
 import { shareRecord } from '../utils/shareRecord';
 import { readUserSetting, writeUserSetting } from '../hooks/useUserSetting';
 import { v4 as uuid } from 'uuid';
@@ -263,6 +265,14 @@ export type UndoCommand =
 
 const MAX_UNDO = 50;
 
+/** The map sidebar's width as a CSS variable too, so what sits clear of it on
+ *  the map (minimap, advert) follows a resize drag without the whole map
+ *  re-rendering on every move. */
+function setSidebarWidthVar(w: number): number {
+  if (typeof document !== 'undefined') document.documentElement.style.setProperty('--map-sidebar-w', `${w}px`);
+  return w;
+}
+
 // Per-system scanned content for the content filter. sigTypes/anomTypes are the
 // distinct type strings present; names are all sig + anomaly site names,
 // lowercased for substring search.
@@ -277,6 +287,7 @@ export interface ContentFilter {
   anomTypes: string[];
   nameQuery: string;
   undivedWh: boolean; // spotlight systems with a scanned-but-not-dived wormhole
+  missingStatics: boolean; // spotlight systems with a static nobody has found (utils/missingStatics.ts)
 }
 
 interface MapStore {
@@ -501,6 +512,13 @@ interface MapStore {
   // so without this the badge would ignore every paste, add, edit and delete
   // until something remote happened or the map was reloaded.
   setSystemScan: (systemId: string, value: { total: number; scanned: number }) => void;
+  /** Newest signature / anomaly update per system, ms (utils/scanAge.ts). */
+  lastScanBySystem: Record<string, number>;
+  setLastScanBulk: (next: Record<string, number>) => void;
+  markScanned: (systemId: string) => void;
+  /** Scan age view (Content filter): session only. */
+  scanAgeView: boolean;
+  setScanAgeView: (on: boolean) => void;
   setSigTypesBulk: (next: Record<string, string[]>) => void;
   setSystemSigTypes: (systemId: string, types: string[]) => void;
 
@@ -539,6 +557,25 @@ interface MapStore {
   /** Transient view: everything, or J-space / K-space alone (the rest fades). */
   spaceView: SpaceView;
   setSpaceView: (v: SpaceView) => void;
+  /** Transient view: links a hull can't use fade, and what it can't reach
+   *  from where you are (utils/chainReach.ts). */
+  shipView: ShipView;
+  setShipView: (v: ShipView) => void;
+  /** Collapse forecast (hooks/useMapReach.ts): hours ahead, 0 = off. */
+  collapseHours: number;
+  /** The forecast's "now", to the minute: set with it, ticked by MapCanvas. */
+  collapseNow: number;
+  setCollapseHours: (h: number) => void;
+  tickCollapseNow: () => void;
+  /** The right-hand map sidebar's width (hooks/useMapSidebarWidth.ts), so the
+   *  minimap and advert can move aside by as much. */
+  mapSidebarWidth: number;
+  setMapSidebarWidth: (w: number) => void;
+  /** The fleet transit check (FleetTransitModal): open, and the system it was
+   *  opened for (right-click "Can our fleet get here?"), if any. */
+  fleetTransit: { to: string | null } | null;
+  openFleetTransit: (to?: string | null) => void;
+  closeFleetTransit: () => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -881,6 +918,14 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setSigIndexMapId: (id) => set({ sigIndexMapId: id }),
     sigIndexRev: null,
     setSigIndexRev: (rev) => set({ sigIndexRev: rev }),
+    lastScanBySystem: {},
+    setLastScanBulk: (next) => set((s) => {
+      const v = shareRecord(s.lastScanBySystem, next);
+      return v === s.lastScanBySystem ? s : { lastScanBySystem: v };
+    }),
+    markScanned: (systemId) => set((st) => ({ lastScanBySystem: { ...st.lastScanBySystem, [systemId]: Date.now() } })),
+    scanAgeView: false,
+    setScanAgeView: (scanAgeView) => set({ scanAgeView, collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
     scanBySystem: {},
     setScanBulk: (next) => set((s) => {
       const v = shareRecord(s.scanBySystem, next);
@@ -919,11 +964,22 @@ export const useMapStore = create<MapStore>()((set, get) => {
       const v = shareRecord(s.undivedWhBySystem, next);
       return v === s.undivedWhBySystem ? s : { undivedWhBySystem: v };
     }),
-    contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false },
+    contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false },
     setContentFilter: (next) => set((s) => ({ contentFilter: { ...s.contentFilter, ...next } })),
-    clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } }),
+    clearContentFilter: () => set({ contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } }),
     spaceView: 'all',
     setSpaceView: (spaceView) => set({ spaceView }),
+    shipView: 'any',
+    setShipView: (shipView) => set({ shipView }),
+    collapseHours: 0,
+    collapseNow: 0,
+    setCollapseHours: (collapseHours) => set({ collapseHours, collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
+    tickCollapseNow: () => set({ collapseNow: Math.floor(Date.now() / 60_000) * 60_000 }),
+    mapSidebarWidth: setSidebarWidthVar(loadMapSidebarWidth()),
+    setMapSidebarWidth: (mapSidebarWidth) => { setSidebarWidthVar(mapSidebarWidth); set({ mapSidebarWidth }); },
+    fleetTransit: null,
+    openFleetTransit: (to = null) => set({ fleetTransit: { to } }),
+    closeFleetTransit: () => set({ fleetTransit: null, routeHighlight: null }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 
@@ -1021,7 +1077,7 @@ export const useMapStore = create<MapStore>()((set, get) => {
         const keepSel     = prev.sel     && map.systems.some((s) => s.id === prev.sel)      ? prev.sel     : null;
         const keepConn    = prev.conn    && map.connections.some((c) => c.id === prev.conn) ? prev.conn    : null;
         const keepCurrent = prev.current && map.systems.some((s) => s.id === prev.current)  ? prev.current : null;
-        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false } });
+        set({ map, activeMapId: id, selectedSystemId: keepSel, selectedConnectionId: keepConn, currentSystemId: keepCurrent, undoStack: [], sigTypesBySystem: {}, sigIndexMapId: null, sigIndexRev: null, scanBySystem: {}, lastScanBySystem: {}, contentBySystem: {}, whSigsBySystem: {}, undivedWhBySystem: {}, contentFilter: { sigTypes: [], anomTypes: [], nameQuery: '', undivedWh: false, missingStatics: false } });
       } catch (err) {
         // 403/404 — the grant was revoked, or the map was deleted. Reload
         // the list (which will trigger the revocation-detection path above

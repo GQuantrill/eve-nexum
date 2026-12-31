@@ -43,6 +43,7 @@ import { expireIdleOrgMaps, expireOrphanPersonalMaps } from './services/mapClean
 import { startSdeAutoUpdate } from './services/sdeUpdate.js';
 import { startLocationPoller } from './services/locationPoll.js';
 import { startWhSweeper } from './services/whSweep.js';
+import { startMapReplay } from './services/mapReplay.js';
 import { startConnLifetimeSweeper } from './services/connLifetimeSweep.js';
 import { adsRouter } from './routes/ads.js';
 import { startIskDonationPoller } from './services/iskDonations.js';
@@ -267,6 +268,7 @@ migrate()
     startDscanSweeper();
     startSightingSweeper();
     startMapAuditPruner();
+    startMapReplay();
     startFreezeDetector();
     startHangWatchdog();
     startBlueLootRefresher();

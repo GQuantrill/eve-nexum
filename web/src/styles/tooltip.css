@@ -69,6 +69,25 @@
   text-align: center;
   line-height: 1.35;
 }
+/* An explanation behind a "?" (HelpTip): a short paragraph, read left to right. */
+.floating-tooltip--help {
+  max-width: min(300px, calc(100vw - 12px));
+  text-align: left;
+  font-weight: 400;
+}
+/* The "?" itself beside a label, lit on hover or focus. */
+.help-tip {
+  display: inline-flex;
+  align-items: center;
+  margin-left: var(--sp-6);
+  border-radius: 50%;
+  color: var(--text-muted);
+  vertical-align: middle;
+  cursor: help;
+
+  &:hover, &:focus-visible { color: var(--accent-pale); outline: none; }
+}
+
 /* Text with line breaks (e.g. a sig's scanning level): keep the breaks and
    read it left to right rather than as a centred block. */
 .floating-tooltip--lines {

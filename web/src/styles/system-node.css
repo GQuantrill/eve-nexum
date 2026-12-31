@@ -1695,3 +1695,21 @@ div.system-node__easy-handle {
     stroke-dasharray: 5 4;
   }
 }
+
+/* A static nobody has found yet, while the Content filter's Statics not
+   found is on (utils/missingStatics.ts): ringed so it stands out to scan. */
+.system-node__static-tag--missing {
+  outline: 1px dashed var(--warning);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+/* Scan age view (Content filter; utils/scanAge.ts): the node is outlined by
+   how long ago it was scanned, and the scan badge gives the age. */
+.system-node--age-fresh  { outline: 2px solid var(--success); outline-offset: 2px; }
+.system-node--age-recent { outline: 2px solid var(--warning); outline-offset: 2px; }
+.system-node--age-old    { outline: 2px solid var(--danger);  outline-offset: 2px; }
+.system-node--age-never  { outline: 2px dashed var(--text-dim); outline-offset: 2px; }
+.system-node__scan-age--fresh  { color: var(--success); }
+.system-node__scan-age--recent { color: var(--warning); }
+.system-node__scan-age--old    { color: var(--danger); }
