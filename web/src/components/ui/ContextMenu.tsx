@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CaretRightIcon, CheckIcon, MagnifyingGlassIcon } from '../../icons';
-import { SEARCH_FROM, countChoices, isSep, isStrip, searchMenu } from '../../utils/menuSearch';
+import { SEARCH_FROM, countRows, isSep, isStrip, searchMenu } from '../../utils/menuSearch';
 
 export type { ContextMenuItem, ContextMenuStripButton } from '../../utils/menuSearch';
 import type { ContextMenuItem, ContextMenuStripButton, RowItem } from '../../utils/menuSearch';
@@ -20,7 +20,7 @@ function Strip({ buttons, onClose }: { buttons: ContextMenuStripButton[]; onClos
       key={b.label}
       type="button"
       className={`context-menu__strip-btn${b.active ? ' context-menu__strip-btn--active' : ''}${b.danger ? ' context-menu__strip-btn--danger' : ''}`}
-      data-tooltip={b.label}
+      data-tooltip={b.tooltip ? `${b.label}: ${b.tooltip}` : b.label}
       aria-label={b.label}
       aria-pressed={b.active === undefined ? undefined : b.active}
       onMouseDown={(e) => { e.stopPropagation(); b.action(); onClose(); }}
@@ -134,7 +134,7 @@ export function ContextMenu({ x, y, items, onClose }: Props) {
   const [query, setQuery] = useState('');
   const [hl, setHl] = useState(0);
 
-  const searchable = useMemo(() => countChoices(items) > SEARCH_FROM, [items]);
+  const searchable = useMemo(() => countRows(items) > SEARCH_FROM, [items]);
   const results = useMemo(() => searchMenu(items, query), [items, query]);
   const searching = query.trim() !== '';
 

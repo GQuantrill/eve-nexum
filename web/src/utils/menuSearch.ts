@@ -10,6 +10,8 @@ export interface ContextMenuStripButton {
   active?: boolean;
   /** Set apart at the right end, in red (remove). */
   danger?: boolean;
+  /** Longer hover text than the label, when it needs explaining. */
+  tooltip?: string;
 }
 
 export type ContextMenuItem =
@@ -38,11 +40,16 @@ export type ContextMenuItem =
 
 export type RowItem = Extract<ContextMenuItem, { label: string }>;
 
-/** Menus with more than this many choices get the search box. */
+/** Menus showing more than this many rows get the search box. */
 export const SEARCH_FROM = 8;
 
 export const isSep = (i: ContextMenuItem): i is { separator: true } => 'separator' in i && !!i.separator;
 export const isStrip = (i: ContextMenuItem): i is { strip: ContextMenuStripButton[] } => 'strip' in i && !!i.strip;
+
+/** Rows the menu shows (a strip is one), not what its submenus hold. */
+export function countRows(items: ContextMenuItem[]): number {
+  return items.filter((i) => !isSep(i)).length;
+}
 
 export function countChoices(items: ContextMenuItem[]): number {
   let n = 0;

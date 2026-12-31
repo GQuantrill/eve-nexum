@@ -45,7 +45,7 @@ import { systemDisplayName } from '../../utils/systemName';
 import {
   PathIcon, MapPinSimpleIcon, HouseIcon, LockIcon, LockOpenIcon,
   XIcon, CheckIcon, PlusIcon, SelectionAllIcon, EyeIcon, CrosshairSimpleIcon, QuestionIcon,
-  FolderPlusIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
+  FolderPlusIcon, GaugeIcon, HourglassIcon, LinkSimpleIcon, LinkBreakIcon, ArrowsOutIcon, BookmarkSimpleIcon, TextAaIcon, TrashIcon,
   HashIcon, ProhibitIcon, BroomIcon,
   CopyIcon,
   ClipboardTextIcon,
@@ -1562,21 +1562,29 @@ export function MapCanvas() {
       const timeStatus  = conn?.timeStatus  ?? 'fresh';
       const massStatus  = conn?.massStatus  ?? 'stable';
       const eid = contextMenu.edgeId;
+      const linkLocked = !!conn && (conn.sourceHandleLocked || conn.targetHandleLocked);
+      // A real stargate can't be changed, so its menu is only the greyed
+      // Disconnect and the reason.
+      if (lockedGate) return [{
+        label: t('ctxMenu.disconnect'),
+        icon: <XIcon size={16} weight="regular" color="#e25a5a" />,
+        disabled: true,
+        tooltip: lockedTip,
+      }];
       return [
-        {
-          label: t('ctxMenu.disconnect'),
-          icon: <XIcon size={16} weight="regular" color="#e25a5a" />,
-          disabled: lockedGate,
-          tooltip: lockedTip,
-          action: () => removeConnection(eid),
-        },
-        // A real stargate can't be changed, so its menu is only the greyed
-        // Disconnect and the reason. Lifetime and mass only mean anything on a
-        // wormhole, so a gate / Ansiblex / cyno link doesn't offer them.
-        ...(lockedGate ? [] : [
-        { separator: true as const },
+        // One-click: keep the link's ends on their sides, and disconnect, as
+        // on the system menu's strip.
+        { strip: [
+          linkLocked
+            ? { label: t('linkLocks.unlockLink'), icon: <LockIcon size={16} weight="regular" color="#f5c518" />, active: true, action: () => setLinkLocked(eid, false) }
+            : { label: t('linkLocks.lockLink'), icon: <LockIcon size={16} weight="regular" color="#f5c518" />, tooltip: t('linkLocks.hint'), action: () => setLinkLocked(eid, true) },
+          { label: t('ctxMenu.disconnect'), icon: <XIcon size={16} weight="regular" color="#e25a5a" />, danger: true, action: () => removeConnection(eid) },
+        ] },
+        // Lifetime and mass only mean anything on a wormhole, so a gate /
+        // Ansiblex / cyno link doesn't offer them.
         {
           label: t('ctxMenu.jumpType'),
+          icon: <LinkSimpleIcon size={16} weight="regular" color="#5a9af8" />,
           submenu: [
             {
               label: t('ctxMenu.jumpWormhole'),
@@ -1607,10 +1615,10 @@ export function MapCanvas() {
             },
           ],
         },
-        ]),
         ...(connType !== 'standard' ? [] : [
         {
           label: t('ctxMenu.whLifetime'),
+          icon: <HourglassIcon size={16} weight="regular" color="#4dd9ac" />,
           submenu: (() => {
             // The checked row is the SAME live bucket the edge label shows, so the
             // menu never drifts from the label. Derived from the hole's effective
@@ -1675,6 +1683,7 @@ export function MapCanvas() {
         },
         {
           label: t('ctxMenu.massStability'),
+          icon: <GaugeIcon size={16} weight="regular" color="#f0a040" />,
           submenu: [
             {
               label: t('ctxMenu.massStable'),
@@ -1694,10 +1703,6 @@ export function MapCanvas() {
           ],
         },
         ]),
-        // Constraints: keep this link's ends on the sides they're on now.
-        conn && (conn.sourceHandleLocked || conn.targetHandleLocked)
-          ? { label: t('linkLocks.unlockLink'), icon: <LockOpenIcon size={16} weight="regular" />, action: () => setLinkLocked(eid, false) }
-          : { label: t('linkLocks.lockLink'), icon: <LockIcon size={16} weight="regular" />, tooltip: t('linkLocks.hint'), action: () => setLinkLocked(eid, true) },
       ];
     }
 
