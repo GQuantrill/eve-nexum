@@ -10,6 +10,16 @@ body {
   color: var(--text-default);
   font-family: 'Inter', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  /* No text selection (the blue highlight) anywhere in the app, so drags,
+     double-clicks and long presses don't paint the UI; typing places keep it
+     below. The few values made to be copied set user-select: all. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+input, textarea, [contenteditable]:not([contenteditable='false']),
+[contenteditable]:not([contenteditable='false']) * {
+  -webkit-user-select: text;
+  user-select: text;
 }
 
 /* Branded dark scrollbars everywhere, so no element falls back to the light
