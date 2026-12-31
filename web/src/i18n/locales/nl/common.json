@@ -1684,7 +1684,7 @@
       },
       "storms": {
         "title": "Stormen volgen",
-        "desc": "Actieve null-sec-stormen — Electric, Gamma, Exotic, Plasma — uit de door de community onderhouden stormmeldingen van EVE-Scout verschijnen als een kleurgecodeerde ⚡ op de bijbehorende systeemnodes. De tooltip toont de naam van de storm, de laatste melding en wie hem meldde. Elke 30 minuten verversd."
+        "desc": "Actieve null-sec-stormen — Electric, Gamma, Exotic, Plasma — uit de door de community onderhouden stormtrack-feed van EveScout Rescue verschijnen als een kleurgecodeerde ⚡ op de bijbehorende systeemnodes. De tooltip toont de naam van de storm, de laatste melding en wie hem meldde. Elke 30 minuten verversd."
       },
       "proximity": {
         "title": "Nabijheidsmeldingen",

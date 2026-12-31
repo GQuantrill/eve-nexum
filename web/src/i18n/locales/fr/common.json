@@ -1684,7 +1684,7 @@
       },
       "storms": {
         "title": "Suivi des tempêtes",
-        "desc": "Les tempêtes null-sec actives — Electric, Gamma, Exotic, Plasma — issues des signalements de tempêtes d'EVE-Scout, tenus par la communauté apparaissent sous forme d'un ⚡ à code couleur sur les nœuds de système correspondants. L'infobulle montre le nom de la tempête, la dernière signalisation et l'auteur. Actualisé toutes les 30 minutes."
+        "desc": "Les tempêtes null-sec actives — Electric, Gamma, Exotic, Plasma — issues du flux stormtrack EveScout Rescue maintenu par la communauté apparaissent sous forme d'un ⚡ à code couleur sur les nœuds de système correspondants. L'infobulle montre le nom de la tempête, la dernière signalisation et l'auteur. Actualisé toutes les 30 minutes."
       },
       "proximity": {
         "title": "Alertes de proximité",

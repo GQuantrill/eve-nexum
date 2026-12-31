@@ -1684,7 +1684,7 @@
       },
       "storms": {
         "title": "Sturmverfolgung",
-        "desc": "Aktive Nullsec-Stürme — Electric, Gamma, Exotic, Plasma — bezogen aus den von der Community gepflegten Sturmmeldungen von EVE-Scout erscheinen als farbcodiertes ⚡ an passenden Systemknoten. Der Tooltip zeigt Sturmname, letzte Meldung und Melder. Alle 30 Minuten aktualisiert."
+        "desc": "Aktive Nullsec-Stürme — Electric, Gamma, Exotic, Plasma — bezogen aus dem von der Community gepflegten EveScout-Rescue-Stormtrack-Feed erscheinen als farbcodiertes ⚡ an passenden Systemknoten. Der Tooltip zeigt Sturmname, letzte Meldung und Melder. Alle 30 Minuten aktualisiert."
       },
       "proximity": {
         "title": "Näherungswarnungen",

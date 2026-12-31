@@ -1672,7 +1672,7 @@
       },
       "storms": {
         "title": "폭풍 추적",
-        "desc": "활성 널섹 폭풍 — Electric, Gamma, Exotic, Plasma — 을 커뮤니티가 관리하는 EVE-Scout 폭풍 보고에서 가져와 일치하는 성계 노드에 색상 코드 ⚡ 로 표시합니다. 툴팁은 폭풍 이름, 마지막 보고, 보고자를 보여줍니다. 30분마다 갱신됩니다."
+        "desc": "활성 널섹 폭풍 — Electric, Gamma, Exotic, Plasma — 을 커뮤니티가 관리하는 EveScout Rescue 폭풍 추적 피드에서 가져와 일치하는 성계 노드에 색상 코드 ⚡ 로 표시합니다. 툴팁은 폭풍 이름, 마지막 보고, 보고자를 보여줍니다. 30분마다 갱신됩니다."
       },
       "proximity": {
         "title": "근접 경보",

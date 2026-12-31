@@ -1672,7 +1672,7 @@
       },
       "storms": {
         "title": "风暴跟踪",
-        "desc": "活跃的零安风暴 — Electric、Gamma、Exotic、Plasma — 取自由社区维护的 EVE-Scout 风暴报告，会在匹配的星系节点上以彩色编码的 ⚡ 显示。提示框显示风暴名称、上次报告和报告者。每 30 分钟刷新一次。"
+        "desc": "活跃的零安风暴 — Electric、Gamma、Exotic、Plasma — 取自由社区维护的 EveScout Rescue 风暴跟踪信息源，会在匹配的星系节点上以彩色编码的 ⚡ 显示。提示框显示风暴名称、上次报告和报告者。每 30 分钟刷新一次。"
       },
       "proximity": {
         "title": "接近警报",
