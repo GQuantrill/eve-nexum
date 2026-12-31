@@ -4159,5 +4159,80 @@
     "added_other": "{{count}} novos",
     "gone_one": "{{count}} saiu",
     "gone_other": "{{count}} saíram"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "Por fazer na cadeia",
+      "dying": "O que morre a seguir",
+      "recent": "Alterações recentes",
+      "onMap": "Quem está no mapa",
+      "notes": "Notas e desenhos"
+    },
+    "offChain": "sem ligação",
+    "youOffMap": "Não estás no mapa",
+    "here": "aqui",
+    "hops_one": "{{count}} salto",
+    "hops_other": "{{count}} saltos",
+    "todo": {
+      "hint": "O que falta fazer na cadeia, o mais próximo primeiro. Clica numa linha para a encontrares no mapa.",
+      "empty": "Nada por fazer: cada sistema está analisado e cada estático encontrado.",
+      "statics": "Estático {{codes}} por encontrar",
+      "unscanned_one": "{{count}} assinatura por analisar",
+      "unscanned_other": "{{count}} assinaturas por analisar",
+      "untyped_one": "{{count}} buraco sem tipo",
+      "untyped_other": "{{count}} buracos sem tipo",
+      "stale": "Analisado há {{age}}",
+      "never": "Nunca analisado"
+    },
+    "dying": {
+      "hint": "Cada buraco de minhoca da cadeia, o que fecha primeiro no topo, com quantos sistemas ficarias isolado sem ele.",
+      "empty": "Não há buracos de minhoca abertos neste mapa.",
+      "left": "faltam {{time}}",
+      "overdue": "Passou a sua duração",
+      "unknown": "Duração desconhecida",
+      "crit": "Massa crítica",
+      "reduced": "Massa reduzida",
+      "lost_one": "{{count}} sistema atrás",
+      "lost_other": "{{count}} sistemas atrás"
+    },
+    "recent": {
+      "hint": "As últimas alterações a este mapa, as mais recentes primeiro.",
+      "empty": "Sem alterações nos últimos 30 dias.",
+      "error": "Não foi possível carregar as alterações.",
+      "more": "Abrir o histórico do mapa",
+      "noAccess": "Só o dono do mapa e os admins veem as alterações."
+    },
+    "onMap": {
+      "hint": "Todos os que têm este mapa aberto e onde estão, os mais próximos primeiro. Os pilotos que escondem a presença não aparecem.",
+      "empty": "Ninguém está a mostrar onde está neste mapa agora.",
+      "you": "tu",
+      "elsewhere": "Fora deste mapa"
+    },
+    "legend": {
+      "hint": "O que significam as marcas das vistas ligadas.",
+      "views": "Vistas ligadas",
+      "noViews": "Liga uma vista no filtro de conteúdo (idade da análise, estáticos por encontrar, nave ou previsão de colapso) e ela é explicada aqui.",
+      "scanFresh": "Analisado há menos de 2 horas",
+      "scanRecent": "Analisado há menos de 12 horas",
+      "scanOld": "Analisado há mais tempo",
+      "scanNever": "Nunca analisado",
+      "staticMissing": "Estático ainda por encontrar",
+      "faded": "Esbatido: fora de alcance para a nave ou o tempo escolhidos",
+      "intelFriendly": "Intel: amigável",
+      "intelHostile": "Intel: hostil",
+      "intelOccupied": "Intel: ocupado",
+      "intelEmpty": "Intel: vazio",
+      "openKey": "Ver o que significa cada aspeto de ligação",
+      "closeKey": "Esconder o que significa cada aspeto de ligação"
+    },
+    "notes": {
+      "hint": "Cada nota, área e seta deste mapa. Clica numa para ires até ela.",
+      "hidden": "As notas do mapa estão escondidas para ti até recarregares.",
+      "empty": "Ainda não há notas nem desenhos. Clica com o botão direito numa parte vazia do mapa e escolhe Desenhar.",
+      "noText": "(sem texto)",
+      "note": "Nota",
+      "area": "Área",
+      "arrow": "Seta"
+    }
   }
 }

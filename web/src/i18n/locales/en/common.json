@@ -4159,5 +4159,80 @@
     "added_other": "{{count}} new",
     "gone_one": "{{count}} gone",
     "gone_other": "{{count}} gone"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "Chain to-do",
+      "dying": "What dies next",
+      "recent": "Recent changes",
+      "onMap": "Who's on the map",
+      "notes": "Notes & drawings"
+    },
+    "offChain": "not linked",
+    "youOffMap": "You're not on the map",
+    "here": "here",
+    "hops_one": "{{count}} jump",
+    "hops_other": "{{count}} jumps",
+    "todo": {
+      "hint": "What's left to do on the chain, nearest to you first. Click a row to find it on the map.",
+      "empty": "Nothing left: every system is scanned and every static found.",
+      "statics": "Static {{codes}} not found",
+      "unscanned_one": "{{count}} signature not scanned",
+      "unscanned_other": "{{count}} signatures not scanned",
+      "untyped_one": "{{count}} hole with no type",
+      "untyped_other": "{{count}} holes with no type",
+      "stale": "Last scanned {{age}} ago",
+      "never": "Never scanned"
+    },
+    "dying": {
+      "hint": "Every wormhole on the chain, the one due to close first at the top, with how many systems you'd be cut off from without it.",
+      "empty": "No open wormholes on this map.",
+      "left": "{{time}} left",
+      "overdue": "Past its life",
+      "unknown": "Life unknown",
+      "crit": "Mass critical",
+      "reduced": "Mass reduced",
+      "lost_one": "{{count}} system behind it",
+      "lost_other": "{{count}} systems behind it"
+    },
+    "recent": {
+      "hint": "The last changes to this map, newest first.",
+      "empty": "No changes in the last 30 days.",
+      "error": "Couldn't load the changes.",
+      "more": "Open the map history",
+      "noAccess": "Only the map's owner and admins can see its changes."
+    },
+    "onMap": {
+      "hint": "Everyone with this map open and where they are, nearest first. Pilots who hide their presence aren't listed.",
+      "empty": "Nobody is showing where they are on this map right now.",
+      "you": "you",
+      "elsewhere": "Not on this map"
+    },
+    "legend": {
+      "hint": "What the marks of the views you've switched on mean.",
+      "views": "Views switched on",
+      "noViews": "Switch on a view in the Content filter (scan age, statics not found, ship or collapse forecast) and it is explained here.",
+      "scanFresh": "Scanned under 2 hours ago",
+      "scanRecent": "Scanned under 12 hours ago",
+      "scanOld": "Scanned longer ago",
+      "scanNever": "Never scanned",
+      "staticMissing": "Static not found yet",
+      "faded": "Faded: out of reach for the ship or time you picked",
+      "intelFriendly": "Intel: friendly",
+      "intelHostile": "Intel: hostile",
+      "intelOccupied": "Intel: occupied",
+      "intelEmpty": "Intel: empty",
+      "openKey": "Show what each link look means",
+      "closeKey": "Hide what each link look means"
+    },
+    "notes": {
+      "hint": "Every note, area and arrow on this map. Click one to go to it.",
+      "hidden": "Map notes are hidden for you until you reload.",
+      "empty": "No notes or drawings yet. Right-click an empty part of the map and choose Draw to add one.",
+      "noText": "(no text)",
+      "note": "Note",
+      "area": "Area",
+      "arrow": "Arrow"
+    }
   }
 }

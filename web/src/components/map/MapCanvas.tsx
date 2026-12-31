@@ -356,6 +356,7 @@ export function MapCanvas() {
   const clearFitView         = useMapStore((s) => s.clearFitView);
   const centerRequestEveId   = useMapStore((s) => s.centerRequestEveId);
   const centerRequestNodeId  = useMapStore((s) => s.centerRequestNodeId);
+  const centerRequestPoint   = useMapStore((s) => s.centerRequestPoint);
   const clearCenterRequest   = useMapStore((s) => s.clearCenterRequest);
   const currentSystemId      = useMapStore((s) => s.currentSystemId);
   const routeOrigin          = useMapStore((s) => s.routeOrigin);
@@ -466,8 +467,9 @@ export function MapCanvas() {
   // Pending "remove orphan systems" sweep, held while the confirm modal is up.
   const [orphanConfirm, setOrphanConfirm]     = useState<{ ids: string[] } | null>(null);
   // The connection key, opened from the zoom controls.
-  const [keyOpen, setKeyOpen]                 = useState(false);
-  const closeKey                              = useCallback(() => setKeyOpen(false), []);
+  const keyOpen                               = useMapStore((s) => s.mapKeyOpen);
+  const setKeyOpen                            = useMapStore((s) => s.setMapKeyOpen);
+  const closeKey                              = useCallback(() => setKeyOpen(false), [setKeyOpen]);
   // Pending "remove systems with no route home" sweep, held while its confirm is up.
   const [strandedConfirm, setStrandedConfirm] = useState<{ ids: string[]; home: string } | null>(null);
   // Gate-adjacent systems per k-space eveSystemId, fetched lazily when a node's
@@ -666,6 +668,20 @@ export function MapCanvas() {
     });
     return () => cancelAnimationFrame(raf);
   }, [centerRequestNodeId, centerOnSystem, getZoom, clearCenterRequest]);
+
+  // Centre on a spot on the map (a map note from the sidebar's list).
+  useEffect(() => {
+    if (centerRequestPoint == null) return;
+    const zoom = Math.max(getZoom(), 1);
+    const raf = requestAnimationFrame(() => {
+      const rfEl = document.querySelector<HTMLElement>('.react-flow');
+      const cW = rfEl?.offsetWidth ?? window.innerWidth;
+      const cH = rfEl?.offsetHeight ?? window.innerHeight;
+      setViewport({ x: cW / 2 - centerRequestPoint.x * zoom, y: cH / 2 - centerRequestPoint.y * zoom, zoom }, { duration: 300 });
+      clearCenterRequest();
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [centerRequestPoint, getZoom, setViewport, clearCenterRequest]);
 
   // Follow a tracked character: when routing/centring is pinned to another of
   // the account's characters and they jump, update the origin to their new

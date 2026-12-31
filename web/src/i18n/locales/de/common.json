@@ -4159,5 +4159,80 @@
     "added_other": "{{count}} neu",
     "gone_one": "{{count}} weg",
     "gone_other": "{{count}} weg"
+  },
+  "sideLists": {
+    "sections": {
+      "todo": "Ketten-To-do",
+      "dying": "Was als Nächstes stirbt",
+      "recent": "Letzte Änderungen",
+      "onMap": "Wer ist auf der Karte",
+      "notes": "Notizen & Zeichnungen"
+    },
+    "offChain": "nicht verbunden",
+    "youOffMap": "Du bist nicht auf der Karte",
+    "here": "hier",
+    "hops_one": "{{count}} Sprung",
+    "hops_other": "{{count}} Sprünge",
+    "todo": {
+      "hint": "Was in der Kette noch zu tun ist, das Nächste zuerst. Klicke eine Zeile, um sie auf der Karte zu finden.",
+      "empty": "Nichts mehr zu tun: jedes System ist gescannt und jeder Static gefunden.",
+      "statics": "Static {{codes}} nicht gefunden",
+      "unscanned_one": "{{count}} Signatur nicht gescannt",
+      "unscanned_other": "{{count}} Signaturen nicht gescannt",
+      "untyped_one": "{{count}} Loch ohne Typ",
+      "untyped_other": "{{count}} Löcher ohne Typ",
+      "stale": "Zuletzt vor {{age}} gescannt",
+      "never": "Nie gescannt"
+    },
+    "dying": {
+      "hint": "Jedes Wurmloch der Kette, das zuerst schließende oben, mit der Zahl der Systeme, von denen du ohne es abgeschnitten wärst.",
+      "empty": "Keine offenen Wurmlöcher auf dieser Karte.",
+      "left": "noch {{time}}",
+      "overdue": "Lebensdauer überschritten",
+      "unknown": "Lebensdauer unbekannt",
+      "crit": "Masse kritisch",
+      "reduced": "Masse reduziert",
+      "lost_one": "{{count}} System dahinter",
+      "lost_other": "{{count}} Systeme dahinter"
+    },
+    "recent": {
+      "hint": "Die letzten Änderungen an dieser Karte, die neuesten zuerst.",
+      "empty": "Keine Änderungen in den letzten 30 Tagen.",
+      "error": "Die Änderungen konnten nicht geladen werden.",
+      "more": "Kartenverlauf öffnen",
+      "noAccess": "Nur der Besitzer der Karte und Admins sehen ihre Änderungen."
+    },
+    "onMap": {
+      "hint": "Alle, die diese Karte offen haben, und wo sie sind, die Nächsten zuerst. Piloten, die ihre Anwesenheit verbergen, erscheinen nicht.",
+      "empty": "Gerade zeigt niemand auf dieser Karte, wo er ist.",
+      "you": "du",
+      "elsewhere": "Nicht auf dieser Karte"
+    },
+    "legend": {
+      "hint": "Was die Markierungen der eingeschalteten Ansichten bedeuten.",
+      "views": "Eingeschaltete Ansichten",
+      "noViews": "Schalte im Inhaltsfilter eine Ansicht ein (Scan-Alter, nicht gefundene Statics, Schiff oder Kollapsprognose), und sie wird hier erklärt.",
+      "scanFresh": "Vor unter 2 Stunden gescannt",
+      "scanRecent": "Vor unter 12 Stunden gescannt",
+      "scanOld": "Länger her gescannt",
+      "scanNever": "Nie gescannt",
+      "staticMissing": "Static noch nicht gefunden",
+      "faded": "Blass: außer Reichweite für das gewählte Schiff oder die Zeit",
+      "intelFriendly": "Intel: freundlich",
+      "intelHostile": "Intel: feindlich",
+      "intelOccupied": "Intel: besetzt",
+      "intelEmpty": "Intel: leer",
+      "openKey": "Zeigen, was jedes Verbindungsaussehen bedeutet",
+      "closeKey": "Ausblenden, was jedes Verbindungsaussehen bedeutet"
+    },
+    "notes": {
+      "hint": "Jede Notiz, jeder Bereich und jeder Pfeil auf dieser Karte. Klicke einen an, um hinzugehen.",
+      "hidden": "Kartennotizen sind für dich bis zum Neuladen ausgeblendet.",
+      "empty": "Noch keine Notizen oder Zeichnungen. Rechtsklicke eine leere Stelle der Karte und wähle Zeichnen.",
+      "noText": "(kein Text)",
+      "note": "Notiz",
+      "area": "Bereich",
+      "arrow": "Pfeil"
+    }
   }
 }

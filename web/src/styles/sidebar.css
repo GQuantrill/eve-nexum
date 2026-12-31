@@ -3207,3 +3207,102 @@ select.sig-toolbar-btn option {
   padding: 0;
   cursor: default;
 }
+
+/* The sidebar's live lists (components/ui/SidebarLists.tsx): one row per
+   system, hole, pilot or note; click a row to find it on the map. */
+.side-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: var(--sp-6);
+}
+
+.side-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  width: 100%;
+  padding: var(--sp-4) var(--sp-6);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--font-scale, 1));
+  text-align: left;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-raised);
+    border-color: var(--border);
+  }
+  &:disabled { cursor: default; }
+}
+
+.side-list__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.side-list__title {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.side-list__sub {
+  color: var(--text-subtle);
+  font-size: calc(11px * var(--font-scale, 1));
+  overflow-wrap: anywhere;
+}
+
+.side-list__meta {
+  flex-shrink: 0;
+  color: var(--text-subtle);
+  font-size: calc(11px * var(--font-scale, 1));
+  white-space: nowrap;
+}
+
+.side-list__portrait {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.side-list__empty {
+  color: var(--text-subtle);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-style: italic;
+  padding: var(--sp-6) 0;
+}
+
+.side-legend__head {
+  margin-top: var(--sp-10);
+  color: var(--text-secondary);
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.side-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-8);
+  padding: 3px 0;
+  color: var(--text-secondary);
+  font-size: calc(12px * var(--font-scale, 1));
+}
+
+
+.side-legend__box {
+  width: 30px;
+  height: 12px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  border-width: 2px;
+  opacity: 0.9;
+}
