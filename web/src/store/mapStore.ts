@@ -549,6 +549,11 @@ interface MapStore {
    *  minimap and advert can move aside by as much. */
   mapSidebarWidth: number;
   setMapSidebarWidth: (w: number) => void;
+  /** The fleet transit check (FleetTransitModal): open, and the system it was
+   *  opened for (right-click "Can our fleet get here?"), if any. */
+  fleetTransit: { to: string | null } | null;
+  openFleetTransit: (to?: string | null) => void;
+  closeFleetTransit: () => void;
 
   // Realtime: apply an edit pushed from another client (no persist, no undo).
   applyRemote: (event: RemoteEvent) => void;
@@ -938,6 +943,9 @@ export const useMapStore = create<MapStore>()((set, get) => {
     setShipView: (shipView) => set({ shipView }),
     mapSidebarWidth: loadMapSidebarWidth(),
     setMapSidebarWidth: (mapSidebarWidth) => set({ mapSidebarWidth }),
+    fleetTransit: null,
+    openFleetTransit: (to = null) => set({ fleetTransit: { to } }),
+    closeFleetTransit: () => set({ fleetTransit: null, routeHighlight: null }),
     panelOrder: ['activity', 'pvp', 'killboard', 'notes', 'signatures', 'anomalies', 'structures', 'npcStations'],
     undoStack: [],
 

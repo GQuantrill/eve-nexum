@@ -22,8 +22,8 @@ interface Result {
   meta?: string;
 }
 
-const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 'dscan.title'][] = [
-  ['whchart', 'whChart.title'], ['kills', 'killLog.title'], ['jumpplanner', 'jumpPlanner.title'], ['dscan', 'dscan.title'],
+const TOOLS: [ToolId, 'whChart.title' | 'killLog.title' | 'jumpPlanner.title' | 'dscan.title' | 'fleetTransit.title'][] = [
+  ['whchart', 'whChart.title'], ['kills', 'killLog.title'], ['jumpplanner', 'jumpPlanner.title'], ['dscan', 'dscan.title'], ['fleet', 'fleetTransit.title'],
 ];
 
 /**

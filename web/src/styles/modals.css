@@ -347,3 +347,34 @@
   white-space: nowrap;
   text-align: center;
 }
+
+/* ── Fleet transit check (FleetTransitModal.tsx) ───────────────────────── */
+.modal.fleet-transit { width: min(560px, 94vw); }
+.fleet-transit__body { display: flex; flex-direction: column; gap: var(--sp-8); max-height: 76vh; overflow-y: auto; }
+.fleet-transit__ends { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); }
+.fleet-transit__ends label { display: flex; flex-direction: column; gap: var(--sp-4); }
+.fleet-transit__ships { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-4); }
+.fleet-transit__ships li { display: grid; grid-template-columns: 1fr auto 64px auto; align-items: center; gap: var(--sp-8); }
+.fleet-transit__ship { color: var(--text-bright); }
+.fleet-transit__count { width: 64px; }
+.fleet-transit__add { display: flex; gap: var(--sp-6); }
+.fleet-transit__add input { flex: 1; min-width: 0; }
+.fleet-transit__round { display: flex; align-items: center; gap: var(--sp-6); font-size: calc(13px * var(--font-scale, 1)); }
+.fleet-transit__muted { color: var(--text-muted); font-size: calc(12px * var(--font-scale, 1)); }
+.fleet-transit__summary {
+  padding: var(--sp-8) var(--sp-10);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-bright);
+}
+.fleet-transit__summary--ok   { border-left-color: var(--success); }
+.fleet-transit__summary--warn { border-left-color: var(--warning); }
+.fleet-transit__summary--bad  { border-left-color: var(--danger); }
+.fleet-transit__hops { margin: 0; padding-left: var(--sp-16); display: flex; flex-direction: column; gap: var(--sp-6); }
+.fleet-transit__hop { display: grid; grid-template-columns: 1fr auto; gap: 0 var(--sp-8); }
+.fleet-transit__hop .fleet-transit__muted { grid-column: 1; }
+.fleet-transit__verdict { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: calc(12px * var(--font-scale, 1)); font-weight: 600; }
+.fleet-transit__hop--ok   .fleet-transit__verdict { color: var(--success); }
+.fleet-transit__hop--warn .fleet-transit__verdict { color: var(--warning); }
+.fleet-transit__hop--bad  .fleet-transit__verdict { color: var(--danger); }

@@ -3956,5 +3956,47 @@
     "tabMap": "Diese Karte",
     "noteClassic": "Zu Klassisch wechseln",
     "noteOk": "Verstanden"
+  },
+  "fleetTransit": {
+    "title": "Flottentransit",
+    "ctx": "Kommt unsere Flotte hierher?",
+    "from": "Von",
+    "to": "Nach",
+    "pick": "System wählen",
+    "here": "du bist hier",
+    "fleet": "Flotte",
+    "count": "Anzahl {{ship}}",
+    "remove": "{{ship}} entfernen",
+    "hullPlaceholder": "Rumpf hinzufügen: Schiffsnamen eingeben",
+    "add": "Hinzufügen",
+    "pasteFit": "Fitting einfügen",
+    "roundTrip": "Hin und zurück (die Flotte kommt denselben Weg zurück)",
+    "load": "Flottenmasse {{total}}, schwerstes Schiff {{heaviest}}",
+    "pickEnds": "Wähle, wo die Flotte startet und wohin sie fliegt.",
+    "addShips": "Füge die Schiffe der Flotte hinzu.",
+    "noRoute": "Keine Route lässt jedes Schiff durch: Ein Loch unterwegs ist für eines zu klein, oder die beiden Systeme sind nicht verbunden.",
+    "jumps": "Sprünge: {{n}}.",
+    "perJump": "{{kg}} pro Sprung",
+    "left": "{{lo}} bis {{hi}} übrig",
+    "gate": "Stargate oder Jump Bridge",
+    "note": "Die Restmasse ergibt sich aus dem Typ jedes Lochs, seinem Massezustand und der darüber protokollierten Masse. Schiffe zählen mit ihrer kalten Masse (nichts aktiv); eingefügte Fittings berücksichtigen Platten und Rigs. Ein K162 zählt mit der Größe, die die Karte zeigt, seine Masse ist unbekannt.",
+    "verdict": {
+      "gate": "Die Flotte kommt durch.",
+      "ok": "Die Flotte kommt durch.",
+      "crits": "Die Flotte kommt durch, hinterlässt aber ein kritisches Loch.",
+      "unknown": "Prüfe die Löcher mit unbekannter Masse.",
+      "risky": "Ein Loch unterwegs hat vielleicht nicht genug Masse für die ganze Flotte.",
+      "no": "Ein Loch unterwegs hat nicht genug Masse für die ganze Flotte.",
+      "tooBig": "Ein Loch unterwegs ist für ein Schiff zu klein."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Wird kritisch",
+      "unknown": "Masse unbekannt",
+      "risky": "Hält vielleicht nicht",
+      "no": "Zu wenig Masse",
+      "tooBig": "Zu klein"
+    }
   }
 }

@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createStaticResource } from '../../hooks/createStaticResource';
-import { fitMass, type ShipMassTable } from '../../utils/fitMass';
+import { useShipMasses } from '../../hooks/useShipMasses';
+import { fitMass } from '../../utils/fitMass';
 
 // Paste a fit into the roll plan: reads the ship and its mass modules and
 // adds the ship with its real cold and hot mass. The ship data loads only
 // when the box first opens.
 
-const { useResource: useShipMasses } = createStaticResource<ShipMassTable>(
-  '/api/wormholes/ship-masses', { ships: {}, mods: {}, aliases: {} });
 
 interface Props {
   massShort: (kg: number) => string;

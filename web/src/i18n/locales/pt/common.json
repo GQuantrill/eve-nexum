@@ -3956,5 +3956,47 @@
     "tabMap": "Este mapa",
     "noteClassic": "Mudar para Clássica",
     "noteOk": "Percebi"
+  },
+  "fleetTransit": {
+    "title": "Trânsito de frota",
+    "ctx": "A nossa frota consegue chegar aqui?",
+    "from": "De",
+    "to": "Para",
+    "pick": "Escolhe um sistema",
+    "here": "estás aqui",
+    "fleet": "Frota",
+    "count": "Quantidade de {{ship}}",
+    "remove": "Remover {{ship}}",
+    "hullPlaceholder": "Adicionar um casco: escreve o nome de uma nave",
+    "add": "Adicionar",
+    "pasteFit": "Colar um fit",
+    "roundTrip": "Ida e volta (a frota volta pelo mesmo caminho)",
+    "load": "Massa da frota {{total}}, nave mais pesada {{heaviest}}",
+    "pickEnds": "Escolhe onde a frota começa e para onde vai.",
+    "addShips": "Adiciona as naves da frota.",
+    "noRoute": "Nenhuma rota deixa passar todas as naves: um buraco no caminho é pequeno demais para alguma, ou os dois sistemas não estão ligados.",
+    "jumps": "Saltos: {{n}}.",
+    "perJump": "{{kg}} por salto",
+    "left": "restam de {{lo}} a {{hi}}",
+    "gate": "Portal ou ponte de salto",
+    "note": "A massa restante vem do tipo de cada buraco, do seu estado de massa e da massa registada através dele. As naves contam com a massa a frio (nada ativo); os fits colados incluem placas e rigs. Um K162 conta com o tamanho que o mapa mostra, com massa desconhecida.",
+    "verdict": {
+      "gate": "A frota passa.",
+      "ok": "A frota passa.",
+      "crits": "A frota passa, mas deixa um buraco crítico.",
+      "unknown": "Verifica os buracos com massa desconhecida.",
+      "risky": "Um buraco no caminho pode não ter massa para a frota toda.",
+      "no": "Um buraco no caminho não tem massa para a frota toda.",
+      "tooBig": "Um buraco no caminho é pequeno demais para uma nave."
+    },
+    "hop": {
+      "gate": "Portal",
+      "ok": "OK",
+      "crits": "Vai ficar crítico",
+      "unknown": "Massa desconhecida",
+      "risky": "Pode não aguentar",
+      "no": "Massa insuficiente",
+      "tooBig": "Pequeno demais"
+    }
   }
 }

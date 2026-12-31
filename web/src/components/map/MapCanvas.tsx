@@ -1727,6 +1727,12 @@ export function MapCanvas() {
         ...sendToItem(sys.eveSystemId, sys.name),
           ...systemIntelItem(sys.eveSystemId, sys.name),
       ] : [];
+      // Fleet transit check, to this system (FleetTransitModal).
+      const fleetItems = !multiSelected && sys ? [{
+        label: t('fleetTransit.ctx'),
+        icon: <UsersThreeIcon size={16} weight="regular" color="#5ac8a8" />,
+        action: () => useMapStore.getState().openFleetTransit(sys.id),
+      }] : [];
       const jumpRangeItems = !multiSelected && sys?.eveSystemId ? [
         {
           label: t('ctxMenu.jumpRangeFrom'),
@@ -2152,7 +2158,7 @@ export function MapCanvas() {
         // Taking it elsewhere
         [...copyNameItem, ...copySystemsItem],
         // Travel
-        [...waypointItems, ...routeFromItem, ...jumpRangeItems],
+        [...waypointItems, ...routeFromItem, ...jumpRangeItems, ...fleetItems],
         // Removing it
         removeItem,
       ];

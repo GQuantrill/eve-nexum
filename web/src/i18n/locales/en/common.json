@@ -3956,5 +3956,47 @@
     "tabMap": "This map",
     "noteClassic": "Switch to Classic",
     "noteOk": "Got it"
+  },
+  "fleetTransit": {
+    "title": "Fleet transit",
+    "ctx": "Can our fleet get here?",
+    "from": "From",
+    "to": "To",
+    "pick": "Pick a system",
+    "here": "you're here",
+    "fleet": "Fleet",
+    "count": "How many {{ship}}",
+    "remove": "Remove {{ship}}",
+    "hullPlaceholder": "Add a hull: type a ship name",
+    "add": "Add",
+    "pasteFit": "Paste a fit",
+    "roundTrip": "Round trip (the fleet comes back the same way)",
+    "load": "Fleet mass {{total}}, heaviest ship {{heaviest}}",
+    "pickEnds": "Pick where the fleet starts and where it's going.",
+    "addShips": "Add the fleet's ships.",
+    "noRoute": "No route lets every ship through: a hole on the way is too small for one of them, or the two systems aren't linked.",
+    "jumps": "Jumps: {{n}}.",
+    "perJump": "{{kg}} per jump",
+    "left": "{{lo}} to {{hi}} left",
+    "gate": "Stargate or jump bridge",
+    "note": "Mass left comes from each hole's type, its mass state and the mass logged through it. Ships count at their cold mass (nothing running); pasted fits include plates and rigs. A K162 counts at the size the map shows, with its mass unknown.",
+    "verdict": {
+      "gate": "The fleet gets through.",
+      "ok": "The fleet gets through.",
+      "crits": "The fleet gets through, but leaves a hole critical.",
+      "unknown": "Check the holes marked mass unknown.",
+      "risky": "A hole on the way may not have the mass left for the whole fleet.",
+      "no": "A hole on the way doesn't have the mass left for the whole fleet.",
+      "tooBig": "A hole on the way is too small for a ship."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Will crit",
+      "unknown": "Mass unknown",
+      "risky": "May not hold",
+      "no": "Not enough mass",
+      "tooBig": "Too small"
+    }
   }
 }

@@ -3956,5 +3956,47 @@
     "tabMap": "Este mapa",
     "noteClassic": "Cambiar a Clásico",
     "noteOk": "Entendido"
+  },
+  "fleetTransit": {
+    "title": "Tránsito de flota",
+    "ctx": "¿Puede llegar aquí nuestra flota?",
+    "from": "Desde",
+    "to": "Hasta",
+    "pick": "Elige un sistema",
+    "here": "estás aquí",
+    "fleet": "Flota",
+    "count": "Cantidad de {{ship}}",
+    "remove": "Quitar {{ship}}",
+    "hullPlaceholder": "Añadir un casco: escribe el nombre de una nave",
+    "add": "Añadir",
+    "pasteFit": "Pegar un fit",
+    "roundTrip": "Ida y vuelta (la flota vuelve por el mismo camino)",
+    "load": "Masa de la flota {{total}}, nave más pesada {{heaviest}}",
+    "pickEnds": "Elige dónde empieza la flota y adónde va.",
+    "addShips": "Añade las naves de la flota.",
+    "noRoute": "Ninguna ruta deja pasar a todas las naves: un agujero del camino es demasiado pequeño para alguna, o los dos sistemas no están enlazados.",
+    "jumps": "Saltos: {{n}}.",
+    "perJump": "{{kg}} por salto",
+    "left": "quedan de {{lo}} a {{hi}}",
+    "gate": "Portal o puente de salto",
+    "note": "La masa que queda sale del tipo de cada agujero, su estado de masa y la masa registrada a través de él. Las naves cuentan con su masa en frío (nada activo); los fits pegados incluyen placas y rigs. Un K162 cuenta con el tamaño que muestra el mapa, con masa desconocida.",
+    "verdict": {
+      "gate": "La flota pasa.",
+      "ok": "La flota pasa.",
+      "crits": "La flota pasa, pero deja un agujero crítico.",
+      "unknown": "Revisa los agujeros con masa desconocida.",
+      "risky": "Puede que un agujero del camino no tenga masa para toda la flota.",
+      "no": "Un agujero del camino no tiene masa para toda la flota.",
+      "tooBig": "Un agujero del camino es demasiado pequeño para una nave."
+    },
+    "hop": {
+      "gate": "Portal",
+      "ok": "OK",
+      "crits": "Quedará crítico",
+      "unknown": "Masa desconocida",
+      "risky": "Puede no aguantar",
+      "no": "Falta masa",
+      "tooBig": "Demasiado pequeño"
+    }
   }
 }

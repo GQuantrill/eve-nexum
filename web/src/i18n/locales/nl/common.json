@@ -3956,5 +3956,47 @@
     "tabMap": "Deze kaart",
     "noteClassic": "Naar Klassiek",
     "noteOk": "Begrepen"
+  },
+  "fleetTransit": {
+    "title": "Vlootdoorgang",
+    "ctx": "Kan onze vloot hier komen?",
+    "from": "Van",
+    "to": "Naar",
+    "pick": "Kies een systeem",
+    "here": "je bent hier",
+    "fleet": "Vloot",
+    "count": "Aantal {{ship}}",
+    "remove": "{{ship}} verwijderen",
+    "hullPlaceholder": "Romp toevoegen: typ een scheepsnaam",
+    "add": "Toevoegen",
+    "pasteFit": "Fitting plakken",
+    "roundTrip": "Heen en terug (de vloot komt dezelfde weg terug)",
+    "load": "Vlootmassa {{total}}, zwaarste schip {{heaviest}}",
+    "pickEnds": "Kies waar de vloot begint en waar hij heen gaat.",
+    "addShips": "Voeg de schepen van de vloot toe.",
+    "noRoute": "Geen route laat elk schip door: een gat onderweg is te klein voor een van hen, of de twee systemen zijn niet verbonden.",
+    "jumps": "Sprongen: {{n}}.",
+    "perJump": "{{kg}} per sprong",
+    "left": "{{lo}} tot {{hi}} over",
+    "gate": "Stargate of jump bridge",
+    "note": "De resterende massa komt uit het type van elk gat, de massastatus en de gelogde massa erdoor. Schepen tellen met hun koude massa (niets actief); geplakte fittings rekenen platen en rigs mee. Een K162 telt met de grootte die de kaart toont, met onbekende massa.",
+    "verdict": {
+      "gate": "De vloot komt erdoor.",
+      "ok": "De vloot komt erdoor.",
+      "crits": "De vloot komt erdoor, maar laat een gat kritiek achter.",
+      "unknown": "Controleer de gaten met onbekende massa.",
+      "risky": "Een gat onderweg heeft misschien niet genoeg massa voor de hele vloot.",
+      "no": "Een gat onderweg heeft niet genoeg massa voor de hele vloot.",
+      "tooBig": "Een gat onderweg is te klein voor een schip."
+    },
+    "hop": {
+      "gate": "Gate",
+      "ok": "OK",
+      "crits": "Wordt kritiek",
+      "unknown": "Massa onbekend",
+      "risky": "Houdt misschien niet",
+      "no": "Te weinig massa",
+      "tooBig": "Te klein"
+    }
   }
 }

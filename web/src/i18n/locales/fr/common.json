@@ -3956,5 +3956,47 @@
     "tabMap": "Cette carte",
     "noteClassic": "Passer en Classique",
     "noteOk": "Compris"
+  },
+  "fleetTransit": {
+    "title": "Transit de flotte",
+    "ctx": "Notre flotte peut-elle venir ici ?",
+    "from": "De",
+    "to": "Vers",
+    "pick": "Choisir un système",
+    "here": "vous êtes ici",
+    "fleet": "Flotte",
+    "count": "Nombre de {{ship}}",
+    "remove": "Retirer {{ship}}",
+    "hullPlaceholder": "Ajouter une coque : tapez un nom de vaisseau",
+    "add": "Ajouter",
+    "pasteFit": "Coller un fitting",
+    "roundTrip": "Aller-retour (la flotte revient par le même chemin)",
+    "load": "Masse de la flotte {{total}}, vaisseau le plus lourd {{heaviest}}",
+    "pickEnds": "Choisissez d'où part la flotte et où elle va.",
+    "addShips": "Ajoutez les vaisseaux de la flotte.",
+    "noRoute": "Aucun itinéraire ne laisse passer chaque vaisseau : un trou sur le chemin est trop petit pour l'un d'eux, ou les deux systèmes ne sont pas reliés.",
+    "jumps": "Sauts : {{n}}.",
+    "perJump": "{{kg}} par saut",
+    "left": "{{lo}} à {{hi}} restants",
+    "gate": "Portail ou pont de saut",
+    "note": "La masse restante vient du type de chaque trou, de son état de masse et de la masse enregistrée à travers lui. Les vaisseaux comptent à leur masse à froid (rien d'actif) ; les fittings collés incluent plaques et rigs. Un K162 compte à la taille affichée sur la carte, masse inconnue.",
+    "verdict": {
+      "gate": "La flotte passe.",
+      "ok": "La flotte passe.",
+      "crits": "La flotte passe, mais laisse un trou critique.",
+      "unknown": "Vérifiez les trous à masse inconnue.",
+      "risky": "Un trou sur le chemin n'a peut-être pas assez de masse pour toute la flotte.",
+      "no": "Un trou sur le chemin n'a pas assez de masse pour toute la flotte.",
+      "tooBig": "Un trou sur le chemin est trop petit pour un vaisseau."
+    },
+    "hop": {
+      "gate": "Portail",
+      "ok": "OK",
+      "crits": "Deviendra critique",
+      "unknown": "Masse inconnue",
+      "risky": "Peut ne pas tenir",
+      "no": "Pas assez de masse",
+      "tooBig": "Trop petit"
+    }
   }
 }
