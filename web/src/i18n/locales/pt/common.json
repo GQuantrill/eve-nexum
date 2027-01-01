@@ -523,6 +523,8 @@
       "pending": "A aguardar:",
       "approve": "Aprovar",
       "reject": "Rejeitar",
+      "edit": "Editar",
+      "editFailed": "Não foi possível guardar. Tenta outra vez.",
       "clearTagline": "Remover slogan e site",
       "suspend": "Retirar",
       "resume": "Repor",

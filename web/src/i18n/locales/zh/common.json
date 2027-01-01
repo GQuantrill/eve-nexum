@@ -523,6 +523,8 @@
       "pending": "待审：",
       "approve": "批准",
       "reject": "拒绝",
+      "edit": "编辑",
+      "editFailed": "无法保存，请重试。",
       "clearTagline": "移除标语和网站",
       "suspend": "撤下",
       "resume": "恢复",

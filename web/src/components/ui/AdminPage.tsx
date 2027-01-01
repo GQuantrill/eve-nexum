@@ -1206,6 +1206,8 @@ function CorpAdsSection() {
   const [busy, setBusy] = useState(false);
   const [grantId, setGrantId] = useState('');
   const [now] = useState(() => Date.now());
+  // The advert being corrected (a typo, say): its corp and the new text.
+  const [editing, setEditing] = useState<{ corpId: number; tagline: string; website: string; error?: string } | null>(null);
 
   const load = useCallback(async () => {
     try { setData(await api<AdminAds>('/api/admin/ads')); }
@@ -1228,6 +1230,27 @@ function CorpAdsSection() {
       await load().catch(() => {});
     }
     finally { setBusy(false); }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    setBusy(true);
+    try {
+      await api(`/api/admin/ads/${editing.corpId}/tagline`, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'edit', tagline: editing.tagline, website: editing.website }),
+      });
+      setEditing(null);
+      await load();
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : undefined;
+      const error = code === 'badWebsite' ? t('ads.modal.badWebsite')
+        : code === 'empty' ? t('ads.modal.empty')
+        : t('admin.ads.editFailed');
+      setEditing((e) => (e ? { ...e, error } : e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const ads = data.ads ?? [];
@@ -1278,8 +1301,39 @@ function CorpAdsSection() {
                   </td>
                   <td>{Number(a.totalIsk).toLocaleString(i18n.language)}</td>
                   <td>
-                    {a.tagline || <em>{t('admin.ads.noTagline')}</em>}
-                    {a.website && <div className={styles.mMono}>{a.website}</div>}
+                    {editing?.corpId === a.corpId ? (
+                      <div className="admin-page__ad-edit">
+                        <input
+                          type="text"
+                          value={editing.tagline}
+                          maxLength={80}
+                          aria-label={t('ads.modal.tagline')}
+                          placeholder={t('ads.modal.taglinePlaceholder')}
+                          onChange={(e) => setEditing({ ...editing, tagline: e.target.value, error: undefined })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') void saveEdit(); if (e.key === 'Escape') setEditing(null); }}
+                          autoFocus
+                        />
+                        <input
+                          type="text"
+                          value={editing.website}
+                          maxLength={200}
+                          aria-label={t('ads.modal.website')}
+                          placeholder={t('ads.modal.websitePlaceholder')}
+                          onChange={(e) => setEditing({ ...editing, website: e.target.value, error: undefined })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') void saveEdit(); if (e.key === 'Escape') setEditing(null); }}
+                        />
+                        {editing.error && <div className={styles.pgError}>{editing.error}</div>}
+                        <div>
+                          <button className="btn btn--primary btn--sm" disabled={busy} onClick={() => void saveEdit()}>{t('actions.save')}</button>{' '}
+                          <button className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setEditing(null)}>{t('actions.cancel')}</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {a.tagline || <em>{t('admin.ads.noTagline')}</em>}
+                        {a.website && <div className={styles.mMono}>{a.website}</div>}
+                      </>
+                    )}
                     {a.pending != null && (
                       <div>
                         <strong>{t('admin.ads.pending')}</strong> {a.pending || <em>{t('admin.ads.noTagline')}</em>}
@@ -1296,6 +1350,12 @@ function CorpAdsSection() {
                     )}
                   </td>
                   <td>
+                    {editing?.corpId !== a.corpId && (
+                      <button className="btn btn--ghost" disabled={busy}
+                        onClick={() => setEditing({ corpId: a.corpId, tagline: a.tagline || a.pending || '', website: a.website || a.pendingWebsite || '' })}>
+                        {t('admin.ads.edit')}
+                      </button>
+                    )}
                     {(a.tagline || a.website) && (
                       <button className="btn btn--ghost" disabled={busy}
                         onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'clear' })}>

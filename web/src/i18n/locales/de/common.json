@@ -523,6 +523,8 @@
       "pending": "Wartet:",
       "approve": "Freigeben",
       "reject": "Ablehnen",
+      "edit": "Bearbeiten",
+      "editFailed": "Konnte nicht gespeichert werden. Versuch es noch einmal.",
       "clearTagline": "Slogan und Website entfernen",
       "suspend": "Entfernen",
       "resume": "Wieder anzeigen",

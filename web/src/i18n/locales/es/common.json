@@ -523,6 +523,8 @@
       "pending": "Pendiente:",
       "approve": "Aprobar",
       "reject": "Rechazar",
+      "edit": "Editar",
+      "editFailed": "No se pudo guardar. Inténtalo de nuevo.",
       "clearTagline": "Quitar eslogan y web",
       "suspend": "Retirar",
       "resume": "Volver a mostrar",

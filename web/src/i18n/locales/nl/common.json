@@ -523,6 +523,8 @@
       "pending": "Wacht:",
       "approve": "Goedkeuren",
       "reject": "Afwijzen",
+      "edit": "Bewerken",
+      "editFailed": "Opslaan is niet gelukt. Probeer het opnieuw.",
       "clearTagline": "Slogan en website weghalen",
       "suspend": "Verwijderen",
       "resume": "Terugzetten",

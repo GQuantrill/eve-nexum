@@ -523,6 +523,8 @@
       "pending": "Waiting:",
       "approve": "Approve",
       "reject": "Reject",
+      "edit": "Edit",
+      "editFailed": "Couldn't save it. Try again.",
       "clearTagline": "Remove tagline and website",
       "suspend": "Take down",
       "resume": "Put back",

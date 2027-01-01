@@ -760,6 +760,14 @@
   margin-bottom: 8px;
 }
 
+/* Admin > Adverts: correcting an advert's tagline and website in its row. */
+.admin-page__ad-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 260px;
+}
+
 .admin-page__tier-card {
   margin: 4px 0 16px;
 

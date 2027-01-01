@@ -4,7 +4,7 @@ import { getValidToken, isScopeMissing } from '../utils/eveToken.js';
 import { SCOPE } from '../utils/esiScopes.js';
 import { db } from '../db.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
-import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots } from '../services/corpAds.js';
+import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots, cleanTagline, cleanWebsite } from '../services/corpAds.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
 import { createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
@@ -1865,15 +1865,16 @@ function adCorpId(raw: unknown): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-// POST /api/admin/ads/:corpId/tagline { action, pending?, pendingWebsite? }
-// approve | reject a corp's application (its tagline and website together), or
-// clear what is showing. Approve and reject act only on the application the
+// POST /api/admin/ads/:corpId/tagline { action, pending?, pendingWebsite?, tagline?, website? }
+// approve | reject a corp's application (its tagline and website together),
+// edit what is showing (a typo, say: goes on the banner at once, the admin
+// being the one who approves), or clear it. Approve and reject act only on the application the
 // admin was shown: one changed since is refused (409) for a fresh look.
 adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
   if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
   const corpId = adCorpId(req.params.corpId);
   const action = req.body?.action;
-  if (!corpId || !['approve', 'reject', 'clear'].includes(action)) {
+  if (!corpId || !['approve', 'reject', 'edit', 'clear'].includes(action)) {
     res.status(400).json({ error: 'corpId and action are required' }); return;
   }
   const { rows } = await db.query<{ tagline: string; website: string }>(
@@ -1905,6 +1906,15 @@ adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
     } else {
       await audit(req, null, null, 'ad_tagline_reject', String(corpId), `${seen} ${seenSite}`.trim());
     }
+  } else if (action === 'edit') {
+    // Same checks as a member's application (services/corpAds.ts).
+    const tagline = cleanTagline(req.body?.tagline ?? '');
+    if (tagline == null) { res.status(400).json({ error: 'badTagline' }); return; }
+    const website = cleanWebsite(req.body?.website);
+    if (website == null) { res.status(400).json({ error: 'badWebsite' }); return; }
+    if (!tagline && !website) { res.status(400).json({ error: 'empty' }); return; }
+    await db.query(`UPDATE corp_ads SET tagline = $2, website = $3 WHERE corp_id = $1`, [corpId, tagline, website]);
+    await audit(req, null, null, 'ad_tagline_edit', `${before.tagline} ${before.website}`.trim(), `${tagline} ${website}`.trim());
   } else {
     await db.query(`UPDATE corp_ads SET tagline = '', website = '' WHERE corp_id = $1`, [corpId]);
     await audit(req, null, null, 'ad_tagline_clear', `${before.tagline} ${before.website}`.trim(), String(corpId));

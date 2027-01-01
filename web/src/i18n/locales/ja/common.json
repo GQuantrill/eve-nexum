@@ -523,6 +523,8 @@
       "pending": "承認待ち:",
       "approve": "承認",
       "reject": "却下",
+      "edit": "編集",
+      "editFailed": "保存できませんでした。もう一度お試しください。",
       "clearTagline": "キャッチコピーとサイトを削除",
       "suspend": "取り下げ",
       "resume": "再掲載",
