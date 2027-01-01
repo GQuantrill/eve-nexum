@@ -19,6 +19,7 @@ import { XIcon, ColumnsIcon } from '../../icons';
 import { toast } from '../../utils/toastStore';
 import { dragColumn, edgeTarget } from '../../utils/columnResize';
 import { duration, DASH } from '../../i18n/format';
+import { useMergedAnoms } from '../../utils/mergedAnoms';
 
 // Cosmic anomalies don't need scanning — the probe scanner lists them at 100%
 // straight away. Paste parsing and classification live in utils/anomParse.
@@ -126,7 +127,14 @@ function ElapsedCell({ iso, className, byCharId, byName }: {
   );
 }
 
-export function AnomalyPane({ systemId }: { systemId: string }) {
+/**
+ * `headless`: signatures and anomalies share one table (Settings > System
+ * panel). The pane draws nothing but its confirm prompt; it still loads,
+ * syncs and takes pastes, and hands its rows to the signatures table through
+ * utils/mergedAnoms. Its paste then follows the Signatures panel's
+ * overwrite switch and delay, the only ones on screen.
+ */
+export function AnomalyPane({ systemId, headless = false }: { systemId: string; headless?: boolean }) {
   const { t } = useTranslation();
   const anomTypeLabel = (type: AnomType) =>
     type === 'unknown' ? t('anomType.unknown') : ANOM_TYPE_LABELS[type];
@@ -179,13 +187,13 @@ export function AnomalyPane({ systemId }: { systemId: string }) {
   // Overwrite-on-paste: when on (or Shift held), a paste also removes anomalies
   // whose ID is absent from the pasted scan. Off by default (additive).
   const [overwriteOnPaste, setOverwriteOnPaste] = useUserSetting<boolean>(
-    'nexum.anomPane.overwriteOnPaste',
+    headless ? 'nexum.sigPane.overwriteOnPaste' : 'nexum.anomPane.overwriteOnPaste',
     false,
   );
   const shiftHeldRef = useRef(false);
 
   const [overwriteDelay, setOverwriteDelay] = useUserSetting<number>(
-    'nexum.anomPane.overwriteDelay',
+    headless ? 'nexum.sigPane.overwriteDelay' : 'nexum.anomPane.overwriteDelay',
     OVERWRITE_DELAY_DEFAULT,
   );
 
@@ -467,6 +475,35 @@ export function AnomalyPane({ systemId }: { systemId: string }) {
 
   const sortInd = (col: SortCol) =>
     sortCol === col ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+
+  // Headless: hand the rows and the latest actions to the signatures table.
+  const actionsRef = useRef({ updateAnom, deleteAnom, clearRemoval });
+  useEffect(() => { actionsRef.current = { updateAnom, deleteAnom, clearRemoval }; });
+  useEffect(() => {
+    if (!headless) return;
+    useMergedAnoms.setState({ cur: {
+      systemId, anoms, removing,
+      update: (id, patch) => actionsRef.current.updateAnom(id, patch),
+      remove: (id) => actionsRef.current.deleteAnom(id),
+      keep:   (id) => actionsRef.current.clearRemoval(id),
+    } });
+  }, [headless, systemId, anoms, removing]);
+  useEffect(() => {
+    if (!headless) return;
+    return () => useMergedAnoms.setState((s) => (s.cur?.systemId === systemId ? { cur: null } : s));
+  }, [headless, systemId]);
+
+  if (headless) {
+    return pendingAction ? (
+      <ConfirmModal
+        message={pendingAction.message}
+        onConfirm={() => { pendingAction.fn(); setPendingAction(null); }}
+        onCancel={() => setPendingAction(null)}
+        confirmLabel={pendingAction.confirmLabel}
+        showDontAskAgain={pendingAction.showDontAskAgain}
+      />
+    ) : null;
+  }
 
   return (
     <>

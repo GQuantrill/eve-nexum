@@ -438,15 +438,13 @@ export function SystemPanel() {
         readOnly={!canEdit || isShareMode}
       />
     ),
-    // Merged: the anomalies list under the signatures, in the one pane. Guests
-    // on a share link get no anomalies either way (see shareVisible).
+    // Merged: anomalies are rows of the signatures table. The anomaly pane
+    // runs unseen for their loading, sync and paste. Guests on a share link
+    // get no anomalies either way (see shareVisible).
     signatures:  mergeAnoms && !isShareMode ? (
       <>
-        <SignaturePane systemId={sys.id} />
-        <div className="panel-merged__anoms">
-          <div className="panel-merged__heading">{t('panel.anomalies')}</div>
-          <AnomalyPane systemId={sys.id} />
-        </div>
+        <SignaturePane systemId={sys.id} mergeAnoms />
+        <AnomalyPane systemId={sys.id} headless />
       </>
     ) : <SignaturePane systemId={sys.id} />,
     anomalies:   <AnomalyPane systemId={sys.id} />,

@@ -22,7 +22,8 @@ import { useShareMode } from '../../context/ShareModeContext';
 import { systemDisplayName } from '../../utils/systemName';
 import { useUserSetting, readUserSetting, writeUserSetting } from '../../hooks/useUserSetting';
 import { usePopover } from '../../hooks/usePopover';
-import type { Signature, SigType, MapConnection, MassStatus, TimeStatus, ConnectionSize } from '../../types';
+import type { Signature, SigType, MapConnection, MassStatus, TimeStatus, ConnectionSize, Anomaly, AnomType } from '../../types';
+import { useMergedAnoms } from '../../utils/mergedAnoms';
 import { SigTypeIcon } from './SigTypeIcon';
 import { connectionForSig, effectiveWhState, effectiveWhSize, lifePatch, LIFE_CYCLE } from '../../utils/whState';
 import { whSizeForType, whSizeLabel, whSizeShort } from '../../utils/wormholeSize';
@@ -32,7 +33,7 @@ import { shouldSkipConfirm, CONFIRM_SIG_MISMATCH_KEY } from '../../utils/confirm
 import { NotesEditor } from './NotesEditor';
 import { WormholeTypePicker } from './WormholeTypePicker';
 import { Select } from './Select';
-import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon, ArrowCounterClockwiseIcon, GearIcon } from '../../icons';
+import { XIcon, CopyIcon, ColumnsIcon, CheckIcon, XCircleIcon, ArrowCounterClockwiseIcon, GearIcon, SparkleIcon } from '../../icons';
 import { useUiLayout } from '../../settings/layout';
 import { LeadsToDropdown } from './LeadsToDropdown';
 import { loadStargateNeighbors, isKnownStargateAdjacent } from '../../utils/stargateAdjacency';
@@ -394,7 +395,16 @@ const SIG_TYPE_FILTER_ORDER: SigType[] = ['wormhole', 'data', 'relic', 'gas', 'o
 // Drifter hub lists dozens of them beside a handful of ordinary holes, so
 // "Wormhole" means the ordinary ones and the Drifter holes come and go with
 // their own chip.
-type SigFilterKey = SigType | 'drifter';
+type SigFilterKey = SigType | 'drifter' | 'anomaly';
+
+// Anomalies in this table (Settings > System panel): a row is one or the other.
+type TableRow = { kind: 'sig'; sig: Signature } | { kind: 'anom'; anom: Anomaly };
+const ANOM_TYPES: AnomType[] = ['combat', 'ore', 'homefront', 'unknown'];
+const EMPTY_ANOMS: Anomaly[] = [];
+// The sort columns an anomaly has too; sorting by any other puts them last.
+const ANOM_SORT_KEY: Record<string, 'anomId' | 'name' | 'createdAt' | 'updatedAt'> = {
+  sigId: 'anomId', name: 'name', createdAt: 'createdAt', updatedAt: 'updatedAt',
+};
 const sigFilterKey = (s: Signature): SigFilterKey => (isDrifterHole(s) ? 'drifter' : s.sigType);
 
 // Signature-type Select options. Wormhole leads because it is far and away the
@@ -566,7 +576,7 @@ function ElapsedCell({ iso, className }: {
   );
 }
 
-export function SignaturePane({ systemId }: { systemId: string }) {
+export function SignaturePane({ systemId, mergeAnoms = false }: { systemId: string; mergeAnoms?: boolean }) {
   const [uiLayout] = useUiLayout();
   const openSettingsAt = useMapStore((s) => s.openSettingsAt);
   const { t } = useTranslation();
@@ -695,7 +705,10 @@ export function SignaturePane({ systemId }: { systemId: string }) {
   // don't count: they have nothing to put in those columns until their group is
   // set, and the columns come back once it is. An empty list keeps every column.
   const listedTypes = useMemo((): Set<SigType> | null => {
-    if (typeFilter.size > 0) return new Set([...typeFilter].map((k) => (k === 'drifter' ? 'wormhole' : k)));
+    // Anomalies use none of the narrowed columns, so they don't count.
+    if (typeFilter.size > 0) {
+      return new Set([...typeFilter].filter((k) => k !== 'anomaly').map((k) => (k === 'drifter' ? 'wormhole' : k as SigType)));
+    }
     if (sigs.length === 0) return null;
     return new Set(sigs.map((s) => s.sigType).filter((ty) => ty !== 'unknown'));
   }, [typeFilter, sigs]);
@@ -1544,15 +1557,41 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }]);
   };
 
+  // Anomalies as rows of this table: handed over by the unseen anomaly pane
+  // (utils/mergedAnoms), which still loads, syncs and takes their pastes.
+  const mergedAnoms = useMergedAnoms((st) => (mergeAnoms && st.cur?.systemId === systemId ? st.cur : null));
+  const anoms = mergedAnoms?.anoms ?? EMPTY_ANOMS;
+  const visibleAnoms = typeFilter.size ? (typeFilter.has('anomaly') ? anoms : EMPTY_ANOMS) : anoms;
+  const [selAnoms, setSelAnoms] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    // Deliberate: a new system starts with nothing ticked.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelAnoms(new Set());
+  }, [systemId]);
+  const toggleAnomSelect = (id: string) => setSelAnoms((prev) => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+
   const confirm = (message: string, action: () => void) => {
     if (shouldSkipConfirm()) { action(); return; }
     setPendingAction({ message, fn: action });
   };
 
-  const deleteSelected = () => confirm(
-    t('signatures.deleteSelectedConfirm', { count: selected.size }),
-    () => { for (const id of selected) deleteSig(id); },
-  );
+  const deleteSelected = () => {
+    const anomIds = [...selAnoms];
+    confirm(
+      anomIds.length
+        ? t('signatures.deleteBothConfirm', { sigs: selected.size, anoms: anomIds.length })
+        : t('signatures.deleteSelectedConfirm', { count: selected.size }),
+      () => {
+        for (const id of selected) deleteSig(id);
+        for (const id of anomIds) mergedAnoms?.remove(id);
+        setSelAnoms(new Set());
+      },
+    );
+  };
 
   // Bulk-assign a sig type to every selected row.
   const setSelectedType = (type: SigType) => {
@@ -1578,10 +1617,19 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     }
   };
 
-  const deleteAll = () => confirm(
-    t('signatures.deleteAllConfirm', { count: sigsRef.current.length }),
-    () => { for (const sig of sigsRef.current) deleteSig(sig.id); },
-  );
+  const deleteAll = () => {
+    const anomIds = anoms.map((a) => a.id);
+    confirm(
+      anomIds.length
+        ? t('signatures.deleteBothConfirm', { sigs: sigsRef.current.length, anoms: anomIds.length })
+        : t('signatures.deleteAllConfirm', { count: sigsRef.current.length }),
+      () => {
+        for (const sig of sigsRef.current) deleteSig(sig.id);
+        for (const id of anomIds) mergedAnoms?.remove(id);
+        setSelAnoms(new Set());
+      },
+    );
+  };
 
   const toggleSelect = (id: string) => {
     setSelected((prev) => {
@@ -1591,9 +1639,12 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     });
   };
 
-  const allChecked = sigs.length > 0 && selected.size === sigs.length;
-  const someChecked = selected.size > 0 && !allChecked;
-  const toggleAll = () => setSelected(allChecked ? new Set() : new Set(sigs.map((s) => s.id)));
+  const allChecked = sigs.length + anoms.length > 0 && selected.size === sigs.length && selAnoms.size === anoms.length;
+  const someChecked = selected.size + selAnoms.size > 0 && !allChecked;
+  const toggleAll = () => {
+    setSelected(allChecked ? new Set() : new Set(sigs.map((s) => s.id)));
+    setSelAnoms(allChecked ? new Set() : new Set(anoms.map((a) => a.id)));
+  };
 
   const handleSort = (col: SortCol) => {
     if (sortCol === col) {
@@ -1617,6 +1668,23 @@ export function SignaturePane({ systemId }: { systemId: string }) {
     });
   }, [sigs, sortCol, sortDir, typeFilter]);
 
+  // The table's rows: the signatures, and any anomalies sorted in with them
+  // on a column they share (else after them, by ID).
+  const rows = useMemo<TableRow[]>(() => {
+    const out: TableRow[] = sortedSigs.map((sig) => ({ kind: 'sig', sig }));
+    if (!visibleAnoms.length) return out;
+    const key = sortCol ? ANOM_SORT_KEY[sortCol] : undefined;
+    if (!sortCol || !key) {
+      const byId = [...visibleAnoms].sort((a, b) => a.anomId.localeCompare(b.anomId));
+      return [...out, ...byId.map((anom): TableRow => ({ kind: 'anom', anom }))];
+    }
+    const k = (r: TableRow) => (r.kind === 'sig' ? sigSortKey(r.sig, sortCol) : (r.anom[key] ?? '')).toLowerCase();
+    return [...out, ...visibleAnoms.map((anom): TableRow => ({ kind: 'anom', anom }))].sort((a, b) => {
+      const cmp = k(a).localeCompare(k(b));
+      return sortDir === 'asc' ? cmp : -cmp;
+    });
+  }, [sortedSigs, visibleAnoms, sortCol, sortDir]);
+
   // A drag on a header's right edge (see utils/columnResize for which column
   // it resizes). Widths are saved at 100% text size.
   const resizer = (at: ColKey) => {
@@ -1638,6 +1706,94 @@ export function SignaturePane({ systemId }: { systemId: string }) {
 
   const sortInd = (col: SortCol) =>
     sortCol === col ? (sortDir === 'asc' ? ' ▲' : ' ▼') : '';
+
+  // An anomaly as a row of this table: ID, its kind in the Group column, name,
+  // notes and times; the signature-only cells stay empty.
+  const anomLabel = (at: AnomType) => t('signatures.anomGroup', { type: t(`anomType.${at}`) });
+  const anomRow = (a: Anomaly) => {
+    const m = mergedAnoms;
+    const gone = m?.removing.has(a.id) ?? false;
+    return (
+      <tr
+        key={`anom-${a.id}`}
+        className={`sig-row--anom${selAnoms.has(a.id) ? ' sig-row--selected' : ''}${gone ? ' sig-row--removing' : ''}`}
+        style={gone && overwriteDelay > 0 ? { animationDuration: `${overwriteDelay}s` } : undefined}
+      >
+        <ScoutCell byCharId={a.createdByCharId} byName={a.createdByName} />
+        {!isShareMode && (
+          <td>
+            <input type="checkbox" className="sig-checkbox" checked={selAnoms.has(a.id)} onChange={() => toggleAnomSelect(a.id)} />
+          </td>
+        )}
+        <td>
+          <input
+            className="sig-input sig-input--id"
+            value={a.anomId}
+            onChange={(e) => m?.update(a.id, { anomId: e.target.value.toUpperCase() })}
+            placeholder="ABC-123"
+            maxLength={7}
+            spellCheck={false}
+            readOnly={!canEdit}
+          />
+        </td>
+        <td>
+          <Select
+            className="sig-type-select"
+            value={a.anomType}
+            onChange={(v) => m?.update(a.id, { anomType: v as AnomType })}
+            options={ANOM_TYPES.map((at) => ({
+              value: at,
+              text:  t(`anomType.${at}`),
+              label: <span className={`sig-select--type-${at}`}>{t(`anomType.${at}`)}</span>,
+            }))}
+          />
+        </td>
+        {isColShown('whtype')  && <td className="sig-td--wh" />}
+        {isColShown('whstate') && <td className="sig-td--whstate" />}
+        {isColShown('leadsto') && <td className="sig-td--wh" />}
+        {/* Anomaly rows are marked here, where a signature has its bookmark
+            button: the Group column shows just the kind ("Combat"). */}
+        {!isShareMode && (
+          <td className="sig-td--bookmark sig-td--anom" data-tooltip={anomLabel(a.anomType)}>
+            <SparkleIcon size={14} weight="fill" aria-label={anomLabel(a.anomType)} />
+          </td>
+        )}
+        {isColShown('name') && (
+          <td>
+            <input
+              className="sig-input"
+              value={a.name}
+              onChange={(e) => m?.update(a.id, { name: e.target.value })}
+              placeholder={t('signatures.namePlaceholder')}
+              readOnly={!canEdit}
+            />
+          </td>
+        )}
+        {isColShown('safe')  && <td />}
+        {isColShown('level') && <td className="sig-td--level" />}
+        {isColShown('notes') && (
+          <td className="sig-notes-cell">
+            <NotesEditor value={a.notes} onChange={(v) => m?.update(a.id, { notes: v })} compact readOnly={!canEdit} />
+          </td>
+        )}
+        {isColShown('created') && <ElapsedCell iso={a.createdAt} className="sig-td--time" />}
+        {isColShown('updated') && <ElapsedCell iso={a.updatedAt} className="sig-td--time sig-td--updated" />}
+        {!isShareMode && (
+          <td className="sig-cell--actions">
+            {canEdit && gone ? (
+              <button className="icon-btn" onClick={() => m?.keep(a.id)} title={t('signatures.keepSig')}>
+                <ArrowCounterClockwiseIcon size={12} weight="bold" />
+              </button>
+            ) : canEdit && (
+              <button className="icon-btn icon-btn--danger" onClick={() => m?.remove(a.id)} title={t('actions.delete')}>
+                <XIcon size={12} weight="bold" />
+              </button>
+            )}
+          </td>
+        )}
+      </tr>
+    );
+  };
 
   return (
     <>
@@ -1704,12 +1860,14 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   label: <span className={`sig-select--type-${type}`}>{t(`sigType.${type}`)}</span>,
                 }))}
               />
-              <button className="sig-toolbar-btn sig-toolbar-btn--danger" onClick={deleteSelected}>
-                {t('signatures.deleteSelected', { count: selected.size })}
-              </button>
             </>
           )}
-          {sigs.length > 0 && (
+          {selected.size + selAnoms.size > 0 && (
+            <button className="sig-toolbar-btn sig-toolbar-btn--danger" onClick={deleteSelected}>
+              {t('signatures.deleteSelected', { count: selected.size + selAnoms.size })}
+            </button>
+          )}
+          {sigs.length + anoms.length > 0 && (
             <button className="sig-toolbar-btn sig-toolbar-btn--danger" onClick={deleteAll}>
               {t('signatures.deleteAll')}
             </button>
@@ -1724,7 +1882,7 @@ export function SignaturePane({ systemId }: { systemId: string }) {
         </div>
       )}
 
-      {sigs.length > 0 && (
+      {sigs.length + anoms.length > 0 && (
         <div className="sig-pane__filter" role="group" aria-label={t('signatures.filterLabel')}>
           {SIG_TYPE_FILTER_ORDER.map((type) => (
             <button
@@ -1752,6 +1910,16 @@ export function SignaturePane({ systemId }: { systemId: string }) {
               )]
               : [chip]
           ))}
+          {anoms.length > 0 && (
+            <button
+              type="button"
+              className={`sig-filter-chip sig-filter-chip--combat${typeFilter.has('anomaly') ? ' sig-filter-chip--active' : ''}`}
+              aria-pressed={typeFilter.has('anomaly')}
+              onClick={() => toggleTypeFilter('anomaly')}
+            >
+              {t('panel.anomalies')}
+            </button>
+          )}
           {typeFilter.size > 0 && (
             <button type="button" className="sig-filter-clear" onClick={() => setTypeFilter(new Set())}>
               {t('signatures.filterClear')}
@@ -1766,8 +1934,10 @@ export function SignaturePane({ systemId }: { systemId: string }) {
             title={typeFilter.size > 0 ? t('signatures.countFilteredHint') : t('signatures.countHint')}
           >
             {typeFilter.size > 0
-              ? t('signatures.countFiltered', { shown: sortedSigs.length, total: sigs.length })
-              : t('signatures.countTotal', { count: sigs.length })}
+              ? t('signatures.countFiltered', { shown: sortedSigs.length + visibleAnoms.length, total: sigs.length + anoms.length })
+              : anoms.length
+                ? t('signatures.countWithAnoms', { sigs: sigs.length, anoms: anoms.length })
+                : t('signatures.countTotal', { count: sigs.length })}
           </span>
           <div className="sig-col-menu">
             <button
@@ -1823,11 +1993,11 @@ export function SignaturePane({ systemId }: { systemId: string }) {
       )}
       </div>
 
-      {sigs.length === 0 ? (
+      {sigs.length + anoms.length === 0 ? (
         <div className={`sig-pane__empty${isShareMode ? ' sig-pane__empty--shared' : ''}`}>
           {isShareMode ? t('signatures.emptyShared') : t('signatures.empty')}
         </div>
-      ) : sortedSigs.length === 0 ? (
+      ) : rows.length === 0 ? (
         <div className="sig-pane__empty">{t('signatures.noMatchFilter')}</div>
       ) : (
         <div className="sig-table-wrap">
@@ -1937,7 +2107,10 @@ export function SignaturePane({ systemId }: { systemId: string }) {
             </tr>
           </thead>
           <tbody>
-            {sortedSigs.map((sig) => (
+            {rows.map((row) => {
+              if (row.kind === 'anom') return anomRow(row.anom);
+              const sig = row.sig;
+              return (
               <tr
                 key={sig.id}
                 className={`${selected.has(sig.id) ? 'sig-row--selected' : ''} ${sig.sigType === 'unknown' ? 'sig-row--unknown' : ''} ${whAgeRowClass(sig.sigType, sig.whType, sig.createdAt, tickNow, whTypes)} ${removing.has(sig.id) ? 'sig-row--removing' : ''}`}
@@ -2212,7 +2385,8 @@ export function SignaturePane({ systemId }: { systemId: string }) {
                   </td>
                 )}
               </tr>
-            ))}
+              );
+            })}
           </tbody>
         </table>
         </div>
