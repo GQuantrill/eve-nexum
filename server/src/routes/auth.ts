@@ -13,6 +13,8 @@ import { syncCorpStructures } from '../services/structureSync.js';
 import { SCOPE, groupsHeld, hasScope, scopesFromAccessToken } from '../utils/esiScopes.js';
 import { inviteMailScopes, parseChosenGroups, requestedScopes, scopeOptions } from '../services/ssoScopes.js';
 import { isLoginPermitted, standingsPermitLogin } from '../services/accessGrants.js';
+import { fetchAffiliations } from '../services/accessRevalidate.js';
+import { refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
 import { seedDemoMap } from '../services/demoMap.js';
 import { settingsSiblings, shareableEntries, setShareSettings } from '../services/sharedSettings.js';
 import { publishToUsers } from '../services/userEvents.js';
@@ -300,6 +302,9 @@ authRouter.get('/callback', async (req, res) => {
     // also have an alliance bucket to target.
     let userCorpId: number | null = null;
     let userAllianceId: number | null = null;
+    // True once EVE has answered: then "no alliance" is a fact to store, not a
+    // gap to fill from the last login (map shares follow the alliance).
+    let affiliationKnown = false;
     try {
       const esiChar = await esiFetch(`https://esi.evetech.net/v4/characters/${characterId}/`);
       if (!esiChar.ok) {
@@ -313,6 +318,7 @@ authRouter.get('/callback', async (req, res) => {
         const charData = await esiChar.json() as { corporation_id: number; alliance_id?: number };
         userCorpId     = charData.corporation_id;
         userAllianceId = charData.alliance_id ?? null;
+        affiliationKnown = true;
         // Restricted deployment: admit the character if the login allow-list
         // (access_grants) has a matching character/corp/alliance grant. The list
         // is seeded from .env CORP_ID/ALLIANCE_ID on boot (the immutable core)
@@ -378,7 +384,7 @@ authRouter.get('/callback', async (req, res) => {
          esi_scopes       = COALESCE(EXCLUDED.esi_scopes, users.esi_scopes),
          last_login_at    = NOW(),
          corp_id          = COALESCE($8::int,  users.corp_id),
-         alliance_id      = COALESCE($10::int, users.alliance_id),
+         alliance_id      = CASE WHEN $14::bool THEN $10::int ELSE users.alliance_id END,
          role             = CASE
            -- ADMIN_CHAR_ID is always pinned to the deployment's top tier
            WHEN $7::int IS NOT NULL AND users.character_id = $7::int THEN $11
@@ -396,11 +402,14 @@ authRouter.get('/callback', async (req, res) => {
        RETURNING id, role, blocked, (xmax = 0) AS inserted`,
       [characterId, jwtPayload.name, encryptToken(tokens.access_token), encryptToken(tokens.refresh_token), expiresAt,
        defaultRole, config.adminCharId, userCorpId, !config.restrictedMode, userAllianceId, bootstrapRole,
-       grantedScopes, config.openLoginRole],
+       grantedScopes, config.openLoginRole, affiliationKnown],
     );
 
     const userId = rows[0].id;
     const isNewAccount = rows[0].inserted === true;
+    // This character's other live sessions (another device) take the corp and
+    // alliance EVE gave now; map shares follow them.
+    if (affiliationKnown) await refreshSessionAffiliation(userId, userCorpId, userAllianceId);
     const role   = rows[0].role as 'alliance_admin' | 'admin' | 'full' | 'edit' | 'contributor' | 'readonly';
 
     // Blocked users can never sign in. ADMIN_CHAR_ID is the safety hatch:
@@ -446,6 +455,13 @@ authRouter.get('/callback', async (req, res) => {
       await db.query(`UPDATE users SET owner_id = $1 WHERE id = $2`, [addCharacterOwnerId, userId]);
       await db.query(`UPDATE maps  SET owner_id = $1 WHERE user_id = $2`, [addCharacterOwnerId, userId]);
       req.session.ownerId = addCharacterOwnerId;
+      // Re-adding the character already signed in ("Change what nexum can
+      // access"): this session takes the corp/alliance EVE just gave, or the
+      // save below would put back the old one refreshSessionAffiliation fixed.
+      if (affiliationKnown && req.session.userId === userId) {
+        req.session.userCorpId = userCorpId ?? undefined;
+        req.session.userAllianceId = userAllianceId ?? undefined;
+      }
       await new Promise<void>((resolve, reject) => { req.session.save((err) => err ? reject(err) : resolve()); });
       kickStandings();
       kickStructures();
@@ -570,6 +586,17 @@ authRouter.post('/switch-character', async (req, res) => {
   // Must belong to the same account, and you can't switch into a blocked char.
   if (!u || u.owner_id !== ownerId) { res.status(403).json({ error: 'Not your character' }); return; }
   if (u.blocked && u.character_id !== config.adminCharId) { res.status(403).json({ error: 'Character is blocked' }); return; }
+
+  // The stored corp/alliance is from this character's last login; ask EVE
+  // for the current one (map shares follow it). On no answer, the stored one.
+  const aff = (await fetchAffiliations([Number(u.character_id)])).get(Number(u.character_id));
+  if (aff && (aff.corpId !== u.corp_id || aff.allianceId !== u.alliance_id)) {
+    await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`,
+      [aff.corpId, aff.allianceId, targetId]);
+    u.corp_id = aff.corpId;
+    u.alliance_id = aff.allianceId;
+    await refreshSessionAffiliation(targetId, aff.corpId, aff.allianceId);
+  }
 
   req.session.userId        = targetId;
   req.session.characterId   = u.character_id;

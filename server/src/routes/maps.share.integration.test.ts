@@ -194,3 +194,34 @@ describe.skipIf(!dbReady)('sharing corp/alliance maps (integration — real SQL)
     expect(r2.body.canWrite).toBe(false);
   });
 });
+
+describe.skipIf(!dbReady)('sharing with an alliance on an open install (integration — real SQL)', () => {
+  beforeEach(async () => {
+    await truncateAll();
+    state.over = { corpMode: false, corpIds: [], allianceMode: false, allianceIds: [], restrictedMode: false };
+  });
+
+  it('accepts an alliance share on a personal map, and lets only that alliance in', async () => {
+    const owner = await mkUser({ characterId: 950, corpId: 1100, allianceId: 5000, role: 'full' });
+    const ally = await mkUser({ characterId: 951, corpId: 1200, allianceId: 6000, role: 'full' });
+    const stranger = await mkUser({ characterId: 952, corpId: 1300, allianceId: 7000, role: 'full' });
+    const mapId = (await db.query<{ id: string }>(
+      `INSERT INTO maps (user_id, name) VALUES ($1, 'Mine') RETURNING id`, [owner.id])).rows[0].id;
+
+    const res = await request(makeApp(owner)).post(`/api/maps/${mapId}/shares`)
+      .send({ kind: 'alliance', targetId: 6000, canWrite: false });
+    expect(res.status).toBe(201);
+    expect(res.body.kind).toBe('alliance');
+
+    const access = await getMapAccess(mapId, reqFor(ally));
+    expect(access?.accessKind).toBe('shared');
+    expect(access?.shareCanWrite).toBe(false);
+    expect(await getMapAccess(mapId, reqFor(stranger))).toBeNull();
+
+    const maps = await listVisibleMaps({
+      userId: ally.id, ownerId: null, userCorpId: ally.corpId,
+      userAllianceId: ally.allianceId, callerChar: ally.characterId,
+    });
+    expect(maps.some((m: { id: string }) => m.id === mapId)).toBe(true);
+  });
+});

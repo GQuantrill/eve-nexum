@@ -56,14 +56,20 @@ export async function refreshSessionAffiliation(
       // COALESCE to the jsonb 'null' literal: a bare to_jsonb(NULL::int) is SQL
       // NULL, and jsonb_set(..., NULL) returns NULL — which would blow away the
       // whole session (sess is NOT NULL). We want the JSON value null instead.
+      // Only sessions that differ: an unchanged one is left alone.
       `UPDATE sessions
           SET sess = jsonb_set(
                        jsonb_set(sess::jsonb, '{userCorpId}',     COALESCE(to_jsonb($2::int), 'null'::jsonb)),
                        '{userAllianceId}', COALESCE(to_jsonb($3::int), 'null'::jsonb)
                      )::json
-        WHERE sess->>'userId' = $1`,
+        WHERE sess->>'userId' = $1
+          AND ( (sess->>'userCorpId')     IS DISTINCT FROM ($2::int)::text
+             OR (sess->>'userAllianceId') IS DISTINCT FROM ($3::int)::text )`,
       [String(userId), corpId, allianceId],
     );
+    // A changed corp/alliance changes which maps they may see: end their live
+    // streams so each reconnects through the access check again.
+    if (rowCount) closeStreamsForUser(userId);
     return rowCount ?? 0;
   } catch (err) {
     log.warn('refreshSessionAffiliation failed:', err);

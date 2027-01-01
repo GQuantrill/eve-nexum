@@ -12,6 +12,7 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { isLoginPermitted, standingsPermitLogin, pruneStandingDerivedGrants } from './accessGrants.js';
 import { invalidateSessionsForUser, refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
+import { closeStreamsForUser } from './mapStream.js';
 import { audit } from './audit.js';
 import { esiFetch } from '../utils/esi.js';
 import { createLogger } from '../utils/logger.js';
@@ -66,9 +67,13 @@ export async function fetchAffiliations(charIds: number[]): Promise<Map<number, 
 // changed) leave it OFF — they're reacting to a gate change, not corp drift, and
 // shouldn't pay an ESI round-trip in the request path.
 export async function revalidateActiveSessions(opts: { refreshAffiliation?: boolean } = {}): Promise<RevalidateResult> {
-  // Solo (unrestricted) deployments have no gate — everyone is allowed, so
-  // there is nothing to revoke.
-  if (!config.restrictedMode) return { usersEvicted: 0, sessionsKilled: 0, grantsPruned: 0 };
+  // Open (unrestricted) deployments have no gate, so nobody is evicted; but map
+  // shares to a corp or alliance still follow each pilot's current one, so the
+  // periodic sweep keeps that up to date there too.
+  if (!config.restrictedMode) {
+    if (opts.refreshAffiliation) await refreshLiveAffiliations();
+    return { usersEvicted: 0, sessionsKilled: 0, grantsPruned: 0 };
+  }
 
   // First, drop any share/standing-derived login grants whose justifying
   // standing no longer holds — so the eviction check below sees the reduced
@@ -124,8 +129,11 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
         // the design keeps sessions across corp moves). Without this, a pilot who
         // changed corp keeps their old corp's map read/write scope until re-login.
         // If they're no longer permitted at all, the eviction below still fires.
-        await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
+        closeStreamsForUser(u.id);
       }
+      // Every session, even when the users row already matched (one updated
+      // elsewhere mustn't leave an older session behind); unchanged ones stay.
+      await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
       corpId = aff.corpId;
       allianceId = aff.allianceId;
     }
@@ -137,17 +145,62 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
       if (n > 0) { usersEvicted += 1; sessionsKilled += n; }
     }
   }
+  // Characters used only through an API key: no session above, but the key
+  // checks access against their stored corp/alliance, so keep that current.
+  if (opts.refreshAffiliation) await refreshLiveAffiliations({ sessions: false });
   if (sessionsKilled > 0) {
     log.info(`Revalidation evicted ${usersEvicted} user(s), ${sessionsKilled} session(s) no longer permitted.`);
   }
   return { usersEvicted, sessionsKilled, grantsPruned };
 }
 
-// Periodic re-validation timer. Runs in restricted deployments only, on the
-// configured cadence (0 disables). Catches standing drift and corp changes that
-// an admin action never triggers.
+/**
+ * Open installs: bring every signed-in pilot's stored and session corp/alliance
+ * up to date from ESI (one batched call per 1000 pilots), so a pilot who left
+ * a corp or alliance stops matching maps shared with it. No eviction: an open
+ * install admits everyone. On an ESI failure nothing changes this sweep.
+ */
+export async function refreshLiveAffiliations(opts: { sessions?: boolean } = {}): Promise<number> {
+  type Row = { id: number; characterId: string; corpId: number | null; allianceId: number | null };
+  const withSessions = opts.sessions ?? true;
+  // Characters signed in, and characters an unexpired API key acts as (the key
+  // reads corp/alliance from the users row on every request).
+  const { rows } = await db.query<Row>(
+    `SELECT u.id, u.character_id AS "characterId", u.corp_id AS "corpId", u.alliance_id AS "allianceId"
+       FROM users u
+      WHERE ($1::bool AND u.id IN (SELECT (s.sess->>'userId')::int FROM sessions s
+                                    WHERE s.expire > NOW() AND s.sess->>'userId' IS NOT NULL))
+         OR u.id IN (SELECT t.context_user_id FROM api_tokens t
+                      WHERE t.context_user_id IS NOT NULL AND (t.expires_at IS NULL OR t.expires_at > NOW()))`,
+    [withSessions],
+  ).catch(() => ({ rows: [] as Row[] }));
+  if (rows.length === 0) return 0;
+  const fresh = await fetchAffiliations(rows.map((r) => Number(r.characterId)));
+  let changed = 0;
+  for (const u of rows) {
+    const aff = fresh.get(Number(u.characterId));
+    if (!aff) continue;
+    if (aff.corpId !== u.corpId || aff.allianceId !== u.allianceId) {
+      await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`, [aff.corpId, aff.allianceId, u.id]);
+      // Streams opened with an API key have no session to update: end them
+      // all, so each reconnects through the access check with the new ids.
+      closeStreamsForUser(u.id);
+      changed++;
+    }
+    // Sessions too, even when the users row already matched: one updated
+    // elsewhere mustn't leave an older session behind. Unchanged ones are
+    // left as they are.
+    if (withSessions) await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
+  }
+  if (changed > 0) log.info(`Updated corp/alliance for ${changed} signed-in pilot(s).`);
+  return changed;
+}
+
+// Periodic re-validation timer, on the configured cadence (0 disables).
+// Restricted deployments: catches standing drift and corp changes that an admin
+// action never triggers. Open ones: keeps corp/alliance current for map shares.
 export function startAccessRevalidation(): void {
-  if (!config.restrictedMode || config.accessRevalidateMinutes <= 0) return;
+  if (config.accessRevalidateMinutes <= 0) return;
   const ms = config.accessRevalidateMinutes * 60 * 1000;
   // Periodic sweep refreshes affiliation from ESI — this is the path that catches
   // a pilot who left an admitted corp without re-logging in.
