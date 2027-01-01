@@ -375,7 +375,18 @@
         "colSystemsDeleted": "Systemen verwijderd",
         "colLastActive": "Laatst actief",
         "colLastCorpSignature": "Laatste signatuur",
-        "colTotalSignatures": "Totaal signaturen"
+        "colTotalSignatures": "Totaal signaturen",
+        "show": "Toon",
+        "viewUsers": "Gebruikers",
+        "viewCorps": "Corporations",
+        "viewAlliances": "Allianties",
+        "colCorps": "Corps",
+        "colUsers": "Gebruikers",
+        "colActive": "Actief in periode",
+        "withoutCorp_one": "{{count}} gebruiker heeft geen corporation bekend.",
+        "withoutCorp_other": "{{count}} gebruikers hebben geen corporation bekend.",
+        "withoutAlliance_one": "{{count}} gebruiker zit niet in een alliantie.",
+        "withoutAlliance_other": "{{count}} gebruikers zitten niet in een alliantie."
       },
       "systems": {
         "loadFailed": "Laden van het systeemrapport mislukt",

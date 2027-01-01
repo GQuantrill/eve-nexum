@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { charPortrait } from '../../utils/eveImages';
+import { charPortrait, corpLogo, allianceLogo } from '../../utils/eveImages';
+import { groupUsers, type GroupBy, type GroupRow } from '../../utils/reportGroups';
 import { useTranslation } from 'react-i18next';
 import { Pager } from './Pager';
 import { pageSizeOf, pageSlice, DEFAULT_PAGE_SIZE } from '../../utils/paging';
@@ -2043,6 +2044,8 @@ function UsersReport() {
   const [sort, setSort]   = useState<{ key: UserReportSortKey; dir: SortDir }>({ key: 'name', dir: 'asc' });
   const [filter, setFilter] = useState<UserFilterKey>('all');
   const [window, setWindow] = useState<WindowKey>('all');
+  // Each user, or the users folded into their corps or alliances.
+  const [view, setView] = useState<'users' | GroupBy>('users');
 
   // Reset to the loading state during render when the query changes, so the
   // fetch effect below performs no synchronous setState.
@@ -2103,14 +2106,35 @@ function UsersReport() {
     return { ...empty, users: rows.length, corps: corps.size, alliances: alliances.size, active, sigs, added, deleted };
   }, [rows]);
 
+  const groups = useMemo(() => (rows && view !== 'users' ? groupUsers(rows, view) : null), [rows, view]);
+
   function handleSort(key: UserReportSortKey) {
     setSort((prev) => prev.key === key
       ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
       : { key, dir: defaultDirFor(key) });
   }
 
+  function downloadGroupCsv(by: GroupBy, list: GroupRow[]) {
+    const header = [
+      by === 'corp' ? 'Corp ticker' : 'Alliance ticker', by === 'corp' ? 'Corp name' : 'Alliance name',
+      by === 'corp' ? 'Corp ID' : 'Alliance ID',
+      ...(by === 'corp' ? ['Alliance ticker', 'Alliance ID'] : ['Corps']),
+      'Users', 'Active in window', 'Last active (ISO)', 'Systems added', 'Systems deleted', 'Total signatures',
+    ];
+    const body = list.map((g) => [
+      g.ticker ?? '', g.name ?? '', String(g.id),
+      ...(by === 'corp' ? [g.allianceTicker ?? '', g.allianceId != null ? String(g.allianceId) : ''] : [String(g.corps)]),
+      String(g.users), String(g.active), g.lastActive ?? '', String(g.systemsAdded), String(g.systemsDeleted), String(g.sigs),
+    ]);
+    const csv = [header, ...body].map((r) => r.map(csvEscape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const name = `nexum_${by === 'corp' ? 'corps' : 'alliances'}_report_${new Date().toISOString().split('T')[0]}.csv`;
+    void saveFile(name, blob).then((r) => toastSaved(name, r));
+  }
+
   function downloadCsv() {
     if (!sortedRows) return;
+    if (view !== 'users' && groups) { downloadGroupCsv(view, groups.rows); return; }
     const header = [
       'Character', 'Character ID', 'Corp ticker', 'Corp ID', 'Alliance ticker', 'Alliance ID', 'Role',
       'Last login (ISO)', 'Last known system',
@@ -2148,6 +2172,18 @@ function UsersReport() {
   const controls = (
     <div className={styles.pgFilterBar}>
       <div className={styles.pgFilterGroup}>
+        <label className={styles.pgFilterLabel}>{t('admin.reports.users.show')}</label>
+        <Select
+          value={view}
+          onChange={(v) => setView(v as 'users' | GroupBy)}
+          options={[
+            { value: 'users', label: t('admin.reports.users.viewUsers') },
+            { value: 'corp', label: t('admin.reports.users.viewCorps') },
+            { value: 'alliance', label: t('admin.reports.users.viewAlliances') },
+          ]}
+        />
+      </div>
+      <div className={styles.pgFilterGroup}>
         <label className={styles.pgFilterLabel}>{t('admin.reports.filter')}</label>
         <Select
           value={filter}
@@ -2180,14 +2216,20 @@ function UsersReport() {
     <>
     {controls}
     <div className="admin-page__stat-grid">
-      <StatCard label={t('admin.reports.users.totalUsers')}      value={summary.users}     accent />
-      <StatCard label={t('admin.reports.users.uniqueCorps')}     value={summary.corps} />
-      <StatCard label={t('admin.reports.users.uniqueAlliances')} value={summary.alliances} />
+      <StatCard label={t('admin.reports.users.totalUsers')}      value={summary.users}     accent
+        onClick={() => setView('users')} active={view === 'users'} />
+      <StatCard label={t('admin.reports.users.uniqueCorps')}     value={summary.corps}
+        onClick={() => setView('corp')} active={view === 'corp'} />
+      <StatCard label={t('admin.reports.users.uniqueAlliances')} value={summary.alliances}
+        onClick={() => setView('alliance')} active={view === 'alliance'} />
       <StatCard label={t('admin.reports.users.activeInWindow')}  value={summary.active} />
       <StatCard label={t('admin.reports.users.sigsInWindow')}    value={summary.sigs} />
       <StatCard label={t('admin.reports.users.addedInWindow')}   value={summary.added} />
       <StatCard label={t('admin.reports.users.deletedInWindow')} value={summary.deleted} />
     </div>
+    {view !== 'users' && groups ? (
+      <GroupTable by={view} rows={groups.rows} without={groups.without} resetKey={reqKey} />
+    ) : (<>
     <table className={`${styles.mTable} admin-page__sortable`}>
       <thead>
         <tr>
@@ -2262,6 +2304,7 @@ function UsersReport() {
       <Pager total={sortedRows.length} page={page} size={pageSize} onPage={setPage}
         onSize={(n) => { setPageSize(n); setPage(0); }} />
     )}
+    </>)}
     </>
   );
 }
@@ -2269,6 +2312,95 @@ function UsersReport() {
 // Names / corp default to ascending; time + count columns (including each
 // per-sig-type column) default to descending — that's what an admin usually
 // wants on first click.
+type GroupSortKey = 'name' | 'alliance' | 'corps' | 'users' | 'active' | 'lastActive' | 'systemsAdded' | 'systemsDeleted' | 'sigs';
+
+const GROUP_ACCESSORS: Record<GroupSortKey, (g: GroupRow) => string | number | null> = {
+  name:           (g) => (g.ticker ?? g.name ?? String(g.id)).toLowerCase(),
+  alliance:       (g) => g.allianceTicker?.toLowerCase() ?? null,
+  corps:          (g) => g.corps,
+  users:          (g) => g.users,
+  active:         (g) => g.active,
+  lastActive:     (g) => (g.lastActive ? new Date(g.lastActive).getTime() : null),
+  systemsAdded:   (g) => g.systemsAdded,
+  systemsDeleted: (g) => g.systemsDeleted,
+  sigs:           (g) => g.sigs,
+};
+
+/** Reports > Users by corporation or alliance: sortable, paged like the users. */
+function GroupTable({ by, rows, without, resetKey }: {
+  by: GroupBy; rows: GroupRow[]; without: number; resetKey: string;
+}) {
+  const { t } = useTranslation();
+  const [sort, setSort] = useState<{ key: GroupSortKey; dir: SortDir }>({ key: 'users', dir: 'desc' });
+  const sorted = useMemo(() => [...rows].sort((a, b) =>
+    compareValues(GROUP_ACCESSORS[sort.key](a), GROUP_ACCESSORS[sort.key](b), sort.dir)), [rows, sort]);
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${by}|${sort.key}|${sort.dir}|${resetKey}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageRows = pageSlice(sorted, page, pageSize);
+  const onSort = (key: GroupSortKey) => setSort((prev) => prev.key === key
+    ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: key === 'name' || key === 'alliance' ? 'asc' : 'desc' });
+  const dash = (n: number) => (n > 0 ? n.toLocaleString() : '—');
+  return (
+    <>
+      <table className={`${styles.mTable} admin-page__sortable`}>
+        <thead>
+          <tr>
+            <SortHeader label={by === 'corp' ? t('admin.reports.users.colCorp') : t('admin.reports.users.colAlliance')} colKey="name" sort={sort} onSort={onSort} />
+            {by === 'corp'
+              ? <SortHeader label={t('admin.reports.users.colAlliance')} colKey="alliance" sort={sort} onSort={onSort} />
+              : <SortHeader label={t('admin.reports.users.colCorps')} colKey="corps" sort={sort} onSort={onSort} />}
+            <SortHeader label={t('admin.reports.users.colUsers')}             colKey="users"          sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colActive')}            colKey="active"         sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colLastActive')}        colKey="lastActive"     sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colSystemsAdded')}      colKey="systemsAdded"   sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colSystemsDeleted')}    colKey="systemsDeleted" sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colTotalSignatures')}   colKey="sigs"           sort={sort} onSort={onSort} />
+          </tr>
+        </thead>
+        <tbody>
+          {pageRows.map((g) => (
+            <tr key={g.id}>
+              <td className={styles.mNameCell}>
+                <img className={styles.mAvatar} src={by === 'corp' ? corpLogo(g.id, 32) : allianceLogo(g.id, 32)} alt="" />
+                {g.ticker && <span className={styles.mTicker}>[{g.ticker}]</span>}
+                <span>{g.name ?? (g.ticker ? '' : g.id)}</span>
+              </td>
+              {by === 'corp' ? (
+                <td title={g.allianceName ?? undefined}>
+                  {g.allianceTicker ? <span className={styles.mTicker}>[{g.allianceTicker}]</span>
+                    : g.allianceId != null ? <span className={styles.mMono}>{g.allianceId}</span> : '—'}
+                </td>
+              ) : (
+                <td className={styles.mNum}>{g.corps.toLocaleString()}</td>
+              )}
+              <td className={styles.mNum}>{g.users.toLocaleString()}</td>
+              <td className={styles.mNum}>{dash(g.active)}</td>
+              <td className={styles.mWhen}>{g.lastActive ? formatRelative(t, g.lastActive) : '—'}</td>
+              <td className={styles.mNum}>{dash(g.systemsAdded)}</td>
+              <td className={styles.mNum}>{dash(g.systemsDeleted)}</td>
+              <td className={styles.mNum}>{dash(g.sigs)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {sorted.length > pageSize && (
+        <Pager total={sorted.length} page={page} size={pageSize} onPage={setPage}
+          onSize={(n) => { setPageSize(n); setPage(0); }} />
+      )}
+      {without > 0 && (
+        <div className="admin-page__stat-hint">
+          {by === 'corp' ? t('admin.reports.users.withoutCorp', { count: without }) : t('admin.reports.users.withoutAlliance', { count: without })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function defaultDirFor(key: UserReportSortKey): SortDir {
   return key === 'name' || key === 'corp' || key === 'alliance' ? 'asc' : 'desc';
 }

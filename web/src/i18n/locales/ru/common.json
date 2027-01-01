@@ -365,7 +365,22 @@
         "colSystemsDeleted": "Систем удалено",
         "colLastCorpSignature": "Последняя сигнатура",
         "colTotalSignatures": "Всего сигнатур",
-        "colLastActive": "Последняя активность"
+        "colLastActive": "Последняя активность",
+        "show": "Показать",
+        "viewUsers": "Пользователи",
+        "viewCorps": "Корпорации",
+        "viewAlliances": "Альянсы",
+        "colCorps": "Корпораций",
+        "colUsers": "Пользователей",
+        "colActive": "Активны за период",
+        "withoutCorp_one": "У {{count}} пользователя нет корпорации в записях.",
+        "withoutCorp_few": "У {{count}} пользователей нет корпорации в записях.",
+        "withoutCorp_many": "У {{count}} пользователей нет корпорации в записях.",
+        "withoutCorp_other": "У {{count}} пользователей нет корпорации в записях.",
+        "withoutAlliance_one": "{{count}} пользователь не состоит в альянсе.",
+        "withoutAlliance_few": "{{count}} пользователя не состоят в альянсе.",
+        "withoutAlliance_many": "{{count}} пользователей не состоят в альянсе.",
+        "withoutAlliance_other": "{{count}} пользователя не состоят в альянсе."
       },
       "systems": {
         "loadFailed": "Не удалось загрузить отчёт по системам",

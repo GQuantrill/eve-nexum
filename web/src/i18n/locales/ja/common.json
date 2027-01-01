@@ -363,7 +363,18 @@
         "colSystemsDeleted": "削除した星系",
         "colLastCorpSignature": "最終シグネチャ",
         "colTotalSignatures": "総シグネチャ数",
-        "colLastActive": "最終アクティブ"
+        "colLastActive": "最終アクティブ",
+        "show": "表示",
+        "viewUsers": "ユーザー",
+        "viewCorps": "コーポレーション",
+        "viewAlliances": "アライアンス",
+        "colCorps": "コーポ数",
+        "colUsers": "ユーザー数",
+        "colActive": "期間内に活動",
+        "withoutCorp_one": "{{count}} 人のユーザーはコーポレーションの記録がありません。",
+        "withoutCorp_other": "{{count}} 人のユーザーはコーポレーションの記録がありません。",
+        "withoutAlliance_one": "{{count}} 人のユーザーはアライアンスに所属していません。",
+        "withoutAlliance_other": "{{count}} 人のユーザーはアライアンスに所属していません。"
       },
       "systems": {
         "loadFailed": "星系レポートの読み込みに失敗しました",

@@ -363,7 +363,18 @@
         "colSystemsDeleted": "Sistemas eliminados",
         "colLastCorpSignature": "Última assinatura",
         "colTotalSignatures": "Total de assinaturas",
-        "colLastActive": "Última atividade"
+        "colLastActive": "Última atividade",
+        "show": "Mostrar",
+        "viewUsers": "Utilizadores",
+        "viewCorps": "Corporações",
+        "viewAlliances": "Alianças",
+        "colCorps": "Corps",
+        "colUsers": "Utilizadores",
+        "colActive": "Ativos no período",
+        "withoutCorp_one": "{{count}} utilizador não tem corporação registada.",
+        "withoutCorp_other": "{{count}} utilizadores não têm corporação registada.",
+        "withoutAlliance_one": "{{count}} utilizador não está em nenhuma aliança.",
+        "withoutAlliance_other": "{{count}} utilizadores não estão em nenhuma aliança."
       },
       "systems": {
         "loadFailed": "Falha ao carregar o relatório de sistemas",

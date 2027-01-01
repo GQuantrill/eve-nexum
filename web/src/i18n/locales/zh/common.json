@@ -363,7 +363,18 @@
         "colSystemsDeleted": "删除的星系",
         "colLastCorpSignature": "上次信号",
         "colTotalSignatures": "信号总数",
-        "colLastActive": "最后活跃"
+        "colLastActive": "最后活跃",
+        "show": "显示",
+        "viewUsers": "用户",
+        "viewCorps": "军团",
+        "viewAlliances": "联盟",
+        "colCorps": "军团数",
+        "colUsers": "用户数",
+        "colActive": "期间活跃",
+        "withoutCorp_one": "{{count}} 个用户没有军团记录。",
+        "withoutCorp_other": "{{count}} 个用户没有军团记录。",
+        "withoutAlliance_one": "{{count}} 个用户不在联盟中。",
+        "withoutAlliance_other": "{{count}} 个用户不在联盟中。"
       },
       "systems": {
         "loadFailed": "加载星系报告失败",

@@ -363,7 +363,18 @@
         "colSystemsDeleted": "Sistemas eliminados",
         "colLastCorpSignature": "Última firma",
         "colTotalSignatures": "Firmas totales",
-        "colLastActive": "Última actividad"
+        "colLastActive": "Última actividad",
+        "show": "Mostrar",
+        "viewUsers": "Usuarios",
+        "viewCorps": "Corporaciones",
+        "viewAlliances": "Alianzas",
+        "colCorps": "Corps",
+        "colUsers": "Usuarios",
+        "colActive": "Activos en el periodo",
+        "withoutCorp_one": "{{count}} usuario no tiene corporación registrada.",
+        "withoutCorp_other": "{{count}} usuarios no tienen corporación registrada.",
+        "withoutAlliance_one": "{{count}} usuario no está en ninguna alianza.",
+        "withoutAlliance_other": "{{count}} usuarios no están en ninguna alianza."
       },
       "systems": {
         "loadFailed": "No se pudo cargar el informe de sistemas",

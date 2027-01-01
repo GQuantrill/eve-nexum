@@ -375,7 +375,18 @@
         "colSystemsDeleted": "Systems deleted",
         "colLastActive": "Last active",
         "colLastCorpSignature": "Last signature",
-        "colTotalSignatures": "Total signatures"
+        "colTotalSignatures": "Total signatures",
+        "show": "Show",
+        "viewUsers": "Users",
+        "viewCorps": "Corporations",
+        "viewAlliances": "Alliances",
+        "colCorps": "Corps",
+        "colUsers": "Users",
+        "colActive": "Active in window",
+        "withoutCorp_one": "{{count}} user has no corporation on record.",
+        "withoutCorp_other": "{{count}} users have no corporation on record.",
+        "withoutAlliance_one": "{{count}} user isn't in an alliance.",
+        "withoutAlliance_other": "{{count}} users aren't in an alliance."
       },
       "systems": {
         "loadFailed": "Failed to load systems report",
