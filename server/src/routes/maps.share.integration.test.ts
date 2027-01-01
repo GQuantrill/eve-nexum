@@ -225,3 +225,38 @@ describe.skipIf(!dbReady)('sharing with an alliance on an open install (integrat
     expect(maps.some((m: { id: string }) => m.id === mapId)).toBe(true);
   });
 });
+
+describe.skipIf(!dbReady)('share links that never expire (integration — real SQL)', () => {
+  beforeEach(async () => {
+    await truncateAll();
+    state.over = { corpMode: false, corpIds: [], allianceMode: false, allianceIds: [], restrictedMode: false };
+  });
+
+  it('"Never" (0 hours) makes a link with no expiry that stays valid until revoked', async () => {
+    const { lookupShareToken } = await import('./share.js');
+    const owner = await mkUser({ characterId: 960, corpId: 1100, role: 'full' });
+    const mapId = (await db.query<{ id: string }>(
+      `INSERT INTO maps (user_id, name) VALUES ($1, 'Mine') RETURNING id`, [owner.id])).rows[0].id;
+
+    const made = await request(makeApp(owner)).post(`/api/maps/${mapId}/share`).send({ expiryHours: 0 });
+    expect(made.status).toBe(200);
+    expect(made.body).toMatchObject({ noExpiry: true, expiresAt: null, expiryHours: 0 });
+    const looked = await lookupShareToken(made.body.token);
+    expect(looked).toMatchObject({ status: 'valid', noExpiry: true, expiresAt: null });
+
+    // Replaced by a timed link: the flag goes with the old one.
+    const timed = await request(makeApp(owner)).post(`/api/maps/${mapId}/share`).send({ expiryHours: 1 });
+    expect(timed.body.noExpiry).toBe(false);
+    expect((await lookupShareToken(made.body.token)).status).toBe('not_found');
+
+    // An unknown value still falls back to a day, never to "Never".
+    const odd = await request(makeApp(owner)).post(`/api/maps/${mapId}/share`).send({ expiryHours: 99999 });
+    expect(odd.body).toMatchObject({ noExpiry: false, expiryHours: 24 });
+
+    await request(makeApp(owner)).post(`/api/maps/${mapId}/share`).send({ expiryHours: 0 });
+    await request(makeApp(owner)).delete(`/api/maps/${mapId}/share`).expect(200);
+    const { rows } = await db.query<{ share_no_expiry: boolean; share_token: string | null }>(
+      `SELECT share_no_expiry, share_token FROM maps WHERE id = $1`, [mapId]);
+    expect(rows[0]).toEqual({ share_no_expiry: false, share_token: null });
+  });
+});

@@ -28,6 +28,8 @@ const SHARE_EXPIRY_OPTIONS: Array<{ hours: number; label: (t: TFunction) => stri
   { hours: 24, label: (t) => t("units.days", { count: 1 }) },
   { hours: 72, label: (t) => t("units.days", { count: 3 }) },
   { hours: 168, label: (t) => t("units.weeks", { count: 1 }) },
+  // Valid until revoked or replaced by a new link.
+  { hours: 0, label: (t) => t("mapSidebar.shareNever") },
 ];
 const SHARE_EXPIRY_DEFAULT = 24;
 
@@ -74,7 +76,7 @@ export function ShareSection() {
   const expiresAt = map.shareExpiresAt
     ? new Date(map.shareExpiresAt).getTime()
     : 0;
-  const isActive = !!map.shareToken && expiresAt > now;
+  const isActive = !!map.shareToken && (map.shareNoExpiry === true || expiresAt > now);
   const url = isActive
     ? `${window.location.origin}/#/share/${map.shareToken}`
     : "";
@@ -86,7 +88,8 @@ export function ShareSection() {
       const r = await api<{
         token: string;
         url: string;
-        expiresAt: string;
+        expiresAt: string | null;
+        noExpiry?: boolean;
         includeSigs: boolean;
         includeBridges: boolean;
         includeNotes: boolean;
@@ -106,6 +109,7 @@ export function ShareSection() {
           ...s.map,
           shareToken: r.token,
           shareExpiresAt: r.expiresAt,
+          shareNoExpiry: r.noExpiry === true,
           shareIncludeSigs: r.includeSigs,
           shareIncludeBridges: r.includeBridges,
           shareIncludeNotes: r.includeNotes,
@@ -125,7 +129,7 @@ export function ShareSection() {
     try {
       await api(`/api/maps/${map.id}/share`, { method: "DELETE" });
       useMapStore.setState((s) => ({
-        map: { ...s.map, shareToken: null, shareExpiresAt: null },
+        map: { ...s.map, shareToken: null, shareExpiresAt: null, shareNoExpiry: false },
       }));
     } catch (e) {
       setError(e instanceof Error ? e.message : t("mapSidebar.revokeShareFailed"));
@@ -143,6 +147,7 @@ export function ShareSection() {
   }
 
   function formatRemaining(): string {
+    if (map.shareNoExpiry) return t("share.neverExpires");
     return expiresIn(t, expiresAt - now);
   }
 

@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Concede a otro personaje, corp o alianza acceso a este mapa — solo lectura o edición. Los destinatarios no pueden renombrarlo, eliminarlo ni volver a compartirlo.",
+    "sameServer": "Todos con quienes compartes deben usar este mismo servidor de nexum: {{server}}. En la aplicación de escritorio, configúralo en Ajustes > Servidor de Nexum.",
     "accessLabel": "Acceso",
     "accessView": "Ver",
     "accessEdit": "Editar",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "Desde un agujero de gusano hacia K-space, o a lo largo de una ruta de portales, un sistema nuevo va en el lado donde realmente está en el mapa estelar. Desactívalo para colocar cada sistema nuevo según la dirección y el patrón de arriba.",
     "settingsSearch": "Buscar en los ajustes",
     "settingsNoMatch": "Ningún ajuste coincide.",
-    "sidebarSearch": "Buscar opciones"
+    "sidebarSearch": "Buscar opciones",
+    "shareNever": "Nunca"
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "caducado",
     "expiresInHM": "caduca en {{hours}}h {{minutes}}m",
-    "expiresInM": "caduca en {{minutes}}m"
+    "expiresInM": "caduca en {{minutes}}m",
+    "neverExpires": "no caduca"
   },
   "shareView": {
     "expiredTitle": "Enlace de compartir caducado",

@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Grant another character, corp, or alliance access to this map — view-only or edit. Recipients can't rename, delete, or re-share it.",
+    "sameServer": "Everyone you share with must use this same nexum server, {{server}}. In the desktop app, set it under Settings > Nexum server.",
     "accessLabel": "Access",
     "accessView": "View",
     "accessEdit": "Edit",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "Out of a wormhole into K-space, or along a gate trail, a new system goes on the side it really lies on the star map. Turn off to place every new system by the direction and pattern above.",
     "settingsSearch": "Search settings",
     "settingsNoMatch": "No settings match.",
-    "sidebarSearch": "Search options"
+    "sidebarSearch": "Search options",
+    "shareNever": "Never"
   },
   "mass": {
     "billionKg": "{{value}} B kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "expired",
     "expiresInHM": "expires in {{hours}}h {{minutes}}m",
-    "expiresInM": "expires in {{minutes}}m"
+    "expiresInM": "expires in {{minutes}}m",
+    "neverExpires": "doesn't expire"
   },
   "shareView": {
     "expiredTitle": "Share link expired",

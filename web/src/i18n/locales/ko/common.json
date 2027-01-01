@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "다른 캐릭터, 군단 또는 얼라이언스에게 이 지도의 접근 권한을 부여합니다 — 보기 전용 또는 편집. 수신자는 이름 변경, 삭제, 재공유는 할 수 없습니다.",
+    "sameServer": "공유하는 모든 사람은 같은 nexum 서버({{server}})를 사용해야 합니다. 데스크톱 앱에서는 설정 > Nexum 서버에서 지정하세요.",
     "accessLabel": "접근",
     "accessView": "보기",
     "accessEdit": "편집",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "웜홀에서 K-스페이스로, 또는 게이트 경로를 따라 새 성계는 성도에서 실제로 있는 쪽에 놓입니다. 끄면 모든 새 성계를 위의 방향과 패턴으로 배치합니다.",
     "settingsSearch": "설정 검색",
     "settingsNoMatch": "일치하는 설정이 없습니다.",
-    "sidebarSearch": "옵션 검색"
+    "sidebarSearch": "옵션 검색",
+    "shareNever": "만료 없음"
   },
   "mass": {
     "billionKg": "{{value}}십억 kg",
@@ -2919,7 +2921,8 @@
   "share": {
     "expired": "만료됨",
     "expiresInHM": "{{hours}}시간 {{minutes}}분 후 만료",
-    "expiresInM": "{{minutes}}분 후 만료"
+    "expiresInM": "{{minutes}}분 후 만료",
+    "neverExpires": "만료되지 않음"
   },
   "shareView": {
     "expiredTitle": "공유 링크 만료됨",

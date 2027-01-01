@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Gewähre einem anderen Charakter, einer Corp oder Allianz Zugriff auf diese Karte — nur ansehen oder bearbeiten. Empfänger können sie nicht umbenennen, löschen oder weiter teilen.",
+    "sameServer": "Alle, mit denen du teilst, müssen denselben nexum-Server nutzen: {{server}}. In der Desktop-App stellst du ihn unter Einstellungen > Nexum-Server ein.",
     "accessLabel": "Zugriff",
     "accessView": "Ansehen",
     "accessEdit": "Bearbeiten",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "Aus einem Wurmloch in K-Space oder entlang einer Gate-Route kommt ein neues System auf die Seite, auf der es auf der Sternkarte wirklich liegt. Ausschalten, um jedes neue System nach Richtung und Muster oben zu platzieren.",
     "settingsSearch": "Einstellungen durchsuchen",
     "settingsNoMatch": "Keine Einstellung passt.",
-    "sidebarSearch": "Optionen durchsuchen"
+    "sidebarSearch": "Optionen durchsuchen",
+    "shareNever": "Nie"
   },
   "mass": {
     "billionKg": "{{value}} Mrd. kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "abgelaufen",
     "expiresInHM": "läuft in {{hours}}h {{minutes}}m ab",
-    "expiresInM": "läuft in {{minutes}}m ab"
+    "expiresInM": "läuft in {{minutes}}m ab",
+    "neverExpires": "läuft nicht ab"
   },
   "shareView": {
     "expiredTitle": "Freigabe-Link abgelaufen",

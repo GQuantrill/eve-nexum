@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Concede a outra personagem, corp ou aliança acesso a este mapa — apenas ver ou editar. Os destinatários não podem renomeá-lo, eliminá-lo ou voltar a partilhá-lo.",
+    "sameServer": "Todos com quem partilhas têm de usar este mesmo servidor nexum: {{server}}. Na aplicação de ambiente de trabalho, define-o em Definições > Servidor do Nexum.",
     "accessLabel": "Acesso",
     "accessView": "Ver",
     "accessEdit": "Editar",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "De um buraco de minhoca para K-space, ou ao longo de uma rota de portais, um sistema novo fica do lado onde realmente está no mapa estelar. Desliga para colocar cada sistema novo pela direção e padrão acima.",
     "settingsSearch": "Procurar nas definições",
     "settingsNoMatch": "Nenhuma definição corresponde.",
-    "sidebarSearch": "Procurar opções"
+    "sidebarSearch": "Procurar opções",
+    "shareNever": "Nunca"
   },
   "mass": {
     "billionKg": "{{value}} mil M kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "expirado",
     "expiresInHM": "expira em {{hours}}h {{minutes}}m",
-    "expiresInM": "expira em {{minutes}}m"
+    "expiresInM": "expira em {{minutes}}m",
+    "neverExpires": "não expira"
   },
   "shareView": {
     "expiredTitle": "Ligação de partilha expirada",

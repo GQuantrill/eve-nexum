@@ -5399,8 +5399,9 @@ mapsRouter.get('/:mapId/audit', async (req, res) => {
 
 // Allowed expiry windows for share links (in hours). Anything outside
 // the allowlist falls back to the default — a user can't extend a link
-// indefinitely by passing 99999.
-const SHARE_EXPIRY_HOURS_ALLOWED = new Set([1, 12, 24, 72, 168]);
+// indefinitely by passing 99999. 0 is "Never": the link lasts until revoked
+// (or replaced by a new one), the owner's explicit choice.
+const SHARE_EXPIRY_HOURS_ALLOWED = new Set([0, 1, 12, 24, 72, 168]);
 const SHARE_EXPIRY_DEFAULT_HOURS = 24;
 
 // POST /api/maps/:mapId/share
@@ -5432,17 +5433,19 @@ mapsRouter.post('/:mapId/share', async (req, res) => {
   // make_interval lets us parameterise the duration safely — interpolating
   // the integer into the SQL string would otherwise be the only option,
   // since INTERVAL literals can't take a placeholder directly.
-  const { rows } = await db.query<{ expiresAt: string }>(
+  const noExpiry = expiryHours === 0;
+  const { rows } = await db.query<{ expiresAt: string | null }>(
     `UPDATE maps
         SET share_token              = $1,
-            share_expires_at         = NOW() + make_interval(hours => $5),
+            share_expires_at         = CASE WHEN $8::bool THEN NULL ELSE NOW() + make_interval(hours => $5) END,
+            share_no_expiry          = $8,
             share_include_sigs       = $3,
             share_include_bridges    = $4,
             share_include_notes      = $6,
             share_include_structures = $7
       WHERE id = $2
       RETURNING share_expires_at AS "expiresAt"`,
-    [token, mapId, includeSigs, includeBridges, expiryHours, includeNotes, includeStructures],
+    [token, mapId, includeSigs, includeBridges, expiryHours, includeNotes, includeStructures, noExpiry],
   );
   recordMapAudit(req, mapId, {
     action: 'share.link.create', targetId: mapId,
@@ -5453,6 +5456,7 @@ mapsRouter.post('/:mapId/share', async (req, res) => {
     token,
     url:               `${origin}/#/share/${token}`,
     expiresAt:         rows[0]?.expiresAt ?? null,
+    noExpiry,
     includeSigs,
     includeBridges,
     includeNotes,
@@ -5506,7 +5510,7 @@ mapsRouter.delete('/:mapId/share', async (req, res) => {
   const { mapId } = req.params;
   if (!(await requireShareAdmin(res, mapId, req))) return;
   const { rowCount: revoked } = await db.query(
-    `UPDATE maps SET share_token = NULL, share_expires_at = NULL WHERE id = $1 AND share_token IS NOT NULL`,
+    `UPDATE maps SET share_token = NULL, share_expires_at = NULL, share_no_expiry = FALSE WHERE id = $1 AND share_token IS NOT NULL`,
     [mapId],
   );
   if (revoked) recordMapAudit(req, mapId, { action: 'share.link.revoke', targetId: mapId });

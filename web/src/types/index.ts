@@ -333,6 +333,8 @@ export interface WormholeMap {
    *  owner picked at generation time and are frozen for that token's life. */
   shareToken?:              string | null;
   shareExpiresAt?:          string | null;
+  /** The link was made with "Never": valid until revoked. */
+  shareNoExpiry?:           boolean;
   shareIncludeSigs?:        boolean;
   shareIncludeBridges?:     boolean;
   shareIncludeNotes?:       boolean;

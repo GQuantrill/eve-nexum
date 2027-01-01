@@ -29,7 +29,9 @@ export interface ShareTokenLookup {
   mapId?:             string;
   mapName?:           string;
   ownerName?:         string;
-  expiresAt?:         string;
+  /** null on a link that never expires. */
+  expiresAt?:         string | null;
+  noExpiry?:          boolean;
   includeSigs?:       boolean;
   includeBridges?:    boolean;
   includeNotes?:      boolean;
@@ -44,6 +46,7 @@ export async function lookupShareToken(token: string): Promise<ShareTokenLookup>
     mapName:           string;
     ownerName:         string;
     expiresAt:         string | null;
+    noExpiry:          boolean;
     includeSigs:       boolean;
     includeBridges:    boolean;
     includeNotes:      boolean;
@@ -53,6 +56,7 @@ export async function lookupShareToken(token: string): Promise<ShareTokenLookup>
             m.name                     AS "mapName",
             u.character_name           AS "ownerName",
             m.share_expires_at         AS "expiresAt",
+            m.share_no_expiry          AS "noExpiry",
             m.share_include_sigs       AS "includeSigs",
             m.share_include_bridges    AS "includeBridges",
             m.share_include_notes      AS "includeNotes",
@@ -65,7 +69,8 @@ export async function lookupShareToken(token: string): Promise<ShareTokenLookup>
   if (!rows.length) return { status: 'not_found' };
 
   const row = rows[0];
-  if (!row.expiresAt || new Date(row.expiresAt).getTime() < Date.now()) {
+  // A "Never" link stays valid until revoked; any other needs a future expiry.
+  if (!row.noExpiry && (!row.expiresAt || new Date(row.expiresAt).getTime() < Date.now())) {
     return {
       status:            'expired',
       mapId:             row.mapId,
@@ -83,7 +88,8 @@ export async function lookupShareToken(token: string): Promise<ShareTokenLookup>
     mapId:             row.mapId,
     mapName:           row.mapName,
     ownerName:         row.ownerName,
-    expiresAt:         row.expiresAt,
+    expiresAt:         row.noExpiry ? null : row.expiresAt,
+    noExpiry:          row.noExpiry,
     includeSigs:       row.includeSigs,
     includeBridges:    row.includeBridges,
     includeNotes:      row.includeNotes,
@@ -264,6 +270,7 @@ shareRouter.get('/:token', async (req, res) => {
       mapName:           lookup.mapName,
       ownerName:         lookup.ownerName,
       expiresAt:         lookup.expiresAt,
+      noExpiry:          lookup.noExpiry === true,
       includeSigs,
       includeBridges,
       includeNotes,

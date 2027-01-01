@@ -190,6 +190,8 @@ export async function migrate() {
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS share_include_bridges    BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS share_include_notes      BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE maps ADD COLUMN IF NOT EXISTS share_include_structures BOOLEAN NOT NULL DEFAULT FALSE;
+    -- A share link made with "Never": valid until revoked (share_expires_at NULL).
+    ALTER TABLE maps ADD COLUMN IF NOT EXISTS share_no_expiry BOOLEAN NOT NULL DEFAULT FALSE;
     ALTER TABLE maps ALTER COLUMN share_include_sigs    SET DEFAULT FALSE;
     ALTER TABLE maps ALTER COLUMN share_include_bridges SET DEFAULT FALSE;
     CREATE UNIQUE INDEX IF NOT EXISTS uq_maps_share_token ON maps (share_token) WHERE share_token IS NOT NULL;
