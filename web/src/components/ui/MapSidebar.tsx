@@ -44,7 +44,7 @@ import {
   HereMarkerSetting, MapColoursSetting, BackgroundSetting,
 } from '../../settings/pieces/appearance';
 import {
-  PanelLayoutSetting, PanelColumnsSetting, WormholeBookmarkSetting, K162BookmarkSetting, CopyBookmarkOnJumpSetting,
+  PanelLayoutSetting, PanelColumnsSetting, MergeAnomaliesSetting, WormholeBookmarkSetting, K162BookmarkSetting, CopyBookmarkOnJumpSetting,
   SiteBookmarkSetting, ConfirmationsSetting, ShortcutsList,
 } from '../../settings/pieces/panels';
 import {
@@ -360,6 +360,7 @@ export function MapSidebar() {
           sec("systemOptions", t("mapSidebar.sections.systemOptions"), <>
             <PanelLayoutSetting />
             <PanelColumnsSetting />
+            <MergeAnomaliesSetting />
             <CompactSetting />
             <UniformSizeSetting />
             <ShowStaticsSetting />

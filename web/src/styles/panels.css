@@ -778,3 +778,19 @@
 }
 .flower-redraw .btn:hover { background: var(--surface-overlay); color: var(--text-bright); }
 .flower-redraw .flower-redraw__on { background: var(--border); border-color: var(--accent-alt); color: var(--text-bright); }
+
+/* Anomalies inside the signatures pane (Settings > System panel > one
+   panel): a rule and a small heading between the two lists. */
+.panel-merged__anoms {
+  margin-top: var(--sp-8);
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-8);
+}
+.panel-merged__heading {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: var(--sp-4);
+}
