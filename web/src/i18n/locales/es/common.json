@@ -239,6 +239,16 @@
     },
     "loading": "Cargando…",
     "exportCsv": "Exportar como CSV",
+    "pager": {
+      "range": "{{from}}-{{to}} de {{total}}",
+      "page": "Página {{page}} de {{pages}}",
+      "first": "Primera página",
+      "prev": "Página anterior",
+      "next": "Página siguiente",
+      "last": "Última página",
+      "perPage": "Filas por página",
+      "perPageN": "{{n}} por página"
+    },
     "users": {
       "title": "Usuarios",
       "none": "Aún no hay usuarios.",
@@ -353,7 +363,18 @@
         "colSystemsDeleted": "Sistemas eliminados",
         "colLastCorpSignature": "Última firma",
         "colTotalSignatures": "Firmas totales",
-        "colLastActive": "Última actividad"
+        "colLastActive": "Última actividad",
+        "show": "Mostrar",
+        "viewUsers": "Usuarios",
+        "viewCorps": "Corporaciones",
+        "viewAlliances": "Alianzas",
+        "colCorps": "Corps",
+        "colUsers": "Usuarios",
+        "colActive": "Activos en el periodo",
+        "withoutCorp_one": "{{count}} usuario no tiene corporación registrada.",
+        "withoutCorp_other": "{{count}} usuarios no tienen corporación registrada.",
+        "withoutAlliance_one": "{{count}} usuario no está en ninguna alianza.",
+        "withoutAlliance_other": "{{count}} usuarios no están en ninguna alianza."
       },
       "systems": {
         "loadFailed": "No se pudo cargar el informe de sistemas",
@@ -377,7 +398,20 @@
         "tierHint": "Haz clic en un tipo de sitio para ver sus sitios por nivel.",
         "tierHeading": "{{type}} por nivel",
         "colSite": "Sitio",
-        "noName": "(aún sin nombre)"
+        "noName": "(aún sin nombre)",
+        "levels": {
+          "title": "Niveles de escaneo de los sitios",
+          "type": "Tipo de sitio",
+          "all": "Todos los sitios",
+          "byType": "Niveles de escaneo por tipo",
+          "level": "Nivel",
+          "levelN": "Nivel {{level}}",
+          "levelPct": "Nivel {{level}} - {{pct}} %",
+          "notKnown": "Nivel desconocido",
+          "none": "Aún no hay sitios con nombre y nivel conocido.",
+          "unknownNote_one": "{{count}} sitio con nombre no tiene nivel conocido (no está en la lista); no cuenta en los porcentajes.",
+          "unknownNote_other": "{{count}} sitios con nombre no tienen nivel conocido (no están en la lista); no cuentan en los porcentajes."
+        }
       },
       "ghost": {
         "loadFailed": "No se pudo cargar el informe de sitios fantasma",
@@ -500,6 +534,8 @@
       "pending": "Pendiente:",
       "approve": "Aprobar",
       "reject": "Rechazar",
+      "edit": "Editar",
+      "editFailed": "No se pudo guardar. Inténtalo de nuevo.",
       "clearTagline": "Quitar eslogan y web",
       "suspend": "Retirar",
       "resume": "Volver a mostrar",

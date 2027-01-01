@@ -1584,6 +1584,9 @@ export async function migrate() {
       stats       JSONB NOT NULL DEFAULT '{}'::jsonb,
       PRIMARY KEY (instance_id, day)
     );
+    -- The usage report reads by day across every install (the key leads with
+    -- the install).
+    CREATE INDEX IF NOT EXISTS idx_telemetry_daily_day ON telemetry_daily (day);
     -- The public usage page's link (#/usage/<token>); only a hash is kept.
     CREATE TABLE IF NOT EXISTS usage_share (
       id          BOOLEAN     PRIMARY KEY DEFAULT TRUE CHECK (id),

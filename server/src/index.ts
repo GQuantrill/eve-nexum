@@ -51,7 +51,8 @@ import { startKillFeed } from './services/killFeed.js';
 import { startAccessRevalidation } from './services/accessRevalidate.js';
 import { startTelemetry } from './services/telemetry.js';
 import { telemetryRouter } from './routes/telemetry.js';
-import { usageRouter } from './routes/usage.js';
+import { usageRouter, warmUsageReport } from './routes/usage.js';
+import { gaConfigured } from './services/gaReport.js';
 import { adminRouter, adminReadRouter, reportsRouter } from './routes/admin.js';
 import { standingsRouter } from './routes/standings.js';
 import { keysRouter } from './routes/keys.js';
@@ -272,6 +273,9 @@ migrate()
     startFreezeDetector();
     startHangWatchdog();
     startBlueLootRefresher();
+    // The usage report (admin Reports > Usage): ready before the first viewer.
+    // Only where GA is set up, i.e. the site that collects the pings.
+    if (gaConfigured()) warmUsageReport();
     void startTelemetry();
   })
   .catch((err) => { console.error('Migration failed:', err); process.exit(1); });

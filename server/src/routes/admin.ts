@@ -4,10 +4,11 @@ import { getValidToken, isScopeMissing } from '../utils/eveToken.js';
 import { SCOPE } from '../utils/esiScopes.js';
 import { db } from '../db.js';
 import { requireAdmin } from '../middleware/requireAdmin.js';
-import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots } from '../services/corpAds.js';
+import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots, cleanTagline, cleanWebsite } from '../services/corpAds.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
-import { buildUsageReport, createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
+import { createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
+import { cachedUsageReport } from './usage.js';
 import { isAdmin, isAllianceAdmin } from '../middleware/authContext.js';
 import { config } from '../config.js';
 import { isDiscordWebhookUrl } from '../services/discord.js';
@@ -1305,7 +1306,8 @@ const USER_FILTERS = new Set([
 // install's numbers, not one org's.
 reportsRouter.get('/usage', async (req, res) => {
   if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
-  res.json({ report: await buildUsageReport(), share: await usageShareStatus() });
+  const [report, share] = await Promise.all([cachedUsageReport(), usageShareStatus()]);
+  res.json({ report, share });
 });
 reportsRouter.post('/usage/share', async (req, res) => {
   if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
@@ -1577,15 +1579,21 @@ reportsRouter.get('/systems', async (req, res) => {
       WHERE ${corpSql} ${windowClause}
     `, buildBase(windowParams)),
     // Every site name per type, folded into tiers below (factions merged).
-    db.query<{ sig_type: string; name: string | null; cnt: number }>(`
-      SELECT s.sig_type, s.name, COUNT(*)::int AS cnt
+    // With where each was (wormhole / null / other space): a few site kinds'
+    // scan levels depend on it, and the browser works the levels out.
+    db.query<{ sig_type: string; name: string | null; space: 'wh' | 'null' | 'other'; cnt: number }>(`
+      SELECT s.sig_type, s.name,
+             CASE WHEN sys.system_class ~* '^C[0-9]+$' OR sys.system_class IN ('Thera', 'Drifter') THEN 'wh'
+                  WHEN sys.system_class = 'NS' THEN 'null'
+                  ELSE 'other' END AS space,
+             COUNT(*)::int AS cnt
       FROM reportable_signatures s
       JOIN map_systems sys ON sys.id = s.system_id
       JOIN maps         m  ON m.id   = sys.map_id
       WHERE ${corpSql}
         AND s.sig_type NOT IN ('wormhole', 'unknown')
         ${windowClause}
-      GROUP BY s.sig_type, s.name
+      GROUP BY 1, 2, 3
     `, buildBase(windowParams)),
   ]);
 
@@ -1668,6 +1676,12 @@ reportsRouter.get('/systems', async (req, res) => {
   const byTier: Record<string, Array<{ tier: string; count: number }>> = {};
   for (const [type, rows] of namesByType) byTier[type] = groupSiteTiers(rows);
 
+  // Named combat/relic/data/gas sites, for the scan-level breakdown.
+  const LEVEL_TYPES = new Set(['combat', 'relic', 'data', 'gas']);
+  const siteNames = nameRows.rows
+    .filter((r) => LEVEL_TYPES.has(r.sig_type) && r.name && r.name.trim())
+    .map((r) => ({ type: r.sig_type, name: r.name as string, space: r.space, count: r.cnt }));
+
   const byWormholeType: Array<{ whType: string; count: number }> =
     whRows.rows.map((r) => ({ whType: r.wh_type, count: r.cnt }));
 
@@ -1676,6 +1690,7 @@ reportsRouter.get('/systems', async (req, res) => {
     byType,
     byWormholeType,
     byTier,
+    siteNames,
     dailyTotals,
     window: window.key,
   });
@@ -1850,15 +1865,16 @@ function adCorpId(raw: unknown): number | null {
   return Number.isInteger(n) && n > 0 ? n : null;
 }
 
-// POST /api/admin/ads/:corpId/tagline { action, pending?, pendingWebsite? }
-// approve | reject a corp's application (its tagline and website together), or
-// clear what is showing. Approve and reject act only on the application the
+// POST /api/admin/ads/:corpId/tagline { action, pending?, pendingWebsite?, tagline?, website? }
+// approve | reject a corp's application (its tagline and website together),
+// edit what is showing (a typo, say: goes on the banner at once, the admin
+// being the one who approves), or clear it. Approve and reject act only on the application the
 // admin was shown: one changed since is refused (409) for a fresh look.
 adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
   if (!adsOn()) { res.status(404).json({ error: 'not enabled' }); return; }
   const corpId = adCorpId(req.params.corpId);
   const action = req.body?.action;
-  if (!corpId || !['approve', 'reject', 'clear'].includes(action)) {
+  if (!corpId || !['approve', 'reject', 'edit', 'clear'].includes(action)) {
     res.status(400).json({ error: 'corpId and action are required' }); return;
   }
   const { rows } = await db.query<{ tagline: string; website: string }>(
@@ -1890,6 +1906,15 @@ adminRouter.post('/ads/:corpId/tagline', async (req, res) => {
     } else {
       await audit(req, null, null, 'ad_tagline_reject', String(corpId), `${seen} ${seenSite}`.trim());
     }
+  } else if (action === 'edit') {
+    // Same checks as a member's application (services/corpAds.ts).
+    const tagline = cleanTagline(req.body?.tagline ?? '');
+    if (tagline == null) { res.status(400).json({ error: 'badTagline' }); return; }
+    const website = cleanWebsite(req.body?.website);
+    if (website == null) { res.status(400).json({ error: 'badWebsite' }); return; }
+    if (!tagline && !website) { res.status(400).json({ error: 'empty' }); return; }
+    await db.query(`UPDATE corp_ads SET tagline = $2, website = $3 WHERE corp_id = $1`, [corpId, tagline, website]);
+    await audit(req, null, null, 'ad_tagline_edit', `${before.tagline} ${before.website}`.trim(), `${tagline} ${website}`.trim());
   } else {
     await db.query(`UPDATE corp_ads SET tagline = '', website = '' WHERE corp_id = $1`, [corpId]);
     await audit(req, null, null, 'ad_tagline_clear', `${before.tagline} ${before.website}`.trim(), String(corpId));

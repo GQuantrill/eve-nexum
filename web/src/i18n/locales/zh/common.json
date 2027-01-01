@@ -239,6 +239,16 @@
     },
     "loading": "加载中…",
     "exportCsv": "导出为 CSV",
+    "pager": {
+      "range": "第 {{from}}-{{to}} 条，共 {{total}} 条",
+      "page": "第 {{page}} 页，共 {{pages}} 页",
+      "first": "第一页",
+      "prev": "上一页",
+      "next": "下一页",
+      "last": "最后一页",
+      "perPage": "每页行数",
+      "perPageN": "每页 {{n}} 条"
+    },
     "users": {
       "title": "用户",
       "none": "暂无用户。",
@@ -353,7 +363,18 @@
         "colSystemsDeleted": "删除的星系",
         "colLastCorpSignature": "上次信号",
         "colTotalSignatures": "信号总数",
-        "colLastActive": "最后活跃"
+        "colLastActive": "最后活跃",
+        "show": "显示",
+        "viewUsers": "用户",
+        "viewCorps": "军团",
+        "viewAlliances": "联盟",
+        "colCorps": "军团数",
+        "colUsers": "用户数",
+        "colActive": "期间活跃",
+        "withoutCorp_one": "{{count}} 个用户没有军团记录。",
+        "withoutCorp_other": "{{count}} 个用户没有军团记录。",
+        "withoutAlliance_one": "{{count}} 个用户不在联盟中。",
+        "withoutAlliance_other": "{{count}} 个用户不在联盟中。"
       },
       "systems": {
         "loadFailed": "加载星系报告失败",
@@ -377,7 +398,20 @@
         "tierHint": "点击一种站点类型，按等级查看其站点。",
         "tierHeading": "{{type}}（按等级）",
         "colSite": "站点",
-        "noName": "（尚无名称）"
+        "noName": "（尚无名称）",
+        "levels": {
+          "title": "站点扫描等级",
+          "type": "站点类型",
+          "all": "所有站点",
+          "byType": "各类型的扫描等级",
+          "level": "等级",
+          "levelN": "{{level}} 级",
+          "levelPct": "{{level}} 级 - {{pct}}%",
+          "notKnown": "等级未知",
+          "none": "尚无已知等级的命名站点。",
+          "unknownNote_one": "{{count}} 个命名站点等级未知（不在列表中），未计入百分比。",
+          "unknownNote_other": "{{count}} 个命名站点等级未知（不在列表中），未计入百分比。"
+        }
       },
       "ghost": {
         "loadFailed": "加载幽灵站点报告失败",
@@ -500,6 +534,8 @@
       "pending": "待审：",
       "approve": "批准",
       "reject": "拒绝",
+      "edit": "编辑",
+      "editFailed": "无法保存，请重试。",
       "clearTagline": "移除标语和网站",
       "suspend": "撤下",
       "resume": "恢复",

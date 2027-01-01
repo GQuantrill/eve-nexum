@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { charPortrait } from '../../utils/eveImages';
+import { charPortrait, corpLogo, allianceLogo } from '../../utils/eveImages';
+import { groupUsers, type GroupBy, type GroupRow } from '../../utils/reportGroups';
 import { useTranslation } from 'react-i18next';
+import { Pager } from './Pager';
+import { pageSizeOf, pageSlice, DEFAULT_PAGE_SIZE } from '../../utils/paging';
 import type { TFunction } from 'i18next';
 import { api, apiUrl, ApiError } from '../../api/client';
 import { toast } from '../../utils/toastStore';
@@ -36,6 +39,8 @@ import { encodeOrgBackground, reloadOrgBackgrounds, BgImageError } from '../../u
 import { promptForScope } from '../../utils/scopePrompt';
 import { useScopePickerStore } from '../../store/scopePickerStore';
 import { saveFile, toastSaved } from '../../utils/saveFile';
+import { siteLevelMix, levelPct, LEVEL_TYPES, LEVELS, type SiteNameCount, type LevelType } from '../../utils/siteLevelMix';
+import { heatColor } from '../../utils/heatmap';
 
 // Register only the chart pieces we actually use — keeps the bundle lean.
 ChartJS.register(ArcElement, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -674,6 +679,16 @@ function UsersTab() {
     ].some((v) => v?.toLowerCase().includes(q)));
   }, [sortedUsers, query]);
 
+  // One page of the sorted, searched list is drawn; a new sort or search starts
+  // again at the first page.
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${sort.key}|${sort.dir}|${query}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageUsers = useMemo(() => pageSlice(visibleUsers, page, pageSize), [visibleUsers, page, pageSize]);
+
   const load = useCallback(async () => {
     try {
       const r = await api<{ users: AdminUser[] }>('/api/admin/users');
@@ -766,7 +781,7 @@ function UsersTab() {
             </tr>
           </thead>
           <tbody>
-            {visibleUsers.map((u) => {
+            {pageUsers.map((u) => {
               const isSelf = self?.id === u.id;
               const isBusy = busyId === u.id;
               return (
@@ -845,6 +860,10 @@ function UsersTab() {
             })}
           </tbody>
         </table>
+      )}
+      {users && visibleUsers.length > pageSize && (
+        <Pager total={visibleUsers.length} page={page} size={pageSize} onPage={setPage}
+          onSize={(n) => { setPageSize(n); setPage(0); }} />
       )}
       {users && users.length > 0 && query.trim() && visibleUsers.length === 0 && (
         <div className={styles.pgEmpty}>{t('admin.users.noMatch', { query: query.trim() })}</div>
@@ -1188,6 +1207,8 @@ function CorpAdsSection() {
   const [busy, setBusy] = useState(false);
   const [grantId, setGrantId] = useState('');
   const [now] = useState(() => Date.now());
+  // The advert being corrected (a typo, say): its corp and the new text.
+  const [editing, setEditing] = useState<{ corpId: number; tagline: string; website: string; error?: string } | null>(null);
 
   const load = useCallback(async () => {
     try { setData(await api<AdminAds>('/api/admin/ads')); }
@@ -1210,6 +1231,27 @@ function CorpAdsSection() {
       await load().catch(() => {});
     }
     finally { setBusy(false); }
+  }
+
+  async function saveEdit() {
+    if (!editing) return;
+    setBusy(true);
+    try {
+      await api(`/api/admin/ads/${editing.corpId}/tagline`, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'edit', tagline: editing.tagline, website: editing.website }),
+      });
+      setEditing(null);
+      await load();
+    } catch (err) {
+      const code = err instanceof ApiError ? err.code : undefined;
+      const error = code === 'badWebsite' ? t('ads.modal.badWebsite')
+        : code === 'empty' ? t('ads.modal.empty')
+        : t('admin.ads.editFailed');
+      setEditing((e) => (e ? { ...e, error } : e));
+    } finally {
+      setBusy(false);
+    }
   }
 
   const ads = data.ads ?? [];
@@ -1260,8 +1302,39 @@ function CorpAdsSection() {
                   </td>
                   <td>{Number(a.totalIsk).toLocaleString(i18n.language)}</td>
                   <td>
-                    {a.tagline || <em>{t('admin.ads.noTagline')}</em>}
-                    {a.website && <div className={styles.mMono}>{a.website}</div>}
+                    {editing?.corpId === a.corpId ? (
+                      <div className="admin-page__ad-edit">
+                        <input
+                          type="text"
+                          value={editing.tagline}
+                          maxLength={80}
+                          aria-label={t('ads.modal.tagline')}
+                          placeholder={t('ads.modal.taglinePlaceholder')}
+                          onChange={(e) => setEditing({ ...editing, tagline: e.target.value, error: undefined })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') void saveEdit(); if (e.key === 'Escape') setEditing(null); }}
+                          autoFocus
+                        />
+                        <input
+                          type="text"
+                          value={editing.website}
+                          maxLength={200}
+                          aria-label={t('ads.modal.website')}
+                          placeholder={t('ads.modal.websitePlaceholder')}
+                          onChange={(e) => setEditing({ ...editing, website: e.target.value, error: undefined })}
+                          onKeyDown={(e) => { if (e.key === 'Enter') void saveEdit(); if (e.key === 'Escape') setEditing(null); }}
+                        />
+                        {editing.error && <div className={styles.pgError}>{editing.error}</div>}
+                        <div>
+                          <button className="btn btn--primary btn--sm" disabled={busy} onClick={() => void saveEdit()}>{t('actions.save')}</button>{' '}
+                          <button className="btn btn--ghost btn--sm" disabled={busy} onClick={() => setEditing(null)}>{t('actions.cancel')}</button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        {a.tagline || <em>{t('admin.ads.noTagline')}</em>}
+                        {a.website && <div className={styles.mMono}>{a.website}</div>}
+                      </>
+                    )}
                     {a.pending != null && (
                       <div>
                         <strong>{t('admin.ads.pending')}</strong> {a.pending || <em>{t('admin.ads.noTagline')}</em>}
@@ -1278,6 +1351,12 @@ function CorpAdsSection() {
                     )}
                   </td>
                   <td>
+                    {editing?.corpId !== a.corpId && (
+                      <button className="btn btn--ghost" disabled={busy}
+                        onClick={() => setEditing({ corpId: a.corpId, tagline: a.tagline || a.pending || '', website: a.website || a.pendingWebsite || '' })}>
+                        {t('admin.ads.edit')}
+                      </button>
+                    )}
                     {(a.tagline || a.website) && (
                       <button className="btn btn--ghost" disabled={busy}
                         onClick={() => void post(`/api/admin/ads/${a.corpId}/tagline`, { action: 'clear' })}>
@@ -1965,6 +2044,8 @@ function UsersReport() {
   const [sort, setSort]   = useState<{ key: UserReportSortKey; dir: SortDir }>({ key: 'name', dir: 'asc' });
   const [filter, setFilter] = useState<UserFilterKey>('all');
   const [window, setWindow] = useState<WindowKey>('all');
+  // Each user, or the users folded into their corps or alliances.
+  const [view, setView] = useState<'users' | GroupBy>('users');
 
   // Reset to the loading state during render when the query changes, so the
   // fetch effect below performs no synchronous setState.
@@ -1994,6 +2075,16 @@ function UsersReport() {
       compareValues(userReportAccessor(sort.key, a), userReportAccessor(sort.key, b), sort.dir));
   }, [rows, sort]);
 
+  // One page of the sorted list is drawn (the summary and CSV take them all);
+  // a new sort, filter or window starts again at the first page.
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${sort.key}|${sort.dir}|${reqKey}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageRows = useMemo(() => (sortedRows ? pageSlice(sortedRows, page, pageSize) : []), [sortedRows, page, pageSize]);
+
   // Headline counts over the currently-filtered set. Unique corps/alliances
   // count distinct non-null IDs, so users with no corp/alliance don't inflate.
   const summary = useMemo(() => {
@@ -2015,14 +2106,35 @@ function UsersReport() {
     return { ...empty, users: rows.length, corps: corps.size, alliances: alliances.size, active, sigs, added, deleted };
   }, [rows]);
 
+  const groups = useMemo(() => (rows && view !== 'users' ? groupUsers(rows, view) : null), [rows, view]);
+
   function handleSort(key: UserReportSortKey) {
     setSort((prev) => prev.key === key
       ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
       : { key, dir: defaultDirFor(key) });
   }
 
+  function downloadGroupCsv(by: GroupBy, list: GroupRow[]) {
+    const header = [
+      by === 'corp' ? 'Corp ticker' : 'Alliance ticker', by === 'corp' ? 'Corp name' : 'Alliance name',
+      by === 'corp' ? 'Corp ID' : 'Alliance ID',
+      ...(by === 'corp' ? ['Alliance ticker', 'Alliance ID'] : ['Corps']),
+      'Users', 'Active in window', 'Last active (ISO)', 'Systems added', 'Systems deleted', 'Total signatures',
+    ];
+    const body = list.map((g) => [
+      g.ticker ?? '', g.name ?? '', String(g.id),
+      ...(by === 'corp' ? [g.allianceTicker ?? '', g.allianceId != null ? String(g.allianceId) : ''] : [String(g.corps)]),
+      String(g.users), String(g.active), g.lastActive ?? '', String(g.systemsAdded), String(g.systemsDeleted), String(g.sigs),
+    ]);
+    const csv = [header, ...body].map((r) => r.map(csvEscape).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const name = `nexum_${by === 'corp' ? 'corps' : 'alliances'}_report_${new Date().toISOString().split('T')[0]}.csv`;
+    void saveFile(name, blob).then((r) => toastSaved(name, r));
+  }
+
   function downloadCsv() {
     if (!sortedRows) return;
+    if (view !== 'users' && groups) { downloadGroupCsv(view, groups.rows); return; }
     const header = [
       'Character', 'Character ID', 'Corp ticker', 'Corp ID', 'Alliance ticker', 'Alliance ID', 'Role',
       'Last login (ISO)', 'Last known system',
@@ -2060,6 +2172,18 @@ function UsersReport() {
   const controls = (
     <div className={styles.pgFilterBar}>
       <div className={styles.pgFilterGroup}>
+        <label className={styles.pgFilterLabel}>{t('admin.reports.users.show')}</label>
+        <Select
+          value={view}
+          onChange={(v) => setView(v as 'users' | GroupBy)}
+          options={[
+            { value: 'users', label: t('admin.reports.users.viewUsers') },
+            { value: 'corp', label: t('admin.reports.users.viewCorps') },
+            { value: 'alliance', label: t('admin.reports.users.viewAlliances') },
+          ]}
+        />
+      </div>
+      <div className={styles.pgFilterGroup}>
         <label className={styles.pgFilterLabel}>{t('admin.reports.filter')}</label>
         <Select
           value={filter}
@@ -2092,14 +2216,20 @@ function UsersReport() {
     <>
     {controls}
     <div className="admin-page__stat-grid">
-      <StatCard label={t('admin.reports.users.totalUsers')}      value={summary.users}     accent />
-      <StatCard label={t('admin.reports.users.uniqueCorps')}     value={summary.corps} />
-      <StatCard label={t('admin.reports.users.uniqueAlliances')} value={summary.alliances} />
+      <StatCard label={t('admin.reports.users.totalUsers')}      value={summary.users}     accent
+        onClick={() => setView('users')} active={view === 'users'} />
+      <StatCard label={t('admin.reports.users.uniqueCorps')}     value={summary.corps}
+        onClick={() => setView('corp')} active={view === 'corp'} />
+      <StatCard label={t('admin.reports.users.uniqueAlliances')} value={summary.alliances}
+        onClick={() => setView('alliance')} active={view === 'alliance'} />
       <StatCard label={t('admin.reports.users.activeInWindow')}  value={summary.active} />
       <StatCard label={t('admin.reports.users.sigsInWindow')}    value={summary.sigs} />
       <StatCard label={t('admin.reports.users.addedInWindow')}   value={summary.added} />
       <StatCard label={t('admin.reports.users.deletedInWindow')} value={summary.deleted} />
     </div>
+    {view !== 'users' && groups ? (
+      <GroupTable by={view} rows={groups.rows} without={groups.without} resetKey={reqKey} />
+    ) : (<>
     <table className={`${styles.mTable} admin-page__sortable`}>
       <thead>
         <tr>
@@ -2126,7 +2256,7 @@ function UsersReport() {
         </tr>
       </thead>
       <tbody>
-        {sortedRows.map((u) => {
+        {pageRows.map((u) => {
           const total = Object.values(u.sigTypeCounts).reduce((a, b) => a + b, 0);
           return (
             <tr key={u.id}>
@@ -2170,6 +2300,11 @@ function UsersReport() {
         })}
       </tbody>
     </table>
+    {sortedRows.length > pageSize && (
+      <Pager total={sortedRows.length} page={page} size={pageSize} onPage={setPage}
+        onSize={(n) => { setPageSize(n); setPage(0); }} />
+    )}
+    </>)}
     </>
   );
 }
@@ -2177,6 +2312,95 @@ function UsersReport() {
 // Names / corp default to ascending; time + count columns (including each
 // per-sig-type column) default to descending — that's what an admin usually
 // wants on first click.
+type GroupSortKey = 'name' | 'alliance' | 'corps' | 'users' | 'active' | 'lastActive' | 'systemsAdded' | 'systemsDeleted' | 'sigs';
+
+const GROUP_ACCESSORS: Record<GroupSortKey, (g: GroupRow) => string | number | null> = {
+  name:           (g) => (g.ticker ?? g.name ?? String(g.id)).toLowerCase(),
+  alliance:       (g) => g.allianceTicker?.toLowerCase() ?? null,
+  corps:          (g) => g.corps,
+  users:          (g) => g.users,
+  active:         (g) => g.active,
+  lastActive:     (g) => (g.lastActive ? new Date(g.lastActive).getTime() : null),
+  systemsAdded:   (g) => g.systemsAdded,
+  systemsDeleted: (g) => g.systemsDeleted,
+  sigs:           (g) => g.sigs,
+};
+
+/** Reports > Users by corporation or alliance: sortable, paged like the users. */
+function GroupTable({ by, rows, without, resetKey }: {
+  by: GroupBy; rows: GroupRow[]; without: number; resetKey: string;
+}) {
+  const { t } = useTranslation();
+  const [sort, setSort] = useState<{ key: GroupSortKey; dir: SortDir }>({ key: 'users', dir: 'desc' });
+  const sorted = useMemo(() => [...rows].sort((a, b) =>
+    compareValues(GROUP_ACCESSORS[sort.key](a), GROUP_ACCESSORS[sort.key](b), sort.dir)), [rows, sort]);
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${by}|${sort.key}|${sort.dir}|${resetKey}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageRows = pageSlice(sorted, page, pageSize);
+  const onSort = (key: GroupSortKey) => setSort((prev) => prev.key === key
+    ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: key === 'name' || key === 'alliance' ? 'asc' : 'desc' });
+  const dash = (n: number) => (n > 0 ? n.toLocaleString() : '—');
+  return (
+    <>
+      <table className={`${styles.mTable} admin-page__sortable`}>
+        <thead>
+          <tr>
+            <SortHeader label={by === 'corp' ? t('admin.reports.users.colCorp') : t('admin.reports.users.colAlliance')} colKey="name" sort={sort} onSort={onSort} />
+            {by === 'corp'
+              ? <SortHeader label={t('admin.reports.users.colAlliance')} colKey="alliance" sort={sort} onSort={onSort} />
+              : <SortHeader label={t('admin.reports.users.colCorps')} colKey="corps" sort={sort} onSort={onSort} />}
+            <SortHeader label={t('admin.reports.users.colUsers')}             colKey="users"          sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colActive')}            colKey="active"         sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colLastActive')}        colKey="lastActive"     sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colSystemsAdded')}      colKey="systemsAdded"   sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colSystemsDeleted')}    colKey="systemsDeleted" sort={sort} onSort={onSort} />
+            <SortHeader label={t('admin.reports.users.colTotalSignatures')}   colKey="sigs"           sort={sort} onSort={onSort} />
+          </tr>
+        </thead>
+        <tbody>
+          {pageRows.map((g) => (
+            <tr key={g.id}>
+              <td className={styles.mNameCell}>
+                <img className={styles.mAvatar} src={by === 'corp' ? corpLogo(g.id, 32) : allianceLogo(g.id, 32)} alt="" />
+                {g.ticker && <span className={styles.mTicker}>[{g.ticker}]</span>}
+                <span>{g.name ?? (g.ticker ? '' : g.id)}</span>
+              </td>
+              {by === 'corp' ? (
+                <td title={g.allianceName ?? undefined}>
+                  {g.allianceTicker ? <span className={styles.mTicker}>[{g.allianceTicker}]</span>
+                    : g.allianceId != null ? <span className={styles.mMono}>{g.allianceId}</span> : '—'}
+                </td>
+              ) : (
+                <td className={styles.mNum}>{g.corps.toLocaleString()}</td>
+              )}
+              <td className={styles.mNum}>{g.users.toLocaleString()}</td>
+              <td className={styles.mNum}>{dash(g.active)}</td>
+              <td className={styles.mWhen}>{g.lastActive ? formatRelative(t, g.lastActive) : '—'}</td>
+              <td className={styles.mNum}>{dash(g.systemsAdded)}</td>
+              <td className={styles.mNum}>{dash(g.systemsDeleted)}</td>
+              <td className={styles.mNum}>{dash(g.sigs)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {sorted.length > pageSize && (
+        <Pager total={sorted.length} page={page} size={pageSize} onPage={setPage}
+          onSize={(n) => { setPageSize(n); setPage(0); }} />
+      )}
+      {without > 0 && (
+        <div className="admin-page__stat-hint">
+          {by === 'corp' ? t('admin.reports.users.withoutCorp', { count: without }) : t('admin.reports.users.withoutAlliance', { count: without })}
+        </div>
+      )}
+    </>
+  );
+}
+
 function defaultDirFor(key: UserReportSortKey): SortDir {
   return key === 'name' || key === 'corp' || key === 'alliance' ? 'asc' : 'desc';
 }
@@ -2216,6 +2440,8 @@ interface SystemsReportData {
   byWormholeType:  Array<{ whType: string; count: number }>;
   /** Per type, sites counted by tier (faction merged); '' = no name yet. */
   byTier?:         Record<string, Array<{ tier: string; count: number }>>;
+  /** Named combat/relic/data/gas sites with where they were, for scan levels. */
+  siteNames?:      SiteNameCount[];
   dailyTotals:     Array<{ day: string; count: number }>;
 }
 
@@ -2241,6 +2467,7 @@ function SystemsReport() {
   // Subscribed so the canvas donut re-resolves its slice colours (which can't
   // read CSS vars) when the colour-vision mode changes.
   const [colorVision] = useUserSetting<string>('nexum.a11y.colorVision', 'off');
+  const [levelType, setLevelType] = useState<LevelType | 'all'>('all');
   const [data, setData]   = useState<SystemsReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [whSort, setWhSort] = useState<{ key: WhSortKey; dir: SortDir }>({ key: 'count', dir: 'desc' });
@@ -2328,41 +2555,6 @@ function SystemsReport() {
           );
         })}
       </div>
-      {openType && openType !== 'wormhole' && (data.byType[openType] ?? 0) > 0 && (
-        <TierBreakdown
-          type={t(`admin.reports.sig.${openType}`)}
-          rows={data.byTier?.[openType] ?? []}
-          total={data.byType[openType] ?? 0}
-          onClose={() => setOpenType(null)}
-        />
-      )}
-      {openType === 'wormhole' && (
-        <>
-          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
-          {sortedWh.length === 0 ? (
-            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
-          ) : (
-            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
-              <thead>
-                <tr>
-                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
-                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
-                </tr>
-              </thead>
-              <tbody>
-                {sortedWh.map((row) => (
-                  <tr key={row.whType}>
-                    <td className={styles.mMono}>{row.whType}</td>
-                    <td className={styles.mNum}>{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
-      )}
-      {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
-
       <div className="admin-page__chart-row">
         <div className="admin-page__chart-card">
           <div className="admin-page__chart-title">{t('admin.reports.systems.typeMix')}</div>
@@ -2432,7 +2624,46 @@ function SystemsReport() {
           </div>
         </div>
       </div>
-
+      <SiteLevelsRow
+        mix={siteLevelMix(data.siteNames ?? [])}
+        type={levelType}
+        onType={setLevelType}
+        cvd={colorVision !== 'off'}
+      />
+      {openType && openType !== 'wormhole' && (data.byType[openType] ?? 0) > 0 && (
+        <TierBreakdown
+          type={t(`admin.reports.sig.${openType}`)}
+          rows={data.byTier?.[openType] ?? []}
+          total={data.byType[openType] ?? 0}
+          onClose={() => setOpenType(null)}
+        />
+      )}
+      {openType === 'wormhole' && (
+        <>
+          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
+          {sortedWh.length === 0 ? (
+            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
+          ) : (
+            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
+              <thead>
+                <tr>
+                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
+                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
+                </tr>
+              </thead>
+              <tbody>
+                {sortedWh.map((row) => (
+                  <tr key={row.whType}>
+                    <td className={styles.mMono}>{row.whType}</td>
+                    <td className={styles.mNum}>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+      {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
     </>
   );
 }
@@ -2456,6 +2687,92 @@ function StatCard({ label, value, accent = false, pct, onClick, active = false }
 
 // One signature type's sites by tier: the same site from different factions
 // counts once ("Ruined Crystal Quarry", Sansha and Guristas together).
+/** Scan levels of the named combat/relic/data/gas sites: a doughnut for one
+ *  type (or all four) and a table of every type side by side. Shares are of
+ *  the sites whose level is known. */
+function SiteLevelsRow({ mix, type, onType, cvd }: {
+  mix: ReturnType<typeof siteLevelMix>;
+  type: LevelType | 'all';
+  onType: (t: LevelType | 'all') => void;
+  cvd: boolean;
+}) {
+  const { t } = useTranslation();
+  const cur = mix[type];
+  const colour = (l: number) => heatColor((l - 1) / 4, cvd);
+  const cell = (m: typeof cur, l: number) =>
+    m.known > 0 ? `${m.byLevel[l - 1].toLocaleString()} (${levelPct(m, l).toFixed(0)}%)` : '-';
+  const cols: Array<LevelType | 'all'> = [...LEVEL_TYPES, 'all'];
+  const colName = (c: LevelType | 'all') => (c === 'all' ? t('admin.reports.systems.levels.all') : t(`admin.reports.sig.${c}`));
+  return (
+    <div className="admin-page__chart-row">
+      <div className="admin-page__chart-card">
+        <div className="admin-page__chart-head">
+          <div className="admin-page__chart-title">{t('admin.reports.systems.levels.title')}</div>
+          <Select
+            value={type}
+            onChange={(v) => onType(v as LevelType | 'all')}
+            ariaLabel={t('admin.reports.systems.levels.type')}
+            options={cols.map((c) => ({ value: c, label: colName(c) }))}
+          />
+        </div>
+        {cur.known === 0 ? (
+          <div className={styles.pgEmpty}>{t('admin.reports.systems.levels.none')}</div>
+        ) : (
+          <div className="admin-page__chart-canvas">
+            <Doughnut
+              key={`${cvd}`}
+              data={{
+                labels: LEVELS.map((l) => t('admin.reports.systems.levels.levelPct', { level: l, pct: levelPct(cur, l).toFixed(1) })),
+                datasets: [{
+                  data: LEVELS.map((l) => cur.byLevel[l - 1]),
+                  backgroundColor: LEVELS.map(colour),
+                  borderColor: '#0d1117',
+                  borderWidth: 2,
+                }],
+              }}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                  legend: { position: 'right', labels: { color: '#c0ccde', boxWidth: 12 } },
+                  tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()}` } },
+                },
+              }}
+            />
+          </div>
+        )}
+        {cur.unknown > 0 && (
+          <div className="admin-page__stat-hint">{t('admin.reports.systems.levels.unknownNote', { count: cur.unknown })}</div>
+        )}
+      </div>
+      <div className="admin-page__chart-card">
+        <div className="admin-page__chart-title">{t('admin.reports.systems.levels.byType')}</div>
+        <table className={`${styles.mTable} admin-page__levels-table`}>
+          <thead>
+            <tr>
+              <th>{t('admin.reports.systems.levels.level')}</th>
+              {cols.map((c) => <th key={c} className={styles.mNum}>{colName(c)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {LEVELS.map((l) => (
+              <tr key={l}>
+                <td><span className="admin-page__level-swatch" style={{ background: colour(l) }} />{t('admin.reports.systems.levels.levelN', { level: l })}</td>
+                {cols.map((c) => <td key={c} className={styles.mNum}>{cell(mix[c], l)}</td>)}
+              </tr>
+            ))}
+            <tr>
+              <td><em>{t('admin.reports.systems.levels.notKnown')}</em></td>
+              {cols.map((c) => <td key={c} className={styles.mNum}>{mix[c].unknown.toLocaleString()}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function TierBreakdown({ type, rows, total, onClose }: {
   type: string; rows: Array<{ tier: string; count: number }>; total: number; onClose: () => void;
 }) {

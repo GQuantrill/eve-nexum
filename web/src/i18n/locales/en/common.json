@@ -251,6 +251,16 @@
     },
     "loading": "Loading…",
     "exportCsv": "Export as CSV",
+    "pager": {
+      "range": "{{from}}-{{to}} of {{total}}",
+      "page": "Page {{page}} of {{pages}}",
+      "first": "First page",
+      "prev": "Previous page",
+      "next": "Next page",
+      "last": "Last page",
+      "perPage": "Rows per page",
+      "perPageN": "{{n}} per page"
+    },
     "users": {
       "title": "Users",
       "none": "No users yet.",
@@ -365,7 +375,18 @@
         "colSystemsDeleted": "Systems deleted",
         "colLastActive": "Last active",
         "colLastCorpSignature": "Last signature",
-        "colTotalSignatures": "Total signatures"
+        "colTotalSignatures": "Total signatures",
+        "show": "Show",
+        "viewUsers": "Users",
+        "viewCorps": "Corporations",
+        "viewAlliances": "Alliances",
+        "colCorps": "Corps",
+        "colUsers": "Users",
+        "colActive": "Active in window",
+        "withoutCorp_one": "{{count}} user has no corporation on record.",
+        "withoutCorp_other": "{{count}} users have no corporation on record.",
+        "withoutAlliance_one": "{{count}} user isn't in an alliance.",
+        "withoutAlliance_other": "{{count}} users aren't in an alliance."
       },
       "systems": {
         "loadFailed": "Failed to load systems report",
@@ -389,7 +410,20 @@
         "tierHint": "Click a site type to see its sites by tier.",
         "tierHeading": "{{type}} by tier",
         "colSite": "Site",
-        "noName": "(no name yet)"
+        "noName": "(no name yet)",
+        "levels": {
+          "title": "Site scan levels",
+          "type": "Site type",
+          "all": "All sites",
+          "byType": "Scan levels by type",
+          "level": "Level",
+          "levelN": "Level {{level}}",
+          "levelPct": "Level {{level}} - {{pct}}%",
+          "notKnown": "Level not known",
+          "none": "No named sites with a known level yet.",
+          "unknownNote_one": "{{count}} named site has no known level (not on the list); it's left out of the percentages.",
+          "unknownNote_other": "{{count}} named sites have no known level (not on the list); they're left out of the percentages."
+        }
       },
       "ghost": {
         "loadFailed": "Failed to load ghost sites report",
@@ -500,6 +534,8 @@
       "pending": "Waiting:",
       "approve": "Approve",
       "reject": "Reject",
+      "edit": "Edit",
+      "editFailed": "Couldn't save it. Try again.",
       "clearTagline": "Remove tagline and website",
       "suspend": "Take down",
       "resume": "Put back",

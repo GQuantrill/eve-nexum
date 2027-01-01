@@ -209,6 +209,29 @@ describe.skipIf(!dbReady)('corp adverts', () => {
     expect((await request(member).get('/api/ads')).body.hidden).toBe(true);
   });
 
+  it('lets an admin correct the tagline and website showing, with the same checks', async () => {
+    await pay(1, PAYER, 500_000_000);
+    await request(member).put('/api/ads/mine').send({ tagline: 'Null-sec PvP, jion us', website: 'paying.example.com' });
+    await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'approve', pending: 'Null-sec PvP, jion us', pendingWebsite: 'https://paying.example.com/' });
+
+    const bad = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'edit', tagline: 'Fine', website: 'javascript:alert(1)' });
+    expect(bad.status).toBe(400);
+    const blank = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'edit', tagline: '   ', website: '' });
+    expect(blank.status).toBe(400);
+    const byMember = await request(member).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'edit', tagline: 'Mine now', website: '' });
+    expect(byMember.status).toBe(403);
+
+    const ok = await request(admin).post(`/api/admin/ads/${PAYER}/tagline`)
+      .send({ action: 'edit', tagline: ' Null-sec PvP,  join us ', website: 'join.example.com/pvp' });
+    expect(ok.status).toBe(200);
+    const list = await request(member).get('/api/ads');
+    expect(list.body.ads[0]).toMatchObject({ tagline: 'Null-sec PvP, join us', website: 'https://join.example.com/pvp' });
+  });
+
   it('keeps admin actions for admins', async () => {
     await pay(1, PAYER, 500_000_000);
     const res = await request(member).post(`/api/admin/ads/${PAYER}/suspend`).send({ suspended: true });

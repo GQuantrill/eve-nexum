@@ -62,23 +62,25 @@ export async function buildUsageReport(): Promise<UsageReport> {
   const self = await getInstanceId();
   const months = lastMonths(12);
 
-  // Each install's last ping in each month.
-  const { rows: monthRows } = await db.query<DayRow>(
-    `SELECT DISTINCT ON (to_char(day, 'YYYY-MM'), instance_id)
-            instance_id AS "instanceId", to_char(day, 'YYYY-MM') AS month, version, stats
-       FROM telemetry_daily
-      WHERE day >= $1::date
-      ORDER BY to_char(day, 'YYYY-MM'), instance_id, day DESC`,
+  // Read side by side: GA, the pings, and this site's own counts.
+  // Each install's last ping in each month: only its active30d is used, so only
+  // that is read, not the whole stats blob.
+  const monthQ = db.query<{ instanceId: string; month: string; active30d: unknown }>(
+    `SELECT DISTINCT ON (month, instance_id) instance_id AS "instanceId", month, active30d
+       FROM (SELECT instance_id, day, to_char(day, 'YYYY-MM') AS month, stats->'active30d' AS active30d
+               FROM telemetry_daily WHERE day >= $1::date) t
+      ORDER BY month, instance_id, day DESC`,
     [`${months[0]}-01`]);
   // Each install's latest ping, if it pinged in the last 3 days (pings are daily).
-  const { rows: latest } = await db.query<DayRow>(
+  const latestQ = db.query<DayRow>(
     `SELECT DISTINCT ON (instance_id)
             instance_id AS "instanceId", to_char(day, 'YYYY-MM') AS month, version, stats
        FROM telemetry_daily
       WHERE day >= CURRENT_DATE - 2
       ORDER BY instance_id, day DESC`);
-
-  const ga = await gaUsage();
+  const [{ rows: monthRows }, { rows: latest }, ga, own] = await Promise.all([
+    monthQ, latestQ, gaUsage(), collectUsageStats(),
+  ]);
   const byMonth = new Map(months.map((m) => [m, {
     month: m, liveGa: ga ? ga.months[m] ?? 0 : null, liveSignedIn: null as number | null,
     selfHosted: 0, selfHostedInstances: 0,
@@ -86,9 +88,9 @@ export async function buildUsageReport(): Promise<UsageReport> {
   for (const r of monthRows) {
     const m = byMonth.get(r.month);
     if (!m) continue;
-    if (r.instanceId === self) { m.liveSignedIn = r.stats.active30d == null ? null : num(r.stats.active30d); continue; }
+    if (r.instanceId === self) { m.liveSignedIn = r.active30d == null ? null : num(r.active30d); continue; }
     m.selfHostedInstances++;
-    m.selfHosted += num(r.stats.active30d);
+    m.selfHosted += num(r.active30d);
   }
 
   const breakdown = { modes: {}, versions: {}, languages: {}, features: {} } as UsageReport['breakdown'];
@@ -108,7 +110,6 @@ export async function buildUsageReport(): Promise<UsageReport> {
   }
 
   // This site's own counts, read now rather than from its last ping.
-  const own = await collectUsageStats();
   const thisMonth = byMonth.get(months[months.length - 1]);
   if (own && thisMonth) thisMonth.liveSignedIn = own.active30d;
 

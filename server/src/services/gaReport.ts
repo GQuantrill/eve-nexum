@@ -88,6 +88,10 @@ export interface GaUsage {
 
 let cache: { at: number; data: GaUsage } | null = null;
 const CACHE_MS = 6 * 60 * 60 * 1000;
+// After a failed read, don't ask again for a while: a Google that times out
+// would otherwise hold every report up for its full timeouts.
+let failedAt = 0;
+const RETRY_MS = 15 * 60 * 1000;
 
 /** GA's monthly active users for the last 12 months, cached for 6 hours. Null
  *  when GA isn't set up or can't be reached. */
@@ -95,19 +99,22 @@ export async function gaUsage(): Promise<GaUsage | null> {
   const c = credentials();
   if (!c) return null;
   if (cache && Date.now() - cache.at < CACHE_MS) return cache.data;
+  if (Date.now() - failedAt < RETRY_MS) return cache?.data ?? null;
   try {
     const start = new Date();
     start.setUTCDate(1);
     start.setUTCMonth(start.getUTCMonth() - 11);
-    const monthly = await runReport(c.propertyId, c.account, {
-      dateRanges: [{ startDate: start.toISOString().slice(0, 10), endDate: 'today' }],
-      dimensions: [{ name: 'yearMonth' }],
-      metrics: [{ name: 'activeUsers' }],
-    });
-    const recent = await runReport(c.propertyId, c.account, {
-      dateRanges: [{ startDate: '29daysAgo', endDate: 'today' }],
-      metrics: [{ name: 'activeUsers' }],
-    });
+    const [monthly, recent] = await Promise.all([
+      runReport(c.propertyId, c.account, {
+        dateRanges: [{ startDate: start.toISOString().slice(0, 10), endDate: 'today' }],
+        dimensions: [{ name: 'yearMonth' }],
+        metrics: [{ name: 'activeUsers' }],
+      }),
+      runReport(c.propertyId, c.account, {
+        dateRanges: [{ startDate: '29daysAgo', endDate: 'today' }],
+        metrics: [{ name: 'activeUsers' }],
+      }),
+    ]);
     const months: Record<string, number> = {};
     for (const r of monthly) {
       const ym = r.dims[0] ?? '';
@@ -117,6 +124,7 @@ export async function gaUsage(): Promise<GaUsage | null> {
     cache = { at: Date.now(), data };
     return data;
   } catch (err) {
+    failedAt = Date.now();
     log.warn(`GA report failed: ${err instanceof Error ? err.message : String(err)}`);
     return cache?.data ?? null;
   }

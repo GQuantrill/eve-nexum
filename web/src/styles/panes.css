@@ -760,6 +760,14 @@
   margin-bottom: 8px;
 }
 
+/* Admin > Adverts: correcting an advert's tagline and website in its row. */
+.admin-page__ad-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 260px;
+}
+
 .admin-page__tier-card {
   margin: 4px 0 16px;
 
@@ -806,6 +814,29 @@
 .admin-page__chart-canvas {
   position: relative;
   height: 240px;
+}
+
+/* A chart card's title with a control beside it (the scan-level type). */
+.admin-page__chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-10);
+}
+
+/* Levels x types: fills its card; the level names and headers stay on one line. */
+.admin-page__levels-table { width: 100%; }
+.admin-page__levels-table th,
+.admin-page__levels-table td:first-child { white-space: nowrap; }
+
+/* The level's doughnut colour, before its name in the levels table. */
+.admin-page__level-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
 }
 
 

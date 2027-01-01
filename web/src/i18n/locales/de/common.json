@@ -239,6 +239,16 @@
     },
     "loading": "Lädt…",
     "exportCsv": "Als CSV exportieren",
+    "pager": {
+      "range": "{{from}}-{{to}} von {{total}}",
+      "page": "Seite {{page}} von {{pages}}",
+      "first": "Erste Seite",
+      "prev": "Vorherige Seite",
+      "next": "Nächste Seite",
+      "last": "Letzte Seite",
+      "perPage": "Zeilen pro Seite",
+      "perPageN": "{{n}} pro Seite"
+    },
     "users": {
       "title": "Benutzer",
       "none": "Noch keine Benutzer.",
@@ -353,7 +363,18 @@
         "colSystemsDeleted": "Systeme gelöscht",
         "colLastCorpSignature": "Letzte Signatur",
         "colTotalSignatures": "Signaturen gesamt",
-        "colLastActive": "Zuletzt aktiv"
+        "colLastActive": "Zuletzt aktiv",
+        "show": "Anzeigen",
+        "viewUsers": "Benutzer",
+        "viewCorps": "Corporations",
+        "viewAlliances": "Allianzen",
+        "colCorps": "Corps",
+        "colUsers": "Benutzer",
+        "colActive": "Aktiv im Zeitraum",
+        "withoutCorp_one": "{{count}} Benutzer hat keine Corporation hinterlegt.",
+        "withoutCorp_other": "{{count}} Benutzer haben keine Corporation hinterlegt.",
+        "withoutAlliance_one": "{{count}} Benutzer ist in keiner Allianz.",
+        "withoutAlliance_other": "{{count}} Benutzer sind in keiner Allianz."
       },
       "systems": {
         "loadFailed": "Systembericht konnte nicht geladen werden",
@@ -377,7 +398,20 @@
         "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
         "tierHeading": "{{type}} nach Stufe",
         "colSite": "Seite",
-        "noName": "(noch kein Name)"
+        "noName": "(noch kein Name)",
+        "levels": {
+          "title": "Scan-Stufen der Sites",
+          "type": "Site-Typ",
+          "all": "Alle Sites",
+          "byType": "Scan-Stufen nach Typ",
+          "level": "Stufe",
+          "levelN": "Stufe {{level}}",
+          "levelPct": "Stufe {{level}} - {{pct}} %",
+          "notKnown": "Stufe unbekannt",
+          "none": "Noch keine benannten Sites mit bekannter Stufe.",
+          "unknownNote_one": "{{count}} benannte Site hat keine bekannte Stufe (nicht in der Liste); sie zählt nicht zu den Prozenten.",
+          "unknownNote_other": "{{count}} benannte Sites haben keine bekannte Stufe (nicht in der Liste); sie zählen nicht zu den Prozenten."
+        }
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",
@@ -500,6 +534,8 @@
       "pending": "Wartet:",
       "approve": "Freigeben",
       "reject": "Ablehnen",
+      "edit": "Bearbeiten",
+      "editFailed": "Konnte nicht gespeichert werden. Versuch es noch einmal.",
       "clearTagline": "Slogan und Website entfernen",
       "suspend": "Entfernen",
       "resume": "Wieder anzeigen",
