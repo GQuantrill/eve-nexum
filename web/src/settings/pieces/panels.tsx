@@ -50,6 +50,20 @@ export function PanelColumnsSetting() {
   );
 }
 
+/** Read here and in SystemPanel from the same key. */
+export const MERGE_ANOMALIES_KEY = 'nexum.systemPanel.mergeAnomalies';
+
+// Anomalies listed under the signatures in one pane, instead of a pane each.
+export function MergeAnomaliesSetting() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <SettingToggle settingKey={MERGE_ANOMALIES_KEY} label={t('mapSidebar.mergeAnomalies')} defaultOn={false} />
+      <p className="map-sidebar__help">{t('mapSidebar.mergeAnomaliesHelp')}</p>
+    </>
+  );
+}
+
 function FormatField({ id, label, value, set, placeholder }: {
   id: string; label: string; value: string; set: (v: string) => void; placeholder: string;
 }) {

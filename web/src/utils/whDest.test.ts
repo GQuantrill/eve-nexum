@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { isDrifterHole, leadsToFromSigName, isUnresolvedLeadsTo, leadsToClasses, leadsToForTypeChange, typeClashesWithLeadsTo } from './whDest';
+import { arrivalClass, isDrifterHole, leadsToFromSigName, isUnresolvedLeadsTo, leadsToClasses, leadsToForTypeChange, typeClashesWithLeadsTo } from './whDest';
 
 describe('leadsToFromSigName', () => {
   // A Drifter hole is the only one the scanner calls "Unidentified"; every
@@ -118,5 +118,13 @@ describe('typeClashesWithLeadsTo', () => {
     expect(typeClashesWithLeadsTo('ZZZZ', 'C5', null, types)).toBe(false);
     expect(typeClashesWithLeadsTo('C140', 'J123456', null, types)).toBe(false);
     expect(typeClashesWithLeadsTo('', 'C5', null, types)).toBe(false);
+  });
+});
+
+describe('arrivalClass', () => {
+  it('matches a Pochven system as Pochven, whatever its security says', () => {
+    expect(arrivalClass('NS', 'Pochven')).toBe('Pochven');
+    expect(arrivalClass('NS', 'Delve')).toBe('NS');
+    expect(arrivalClass('C3', null)).toBe('C3');
   });
 });

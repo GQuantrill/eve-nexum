@@ -23,6 +23,7 @@ import { DraggableCard } from './DraggableCard';
 import { FloatingPanel, type PanelGeometry } from './FloatingPanel';
 import { FLOATING_KEY, useLastSystemId, usePinnedPanels } from './pinnedPanels';
 import { useUserSetting } from '../../hooks/useUserSetting';
+import { MERGE_ANOMALIES_KEY } from '../../settings/pieces/panels';
 import {
   clampColumnCount, bucketIntoColumns, movePane, reorderWithinColumn, columnOf,
   equalWeights, normaliseWeights, resizeWeights,
@@ -205,9 +206,12 @@ function clamp(v: number) {
 export function SystemPanel() {
   const { t } = useTranslation();
   const whTypes = useWormholeTypes();
+  // Anomalies shown inside the signatures pane (Settings > System panel).
+  const [mergeAnomsRaw] = useUserSetting<boolean>(MERGE_ANOMALIES_KEY, false);
+  const mergeAnoms = mergeAnomsRaw === true;
   const panelTitle: Record<string, string> = {
     notes:       t('panel.notes'),
-    signatures:  t('panel.signatures'),
+    signatures:  mergeAnoms ? t('panel.sigsAndAnoms') : t('panel.signatures'),
     anomalies:   t('panel.anomalies'),
     structures:  t('panel.structures'),
     npcStations: t('panel.npcStations'),
@@ -434,7 +438,15 @@ export function SystemPanel() {
         readOnly={!canEdit || isShareMode}
       />
     ),
-    signatures:  <SignaturePane systemId={sys.id} />,
+    // Merged: anomalies are rows of the signatures table. The anomaly pane
+    // runs unseen for their loading, sync and paste. Guests on a share link
+    // get no anomalies either way (see shareVisible).
+    signatures:  mergeAnoms && !isShareMode ? (
+      <>
+        <SignaturePane systemId={sys.id} mergeAnoms />
+        <AnomalyPane systemId={sys.id} headless />
+      </>
+    ) : <SignaturePane systemId={sys.id} />,
     anomalies:   <AnomalyPane systemId={sys.id} />,
     structures:  <StructuresPane systemId={sys.id} />,
     npcStations: <NpcStationsPane eveSystemId={sys.eveSystemId} />,
@@ -446,6 +458,8 @@ export function SystemPanel() {
   // Whether each pane still renders in share mode (guests only see the
   // categories the owner opted into at link time).
   const shareVisible = (id: string): boolean => {
+    // Merged into the signatures pane: no pane of its own, docked or floating.
+    if (id === 'anomalies' && mergeAnoms) return false;
     if (!isShareMode) return true;
     if (id === 'notes')      return shareIncludesNotes;
     if (id === 'structures') return shareIncludesStructures;

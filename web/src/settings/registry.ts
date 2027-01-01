@@ -91,6 +91,7 @@ export const SETTINGS: SettingEntry[] = [
   // System panel
   { id: 'panelLayout', scope: 'me', label: 'mapSidebar.panelLayout', category: 'systemPanel', keywords: ['beside', 'below', 'dock'], Component: P.PanelLayoutSetting },
   { id: 'panelColumns', scope: 'me', label: 'mapSidebar.panelColumns', category: 'systemPanel', Component: P.PanelColumnsSetting },
+  { id: 'mergeAnomalies', scope: 'me', label: 'mapSidebar.mergeAnomalies', category: 'systemPanel', keywords: ['signatures', 'anomalies', 'combine', 'one panel'], Component: P.MergeAnomaliesSetting },
   { id: 'customIntel', scope: 'me', label: 'customIntel.title', category: 'systemPanel', more: true, keywords: ['tags', 'intel'], Component: CustomIntelBlock },
 
   // Signatures & bookmarks (yours)

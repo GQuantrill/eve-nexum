@@ -2743,6 +2743,8 @@ select.sig-toolbar-btn option {
 
 /* Bookmark column: centre the copy button in its narrow fixed-width cell. */
 .sig-td--bookmark { text-align: center; }
+/* Signatures and anomalies in one table: the mark on an anomaly row. */
+.sig-td--anom { color: var(--text-dim); }
 /* The copy-bookmark column is one big button: the whole cell clicks, so the
    copy can be hit without aiming at the icon. */
 .sig-table td.sig-td--bookmark { padding: 0; }
