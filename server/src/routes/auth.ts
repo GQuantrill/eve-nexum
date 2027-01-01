@@ -14,6 +14,7 @@ import { SCOPE, groupsHeld, hasScope, scopesFromAccessToken } from '../utils/esi
 import { inviteMailScopes, parseChosenGroups, requestedScopes, scopeOptions } from '../services/ssoScopes.js';
 import { isLoginPermitted, standingsPermitLogin } from '../services/accessGrants.js';
 import { fetchAffiliations } from '../services/accessRevalidate.js';
+import { refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
 import { seedDemoMap } from '../services/demoMap.js';
 import { settingsSiblings, shareableEntries, setShareSettings } from '../services/sharedSettings.js';
 import { publishToUsers } from '../services/userEvents.js';
@@ -406,6 +407,9 @@ authRouter.get('/callback', async (req, res) => {
 
     const userId = rows[0].id;
     const isNewAccount = rows[0].inserted === true;
+    // This character's other live sessions (another device) take the corp and
+    // alliance EVE gave now; map shares follow them.
+    if (affiliationKnown) await refreshSessionAffiliation(userId, userCorpId, userAllianceId);
     const role   = rows[0].role as 'alliance_admin' | 'admin' | 'full' | 'edit' | 'contributor' | 'readonly';
 
     // Blocked users can never sign in. ADMIN_CHAR_ID is the safety hatch:
@@ -584,6 +588,7 @@ authRouter.post('/switch-character', async (req, res) => {
       [aff.corpId, aff.allianceId, targetId]);
     u.corp_id = aff.corpId;
     u.alliance_id = aff.allianceId;
+    await refreshSessionAffiliation(targetId, aff.corpId, aff.allianceId);
   }
 
   req.session.userId        = targetId;

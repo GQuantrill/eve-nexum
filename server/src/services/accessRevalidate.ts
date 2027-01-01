@@ -141,6 +141,9 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
       if (n > 0) { usersEvicted += 1; sessionsKilled += n; }
     }
   }
+  // Characters used only through an API key: no session above, but the key
+  // checks access against their stored corp/alliance, so keep that current.
+  if (opts.refreshAffiliation) await refreshLiveAffiliations({ sessions: false });
   if (sessionsKilled > 0) {
     log.info(`Revalidation evicted ${usersEvicted} user(s), ${sessionsKilled} session(s) no longer permitted.`);
   }
@@ -153,22 +156,34 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
  * a corp or alliance stops matching maps shared with it. No eviction: an open
  * install admits everyone. On an ESI failure nothing changes this sweep.
  */
-export async function refreshLiveAffiliations(): Promise<number> {
-  const { rows } = await db.query<{ id: number; characterId: string; corpId: number | null; allianceId: number | null }>(
-    `SELECT DISTINCT u.id, u.character_id AS "characterId", u.corp_id AS "corpId", u.alliance_id AS "allianceId"
-       FROM sessions s
-       JOIN users u ON u.id = (s.sess->>'userId')::int
-      WHERE s.expire > NOW() AND s.sess->>'userId' IS NOT NULL`,
-  ).catch(() => ({ rows: [] as Array<{ id: number; characterId: string; corpId: number | null; allianceId: number | null }> }));
+export async function refreshLiveAffiliations(opts: { sessions?: boolean } = {}): Promise<number> {
+  type Row = { id: number; characterId: string; corpId: number | null; allianceId: number | null };
+  const withSessions = opts.sessions ?? true;
+  // Characters signed in, and characters an unexpired API key acts as (the key
+  // reads corp/alliance from the users row on every request).
+  const { rows } = await db.query<Row>(
+    `SELECT u.id, u.character_id AS "characterId", u.corp_id AS "corpId", u.alliance_id AS "allianceId"
+       FROM users u
+      WHERE ($1::bool AND u.id IN (SELECT (s.sess->>'userId')::int FROM sessions s
+                                    WHERE s.expire > NOW() AND s.sess->>'userId' IS NOT NULL))
+         OR u.id IN (SELECT t.context_user_id FROM api_tokens t
+                      WHERE t.context_user_id IS NOT NULL AND (t.expires_at IS NULL OR t.expires_at > NOW()))`,
+    [withSessions],
+  ).catch(() => ({ rows: [] as Row[] }));
   if (rows.length === 0) return 0;
   const fresh = await fetchAffiliations(rows.map((r) => Number(r.characterId)));
   let changed = 0;
   for (const u of rows) {
     const aff = fresh.get(Number(u.characterId));
-    if (!aff || (aff.corpId === u.corpId && aff.allianceId === u.allianceId)) continue;
-    await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`, [aff.corpId, aff.allianceId, u.id]);
-    await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
-    changed++;
+    if (!aff) continue;
+    if (aff.corpId !== u.corpId || aff.allianceId !== u.allianceId) {
+      await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`, [aff.corpId, aff.allianceId, u.id]);
+      changed++;
+    }
+    // Sessions too, even when the users row already matched: one updated
+    // elsewhere mustn't leave an older session behind. Unchanged ones are
+    // left as they are.
+    if (withSessions) await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
   }
   if (changed > 0) log.info(`Updated corp/alliance for ${changed} signed-in pilot(s).`);
   return changed;

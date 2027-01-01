@@ -100,6 +100,37 @@ describe.skipIf(!dbReady)('revalidateActiveSessions (integration — real SQL)',
     expect(await liveSessionCount(u)).toBe(1);
   });
 
+  it('open install: brings a stale session into line even when the users row already matches', async () => {
+    state.over = { ...state.over, restrictedMode: false, corpMode: false };
+    const u = await seedUser({ characterId: 43, corpId: 1100, allianceId: null });
+    await seedSession(u);
+    await db.query(`UPDATE sessions SET sess = jsonb_set(sess::jsonb, '{userAllianceId}', '6000')::json WHERE sess->>'userId' = $1`, [String(u)]);
+    esi.rows = [{ character_id: 43, corporation_id: 1100 }];
+    await revalidateActiveSessions({ refreshAffiliation: true });
+    const { rows: ss } = await db.query<{ a: string | null }>(`SELECT sess->>'userAllianceId' AS a FROM sessions WHERE sess->>'userId' = $1`, [String(u)]);
+    expect(ss[0].a).toBeNull();
+  });
+
+  it('refreshes a character used only through an API key (no session)', async () => {
+    const u = await seedUser({ characterId: 44, corpId: 1000, allianceId: 6000 });
+    const { rows: [o] } = await db.query<{ owner_id: number }>(`SELECT owner_id FROM users WHERE id = $1`, [u]);
+    let ownerId = o.owner_id;
+    if (ownerId == null) {
+      ownerId = (await db.query<{ id: number }>(`INSERT INTO owners DEFAULT VALUES RETURNING id`)).rows[0].id;
+      await db.query(`UPDATE users SET owner_id = $1 WHERE id = $2`, [ownerId, u]);
+    }
+    await db.query(`INSERT INTO api_tokens (owner_id, context_user_id, token_hash, token_prefix, name)
+                    VALUES ($1, $2, 'h44', 'nx_', 'bot')`, [ownerId, u]);
+    esi.rows = [{ character_id: 44, corporation_id: 1000 }];
+    for (const restrictedMode of [true, false]) {
+      await db.query(`UPDATE users SET alliance_id = 6000 WHERE id = $1`, [u]);
+      state.over = { ...state.over, restrictedMode };
+      await revalidateActiveSessions({ refreshAffiliation: true });
+      const { rows } = await db.query<{ alliance_id: number | null }>(`SELECT alliance_id FROM users WHERE id = $1`, [u]);
+      expect(rows[0].alliance_id).toBeNull();
+    }
+  });
+
   it('open install: an ESI outage changes nothing', async () => {
     state.over = { ...state.over, restrictedMode: false, corpMode: false };
     const u = await seedUser({ characterId: 42, corpId: 1100, allianceId: 6000 });
