@@ -12,6 +12,7 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { isLoginPermitted, standingsPermitLogin, pruneStandingDerivedGrants } from './accessGrants.js';
 import { invalidateSessionsForUser, refreshSessionAffiliation } from '../utils/sessionInvalidate.js';
+import { closeStreamsForUser } from './mapStream.js';
 import { audit } from './audit.js';
 import { esiFetch } from '../utils/esi.js';
 import { createLogger } from '../utils/logger.js';
@@ -128,8 +129,11 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
         // the design keeps sessions across corp moves). Without this, a pilot who
         // changed corp keeps their old corp's map read/write scope until re-login.
         // If they're no longer permitted at all, the eviction below still fires.
-        await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
+        closeStreamsForUser(u.id);
       }
+      // Every session, even when the users row already matched (one updated
+      // elsewhere mustn't leave an older session behind); unchanged ones stay.
+      await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
       corpId = aff.corpId;
       allianceId = aff.allianceId;
     }
@@ -178,6 +182,9 @@ export async function refreshLiveAffiliations(opts: { sessions?: boolean } = {})
     if (!aff) continue;
     if (aff.corpId !== u.corpId || aff.allianceId !== u.allianceId) {
       await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`, [aff.corpId, aff.allianceId, u.id]);
+      // Streams opened with an API key have no session to update: end them
+      // all, so each reconnects through the access check with the new ids.
+      closeStreamsForUser(u.id);
       changed++;
     }
     // Sessions too, even when the users row already matched: one updated

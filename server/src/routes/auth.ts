@@ -455,6 +455,13 @@ authRouter.get('/callback', async (req, res) => {
       await db.query(`UPDATE users SET owner_id = $1 WHERE id = $2`, [addCharacterOwnerId, userId]);
       await db.query(`UPDATE maps  SET owner_id = $1 WHERE user_id = $2`, [addCharacterOwnerId, userId]);
       req.session.ownerId = addCharacterOwnerId;
+      // Re-adding the character already signed in ("Change what nexum can
+      // access"): this session takes the corp/alliance EVE just gave, or the
+      // save below would put back the old one refreshSessionAffiliation fixed.
+      if (affiliationKnown && req.session.userId === userId) {
+        req.session.userCorpId = userCorpId ?? undefined;
+        req.session.userAllianceId = userAllianceId ?? undefined;
+      }
       await new Promise<void>((resolve, reject) => { req.session.save((err) => err ? reject(err) : resolve()); });
       kickStandings();
       kickStructures();
