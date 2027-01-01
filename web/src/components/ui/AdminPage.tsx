@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { charPortrait } from '../../utils/eveImages';
 import { useTranslation } from 'react-i18next';
+import { Pager } from './Pager';
+import { pageSizeOf, pageSlice, DEFAULT_PAGE_SIZE } from '../../utils/paging';
 import type { TFunction } from 'i18next';
 import { api, apiUrl, ApiError } from '../../api/client';
 import { toast } from '../../utils/toastStore';
@@ -674,6 +676,16 @@ function UsersTab() {
     ].some((v) => v?.toLowerCase().includes(q)));
   }, [sortedUsers, query]);
 
+  // One page of the sorted, searched list is drawn; a new sort or search starts
+  // again at the first page.
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${sort.key}|${sort.dir}|${query}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageUsers = useMemo(() => pageSlice(visibleUsers, page, pageSize), [visibleUsers, page, pageSize]);
+
   const load = useCallback(async () => {
     try {
       const r = await api<{ users: AdminUser[] }>('/api/admin/users');
@@ -766,7 +778,7 @@ function UsersTab() {
             </tr>
           </thead>
           <tbody>
-            {visibleUsers.map((u) => {
+            {pageUsers.map((u) => {
               const isSelf = self?.id === u.id;
               const isBusy = busyId === u.id;
               return (
@@ -845,6 +857,10 @@ function UsersTab() {
             })}
           </tbody>
         </table>
+      )}
+      {users && visibleUsers.length > pageSize && (
+        <Pager total={visibleUsers.length} page={page} size={pageSize} onPage={setPage}
+          onSize={(n) => { setPageSize(n); setPage(0); }} />
       )}
       {users && users.length > 0 && query.trim() && visibleUsers.length === 0 && (
         <div className={styles.pgEmpty}>{t('admin.users.noMatch', { query: query.trim() })}</div>
@@ -1994,6 +2010,16 @@ function UsersReport() {
       compareValues(userReportAccessor(sort.key, a), userReportAccessor(sort.key, b), sort.dir));
   }, [rows, sort]);
 
+  // One page of the sorted list is drawn (the summary and CSV take them all);
+  // a new sort, filter or window starts again at the first page.
+  const [pageSizeRaw, setPageSize] = useUserSetting<number>('nexum.admin.pageSize', DEFAULT_PAGE_SIZE);
+  const pageSize = pageSizeOf(pageSizeRaw);
+  const [page, setPage] = useState(0);
+  const pageKey = `${sort.key}|${sort.dir}|${reqKey}`;
+  const [prevPageKey, setPrevPageKey] = useState(pageKey);
+  if (prevPageKey !== pageKey) { setPrevPageKey(pageKey); setPage(0); }
+  const pageRows = useMemo(() => (sortedRows ? pageSlice(sortedRows, page, pageSize) : []), [sortedRows, page, pageSize]);
+
   // Headline counts over the currently-filtered set. Unique corps/alliances
   // count distinct non-null IDs, so users with no corp/alliance don't inflate.
   const summary = useMemo(() => {
@@ -2126,7 +2152,7 @@ function UsersReport() {
         </tr>
       </thead>
       <tbody>
-        {sortedRows.map((u) => {
+        {pageRows.map((u) => {
           const total = Object.values(u.sigTypeCounts).reduce((a, b) => a + b, 0);
           return (
             <tr key={u.id}>
@@ -2170,6 +2196,10 @@ function UsersReport() {
         })}
       </tbody>
     </table>
+    {sortedRows.length > pageSize && (
+      <Pager total={sortedRows.length} page={page} size={pageSize} onPage={setPage}
+        onSize={(n) => { setPageSize(n); setPage(0); }} />
+    )}
     </>
   );
 }

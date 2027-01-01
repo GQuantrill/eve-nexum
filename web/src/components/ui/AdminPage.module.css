@@ -755,3 +755,16 @@
   color: var(--text-bright);
   font-size: calc(12px * var(--font-scale, 1));
 }
+
+/* Pager under a long table: range, first/back/next/last, rows per page. */
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--text-dim);
+}
+.pagerRange { margin-right: auto; }
+.pagerPage { min-width: 7em; text-align: center; }

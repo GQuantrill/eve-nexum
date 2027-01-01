@@ -35,6 +35,8 @@ export { CardsIcon } from '@phosphor-icons/react/dist/csr/Cards';
 export { CaretDownIcon } from '@phosphor-icons/react/dist/csr/CaretDown';
 export { CaretLeftIcon } from '@phosphor-icons/react/dist/csr/CaretLeft';
 export { CaretRightIcon } from '@phosphor-icons/react/dist/csr/CaretRight';
+export { CaretDoubleLeftIcon } from '@phosphor-icons/react/dist/csr/CaretDoubleLeft';
+export { CaretDoubleRightIcon } from '@phosphor-icons/react/dist/csr/CaretDoubleRight';
 export { CaretUpIcon } from '@phosphor-icons/react/dist/csr/CaretUp';
 export { ChartBarIcon } from '@phosphor-icons/react/dist/csr/ChartBar';
 export { ChartDonutIcon } from '@phosphor-icons/react/dist/csr/ChartDonut';

@@ -239,6 +239,16 @@
     },
     "loading": "불러오는 중…",
     "exportCsv": "CSV로 내보내기",
+    "pager": {
+      "range": "{{total}}개 중 {{from}}-{{to}}",
+      "page": "{{pages}}페이지 중 {{page}}페이지",
+      "first": "첫 페이지",
+      "prev": "이전 페이지",
+      "next": "다음 페이지",
+      "last": "마지막 페이지",
+      "perPage": "페이지당 행 수",
+      "perPageN": "페이지당 {{n}}개"
+    },
     "users": {
       "title": "사용자",
       "none": "아직 사용자가 없습니다.",

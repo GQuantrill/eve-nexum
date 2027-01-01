@@ -239,6 +239,16 @@
     },
     "loading": "A carregar…",
     "exportCsv": "Exportar como CSV",
+    "pager": {
+      "range": "{{from}}-{{to}} de {{total}}",
+      "page": "Página {{page}} de {{pages}}",
+      "first": "Primeira página",
+      "prev": "Página anterior",
+      "next": "Página seguinte",
+      "last": "Última página",
+      "perPage": "Linhas por página",
+      "perPageN": "{{n}} por página"
+    },
     "users": {
       "title": "Utilizadores",
       "none": "Ainda não há utilizadores.",

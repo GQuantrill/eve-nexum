@@ -251,6 +251,16 @@
     },
     "loading": "Laden…",
     "exportCsv": "Exporteren als CSV",
+    "pager": {
+      "range": "{{from}}-{{to}} van {{total}}",
+      "page": "Pagina {{page}} van {{pages}}",
+      "first": "Eerste pagina",
+      "prev": "Vorige pagina",
+      "next": "Volgende pagina",
+      "last": "Laatste pagina",
+      "perPage": "Rijen per pagina",
+      "perPageN": "{{n}} per pagina"
+    },
     "users": {
       "title": "Gebruikers",
       "none": "Nog geen gebruikers.",
