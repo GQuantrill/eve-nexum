@@ -55,10 +55,9 @@ export function MapSharesSection() {
 
   // Picker state
   const { user } = useAuth();
-  // Alliance targets are offered in any restricted deployment (a corp install can
-  // share to / admit an alliance, gated on the corp's own standing toward it).
-  const allowAlliance = !!user?.corpMode || !!user?.allianceMode;
-  const KINDS: PickerKind[] = allowAlliance ? ['character', 'corp', 'alliance'] : ['character', 'corp'];
+  // Every install can share with an alliance (on a restricted one it's gated
+  // on the deployment's standing toward it, like a corp).
+  const KINDS: PickerKind[] = ['character', 'corp', 'alliance'];
   const [kind, setKind]   = useState<PickerKind>('character');
   const [query, setQuery] = useState('');
   const [match, setMatch] = useState<ResolvedMatch | null>(null);

@@ -16,7 +16,7 @@ import type { PoolClient } from 'pg';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { authUser, isAdmin, isAllianceAdmin, canEditTopology, type Role } from '../middleware/authContext.js';
 import { config } from '../config.js';
-import { standingPermitsTarget, grantKindAllowedForInstall, requiresPositiveStanding } from '../services/accessGrants.js';
+import { standingPermitsTarget, requiresPositiveStanding } from '../services/accessGrants.js';
 import { getValidToken } from '../utils/eveToken.js';
 import { SCOPE } from '../utils/esiScopes.js';
 import { createLogger } from '../utils/logger.js';
@@ -5598,11 +5598,9 @@ mapsRouter.post('/:mapId/shares', async (req, res) => {
     res.status(400).json({ error: 'targetId must be a positive integer' });
     return;
   }
-  // Alliance targets only exist on an alliance installation.
-  if (!grantKindAllowedForInstall(kind)) {
-    res.status(400).json({ error: 'alliance_not_supported', message: 'Alliance sharing is only available on an alliance installation.' });
-    return;
-  }
+  // Any install may share with an alliance: a pilot's alliance is read at
+  // login on every install, and access checks match it (getMapAccess). Only
+  // the login allow-list keeps alliance grants to corp/alliance installs.
 
   // Self-share guard: owner can't grant their own character access (they
   // already have it). Cheap because we already loaded their character_id
