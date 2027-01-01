@@ -399,7 +399,20 @@
         "tierHint": "Klik op een sitetype om de sites per niveau te zien.",
         "tierHeading": "{{type}} per niveau",
         "colSite": "Site",
-        "noName": "(nog geen naam)"
+        "noName": "(nog geen naam)",
+        "levels": {
+          "title": "Scanniveaus van sites",
+          "type": "Sitetype",
+          "all": "Alle sites",
+          "byType": "Scanniveaus per type",
+          "level": "Niveau",
+          "levelN": "Niveau {{level}}",
+          "levelPct": "Niveau {{level}} - {{pct}}%",
+          "notKnown": "Niveau onbekend",
+          "none": "Nog geen benoemde sites met een bekend niveau.",
+          "unknownNote_one": "{{count}} benoemde site heeft geen bekend niveau (niet in de lijst); die telt niet mee in de percentages.",
+          "unknownNote_other": "{{count}} benoemde sites hebben geen bekend niveau (niet in de lijst); die tellen niet mee in de percentages."
+        }
       },
       "ghost": {
         "loadFailed": "Laden van het ghost-sites-rapport mislukt",

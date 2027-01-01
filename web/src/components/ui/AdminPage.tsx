@@ -38,6 +38,8 @@ import { encodeOrgBackground, reloadOrgBackgrounds, BgImageError } from '../../u
 import { promptForScope } from '../../utils/scopePrompt';
 import { useScopePickerStore } from '../../store/scopePickerStore';
 import { saveFile, toastSaved } from '../../utils/saveFile';
+import { siteLevelMix, levelPct, LEVEL_TYPES, LEVELS, type SiteNameCount, type LevelType } from '../../utils/siteLevelMix';
+import { heatColor } from '../../utils/heatmap';
 
 // Register only the chart pieces we actually use — keeps the bundle lean.
 ChartJS.register(ArcElement, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend, Filler);
@@ -2246,6 +2248,8 @@ interface SystemsReportData {
   byWormholeType:  Array<{ whType: string; count: number }>;
   /** Per type, sites counted by tier (faction merged); '' = no name yet. */
   byTier?:         Record<string, Array<{ tier: string; count: number }>>;
+  /** Named combat/relic/data/gas sites with where they were, for scan levels. */
+  siteNames?:      SiteNameCount[];
   dailyTotals:     Array<{ day: string; count: number }>;
 }
 
@@ -2271,6 +2275,7 @@ function SystemsReport() {
   // Subscribed so the canvas donut re-resolves its slice colours (which can't
   // read CSS vars) when the colour-vision mode changes.
   const [colorVision] = useUserSetting<string>('nexum.a11y.colorVision', 'off');
+  const [levelType, setLevelType] = useState<LevelType | 'all'>('all');
   const [data, setData]   = useState<SystemsReportData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [whSort, setWhSort] = useState<{ key: WhSortKey; dir: SortDir }>({ key: 'count', dir: 'desc' });
@@ -2358,41 +2363,6 @@ function SystemsReport() {
           );
         })}
       </div>
-      {openType && openType !== 'wormhole' && (data.byType[openType] ?? 0) > 0 && (
-        <TierBreakdown
-          type={t(`admin.reports.sig.${openType}`)}
-          rows={data.byTier?.[openType] ?? []}
-          total={data.byType[openType] ?? 0}
-          onClose={() => setOpenType(null)}
-        />
-      )}
-      {openType === 'wormhole' && (
-        <>
-          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
-          {sortedWh.length === 0 ? (
-            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
-          ) : (
-            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
-              <thead>
-                <tr>
-                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
-                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
-                </tr>
-              </thead>
-              <tbody>
-                {sortedWh.map((row) => (
-                  <tr key={row.whType}>
-                    <td className={styles.mMono}>{row.whType}</td>
-                    <td className={styles.mNum}>{row.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </>
-      )}
-      {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
-
       <div className="admin-page__chart-row">
         <div className="admin-page__chart-card">
           <div className="admin-page__chart-title">{t('admin.reports.systems.typeMix')}</div>
@@ -2462,7 +2432,46 @@ function SystemsReport() {
           </div>
         </div>
       </div>
-
+      <SiteLevelsRow
+        mix={siteLevelMix(data.siteNames ?? [])}
+        type={levelType}
+        onType={setLevelType}
+        cvd={colorVision !== 'off'}
+      />
+      {openType && openType !== 'wormhole' && (data.byType[openType] ?? 0) > 0 && (
+        <TierBreakdown
+          type={t(`admin.reports.sig.${openType}`)}
+          rows={data.byTier?.[openType] ?? []}
+          total={data.byType[openType] ?? 0}
+          onClose={() => setOpenType(null)}
+        />
+      )}
+      {openType === 'wormhole' && (
+        <>
+          <h3 className="admin-page__report-heading">{t('admin.reports.systems.whHeading')}</h3>
+          {sortedWh.length === 0 ? (
+            <div className={styles.pgEmpty}>{t('admin.reports.systems.whEmpty')}</div>
+          ) : (
+            <table className={`${styles.mTable} admin-page__sortable admin-page__wh-table`}>
+              <thead>
+                <tr>
+                  <SortHeader label={t('admin.reports.systems.colType')}  colKey="whType" sort={whSort} onSort={handleWhSort} />
+                  <SortHeader label={t('admin.reports.systems.colCount')} colKey="count"  sort={whSort} onSort={handleWhSort} />
+                </tr>
+              </thead>
+              <tbody>
+                {sortedWh.map((row) => (
+                  <tr key={row.whType}>
+                    <td className={styles.mMono}>{row.whType}</td>
+                    <td className={styles.mNum}>{row.count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </>
+      )}
+      {!openType && <div className="admin-page__stat-hint">{t('admin.reports.systems.tierHint')}</div>}
     </>
   );
 }
@@ -2486,6 +2495,92 @@ function StatCard({ label, value, accent = false, pct, onClick, active = false }
 
 // One signature type's sites by tier: the same site from different factions
 // counts once ("Ruined Crystal Quarry", Sansha and Guristas together).
+/** Scan levels of the named combat/relic/data/gas sites: a doughnut for one
+ *  type (or all four) and a table of every type side by side. Shares are of
+ *  the sites whose level is known. */
+function SiteLevelsRow({ mix, type, onType, cvd }: {
+  mix: ReturnType<typeof siteLevelMix>;
+  type: LevelType | 'all';
+  onType: (t: LevelType | 'all') => void;
+  cvd: boolean;
+}) {
+  const { t } = useTranslation();
+  const cur = mix[type];
+  const colour = (l: number) => heatColor((l - 1) / 4, cvd);
+  const cell = (m: typeof cur, l: number) =>
+    m.known > 0 ? `${m.byLevel[l - 1].toLocaleString()} (${levelPct(m, l).toFixed(0)}%)` : '-';
+  const cols: Array<LevelType | 'all'> = [...LEVEL_TYPES, 'all'];
+  const colName = (c: LevelType | 'all') => (c === 'all' ? t('admin.reports.systems.levels.all') : t(`admin.reports.sig.${c}`));
+  return (
+    <div className="admin-page__chart-row">
+      <div className="admin-page__chart-card">
+        <div className="admin-page__chart-head">
+          <div className="admin-page__chart-title">{t('admin.reports.systems.levels.title')}</div>
+          <Select
+            value={type}
+            onChange={(v) => onType(v as LevelType | 'all')}
+            ariaLabel={t('admin.reports.systems.levels.type')}
+            options={cols.map((c) => ({ value: c, label: colName(c) }))}
+          />
+        </div>
+        {cur.known === 0 ? (
+          <div className={styles.pgEmpty}>{t('admin.reports.systems.levels.none')}</div>
+        ) : (
+          <div className="admin-page__chart-canvas">
+            <Doughnut
+              key={`${cvd}`}
+              data={{
+                labels: LEVELS.map((l) => t('admin.reports.systems.levels.levelPct', { level: l, pct: levelPct(cur, l).toFixed(1) })),
+                datasets: [{
+                  data: LEVELS.map((l) => cur.byLevel[l - 1]),
+                  backgroundColor: LEVELS.map(colour),
+                  borderColor: '#0d1117',
+                  borderWidth: 2,
+                }],
+              }}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                  legend: { position: 'right', labels: { color: '#c0ccde', boxWidth: 12 } },
+                  tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.parsed.toLocaleString()}` } },
+                },
+              }}
+            />
+          </div>
+        )}
+        {cur.unknown > 0 && (
+          <div className="admin-page__stat-hint">{t('admin.reports.systems.levels.unknownNote', { count: cur.unknown })}</div>
+        )}
+      </div>
+      <div className="admin-page__chart-card">
+        <div className="admin-page__chart-title">{t('admin.reports.systems.levels.byType')}</div>
+        <table className={`${styles.mTable} admin-page__levels-table`}>
+          <thead>
+            <tr>
+              <th>{t('admin.reports.systems.levels.level')}</th>
+              {cols.map((c) => <th key={c} className={styles.mNum}>{colName(c)}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {LEVELS.map((l) => (
+              <tr key={l}>
+                <td><span className="admin-page__level-swatch" style={{ background: colour(l) }} />{t('admin.reports.systems.levels.levelN', { level: l })}</td>
+                {cols.map((c) => <td key={c} className={styles.mNum}>{cell(mix[c], l)}</td>)}
+              </tr>
+            ))}
+            <tr>
+              <td><em>{t('admin.reports.systems.levels.notKnown')}</em></td>
+              {cols.map((c) => <td key={c} className={styles.mNum}>{mix[c].unknown.toLocaleString()}</td>)}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 function TierBreakdown({ type, rows, total, onClose }: {
   type: string; rows: Array<{ tier: string; count: number }>; total: number; onClose: () => void;
 }) {

@@ -808,6 +808,29 @@
   height: 240px;
 }
 
+/* A chart card's title with a control beside it (the scan-level type). */
+.admin-page__chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-10);
+}
+
+/* Levels x types: fills its card; the level names and headers stay on one line. */
+.admin-page__levels-table { width: 100%; }
+.admin-page__levels-table th,
+.admin-page__levels-table td:first-child { white-space: nowrap; }
+
+/* The level's doughnut colour, before its name in the levels table. */
+.admin-page__level-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
 
 /* Signature total, sitting at the end of the filter row. Pushed right so it
    reads as a summary of the list rather than another filter chip. */

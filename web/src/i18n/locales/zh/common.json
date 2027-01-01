@@ -387,7 +387,20 @@
         "tierHint": "点击一种站点类型，按等级查看其站点。",
         "tierHeading": "{{type}}（按等级）",
         "colSite": "站点",
-        "noName": "（尚无名称）"
+        "noName": "（尚无名称）",
+        "levels": {
+          "title": "站点扫描等级",
+          "type": "站点类型",
+          "all": "所有站点",
+          "byType": "各类型的扫描等级",
+          "level": "等级",
+          "levelN": "{{level}} 级",
+          "levelPct": "{{level}} 级 - {{pct}}%",
+          "notKnown": "等级未知",
+          "none": "尚无已知等级的命名站点。",
+          "unknownNote_one": "{{count}} 个命名站点等级未知（不在列表中），未计入百分比。",
+          "unknownNote_other": "{{count}} 个命名站点等级未知（不在列表中），未计入百分比。"
+        }
       },
       "ghost": {
         "loadFailed": "加载幽灵站点报告失败",

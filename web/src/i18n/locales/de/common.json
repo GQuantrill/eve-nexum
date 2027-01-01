@@ -387,7 +387,20 @@
         "tierHint": "Klick auf einen Signaturtyp, um seine Seiten nach Stufe zu sehen.",
         "tierHeading": "{{type}} nach Stufe",
         "colSite": "Seite",
-        "noName": "(noch kein Name)"
+        "noName": "(noch kein Name)",
+        "levels": {
+          "title": "Scan-Stufen der Sites",
+          "type": "Site-Typ",
+          "all": "Alle Sites",
+          "byType": "Scan-Stufen nach Typ",
+          "level": "Stufe",
+          "levelN": "Stufe {{level}}",
+          "levelPct": "Stufe {{level}} - {{pct}} %",
+          "notKnown": "Stufe unbekannt",
+          "none": "Noch keine benannten Sites mit bekannter Stufe.",
+          "unknownNote_one": "{{count}} benannte Site hat keine bekannte Stufe (nicht in der Liste); sie zählt nicht zu den Prozenten.",
+          "unknownNote_other": "{{count}} benannte Sites haben keine bekannte Stufe (nicht in der Liste); sie zählen nicht zu den Prozenten."
+        }
       },
       "ghost": {
         "loadFailed": "Ghost-Sites-Bericht konnte nicht geladen werden",

@@ -1579,15 +1579,21 @@ reportsRouter.get('/systems', async (req, res) => {
       WHERE ${corpSql} ${windowClause}
     `, buildBase(windowParams)),
     // Every site name per type, folded into tiers below (factions merged).
-    db.query<{ sig_type: string; name: string | null; cnt: number }>(`
-      SELECT s.sig_type, s.name, COUNT(*)::int AS cnt
+    // With where each was (wormhole / null / other space): a few site kinds'
+    // scan levels depend on it, and the browser works the levels out.
+    db.query<{ sig_type: string; name: string | null; space: 'wh' | 'null' | 'other'; cnt: number }>(`
+      SELECT s.sig_type, s.name,
+             CASE WHEN sys.system_class ~* '^C[0-9]+$' OR sys.system_class IN ('Thera', 'Drifter') THEN 'wh'
+                  WHEN sys.system_class = 'NS' THEN 'null'
+                  ELSE 'other' END AS space,
+             COUNT(*)::int AS cnt
       FROM reportable_signatures s
       JOIN map_systems sys ON sys.id = s.system_id
       JOIN maps         m  ON m.id   = sys.map_id
       WHERE ${corpSql}
         AND s.sig_type NOT IN ('wormhole', 'unknown')
         ${windowClause}
-      GROUP BY s.sig_type, s.name
+      GROUP BY 1, 2, 3
     `, buildBase(windowParams)),
   ]);
 
@@ -1670,6 +1676,12 @@ reportsRouter.get('/systems', async (req, res) => {
   const byTier: Record<string, Array<{ tier: string; count: number }>> = {};
   for (const [type, rows] of namesByType) byTier[type] = groupSiteTiers(rows);
 
+  // Named combat/relic/data/gas sites, for the scan-level breakdown.
+  const LEVEL_TYPES = new Set(['combat', 'relic', 'data', 'gas']);
+  const siteNames = nameRows.rows
+    .filter((r) => LEVEL_TYPES.has(r.sig_type) && r.name && r.name.trim())
+    .map((r) => ({ type: r.sig_type, name: r.name as string, space: r.space, count: r.cnt }));
+
   const byWormholeType: Array<{ whType: string; count: number }> =
     whRows.rows.map((r) => ({ whType: r.wh_type, count: r.cnt }));
 
@@ -1678,6 +1690,7 @@ reportsRouter.get('/systems', async (req, res) => {
     byType,
     byWormholeType,
     byTier,
+    siteNames,
     dailyTotals,
     window: window.key,
   });

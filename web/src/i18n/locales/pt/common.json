@@ -387,7 +387,20 @@
         "tierHint": "Clica num tipo de site para ver os seus sites por nível.",
         "tierHeading": "{{type}} por nível",
         "colSite": "Site",
-        "noName": "(ainda sem nome)"
+        "noName": "(ainda sem nome)",
+        "levels": {
+          "title": "Níveis de análise dos sítios",
+          "type": "Tipo de sítio",
+          "all": "Todos os sítios",
+          "byType": "Níveis de análise por tipo",
+          "level": "Nível",
+          "levelN": "Nível {{level}}",
+          "levelPct": "Nível {{level}} - {{pct}}%",
+          "notKnown": "Nível desconhecido",
+          "none": "Ainda não há sítios com nome e nível conhecido.",
+          "unknownNote_one": "{{count}} sítio com nome não tem nível conhecido (não está na lista); não conta para as percentagens.",
+          "unknownNote_other": "{{count}} sítios com nome não têm nível conhecido (não estão na lista); não contam para as percentagens."
+        }
       },
       "ghost": {
         "loadFailed": "Falha ao carregar o relatório de sites fantasma",

@@ -387,7 +387,20 @@
         "tierHint": "Cliquez sur un type de site pour voir ses sites par palier.",
         "tierHeading": "{{type}} par palier",
         "colSite": "Site",
-        "noName": "(pas encore de nom)"
+        "noName": "(pas encore de nom)",
+        "levels": {
+          "title": "Niveaux de scan des sites",
+          "type": "Type de site",
+          "all": "Tous les sites",
+          "byType": "Niveaux de scan par type",
+          "level": "Niveau",
+          "levelN": "Niveau {{level}}",
+          "levelPct": "Niveau {{level}} - {{pct}} %",
+          "notKnown": "Niveau inconnu",
+          "none": "Aucun site nommé avec un niveau connu pour l'instant.",
+          "unknownNote_one": "{{count}} site nommé n'a pas de niveau connu (absent de la liste) ; il n'entre pas dans les pourcentages.",
+          "unknownNote_other": "{{count}} sites nommés n'ont pas de niveau connu (absents de la liste) ; ils n'entrent pas dans les pourcentages."
+        }
       },
       "ghost": {
         "loadFailed": "Échec du chargement du rapport des sites fantômes",

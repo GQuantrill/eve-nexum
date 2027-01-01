@@ -387,7 +387,20 @@
         "tierHint": "사이트 유형을 클릭하면 등급별 사이트를 볼 수 있습니다.",
         "tierHeading": "등급별 {{type}}",
         "colSite": "사이트",
-        "noName": "(아직 이름 없음)"
+        "noName": "(아직 이름 없음)",
+        "levels": {
+          "title": "사이트 스캔 레벨",
+          "type": "사이트 유형",
+          "all": "모든 사이트",
+          "byType": "유형별 스캔 레벨",
+          "level": "레벨",
+          "levelN": "레벨 {{level}}",
+          "levelPct": "레벨 {{level}} - {{pct}}%",
+          "notKnown": "레벨 알 수 없음",
+          "none": "아직 레벨이 알려진 이름 있는 사이트가 없습니다.",
+          "unknownNote_one": "이름 있는 사이트 {{count}}개는 레벨을 알 수 없어(목록에 없음) 백분율에서 제외됩니다.",
+          "unknownNote_other": "이름 있는 사이트 {{count}}개는 레벨을 알 수 없어(목록에 없음) 백분율에서 제외됩니다."
+        }
       },
       "ghost": {
         "loadFailed": "고스트 사이트 보고서를 불러오지 못했습니다",

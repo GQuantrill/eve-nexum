@@ -399,7 +399,20 @@
         "tierHint": "Click a site type to see its sites by tier.",
         "tierHeading": "{{type}} by tier",
         "colSite": "Site",
-        "noName": "(no name yet)"
+        "noName": "(no name yet)",
+        "levels": {
+          "title": "Site scan levels",
+          "type": "Site type",
+          "all": "All sites",
+          "byType": "Scan levels by type",
+          "level": "Level",
+          "levelN": "Level {{level}}",
+          "levelPct": "Level {{level}} - {{pct}}%",
+          "notKnown": "Level not known",
+          "none": "No named sites with a known level yet.",
+          "unknownNote_one": "{{count}} named site has no known level (not on the list); it's left out of the percentages.",
+          "unknownNote_other": "{{count}} named sites have no known level (not on the list); they're left out of the percentages."
+        }
       },
       "ghost": {
         "loadFailed": "Failed to load ghost sites report",
