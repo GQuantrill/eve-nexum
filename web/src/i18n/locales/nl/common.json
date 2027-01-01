@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Geef een ander character, corp of alliance toegang tot deze kaart — alleen bekijken of ook bewerken. Ontvangers kunnen de kaart niet hernoemen, verwijderen of opnieuw delen.",
+    "sameServer": "Iedereen met wie je deelt moet dezelfde nexum-server gebruiken: {{server}}. In de desktop-app stel je die in onder Instellingen > Nexum-server.",
     "accessLabel": "Toegang",
     "accessView": "Bekijken",
     "accessEdit": "Bewerken",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "Vanuit een wormhole naar K-space, of langs een gate-route, komt een nieuw systeem aan de kant waar het echt op de sterrenkaart ligt. Zet uit om elk nieuw systeem te plaatsen volgens de richting en het patroon hierboven.",
     "settingsSearch": "Instellingen zoeken",
     "settingsNoMatch": "Geen instelling gevonden.",
-    "sidebarSearch": "Opties zoeken"
+    "sidebarSearch": "Opties zoeken",
+    "shareNever": "Nooit"
   },
   "mass": {
     "billionKg": "{{value}} mld kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "verlopen",
     "expiresInHM": "verloopt over {{hours}}u {{minutes}}m",
-    "expiresInM": "verloopt over {{minutes}}m"
+    "expiresInM": "verloopt over {{minutes}}m",
+    "neverExpires": "verloopt niet"
   },
   "shareView": {
     "expiredTitle": "Sharelink verlopen",

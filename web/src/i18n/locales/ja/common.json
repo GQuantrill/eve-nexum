@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "別のキャラクター、コーポ、またはアライアンスにこのマップへのアクセスを付与します — 閲覧のみまたは編集。受信者は名前変更、削除、再共有はできません。",
+    "sameServer": "共有する相手は全員、同じ nexum サーバー（{{server}}）を使う必要があります。デスクトップアプリでは 設定 > Nexum サーバー で設定してください。",
     "accessLabel": "アクセス",
     "accessView": "閲覧",
     "accessEdit": "編集",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "ワームホールからKスペースへ、またはゲートの経路に沿って、新しいシステムは星図上で実際にある側に置かれます。オフにすると、新しいシステムはすべて上の方向とパターンで配置されます。",
     "settingsSearch": "設定を検索",
     "settingsNoMatch": "一致する設定はありません。",
-    "sidebarSearch": "オプションを検索"
+    "sidebarSearch": "オプションを検索",
+    "shareNever": "無期限"
   },
   "mass": {
     "billionKg": "{{value}}十億 kg",
@@ -2919,7 +2921,8 @@
   "share": {
     "expired": "期限切れ",
     "expiresInHM": "{{hours}}時間{{minutes}}分で期限切れ",
-    "expiresInM": "{{minutes}}分で期限切れ"
+    "expiresInM": "{{minutes}}分で期限切れ",
+    "neverExpires": "期限なし"
   },
   "shareView": {
     "expiredTitle": "共有リンクの期限切れ",

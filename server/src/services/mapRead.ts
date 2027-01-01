@@ -133,6 +133,7 @@ export async function loadFullMap(mapId: string) {
               placement_direction         AS "placementDirection",
               share_token              AS "shareToken",
               share_expires_at         AS "shareExpiresAt",
+              share_no_expiry          AS "shareNoExpiry",
               share_include_sigs       AS "shareIncludeSigs",
               share_include_bridges    AS "shareIncludeBridges",
               share_include_notes      AS "shareIncludeNotes",

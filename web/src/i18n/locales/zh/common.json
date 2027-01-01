@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "授予另一个角色、军团或联盟对此地图的访问权限 — 仅查看或可编辑。接收者不能重命名、删除或再次共享。",
+    "sameServer": "你分享的所有人都必须使用同一个 nexum 服务器：{{server}}。在桌面应用中，可在 设置 > Nexum 服务器 中设置。",
     "accessLabel": "访问权限",
     "accessView": "查看",
     "accessEdit": "编辑",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "从虫洞进入 K 空间，或沿星门路线，新星系会放在它在星图上实际所在的一侧。关闭后，每个新星系都按上方的方向和样式放置。",
     "settingsSearch": "搜索设置",
     "settingsNoMatch": "没有匹配的设置。",
-    "sidebarSearch": "搜索选项"
+    "sidebarSearch": "搜索选项",
+    "shareNever": "永不"
   },
   "mass": {
     "billionKg": "{{value}} 十亿 kg",
@@ -2919,7 +2921,8 @@
   "share": {
     "expired": "已过期",
     "expiresInHM": "{{hours}} 小时 {{minutes}} 分钟后过期",
-    "expiresInM": "{{minutes}} 分钟后过期"
+    "expiresInM": "{{minutes}} 分钟后过期",
+    "neverExpires": "永不过期"
   },
   "shareView": {
     "expiredTitle": "共享链接已过期",

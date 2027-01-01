@@ -2225,6 +2225,7 @@
   },
   "mapShares": {
     "hint": "Accordez à un autre personnage, une corp ou une alliance l'accès à cette carte — lecture seule ou modification. Les destinataires ne peuvent pas la renommer, la supprimer ou la repartager.",
+    "sameServer": "Toutes les personnes avec qui vous partagez doivent utiliser ce même serveur nexum : {{server}}. Dans l'application de bureau, réglez-le dans Paramètres > Serveur Nexum.",
     "accessLabel": "Accès",
     "accessView": "Lecture",
     "accessEdit": "Modifier",
@@ -2745,7 +2746,8 @@
     "placeByStarsHint": "D'un trou de ver vers le K-space, ou le long d'un trajet de portails, un nouveau système va du côté où il se trouve vraiment sur la carte stellaire. Désactivez pour placer chaque nouveau système selon la direction et le motif ci-dessus.",
     "settingsSearch": "Rechercher dans les paramètres",
     "settingsNoMatch": "Aucun paramètre ne correspond.",
-    "sidebarSearch": "Rechercher dans les options"
+    "sidebarSearch": "Rechercher dans les options",
+    "shareNever": "Jamais"
   },
   "mass": {
     "billionKg": "{{value}} Md kg",
@@ -2921,7 +2923,8 @@
   "share": {
     "expired": "expiré",
     "expiresInHM": "expire dans {{hours}}h {{minutes}}m",
-    "expiresInM": "expire dans {{minutes}}m"
+    "expiresInM": "expire dans {{minutes}}m",
+    "neverExpires": "n'expire pas"
   },
   "shareView": {
     "expiredTitle": "Lien de partage expiré",

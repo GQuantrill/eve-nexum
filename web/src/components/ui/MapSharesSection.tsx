@@ -194,6 +194,11 @@ export function MapSharesSection() {
       <div className="map-sidebar__hint">
         {t('mapShares.hint')}
       </div>
+      {/* A share only reaches pilots signed in to this same server: a friend on
+          another (the desktop app's default, say) never sees the map. */}
+      <div className="map-sidebar__hint">
+        {t('mapShares.sameServer', { server: window.location.host })}
+      </div>
 
       <div className="map-shares__picker">
         <div className="map-sidebar__btn-group">

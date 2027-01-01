@@ -12,7 +12,9 @@ import { expiresIn } from '../../i18n/format';
 interface SharePayload {
   mapName:           string;
   ownerName:         string;
-  expiresAt:         string;
+  /** null on a link that never expires. */
+  expiresAt:         string | null;
+  noExpiry?:         boolean;
   includeSigs:       boolean;
   includeBridges:    boolean;
   includeNotes:      boolean;
@@ -44,7 +46,8 @@ function formatLocal(iso: string): string {
   } catch { return iso; }
 }
 
-function formatRemaining(t: TFunction, iso: string): string {
+function formatRemaining(t: TFunction, iso: string | null): string {
+  if (!iso) return t('share.neverExpires');
   return expiresIn(t, new Date(iso).getTime() - Date.now());
 }
 
@@ -81,7 +84,7 @@ export function SharedMapView({ token }: { token: string }) {
             // shared map satisfies WormholeMap without leaking route data.
             routes:                 [],
             createdAt:              isInitial ? new Date().toISOString() : prev.map.createdAt,
-            updatedAt:              payload.expiresAt,
+            updatedAt:              payload.expiresAt ?? new Date().toISOString(),
             // Carry the link's category flags onto the map so panels
             // (SystemPanel tab filter, StructuresPane, NotesEditor) can
             // decide whether to render or skip per category.
