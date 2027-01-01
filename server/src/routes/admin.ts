@@ -7,7 +7,8 @@ import { requireAdmin } from '../middleware/requireAdmin.js';
 import { adsOn, allAds, fillAdNames, invalidateAdsCache, adSpots } from '../services/corpAds.js';
 import { requireAdminRead } from '../middleware/requireAdminRead.js';
 import { requireReportsAccess, isReportsCharacter, corpScopeFor } from '../middleware/requireReportsAccess.js';
-import { buildUsageReport, createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
+import { createUsageShare, deleteUsageShare, usageShareStatus } from '../services/usageStats.js';
+import { cachedUsageReport } from './usage.js';
 import { isAdmin, isAllianceAdmin } from '../middleware/authContext.js';
 import { config } from '../config.js';
 import { isDiscordWebhookUrl } from '../services/discord.js';
@@ -1305,7 +1306,8 @@ const USER_FILTERS = new Set([
 // install's numbers, not one org's.
 reportsRouter.get('/usage', async (req, res) => {
   if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
-  res.json({ report: await buildUsageReport(), share: await usageShareStatus() });
+  const [report, share] = await Promise.all([cachedUsageReport(), usageShareStatus()]);
+  res.json({ report, share });
 });
 reportsRouter.post('/usage/share', async (req, res) => {
   if (!isReportsCharacter(req)) { res.status(403).json({ error: 'Forbidden' }); return; }
