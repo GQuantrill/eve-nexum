@@ -15,6 +15,15 @@ export const DEST_TO_CLASS: Record<string, SystemClass> = {
   thera: 'Thera', pochven: 'Pochven', drifter: 'Drifter',
 };
 
+/**
+ * The class a hole's leads-to is matched against when a pilot arrives in a
+ * system. Pochven's systems are filed by security (NS), but a hole into them
+ * reads "Pochven", so an arrival there matches as Pochven.
+ */
+export function arrivalClass(systemClass: string, regionName: string | null | undefined): string {
+  return regionName === 'Pochven' ? 'Pochven' : systemClass;
+}
+
 // Minimal shape of the useWormholeTypes() map that this module reads.
 export type WhTypeDest = Record<string, { dest?: string } | undefined>;
 

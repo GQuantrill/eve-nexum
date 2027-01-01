@@ -9,6 +9,7 @@ import { maybeConfirmWhJump } from './whJumpConfirm';
 import { prefetchStargateNeighbors, isDefiniteWormholeHop } from '../utils/stargateAdjacency';
 import { recordConnectionJump } from '../utils/recordConnectionJump';
 import { requestChainNumber } from '../utils/chainNumber';
+import { arrivalClass } from '../utils/whDest';
 import { scheduleAutoRedraw } from '../utils/redrawMap';
 import {
   effectivePlacement, flowerDirection, readPlaceByStars, type PlacementDirection, type PlacementPattern,
@@ -425,7 +426,7 @@ export function applyJump(
       mapId:           map.id,
       fromMapSystemId: prevMapSystemId,
       toEveSystemId:   system.eveSystemId,
-      toClass:         system.systemClass,
+      toClass:         arrivalClass(system.systemClass, system.regionName),
       toName:          system.name,
       connId:          jumpConnId,
       toMapSystemId:   mapSystemId,

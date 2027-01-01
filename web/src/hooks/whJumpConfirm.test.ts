@@ -47,6 +47,13 @@ describe('copy the bookmark name after a jump', () => {
     expect(copy).toHaveBeenCalledWith('ABC-123 Home C2 L');
   });
 
+  it('takes a hole into Pochven as the one jumped when the pilot lands in Pochven', async () => {
+    settings['nexum.sig.bookmarkFormat'] = '{sig} {leads_to}';
+    sigs.push(hole({ whType: 'F216', whLeadsTo: 'Pochven' }), hole({ sigId: 'XYZ-789', whLeadsTo: 'NS' }));
+    await maybeConfirmWhJump({ ...ctx, toEveSystemId: 30000192, toClass: 'Pochven', toName: 'Otanuomi' });
+    expect(copy).toHaveBeenCalledWith('ABC-123 Otanuomi');
+  });
+
   it('copies the hole the pilot picks when several fit', async () => {
     sigs.push(hole({ sigId: 'ABC-123' }), hole({ sigId: 'XYZ-789' }));
     await maybeConfirmWhJump(ctx);

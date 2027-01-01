@@ -520,6 +520,12 @@ function candidateLeadsTo(toName: string, toClass: string): string[] {
   return ['', 'unknown', toName, whBand(toClass), toClass];
 }
 
+// Pochven's systems are filed by security (NS), but a hole into them reads
+// "Pochven": match an arrival there as Pochven (web utils/whDest arrivalClass).
+function arrivalClass(cls: string | null, region: string | null): string {
+  return region === 'Pochven' ? 'Pochven' : (cls ?? '');
+}
+
 // Whether a jump between two systems looks like a real WORMHOLE jump rather than
 // a gate / Ansiblex / bridge: at least one endpoint must hold a scanned wormhole
 // signature that plausibly accounts for the hop. In-game gates are already typed
@@ -845,7 +851,8 @@ function maybeBroadcastConnection(meta: MapMeta, mapId: string, connId: string, 
     // Suppress gate / Ansiblex / bridge hops: only broadcast when a scanned
     // wormhole signature plausibly backs the jump (see wormholeEvidence). Left
     // unsent (flag not set) so it can fire once the sig is added.
-    const ev = await wormholeEvidence(r.sourceId, r.targetId, r.a, r.classA, r.b, r.classB);
+    const ev = await wormholeEvidence(r.sourceId, r.targetId,
+      r.a, arrivalClass(r.classA, r.regionA), r.b, arrivalClass(r.classB, r.regionB));
     if (!ev.backed) {
       discordLog.info(`connection ${r.a} <-> ${r.b} not broadcast yet — no wormhole signature backs it (gate/bridge, or sig not scanned)`);
       return;
@@ -978,9 +985,11 @@ export async function holeSizes(connIds: string[]): Promise<string[]> {
   const { rows } = await db.query<{
     size: string | null; whType: string | null; sourceId: string; targetId: string;
     a: string; b: string; classA: string | null; classB: string | null;
+    regionA: string | null; regionB: string | null;
   }>(
     `SELECT c.size, c.wh_type AS "whType", c.source_id AS "sourceId", c.target_id AS "targetId",
-            sa.name AS a, sb.name AS b, sa.system_class AS "classA", sb.system_class AS "classB"
+            sa.name AS a, sb.name AS b, sa.system_class AS "classA", sb.system_class AS "classB",
+            sa.region_name AS "regionA", sb.region_name AS "regionB"
        FROM map_connections c
        JOIN map_systems sa ON sa.id = c.source_id
        JOIN map_systems sb ON sb.id = c.target_id
@@ -994,7 +1003,8 @@ export async function holeSizes(connIds: string[]): Promise<string[]> {
   return Promise.all(rows.map(async (r) => {
     let code = known(r.whType);
     if (!code) {
-      const ev = await wormholeEvidence(r.sourceId, r.targetId, r.a, r.classA ?? '', r.b, r.classB ?? '');
+      const ev = await wormholeEvidence(r.sourceId, r.targetId,
+        r.a, arrivalClass(r.classA, r.regionA), r.b, arrivalClass(r.classB, r.regionB));
       code = known(ev.whType);
     }
     let size: string | null = (code ? await whSizeForCode(code) : null) ?? r.size;
