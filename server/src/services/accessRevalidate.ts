@@ -66,9 +66,13 @@ export async function fetchAffiliations(charIds: number[]): Promise<Map<number, 
 // changed) leave it OFF — they're reacting to a gate change, not corp drift, and
 // shouldn't pay an ESI round-trip in the request path.
 export async function revalidateActiveSessions(opts: { refreshAffiliation?: boolean } = {}): Promise<RevalidateResult> {
-  // Solo (unrestricted) deployments have no gate — everyone is allowed, so
-  // there is nothing to revoke.
-  if (!config.restrictedMode) return { usersEvicted: 0, sessionsKilled: 0, grantsPruned: 0 };
+  // Open (unrestricted) deployments have no gate, so nobody is evicted; but map
+  // shares to a corp or alliance still follow each pilot's current one, so the
+  // periodic sweep keeps that up to date there too.
+  if (!config.restrictedMode) {
+    if (opts.refreshAffiliation) await refreshLiveAffiliations();
+    return { usersEvicted: 0, sessionsKilled: 0, grantsPruned: 0 };
+  }
 
   // First, drop any share/standing-derived login grants whose justifying
   // standing no longer holds — so the eviction check below sees the reduced
@@ -143,11 +147,38 @@ export async function revalidateActiveSessions(opts: { refreshAffiliation?: bool
   return { usersEvicted, sessionsKilled, grantsPruned };
 }
 
-// Periodic re-validation timer. Runs in restricted deployments only, on the
-// configured cadence (0 disables). Catches standing drift and corp changes that
-// an admin action never triggers.
+/**
+ * Open installs: bring every signed-in pilot's stored and session corp/alliance
+ * up to date from ESI (one batched call per 1000 pilots), so a pilot who left
+ * a corp or alliance stops matching maps shared with it. No eviction: an open
+ * install admits everyone. On an ESI failure nothing changes this sweep.
+ */
+export async function refreshLiveAffiliations(): Promise<number> {
+  const { rows } = await db.query<{ id: number; characterId: string; corpId: number | null; allianceId: number | null }>(
+    `SELECT DISTINCT u.id, u.character_id AS "characterId", u.corp_id AS "corpId", u.alliance_id AS "allianceId"
+       FROM sessions s
+       JOIN users u ON u.id = (s.sess->>'userId')::int
+      WHERE s.expire > NOW() AND s.sess->>'userId' IS NOT NULL`,
+  ).catch(() => ({ rows: [] as Array<{ id: number; characterId: string; corpId: number | null; allianceId: number | null }> }));
+  if (rows.length === 0) return 0;
+  const fresh = await fetchAffiliations(rows.map((r) => Number(r.characterId)));
+  let changed = 0;
+  for (const u of rows) {
+    const aff = fresh.get(Number(u.characterId));
+    if (!aff || (aff.corpId === u.corpId && aff.allianceId === u.allianceId)) continue;
+    await db.query(`UPDATE users SET corp_id = $1, alliance_id = $2, updated_at = NOW() WHERE id = $3`, [aff.corpId, aff.allianceId, u.id]);
+    await refreshSessionAffiliation(u.id, aff.corpId, aff.allianceId);
+    changed++;
+  }
+  if (changed > 0) log.info(`Updated corp/alliance for ${changed} signed-in pilot(s).`);
+  return changed;
+}
+
+// Periodic re-validation timer, on the configured cadence (0 disables).
+// Restricted deployments: catches standing drift and corp changes that an admin
+// action never triggers. Open ones: keeps corp/alliance current for map shares.
 export function startAccessRevalidation(): void {
-  if (!config.restrictedMode || config.accessRevalidateMinutes <= 0) return;
+  if (config.accessRevalidateMinutes <= 0) return;
   const ms = config.accessRevalidateMinutes * 60 * 1000;
   // Periodic sweep refreshes affiliation from ESI — this is the path that catches
   // a pilot who left an admitted corp without re-logging in.

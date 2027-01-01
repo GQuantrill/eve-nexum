@@ -83,6 +83,33 @@ describe.skipIf(!dbReady)('revalidateActiveSessions (integration — real SQL)',
     expect(await liveSessionCount(u)).toBe(1);
   });
 
+  it('open install: clears the alliance of a pilot who left it, in the users row and the live session', async () => {
+    state.over = { ...state.over, restrictedMode: false, corpMode: false };
+    const u = await seedUser({ characterId: 41, corpId: 1100, allianceId: 6000 });
+    await seedSession(u);
+    await db.query(`UPDATE sessions SET sess = jsonb_set(sess::jsonb, '{userAllianceId}', '6000')::json WHERE sess->>'userId' = $1`, [String(u)]);
+    esi.rows = [{ character_id: 41, corporation_id: 1100 }];
+
+    const res = await revalidateActiveSessions({ refreshAffiliation: true });
+
+    expect(res).toEqual({ usersEvicted: 0, sessionsKilled: 0, grantsPruned: 0 });
+    const { rows } = await db.query<{ alliance_id: number | null }>(`SELECT alliance_id FROM users WHERE id = $1`, [u]);
+    expect(rows[0].alliance_id).toBeNull();
+    const { rows: ss } = await db.query<{ a: string | null }>(`SELECT sess->>'userAllianceId' AS a FROM sessions WHERE sess->>'userId' = $1`, [String(u)]);
+    expect(ss[0].a).toBeNull();
+    expect(await liveSessionCount(u)).toBe(1);
+  });
+
+  it('open install: an ESI outage changes nothing', async () => {
+    state.over = { ...state.over, restrictedMode: false, corpMode: false };
+    const u = await seedUser({ characterId: 42, corpId: 1100, allianceId: 6000 });
+    await seedSession(u);
+    esi.ok = false; esi.status = 503;
+    await revalidateActiveSessions({ refreshAffiliation: true });
+    const { rows } = await db.query<{ alliance_id: number | null }>(`SELECT alliance_id FROM users WHERE id = $1`, [u]);
+    expect(rows[0].alliance_id).toBe(6000);
+  });
+
   it('ignores expired sessions (only live sessions are scanned)', async () => {
     const u = await seedUser({ characterId: 5, corpId: 999 }); // not permitted
     await seedSession(u, { expired: true });
