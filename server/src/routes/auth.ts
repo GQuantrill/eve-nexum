@@ -1069,6 +1069,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   'nexum.connPanel.float',
   'nexum.connPanel.geometry',
   'nexum.connPanel.autoHeight',
+  'nexum.connPanel.jumpLogFolded',
 
   // ── Layout and display ────────────────────────────────────────────────────
   // These were all missing, so they lived only in the browser that set them.

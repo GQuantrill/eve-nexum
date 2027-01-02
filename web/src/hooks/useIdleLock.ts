@@ -18,6 +18,13 @@ const WRITE_THROTTLE = 5 * 1000;    // min gap between activity timestamp writes
 const ACTIVITY_EVENTS = ['pointerdown', 'keydown', 'wheel', 'mousemove', 'touchstart', 'scroll'] as const;
 const KEY = 'nexum.lastActivity';
 
+/** Counts as interacting without touching the page: one of the account's
+ *  characters jumping (a pilot flying on another screen, rolling a hole, is
+ *  using nexum even when their mouse isn't on it). */
+export function noteActivity(): void {
+  try { localStorage.setItem(KEY, String(Date.now())); } catch { /* private mode */ }
+}
+
 export function useIdleLock(enabled: boolean, minutes: number = IDLE_LOCK_DEFAULT_MINUTES): void {
   const { lock } = useAuth();
   const mins = Number.isFinite(minutes) && minutes >= 0 ? minutes : IDLE_LOCK_DEFAULT_MINUTES;

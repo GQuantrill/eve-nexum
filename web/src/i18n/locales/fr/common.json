@@ -1019,7 +1019,9 @@
       "hotTitle": "Masse de base + propulseur ({{prop}} par vaisseau)",
       "clear": "Vider",
       "clearTitle": "Vider le journal de sauts de cette connexion",
-      "unknownShip": "Vaisseau inconnu"
+      "unknownShip": "Vaisseau inconnu",
+      "collapse": "Masquer la liste",
+      "expand": "Afficher la liste"
     },
     "noMassData": "Aucune donnée de masse pour le type « {{type}} ».",
     "enterWhType": "Saisissez un type de trou de ver ci-dessus pour activer le suivi de masse.",
@@ -3847,7 +3849,9 @@
     "folderFull": "Un dossier contient jusqu'à {{n}} systèmes.",
     "foldersFull": "Tu peux avoir jusqu'à {{n}} dossiers.",
     "addToFolder": "Ajouter au dossier",
-    "addToFolderTitle": "Ajouter à {{folder}}"
+    "addToFolderTitle": "Ajouter à {{folder}}",
+    "exitVia": "via {{system}}",
+    "exitTitle": "La sortie de la carte par laquelle cet itinéraire quitte la chaîne"
   },
   "pilots": {
     "feed": "Canaux d'intel",

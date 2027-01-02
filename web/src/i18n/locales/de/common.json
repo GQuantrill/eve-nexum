@@ -1019,7 +1019,9 @@
       "hotTitle": "Basismasse + Prop-Mod ({{prop}} pro Schiff)",
       "clear": "Leeren",
       "clearTitle": "Sprungprotokoll dieser Verbindung leeren",
-      "unknownShip": "Unbekanntes Schiff"
+      "unknownShip": "Unbekanntes Schiff",
+      "collapse": "Liste ausblenden",
+      "expand": "Liste anzeigen"
     },
     "noMassData": "Keine Massendaten für Typ \"{{type}}\".",
     "enterWhType": "Gib oben einen Wurmlochtyp ein, um die Massenverfolgung zu aktivieren.",
@@ -3847,7 +3849,9 @@
     "folderFull": "Ein Ordner fasst bis zu {{n}} Systeme.",
     "foldersFull": "Du kannst bis zu {{n}} Ordner haben.",
     "addToFolder": "Zu Ordner hinzufügen",
-    "addToFolderTitle": "Zu {{folder}} hinzufügen"
+    "addToFolderTitle": "Zu {{folder}} hinzufügen",
+    "exitVia": "über {{system}}",
+    "exitTitle": "Der Ausgang der Karte, über den diese Route die Kette verlässt"
   },
   "pilots": {
     "feed": "Intel-Kanäle",

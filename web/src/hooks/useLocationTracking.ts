@@ -8,6 +8,7 @@ import { routeHandles } from '../components/map/edgeUtils';
 import { maybeConfirmWhJump } from './whJumpConfirm';
 import { prefetchStargateNeighbors, isDefiniteWormholeHop } from '../utils/stargateAdjacency';
 import { recordConnectionJump } from '../utils/recordConnectionJump';
+import { noteActivity } from './useIdleLock';
 import { requestChainNumber } from '../utils/chainNumber';
 import { arrivalClass } from '../utils/whDest';
 import { scheduleAutoRedraw } from '../utils/redrawMap';
@@ -688,6 +689,8 @@ export function useLocationTracking(enabled: boolean) {
     rememberStar(system.eveSystemId, system.star);
     const prev = prevPhysical.current;
     prevPhysical.current = curr; // remember the physical location for the next jump
+    // Flying is using nexum: keeps the idle pause off while the pilot jumps.
+    if (prev) noteActivity();
 
     // When this tab follows a PINNED character (a routeOrigin override, not the
     // session-active one), keep that override's location live as they fly — so

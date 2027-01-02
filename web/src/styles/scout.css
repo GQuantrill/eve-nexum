@@ -272,6 +272,12 @@
   margin-right: auto;
 }
 
+.scout-row__exit {
+  color: var(--text-faint);
+  font-size: calc(12px * var(--font-scale, 1));
+  white-space: nowrap;
+}
+
 .scout-row__btn {
   font-size: calc(13px * var(--font-scale, 1));
 }

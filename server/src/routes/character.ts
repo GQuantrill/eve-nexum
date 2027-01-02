@@ -129,7 +129,7 @@ async function readEsiLocation(userId: number, characterId: number): Promise<Esi
 
 // The character's current ship resolved to SDE type name + mass. Only successful
 // reads are cached.
-async function readEsiShip(userId: number, characterId: number): Promise<ShipInfo | null> {
+export async function readEsiShip(userId: number, characterId: number): Promise<ShipInfo | null> {
   const hit = esiShipCache.get(characterId);
   if (hit) return hit.value;
   const existing = esiShipInflight.get(characterId);

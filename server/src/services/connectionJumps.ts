@@ -1,3 +1,4 @@
+import type { PoolClient } from 'pg';
 import { db } from '../db.js';
 
 // Jump-log data access. A jump is one recorded crossing of a wormhole
@@ -72,7 +73,12 @@ export interface RecordJumpInput {
 // solar_systems by id (both authoritative — never client-trusted). Returns the
 // created row, ready to broadcast. Ids we can't resolve still record (with null
 // display fields) so the pilot / order is never lost.
-export async function recordConnectionJump(input: RecordJumpInput): Promise<JumpRow> {
+// Seconds within which a second report of the same pilot crossing the same
+// hole the same way is taken as the same crossing.
+export const DUPLICATE_WINDOW_S = 60;
+
+// Null when the crossing was already logged (see below).
+export async function recordConnectionJump(input: RecordJumpInput): Promise<JumpRow | null> {
   let typeName: string | null = null;
   let group:    string | null = null;
   let massKg:   number | null = null;
@@ -106,7 +112,45 @@ export async function recordConnectionJump(input: RecordJumpInput): Promise<Jump
     toName   = input.toEveSystemId   != null ? byId.get(input.toEveSystemId)   ?? null : null;
   }
 
-  const { rows } = await db.query<JumpRow>(
+  const client = await db.connect();
+  try {
+    await client.query('BEGIN');
+    // One crossing can be reported more than once: by every open tab, by the
+    // tab following that character and by another tab's alt poll. It's the
+    // same crossing when this pilot's last logged jump on this hole went the
+    // same way moments ago (a real second jump that way needs one back in
+    // between, which would be logged). The lock stops two reports racing.
+    if (input.characterId != null) {
+      await client.query(`SELECT pg_advisory_xact_lock(hashtext('conn_jump:' || $1 || ':' || $2))`,
+        [input.connectionId, input.characterId]);
+      const { rows: last } = await client.query<{ direction: string; recent: boolean }>(
+        `SELECT direction, jumped_at > NOW() - make_interval(secs => $3) AS recent
+           FROM map_connection_jumps
+          WHERE connection_id = $1 AND character_id = $2
+          ORDER BY jumped_at DESC LIMIT 1`,
+        [input.connectionId, input.characterId, DUPLICATE_WINDOW_S],
+      );
+      if (last.length && last[0].recent && last[0].direction === input.direction) {
+        await client.query('ROLLBACK');
+        return null;
+      }
+    }
+    const row = await insertJump(client, input, typeName, group, massKg, fromName, toName);
+    await client.query('COMMIT');
+    return row;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function insertJump(
+  client: PoolClient, input: RecordJumpInput, typeName: string | null, group: string | null,
+  massKg: number | null, fromName: string | null, toName: string | null,
+): Promise<JumpRow> {
+  const { rows } = await client.query<JumpRow>(
     `INSERT INTO map_connection_jumps
        (connection_id, map_id, direction, from_eve_system_id, to_eve_system_id,
         from_system_name, to_system_name, character_id, character_name,

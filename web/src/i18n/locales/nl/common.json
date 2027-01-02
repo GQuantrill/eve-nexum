@@ -1032,7 +1032,9 @@
       "hotTitle": "Basismassa + prop mod ({{prop}} per schip)",
       "clear": "Wissen",
       "clearTitle": "Wis het sprongenlogboek van deze verbinding",
-      "unknownShip": "Onbekend schip"
+      "unknownShip": "Onbekend schip",
+      "collapse": "Lijst verbergen",
+      "expand": "Lijst tonen"
     },
     "noMassData": "Geen massagegevens voor type \"{{type}}\".",
     "enterWhType": "Voer hierboven een wormgattype in om massaregistratie aan te zetten.",
@@ -3847,7 +3849,9 @@
     "folderFull": "Een map bevat maximaal {{n}} systemen.",
     "foldersFull": "Je kunt maximaal {{n}} mappen hebben.",
     "addToFolder": "Aan map toevoegen",
-    "addToFolderTitle": "Toevoegen aan {{folder}}"
+    "addToFolderTitle": "Toevoegen aan {{folder}}",
+    "exitVia": "via {{system}}",
+    "exitTitle": "De uitgang op de kaart waarlangs deze route de keten verlaat"
   },
   "pilots": {
     "feed": "Intelkanalen",

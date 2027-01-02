@@ -1019,7 +1019,9 @@
       "hotTitle": "Masa base + propulsor ({{prop}} por nave)",
       "clear": "Vaciar",
       "clearTitle": "Vaciar el registro de saltos de esta conexión",
-      "unknownShip": "Nave desconocida"
+      "unknownShip": "Nave desconocida",
+      "collapse": "Ocultar la lista",
+      "expand": "Mostrar la lista"
     },
     "noMassData": "No hay datos de masa para el tipo «{{type}}».",
     "enterWhType": "Introduce un tipo de agujero de gusano arriba para activar el seguimiento de masa.",
@@ -3847,7 +3849,9 @@
     "folderFull": "Una carpeta admite hasta {{n}} sistemas.",
     "foldersFull": "Puedes tener hasta {{n}} carpetas.",
     "addToFolder": "Añadir a carpeta",
-    "addToFolderTitle": "Añadir a {{folder}}"
+    "addToFolderTitle": "Añadir a {{folder}}",
+    "exitVia": "por {{system}}",
+    "exitTitle": "La salida del mapa por la que esta ruta deja la cadena"
   },
   "pilots": {
     "feed": "Canales de intel",
