@@ -613,7 +613,7 @@ export function Toolbar() {
           )}
 
           {showMaps && (
-            <div className="map-dropdown" onMouseLeave={() => setShowMaps(false)}>
+            <div className="map-dropdown">
               {[...visibleMaps].sort((a, b) => {
                 // Tier ordering: own personal → corp → alliance → shared-with-me.
                 // Inside a tier, alphabetical by name.
@@ -744,6 +744,10 @@ export function Toolbar() {
             id="map-name"
             className="toolbar__map-name"
             value={mapName}
+            // As wide as the name, not a fixed ~20 characters: a short name
+            // left a gap that pushed the top bar onto two lines. (CSS
+            // field-sizing does this where supported; size is the fallback.)
+            size={Math.max(4, Math.min(32, mapName.length + 1))}
             onChange={(e) => setMapName(e.target.value)}
             // Let the field own its pointer (caret / text selection) without the
             // surrounding item reading the drag as a reorder.

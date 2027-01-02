@@ -23,6 +23,7 @@ import { FlagPresetsBlock } from "./FlagPresetsBlock";
 const PatchNotesModal = lazy(() => import("./PatchNotesModal").then((m) => ({ default: m.PatchNotesModal })));
 import { ContentFilterBlock } from "./ContentFilterBlock";
 import { useEscapeClose } from '../../hooks/useEscapeClose';
+import { useDragWindow } from '../../settings/useDragWindow';
 import { ThemePicker } from './ThemePicker';
 import { AppearanceCode } from './AppearanceCode';
 import { SettingsTransfer } from './SettingsTransfer';
@@ -260,6 +261,8 @@ export function MapSidebar() {
   // Settings registers last, so with both open Escape closes the dialog first.
   useEscapeClose(() => setMapOptionsOpen(false), mapOptionsOpen);
   useEscapeClose(closeSettings, settingsOpen && uiLayout === "classic");
+  // The classic settings window floats and drags like the new one.
+  const classicDrag = useDragWindow("nexum.ui.settingsWindowPos");
 
   return (
     <div className={`map-sidebar${mapOptionsOpen ? " map-sidebar--open" : ""}`} style={{ width: sidebarWidth }}>
@@ -439,9 +442,9 @@ export function MapSidebar() {
       {mapConfigOpen && <MapSettingsWindow />}
 
       {settingsOpen && uiLayout === "classic" && createPortal(
-        <div className="settings-modal__overlay" onClick={closeSettings}>
-          <div className="settings-modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <div className="settings-modal__head">
+        <div className="settings-modal__overlay settings-modal__overlay--float">
+          <div className="settings-modal" role="dialog" style={classicDrag.style}>
+            <div className="settings-modal__head settings-modal__head--drag" onPointerDown={classicDrag.onHeadPointerDown}>
               <h2 className="settings-modal__title">{t("mapSidebar.settings")}</h2>
               <span className="settings-modal__head-actions">
                 <button type="button" className="btn btn--ghost" onClick={startTour}>{t("tour.take")}</button>

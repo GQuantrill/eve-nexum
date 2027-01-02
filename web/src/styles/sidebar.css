@@ -211,7 +211,9 @@
   outline: none;
   padding: var(--sp-2) var(--sp-4);
   border-radius: 4px;
-  min-width: 120px;
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 24em;
 
   &:hover { background: var(--surface-overlay); }
   &:focus { background: var(--surface-overlay); outline: 1px solid var(--border-accent); }
@@ -1807,6 +1809,16 @@ button.chain-exits-menu__exit:hover { background: var(--surface-hover); }
   justify-content: center;
   background: rgba(4, 8, 16, 0.6);
 }
+
+/* The settings windows float: no backdrop, and the page behind stays usable.
+   Only the window itself takes the pointer. */
+.settings-modal__overlay--float {
+  background: transparent;
+  pointer-events: none;
+
+  > .settings-modal { pointer-events: auto; }
+}
+.settings-modal__head--drag { cursor: move; user-select: none; }
 
 .settings-modal {
   width: min(520px, 92vw);
