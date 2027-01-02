@@ -39,6 +39,28 @@ describe('geographicLayout', () => {
     expect(placed.get('b1')!.x).toBeGreaterThan(placed.get('a1')!.x);
   });
 
+  it('pulls two regions joined by a border gate together, and a wormhole does not', () => {
+    // Two regions, far apart on the star map, each a short line of gates.
+    // West: w0..w4 (w4 is its east end); east: e0..e4 (e0 its west end).
+    const rs: GeoSystem[] = [];
+    const cs: { sourceId: string; targetId: string; type?: string }[] = [];
+    for (let k = 0; k < 5; k++) {
+      rs.push(sys(`w${k}`, { eveId: 30000200 + k, regionId: 1, px: k * 10, py: (k % 2) * 10 }));
+      rs.push(sys(`e${k}`, { eveId: 30000300 + k, regionId: 2, px: 400 + k * 10, py: (k % 2) * 10 }));
+      if (k) { cs.push({ sourceId: `w${k - 1}`, targetId: `w${k}`, type: 'gate' }); cs.push({ sourceId: `e${k - 1}`, targetId: `e${k}`, type: 'gate' }); }
+    }
+    // The border gate joins the middle of each region, as on the real map.
+    const len = (type: string) => {
+      const { placed } = geographicLayout(rs, [...cs, { sourceId: 'w2', targetId: 'e2', type }], null);
+      const a = placed.get('w2')!, b = placed.get('e2')!;
+      expect(overlaps([...placed.values()])).toBe(0);
+      expect(placed.get('e0')!.x).toBeGreaterThan(placed.get('w4')!.x - 300); // east stays east
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    const gate = len('gate'), wormhole = len('wormhole');
+    expect(gate).toBeLessThan(wormhole * 0.75);
+  });
+
   it('with onlyIds moves just those systems', () => {
     const { movable } = geographicLayout(systems, connections, ['a1', 'a2', 'a3']);
     expect(movable.map((p) => p.id).sort()).toEqual(['a1', 'a2', 'a3']);

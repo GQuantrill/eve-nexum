@@ -8,13 +8,14 @@
  * systems stay put. With `onlyIds`, only those systems move (the rest are held
  * like locked ones) and the group lands where it already was.
  */
-import { packRegions } from './regionPack.js';
+import { packRegions, type RegionLink } from './regionPack.js';
 
 export interface GeoSystem {
   id: string; eveId: number | null; regionId: number | null;
   px: number | null; py: number | null; locked: boolean; curX: number | null; curY: number | null;
 }
-export interface GeoConnection { sourceId: string; targetId: string }
+/** `type` 'gate' marks a stargate; only those join regions (border gates). */
+export interface GeoConnection { sourceId: string; targetId: string; type?: string | null }
 type Pt = { id: string; x: number; y: number };
 
 export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], onlyIds: string[] | null): {
@@ -73,14 +74,36 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
     const g = byRegion.get(r.regionId!);
     if (g) g.push(r); else byRegion.set(r.regionId!, [r]);
   }
+  // Each region's middle on the star map (screen-oriented), where its blob goes.
+  const centre = new Map<number, { cx: number; cy: number }>();
+  for (const [rid, members] of byRegion) {
+    centre.set(rid, {
+      cx: members.reduce((n, m) => n + m.px!, 0) / members.length,
+      cy: -members.reduce((n, m) => n + m.py!, 0) / members.length,
+    });
+  }
+  // Border gates: a stargate between systems of two different regions. Only
+  // gates count; a wormhole between regions doesn't tie them together.
+  const regionOf = new Map(anchored.map((r) => [r.id, r.regionId!]));
+  const border: { a: string; b: string; ra: number; rb: number }[] = [];
+  for (const c of connQ.rows) {
+    if (c.type !== 'gate') continue;
+    const ra = regionOf.get(c.sourceId), rb = regionOf.get(c.targetId);
+    if (ra == null || rb == null || ra === rb) continue;
+    border.push({ a: c.sourceId, b: c.targetId, ra, rb });
+  }
+  // A border system's neighbouring regions, as the way to them.
+  const facing = new Map<string, Set<number>>();
+  const addFacing = (id: string, rid: number) => { const f = facing.get(id); if (f) f.add(rid); else facing.set(id, new Set([rid])); };
+  for (const g of border) { addFacing(g.a, g.rb); addFacing(g.b, g.ra); }
+
   // cx/cy: the region's middle on the star map (screen-oriented), where its blob goes.
-  type Blob = { pos: Map<string, Pt>; w: number; h: number; cx: number; cy: number };
+  type Blob = { rid: number; pos: Map<string, Pt>; w: number; h: number; cx: number; cy: number };
   const blobs: Blob[] = [];
-  for (const members of byRegion.values()) {
-    const cx = members.reduce((n, m) => n + m.px!, 0) / members.length;
-    const cy = -members.reduce((n, m) => n + m.py!, 0) / members.length;
+  for (const [rid, members] of byRegion) {
+    const { cx, cy } = centre.get(rid)!;
     if (members.length === 1) {
-      blobs.push({ pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H, cx, cy });
+      blobs.push({ rid, pos: new Map([[members[0].id, { id: members[0].id, x: 0, y: 0 }]]), w: BOX_W, h: BOX_H, cx, cy });
       continue;
     }
     const minX = Math.min(...members.map((m) => m.px!));
@@ -103,24 +126,132 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
       x: (m.px! - minX) * scale + (k % 5) - 2,
       y: (maxY - m.py!) * scale + (Math.floor(k / 5) % 5) - 2, // flip Y: SDE grows up, screen grows down
     }));
+    // Border systems go to the edge of the region that faces the region they
+    // lead to, just past its last system that way (as on Dotlan), so the gate
+    // between two regions is a short hop instead of a line across the map.
+    for (const n of nodes) {
+      const to = facing.get(n.id);
+      if (!to) continue;
+      let ux = 0, uy = 0;
+      for (const r of to) {
+        const o = centre.get(r)!;
+        const dx = o.cx - cx, dy = o.cy - cy, d = Math.hypot(dx, dy);
+        if (d > 0) { ux += dx / d; uy += dy / d; }
+      }
+      const ul = Math.hypot(ux, uy);
+      if (ul === 0) continue;
+      ux /= ul; uy /= ul;
+      const far = Math.max(...nodes.filter((m) => !facing.has(m.id)).map((m) => m.x * ux + m.y * uy), n.x * ux + n.y * uy);
+      const push = far - (n.x * ux + n.y * uy) + PITCH * 0.6;
+      n.x += ux * push; n.y += uy * push;
+    }
     deOverlap(nodes);
     const nx = Math.min(...nodes.map((n) => n.x)), ny = Math.min(...nodes.map((n) => n.y));
     const pos = new Map<string, Pt>();
     for (const n of nodes) pos.set(n.id, { id: n.id, x: n.x - nx, y: n.y - ny });
     const w = Math.max(...nodes.map((n) => n.x)) - nx + BOX_W;
     const h = Math.max(...nodes.map((n) => n.y)) - ny + BOX_H;
-    blobs.push({ pos, w, h, cx, cy });
+    blobs.push({ rid, pos, w, h, cx, cy });
   }
 
   // Level 2 — put each region where it lies in New Eden relative to the
   // others, pushed apart where two would overlap (services/regionPack.ts).
   const placed = new Map<string, Pt>();
-  const corners = packRegions(blobs, GAP);
+  // Regions joined by border gates are pulled together, each side by the
+  // middle of its border systems for that neighbour.
+  const blobAt = new Map(blobs.map((b, k) => [b.rid, k]));
+  const pairs = new Map<string, { a: number; b: number; as: Pt[]; bs: Pt[] }>();
+  for (const g of border) {
+    let ia = blobAt.get(g.ra)!, ib = blobAt.get(g.rb)!, sa = g.a, sb = g.b;
+    if (ia > ib) { [ia, ib] = [ib, ia]; [sa, sb] = [sb, sa]; }
+    const key = `${ia}|${ib}`;
+    const pr = pairs.get(key) ?? { a: ia, b: ib, as: [], bs: [] };
+    pr.as.push(blobs[ia].pos.get(sa)!); pr.bs.push(blobs[ib].pos.get(sb)!);
+    pairs.set(key, pr);
+  }
+  const mid = (ps: Pt[]) => ({
+    x: ps.reduce((n, p) => n + p.x, 0) / ps.length + BOX_W / 2,
+    y: ps.reduce((n, p) => n + p.y, 0) / ps.length + BOX_H / 2,
+  });
+  const links: RegionLink[] = [...pairs.values()].map((p) => ({ a: p.a, b: p.b, pa: mid(p.as), pb: mid(p.bs) }));
+  const corners = packRegions(blobs, GAP, links);
   blobs.forEach((bl, k) => {
     for (const p of bl.pos.values()) {
       placed.set(p.id, { id: p.id, x: p.x + corners[k].x + MARGIN, y: p.y + corners[k].y + MARGIN });
     }
   });
+  // Region rectangles keep two long, slanted regions further apart than
+  // their systems need (Paragon Soul and Esoteria lie corner to corner), so
+  // now slide each region joined by gates towards its neighbour as one piece,
+  // by the systems themselves, stopping before any box comes near another's.
+  if (links.length) {
+    const members = blobs.map((b) => [...b.pos.keys()]);
+    const clear = (k: number, dx: number, dy: number) => {
+      const mine = new Set(members[k]);
+      for (const id of members[k]) {
+        const p = placed.get(id)!;
+        const x = p.x + dx, y = p.y + dy;
+        for (const o of placed.values()) {
+          if (mine.has(o.id)) continue;
+          if (Math.abs(o.x - x) < BOX_W + GAP / 2 && Math.abs(o.y - y) < BOX_H + GAP / 2) return false;
+        }
+      }
+      return true;
+    };
+    const mid2 = (ids: string[]) => ({
+      x: ids.reduce((n, id) => n + placed.get(id)!.x, 0) / ids.length,
+      y: ids.reduce((n, id) => n + placed.get(id)!.y, 0) / ids.length,
+    });
+    for (let round = 0; round < 3; round++) {
+      for (const pr of pairs.values()) {
+        // The smaller region moves to the larger.
+        const mover = members[pr.a].length <= members[pr.b].length ? pr.a : pr.b;
+        const from = mid2((mover === pr.a ? pr.as : pr.bs).map((q) => q.id));
+        const to = mid2((mover === pr.a ? pr.bs : pr.as).map((q) => q.id));
+        const vx = to.x - from.x, vy = to.y - from.y, d = Math.hypot(vx, vy);
+        const want = d - PITCH * 1.5;
+        if (want <= 0) continue;
+        let lo = 0, hi = want / d;
+        if (!clear(mover, 0, 0)) continue;
+        for (let it = 0; it < 14; it++) {
+          const m = (lo + hi) / 2;
+          if (clear(mover, vx * m, vy * m)) lo = m; else hi = m;
+        }
+        if (lo <= 0) continue;
+        for (const id of members[mover]) { const q = placed.get(id)!; q.x += vx * lo; q.y += vy * lo; }
+      }
+    }
+  }
+  // Border systems settle between the systems they link to, both their own
+  // region's and the one across the border, so neither side's links stretch
+  // and the gates between two regions don't cross. Everything else holds.
+  if (facing.size) {
+    // Its own region's neighbours count as one side, the systems across the
+    // border as the other, so a system with many links at home still comes
+    // halfway to the border.
+    const own = new Map<string, string[]>(), across = new Map<string, string[]>();
+    const add = (m: Map<string, string[]>, k: string, v: string) => { const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
+    for (const c of connQ.rows) {
+      if (!placed.has(c.sourceId) || !placed.has(c.targetId)) continue;
+      const sameRegion = regionOf.get(c.sourceId) === regionOf.get(c.targetId);
+      if (facing.has(c.sourceId)) add(sameRegion ? own : across, c.sourceId, c.targetId);
+      if (facing.has(c.targetId)) add(sameRegion ? own : across, c.targetId, c.sourceId);
+    }
+    const avg = (ids: string[]) => ({
+      x: ids.reduce((n, o) => n + placed.get(o)!.x, 0) / ids.length,
+      y: ids.reduce((n, o) => n + placed.get(o)!.y, 0) / ids.length,
+    });
+    for (let it = 0; it < 30; it++) {
+      for (const id of facing.keys()) {
+        const p = placed.get(id);
+        const o = own.get(id), x = across.get(id);
+        if (!p || !x) continue;
+        const ta = avg(x);
+        const t = o ? (() => { const tb = avg(o); return { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }; })() : ta;
+        p.x = (p.x + t.x) / 2; p.y = (p.y + t.y) / 2;
+      }
+    }
+  }
   // Tidying a selection: put the laid-out regions where the selection was
   // (its top-left corner), not at the map's top left.
   if (only && placed.size) {

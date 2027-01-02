@@ -4378,8 +4378,8 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
           WHERE ms.map_id = $1`,
         [mapId],
       ),
-      db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null }>(
-        `SELECT id, source_id AS "sourceId", target_id AS "targetId",
+      db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null; type: string }>(
+        `SELECT id, source_id AS "sourceId", target_id AS "targetId", connection_type AS "type",
                 source_handle AS "sourceHandle", target_handle AS "targetHandle",
                 source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked"
            FROM map_connections WHERE map_id = $1`,

@@ -31,6 +31,20 @@ describe('packRegions', () => {
     expect(Math.min(...at.map((p) => p.y))).toBe(0);
   });
 
+  it('pulls regions joined by gates together, each keeping its side', () => {
+    const blobs: RegionBlob[] = [
+      { w: 1000, h: 1000, cx: 0, cy: 0 },
+      { w: 1000, h: 1000, cx: 30, cy: 0 },   // east, far
+      { w: 270, h: 175, cx: 0, cy: 10 },     // south, not linked
+    ];
+    const free = packRegions(blobs, GAP);
+    const linked = packRegions(blobs, GAP, [{ a: 0, b: 1, pa: { x: 1000, y: 500 }, pb: { x: 0, y: 500 } }]);
+    const gapX = (at: { x: number }[]) => at[1].x - (at[0].x + blobs[0].w);
+    expect(gapX(linked)).toBeLessThan(gapX(free));
+    expect(gapX(linked)).toBeGreaterThanOrEqual(GAP - 1);
+    expect(overlaps(blobs, linked)).toBe(false);
+  });
+
   it('copes with one region, and with regions on the same spot', () => {
     expect(packRegions([{ w: 1, h: 1, cx: 5, cy: 5 }], GAP)).toEqual([{ x: 0, y: 0 }]);
     const same = [0, 1, 2, 3].map(() => ({ w: 270, h: 175, cx: 0, cy: 0 }));
