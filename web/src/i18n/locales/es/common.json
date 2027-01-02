@@ -2781,7 +2781,9 @@
     "merge": "Fusionar",
     "merged": "Fusionado: +{{systems}} sistemas, +{{connections}} enlaces, +{{signatures}} firmas, +{{structures}} estructuras",
     "mergeFailed": "Error en la fusión",
-    "drawings": "Notas y dibujos del mapa"
+    "drawings": "Notas y dibujos del mapa",
+    "tidyAfter": "Ordenar la disposición después (regiones como en el mapa estelar)",
+    "tidyFailed": "Fusionado, pero la disposición falló. Vuelve a intentarlo con Ordenar disposición."
   },
   "npcStations": {
     "loading": "Cargando estaciones…",

@@ -77,7 +77,7 @@ describe.skipIf(!dbReady)('merge a file into a map (integration)', () => {
 
     const res = await request(app).post(`/api/maps/${destMap}/merge-file`).send({ format: 'nexum', file: backup });
     expect(res.status).toBe(200);
-    expect(res.body.added).toEqual({ systems: 1, connections: 1, signatures: 1, structures: 0, drawings: 0 });
+    expect(res.body.added).toEqual({ systems: 1, connections: 1, gates: 0, signatures: 1, structures: 0, drawings: 0 });
 
     const sys = await db.query<{ eve: number }>(
       `SELECT eve_system_id AS eve FROM map_systems WHERE map_id = $1 ORDER BY eve_system_id`, [destMap]);

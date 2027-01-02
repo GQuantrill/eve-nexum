@@ -2781,7 +2781,9 @@
     "merge": "Zusammenführen",
     "merged": "Zusammengeführt: +{{systems}} Systeme, +{{connections}} Verbindungen, +{{signatures}} Sigs, +{{structures}} Strukturen",
     "mergeFailed": "Zusammenführen fehlgeschlagen",
-    "drawings": "Kartennotizen & Zeichnungen"
+    "drawings": "Kartennotizen & Zeichnungen",
+    "tidyAfter": "Danach Layout aufräumen (Regionen wie auf der Sternenkarte)",
+    "tidyFailed": "Zusammengeführt, aber das Layout ist fehlgeschlagen. Versuche es mit „Layout aufräumen“ erneut."
   },
   "npcStations": {
     "loading": "Lade Stationen…",

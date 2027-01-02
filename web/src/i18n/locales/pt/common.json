@@ -2781,7 +2781,9 @@
     "merge": "Fundir",
     "merged": "Fundido: +{{systems}} sistemas, +{{connections}} ligações, +{{signatures}} assinaturas, +{{structures}} estruturas",
     "mergeFailed": "Falha na fusão",
-    "drawings": "Notas e desenhos do mapa"
+    "drawings": "Notas e desenhos do mapa",
+    "tidyAfter": "Organizar a disposição a seguir (regiões como no mapa estelar)",
+    "tidyFailed": "Fundido, mas a disposição falhou. Tenta de novo com Organizar disposição."
   },
   "npcStations": {
     "loading": "A carregar estações…",

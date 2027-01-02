@@ -2781,7 +2781,9 @@
     "merge": "統合",
     "merged": "統合完了: +{{systems}} 星系、+{{connections}} 接続、+{{signatures}} シグネチャ、+{{structures}} ストラクチャ",
     "mergeFailed": "統合に失敗しました",
-    "drawings": "マップのメモと図形"
+    "drawings": "マップのメモと図形",
+    "tidyAfter": "統合後にレイアウトを整える（星図どおりにリージョンを配置）",
+    "tidyFailed": "統合しましたが、レイアウトに失敗しました。「レイアウトを整える」でもう一度お試しください。"
   },
   "npcStations": {
     "loading": "ステーションを読み込み中…",

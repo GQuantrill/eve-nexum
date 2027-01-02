@@ -2781,7 +2781,9 @@
     "merge": "Fusionner",
     "merged": "Fusionné : +{{systems}} systèmes, +{{connections}} liens, +{{signatures}} sigs, +{{structures}} structures",
     "mergeFailed": "Échec de la fusion",
-    "drawings": "Notes & dessins de carte"
+    "drawings": "Notes & dessins de carte",
+    "tidyAfter": "Ranger la disposition ensuite (régions placées comme sur la carte stellaire)",
+    "tidyFailed": "Fusion faite, mais la disposition a échoué. Réessayez avec Ranger la disposition."
   },
   "npcStations": {
     "loading": "Chargement des stations…",

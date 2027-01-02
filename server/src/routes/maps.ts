@@ -2664,6 +2664,43 @@ async function mergeMapContents(
     );
   }
 
+  // ── Border gates: a stargate between a system this merge added and one
+  // already on the destination (e.g. the gates where two region maps meet).
+  // Neither map had it, as each only knew its own side. Added as gate links,
+  // like the gates a region map is built with.
+  let addedGates = 0;
+  const newByEve = new Map<number, string>();
+  for (const p of placed) if (p.row.eveSystemId != null) newByEve.set(p.row.eveSystemId, p.newId);
+  if (newByEve.size > 0 && destByEve.size > 0) {
+    const { rows: [has] } = await client.query<{ ok: boolean }>(
+      `SELECT to_regclass('public.map_stargates') IS NOT NULL AS ok`);
+    if (has?.ok) {
+      const { rows: gates } = await client.query<{ a: number; b: number }>(
+        `SELECT system_id AS a, destination_system_id AS b FROM map_stargates
+          WHERE system_id = ANY($1::int[]) AND destination_system_id = ANY($2::int[])`,
+        [[...newByEve.keys()], [...destByEve.keys()]]);
+      const gPh: string[] = []; const gVals: unknown[] = [];
+      for (const g of gates) {
+        const src = newByEve.get(g.a);
+        const tgt = destByEve.get(g.b)?.id;
+        if (!src || !tgt || src === tgt) continue;
+        const key = pairKey(src, tgt);
+        if (seenPair.has(key)) continue;
+        seenPair.add(key);
+        const base = gVals.length;
+        gPh.push(`($${base + 1},$${base + 2},$${base + 3},$${base + 4},$${base + 5},$${base + 6})`);
+        gVals.push(crypto.randomUUID(), destId, src, tgt, 'gate', 'large');
+      }
+      if (gPh.length > 0) {
+        await client.query(
+          `INSERT INTO map_connections (id, map_id, source_id, target_id, connection_type, size)
+           VALUES ${gPh.join(',')}`, gVals);
+        addedGates = gPh.length;
+        addedConnections += addedGates;
+      }
+    }
+  }
+
   const srcSysIds  = srcSysRes.rows.map((s) => s.id);
   const destSysIds = [...new Set(idMap.values())];
 
@@ -2830,7 +2867,7 @@ async function mergeMapContents(
   }
 
   return {
-    added:   { systems: addedSystems, connections: addedConnections, signatures: addedSignatures, structures: addedStructures, drawings: addedDrawings },
+    added:   { systems: addedSystems, connections: addedConnections, gates: addedGates, signatures: addedSignatures, structures: addedStructures, drawings: addedDrawings },
     updated: { signatures: updatedSignatures, structures: updatedStructures, systemNotes: noteMerges.length },
   };
 }
@@ -4341,8 +4378,8 @@ mapsRouter.post('/:mapId/geographic-layout', async (req, res) => {
           WHERE ms.map_id = $1`,
         [mapId],
       ),
-      db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null }>(
-        `SELECT id, source_id AS "sourceId", target_id AS "targetId",
+      db.query<{ id: string; sourceId: string; targetId: string; sourceHandle: string | null; targetHandle: string | null; type: string }>(
+        `SELECT id, source_id AS "sourceId", target_id AS "targetId", connection_type AS "type",
                 source_handle AS "sourceHandle", target_handle AS "targetHandle",
                 source_handle_locked AS "sourceHandleLocked", target_handle_locked AS "targetHandleLocked"
            FROM map_connections WHERE map_id = $1`,
