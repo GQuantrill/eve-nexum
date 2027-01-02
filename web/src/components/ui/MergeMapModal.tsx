@@ -63,6 +63,7 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
   const [includeStructures, setIncludeStructures] = useState(true);
   const [includeNotes, setIncludeNotes] = useState(true);
   const [includeDrawings, setIncludeDrawings] = useState(true);
+  const [tidyAfter, setTidyAfter] = useState(false);
   const [busy, setBusy]   = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,6 +99,13 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
       toast.success(
         t('merge.merged', { systems: a.systems, connections: a.connections, signatures: a.signatures, structures: a.structures }),
       );
+      // Lay the merged map out by the star map (Tidy), so two region maps
+      // sit side by side like the in-game map. The merge itself is done:
+      // a layout failure only says so.
+      if (tidyAfter) {
+        await api(`/api/maps/${destId}/geographic-layout`, { method: 'POST' })
+          .catch(() => toast.error(t('merge.tidyFailed')));
+      }
       await loadMaps();
       await switchMap(destId);
       requestFitView();
@@ -214,6 +222,15 @@ export function MergeMapModal({ onClose }: { onClose: () => void }) {
                 className="map-sidebar__toggle-input"
                 checked={includeDrawings}
                 onChange={(e) => setIncludeDrawings(e.target.checked)}
+              />
+            </label>
+            <label className="map-sidebar__row map-sidebar__toggle-row">
+              <span className="map-sidebar__label">{t('merge.tidyAfter')}</span>
+              <input
+                type="checkbox"
+                className="map-sidebar__toggle-input"
+                checked={tidyAfter}
+                onChange={(e) => setTidyAfter(e.target.checked)}
               />
             </label>
           </div>

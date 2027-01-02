@@ -2781,7 +2781,9 @@
     "merge": "Merge",
     "merged": "Merged: +{{systems}} systems, +{{connections}} links, +{{signatures}} sigs, +{{structures}} structures",
     "mergeFailed": "Merge failed",
-    "drawings": "Map notes & drawings"
+    "drawings": "Map notes & drawings",
+    "tidyAfter": "Tidy layout afterwards (places regions as on the star map)",
+    "tidyFailed": "Merged, but the layout failed. Use Tidy layout to try again."
   },
   "npcStations": {
     "loading": "Loading stations…",

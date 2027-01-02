@@ -2781,7 +2781,9 @@
     "merge": "병합",
     "merged": "병합 완료: +{{systems}} 성계, +{{connections}} 연결, +{{signatures}} 시그니처, +{{structures}} 구조물",
     "mergeFailed": "병합 실패",
-    "drawings": "맵 메모와 그리기"
+    "drawings": "맵 메모와 그리기",
+    "tidyAfter": "병합 후 배치 정리 (성계 지도처럼 지역 배치)",
+    "tidyFailed": "병합했지만 배치에 실패했습니다. 배치 정리로 다시 시도하세요."
   },
   "npcStations": {
     "loading": "정거장 불러오는 중…",

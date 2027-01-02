@@ -2781,7 +2781,9 @@
     "merge": "Samenvoegen",
     "merged": "Samengevoegd: +{{systems}} systemen, +{{connections}} verbindingen, +{{signatures}} sigs, +{{structures}} structures",
     "mergeFailed": "Samenvoegen mislukt",
-    "drawings": "Kaartnotities & tekeningen"
+    "drawings": "Kaartnotities & tekeningen",
+    "tidyAfter": "Daarna indeling opruimen (regio's zoals op de sterrenkaart)",
+    "tidyFailed": "Samengevoegd, maar de indeling is mislukt. Probeer het opnieuw met Indeling opruimen."
   },
   "npcStations": {
     "loading": "Stations laden…",

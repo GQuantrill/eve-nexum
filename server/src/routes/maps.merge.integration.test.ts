@@ -86,7 +86,7 @@ describe.skipIf(!dbReady)('map merge (integration)', () => {
     const res = await request(app).post(`/api/maps/${destMap}/merge`).send({ sourceId: srcMap });
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      added:   { systems: 0, connections: 0, signatures: 1, structures: 1, drawings: 0 },
+      added:   { systems: 0, connections: 0, gates: 0, signatures: 1, structures: 1, drawings: 0 },
       updated: { signatures: 1, structures: 1, systemNotes: 1 },
     });
 
@@ -116,6 +116,39 @@ describe.skipIf(!dbReady)('map merge (integration)', () => {
     // The matched system was deduped, not duplicated.
     const cnt = await db.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM map_systems WHERE map_id = $1`, [destMap]);
     expect(cnt.rows[0].n).toBe(1);
+  });
+
+  it('links the stargates where two maps meet (border gates), once', async () => {
+    await db.query(`
+      CREATE TABLE IF NOT EXISTS map_stargates (
+        id INTEGER PRIMARY KEY, system_id INTEGER NOT NULL,
+        destination_gate_id INTEGER NOT NULL, destination_system_id INTEGER NOT NULL)`);
+    await db.query(`DELETE FROM map_stargates`);
+    // Region A: 30000001-30000002; region B: 30000003-30000004. Border gate 2<->3
+    // (both directions, as in the SDE). 1<->4 is not a gate.
+    await db.query(`INSERT INTO map_stargates (id, system_id, destination_gate_id, destination_system_id) VALUES
+      (1, 30000002, 2, 30000003), (2, 30000003, 1, 30000002),
+      (3, 30000001, 4, 30000002), (4, 30000002, 3, 30000001)`);
+    const destMap = await seedMap(ownerId, 'Region A');
+    const srcMap  = await seedMap(ownerId, 'Region B');
+    await seedSystem(destMap, 30000001, 'A1');
+    await seedSystem(destMap, 30000002, 'A2');
+    await seedSystem(srcMap, 30000003, 'B1');
+    await seedSystem(srcMap, 30000004, 'B2');
+
+    const res = await request(app).post(`/api/maps/${destMap}/merge`).send({ sourceId: srcMap });
+    expect(res.status).toBe(200);
+    expect(res.body.added).toMatchObject({ systems: 2, connections: 1, gates: 1 });
+    const { rows } = await db.query<{ a: string; b: string; type: string }>(
+      `SELECT sa.name AS a, sb.name AS b, c.connection_type AS type FROM map_connections c
+         JOIN map_systems sa ON sa.id = c.source_id JOIN map_systems sb ON sb.id = c.target_id
+        WHERE c.map_id = $1`, [destMap]);
+    expect(rows.map((r) => [r.a, r.b].sort().join('-') + ':' + r.type)).toEqual(['A2-B1:gate']);
+
+    // Merging again adds nothing (the systems and the gate are already there).
+    const again = await request(app).post(`/api/maps/${destMap}/merge`).send({ sourceId: srcMap });
+    expect(again.body.added).toMatchObject({ systems: 0, connections: 0, gates: 0 });
+    await db.query(`DELETE FROM map_stargates`);
   });
 
   it('honours include flags — notes/structures off leaves them untouched', async () => {

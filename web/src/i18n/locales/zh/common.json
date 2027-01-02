@@ -2781,7 +2781,9 @@
     "merge": "合并",
     "merged": "已合并：+{{systems}} 星系，+{{connections}} 连接，+{{signatures}} 信号，+{{structures}} 建筑",
     "mergeFailed": "合并失败",
-    "drawings": "地图便签与绘图"
+    "drawings": "地图便签与绘图",
+    "tidyAfter": "合并后整理布局（按星图放置星域）",
+    "tidyFailed": "已合并，但布局失败。请用“整理布局”重试。"
   },
   "npcStations": {
     "loading": "正在加载空间站…",
