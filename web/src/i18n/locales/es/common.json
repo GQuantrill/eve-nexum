@@ -3264,7 +3264,9 @@
     "hideThisMapHint": "Quita este mapa solo de tu selector. Se compartió con tu corporación o alianza, así que no hay un acceso personal al que renunciar: los demás lo conservan. Puedes restaurarlo aquí.",
     "hiddenMaps": "Mapas ocultos ({{count}})",
     "unhideMap": "restaurar",
-    "unhideMapHint": "Volver a mostrar este mapa en tu lista"
+    "unhideMapHint": "Volver a mostrar este mapa en tu lista",
+    "updateSeeRelease": "Ver las novedades de la v{{version}}",
+    "updateHide": "Ocultar hasta la próxima versión"
   },
   "units": {
     "jumps_one": "{{count}} salto",

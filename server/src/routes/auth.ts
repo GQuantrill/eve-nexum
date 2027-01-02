@@ -962,6 +962,7 @@ const SETTINGS_ALLOWLIST = new Set<string>([
   // The welcome tour was finished or skipped: synced, so a new pilot isn't
   // shown it again on their next device.
   'nexum.tourSeen',
+  'nexum.updateHidden',   // admin's update alert, hidden until the next version
   // Activity charts: which are shown, and the order they read in.
   'nexum.activity.showJumps',
   'nexum.activity.showShipKills',

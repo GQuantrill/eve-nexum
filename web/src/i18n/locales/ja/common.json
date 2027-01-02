@@ -3262,7 +3262,9 @@
     "hideThisMapHint": "このマップをあなたの切り替えリストからのみ外します。コーポまたはアライアンスに共有されているため放棄できる個人の権限はなく、他の人には残ります。ここから元に戻せます。",
     "hiddenMaps": "非表示のマップ ({{count}})",
     "unhideMap": "元に戻す",
-    "unhideMapHint": "このマップをリストに再表示する"
+    "unhideMapHint": "このマップをリストに再表示する",
+    "updateSeeRelease": "v{{version}} の新機能を見る",
+    "updateHide": "次のバージョンまで隠す"
   },
   "units": {
     "jumps_one": "{{count}} ジャンプ",

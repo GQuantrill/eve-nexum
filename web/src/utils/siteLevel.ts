@@ -216,6 +216,10 @@ const DED: Array<[string, Level]> = [
 ];
 for (const [n, l] of DED) LEVELS[siteKey(n)] = l;
 
+// Combat signatures outside the DED ratings, level as met in play.
+// True Sansha Fleet Staging Point: level 4.
+LEVELS[siteKey('True Sansha Fleet Staging Point')] = 4;
+
 // Kinds with a known level in wormhole space only, as met in play. They win
 // over LEVELS there; anywhere else LEVELS still applies.
 // None at present (the Collapsed Drifter Cache was here before it was

@@ -10,6 +10,10 @@ describe('siteLevel', () => {
     expect(siteLevel('Superior Sleeper Cache')).toBe(5);
   });
 
+  it('puts True Sansha Fleet Staging Point at level 4', () => {
+    expect(siteLevel('True Sansha Fleet Staging Point')).toBe(4);
+  });
+
   it('puts every AEGIS site at level 3', () => {
     expect(siteLevel('AEGIS Secure Transfer Facility')).toBe(3);
     expect(siteLevel('Aegis Capital Ship Security Facility', 'NS')).toBe(3);

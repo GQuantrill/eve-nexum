@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useMapStore } from '../store/mapStore';
 import { useEscapeClose } from '../hooks/useEscapeClose';
+import { useDragWindow } from './useDragWindow';
 import { applySettingsFilter } from '../utils/settingsFilter';
 import { startTour } from '../utils/tour';
 import { CaretDownIcon, CaretRightIcon, LockIcon } from '../icons';
@@ -114,6 +115,9 @@ function SettingsTabsWindow({ tab: initialTab, initial, initialQuery, onClose }:
     else body.removeAttribute('data-filter-empty');
   });
   useEscapeClose(onClose, true);
+  // A floating window: dragged by its title bar, and a click on the map
+  // behind it doesn't close it (only the close button or Esc do).
+  const drag = useDragWindow('nexum.ui.settingsWindowPos');
   const cat = cats.find((c) => c.id === current[tab]) ?? cats[0];
   const toTop = () => { if (bodyRef.current) bodyRef.current.scrollTop = 0; };
 
@@ -160,9 +164,9 @@ function SettingsTabsWindow({ tab: initialTab, initial, initialQuery, onClose }:
   );
 
   return createPortal(
-    <div className="settings-modal__overlay" onClick={onClose}>
-      <div className="settings-modal settings-window" role="dialog" aria-modal="true" aria-label={t('mapSidebar.settings')} onClick={(e) => e.stopPropagation()}>
-        <div className="settings-modal__head">
+    <div className="settings-modal__overlay settings-modal__overlay--float">
+      <div className="settings-modal settings-window" role="dialog" aria-label={t('mapSidebar.settings')} style={drag.style}>
+        <div className="settings-modal__head settings-modal__head--drag" onPointerDown={drag.onHeadPointerDown}>
           <div>
             <h2 className="settings-modal__title">{t('mapSidebar.settings')}</h2>
             <div className="settings-window__subtitle">

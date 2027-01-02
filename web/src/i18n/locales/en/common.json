@@ -3264,7 +3264,9 @@
     "hideThisMapHint": "Removes this map from your switcher only. It was shared with your corp or alliance, so there is no personal grant to give up — everyone else keeps it. You can restore it here.",
     "hiddenMaps": "Hidden maps ({{count}})",
     "unhideMap": "restore",
-    "unhideMapHint": "Show this map in your list again"
+    "unhideMapHint": "Show this map in your list again",
+    "updateSeeRelease": "See what's new in v{{version}}",
+    "updateHide": "Hide until the next version"
   },
   "units": {
     "jumps_one": "{{count}} jump",
