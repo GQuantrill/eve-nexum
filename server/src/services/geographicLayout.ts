@@ -28,6 +28,13 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
   const BOX_W  = 270, BOX_H = 175; // nominal node footprint for de-overlap
   const GAP    = 190;             // padding between packed region blobs
   const MARGIN = 120;
+  // Border tuning. PULL: how far a border system leans to its partner across
+  // the border (0.5 = halfway between its own region and the partner).
+  // CLEAR: the space kept between two regions' systems when sliding them
+  // together. SNUG: how close two joined regions' border systems may get.
+  // Tried on Paragon Soul + Esoteria: more pull than 0.6 drags border
+  // systems into the neighbouring region.
+  const PULL = 0.6, CLEAR = 60, SNUG = 420;
 
   // Push apart any pair whose nominal boxes intersect, along the shallower
   // axis. `fixed` ids never move (locked systems). O(n^2) per pass; n small.
@@ -193,7 +200,7 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
         const x = p.x + dx, y = p.y + dy;
         for (const o of placed.values()) {
           if (mine.has(o.id)) continue;
-          if (Math.abs(o.x - x) < BOX_W + GAP / 2 && Math.abs(o.y - y) < BOX_H + GAP / 2) return false;
+          if (Math.abs(o.x - x) < BOX_W + CLEAR && Math.abs(o.y - y) < BOX_H + CLEAR) return false;
         }
       }
       return true;
@@ -209,7 +216,7 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
         const from = mid2((mover === pr.a ? pr.as : pr.bs).map((q) => q.id));
         const to = mid2((mover === pr.a ? pr.bs : pr.as).map((q) => q.id));
         const vx = to.x - from.x, vy = to.y - from.y, d = Math.hypot(vx, vy);
-        const want = d - PITCH * 1.5;
+        const want = d - SNUG;
         if (want <= 0) continue;
         let lo = 0, hi = want / d;
         if (!clear(mover, 0, 0)) continue;
@@ -247,7 +254,7 @@ export function geographicLayout(rows: GeoSystem[], conns: GeoConnection[], only
         const o = own.get(id), x = across.get(id);
         if (!p || !x) continue;
         const ta = avg(x);
-        const t = o ? (() => { const tb = avg(o); return { x: (ta.x + tb.x) / 2, y: (ta.y + tb.y) / 2 }; })() : ta;
+        const t = o ? (() => { const tb = avg(o); return { x: ta.x * PULL + tb.x * (1 - PULL), y: ta.y * PULL + tb.y * (1 - PULL) }; })() : ta;
         p.x = (p.x + t.x) / 2; p.y = (p.y + t.y) / 2;
       }
     }
