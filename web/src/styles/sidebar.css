@@ -97,6 +97,15 @@
   animation: nexum-update-blink 1s steps(1, end) infinite;
 }
 .toolbar__update:hover { color: var(--danger-soft); animation: none; }
+.toolbar__update-wrap {
+  margin-left: auto;
+  align-self: center;
+  position: relative;
+  display: inline-flex;
+
+  > .toolbar__update { margin-left: 0; }
+}
+.map-dropdown.toolbar__update-menu { left: auto; right: 0; white-space: nowrap; }
 @keyframes nexum-update-blink {
   0%, 49%  { opacity: 1; }
   50%, 100% { opacity: 0.2; }

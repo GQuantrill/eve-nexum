@@ -7,7 +7,7 @@ import type { Signature } from '../types';
 import { useMapStore } from '../store/mapStore';
 import { scheduleSigRemoval, isSigRemovalPending } from '../store/sigRemovalQueue';
 import {
-  looksLikeOtherSystem, lastDowntime, previousValues, pasteChanged, pushSigPasteUndo, undoSigPaste, undoStep,
+  looksLikeOtherSystem, previousValues, pasteChanged, pushSigPasteUndo, undoSigPaste, undoStep,
   adoptRemovalSideEffects,
   type SigPasteRecord,
 } from './sigPasteUndo';
@@ -25,20 +25,7 @@ beforeEach(() => {
 });
 
 describe('looksLikeOtherSystem', () => {
-  const today = new Date().toISOString();
-  const have = [sig('1', 'ABC-123', { updatedAt: today }), sig('2', 'DEF-456', { updatedAt: today }), sig('3', 'GHI-789', { updatedAt: today })];
-  it('says nothing when the system\'s list is from before the last downtime', () => {
-    // 2027-01-02 12:00 UTC: downtime was 11:00 today; the list is from 10:00.
-    const now = Date.parse('2027-01-02T12:00:00Z');
-    const old = have.map((h) => ({ ...h, updatedAt: '2027-01-02T10:00:00Z' }));
-    expect(looksLikeOtherSystem(old, ['XYZ-111', 'XYZ-222', 'XYZ-333'], now)).toBe(false);
-    const fresh = have.map((h) => ({ ...h, updatedAt: '2027-01-02T11:30:00Z' }));
-    expect(looksLikeOtherSystem(fresh, ['XYZ-111', 'XYZ-222', 'XYZ-333'], now)).toBe(true);
-  });
-  it('finds the last downtime on either side of 11:00 UTC', () => {
-    expect(lastDowntime(Date.parse('2027-01-02T10:59:00Z'))).toBe(Date.parse('2027-01-01T11:00:00Z'));
-    expect(lastDowntime(Date.parse('2027-01-02T11:00:00Z'))).toBe(Date.parse('2027-01-02T11:00:00Z'));
-  });
+  const have = [sig('1', 'ABC-123'), sig('2', 'DEF-456'), sig('3', 'GHI-789')];
   it('flags a scan sharing no id with a system that has a few', () => {
     expect(looksLikeOtherSystem(have, ['XYZ-111', 'XYZ-222', 'XYZ-333'])).toBe(true);
   });

@@ -3264,7 +3264,9 @@
     "hideThisMapHint": "Retire cette carte de votre sélecteur uniquement. Elle a été partagée avec votre corporation ou alliance : il n'y a donc aucun accès personnel à abandonner, et tous les autres la conservent. Vous pouvez la restaurer ici.",
     "hiddenMaps": "Cartes masquées ({{count}})",
     "unhideMap": "restaurer",
-    "unhideMapHint": "Réafficher cette carte dans votre liste"
+    "unhideMapHint": "Réafficher cette carte dans votre liste",
+    "updateSeeRelease": "Voir les nouveautés de la v{{version}}",
+    "updateHide": "Masquer jusqu'à la prochaine version"
   },
   "units": {
     "jumps_one": "{{count}} saut",

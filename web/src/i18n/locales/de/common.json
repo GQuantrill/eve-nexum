@@ -3264,7 +3264,9 @@
     "hideThisMapHint": "Entfernt diese Karte nur aus deinem Umschalter. Sie wurde mit deiner Corp oder Allianz geteilt, es gibt also keine persönliche Freigabe aufzugeben — für alle anderen bleibt sie. Du kannst sie hier wiederherstellen.",
     "hiddenMaps": "Ausgeblendete Karten ({{count}})",
     "unhideMap": "wiederherstellen",
-    "unhideMapHint": "Diese Karte wieder in deiner Liste anzeigen"
+    "unhideMapHint": "Diese Karte wieder in deiner Liste anzeigen",
+    "updateSeeRelease": "Neuerungen in v{{version}} ansehen",
+    "updateHide": "Bis zur nächsten Version ausblenden"
   },
   "units": {
     "jumps_one": "{{count}} Sprung",

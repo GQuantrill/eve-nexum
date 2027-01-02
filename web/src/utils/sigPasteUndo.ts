@@ -76,27 +76,12 @@ export const MISMATCH_MIN = 3;
 
 /**
  * Whether a paste looks like it's from another system: the system already
- * holds a few sigs scanned since the last downtime and the paste has a few, but not one scan id is in
+ * holds a few scanned sigs and the paste has a few, but not one scan id is in
  * both. Scan ids are random per system, so a full scan of the same system
  * always shares some.
  */
-/** The last EVE downtime (11:00 UTC) at or before `now`. */
-export function lastDowntime(now: number = Date.now()): number {
-  const d = new Date(now);
-  d.setUTCHours(11, 0, 0, 0);
-  return d.getTime() > now ? d.getTime() - 86_400_000 : d.getTime();
-}
-
-export function looksLikeOtherSystem(existing: Signature[], pastedIds: string[], now: number = Date.now()): boolean {
-  // Only signatures scanned or changed since the last downtime count. After
-  // downtime most of a system's signatures are new, so a correct first scan
-  // of the day shares no id with yesterday's list; asking then was noise.
-  const since = lastDowntime(now);
-  const fresh = existing.filter((s) => {
-    const t = Date.parse(s.updatedAt || s.createdAt);
-    return Number.isFinite(t) && t >= since;
-  });
-  const have = new Set(fresh.map((s) => s.sigId.toUpperCase()).filter(Boolean));
+export function looksLikeOtherSystem(existing: Signature[], pastedIds: string[]): boolean {
+  const have = new Set(existing.map((s) => s.sigId.toUpperCase()).filter(Boolean));
   const pasted = new Set(pastedIds.map((id) => id.toUpperCase()));
   if (have.size < MISMATCH_MIN || pasted.size < MISMATCH_MIN) return false;
   for (const id of pasted) if (have.has(id)) return false;
