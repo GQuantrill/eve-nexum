@@ -1032,7 +1032,9 @@
       "hotTitle": "Base mass + prop mod ({{prop}} per ship)",
       "clear": "Clear",
       "clearTitle": "Clear this connection's jump log",
-      "unknownShip": "Unknown ship"
+      "unknownShip": "Unknown ship",
+      "collapse": "Hide the list",
+      "expand": "Show the list"
     },
     "noMassData": "No mass data for type \"{{type}}\".",
     "enterWhType": "Enter a wormhole type above to enable mass tracking.",
@@ -3847,7 +3849,9 @@
     "folderFull": "A folder holds up to {{n}} systems.",
     "foldersFull": "You can have up to {{n}} folders.",
     "addToFolder": "Add to folder",
-    "addToFolderTitle": "Add to {{folder}}"
+    "addToFolderTitle": "Add to {{folder}}",
+    "exitVia": "via {{system}}",
+    "exitTitle": "The map exit this route leaves the chain by"
   },
   "pilots": {
     "feed": "Intel channels",

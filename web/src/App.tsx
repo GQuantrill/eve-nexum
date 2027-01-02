@@ -59,6 +59,7 @@ import { useMapPresence } from './hooks/useMapPresence';
 import { useHashRoute } from './hooks/useHashRoute';
 import { usePageviewTracking } from './hooks/usePageviewTracking';
 import { useIdleLock } from './hooks/useIdleLock';
+import { useAltJumpLog } from './hooks/useAltJumpLog';
 import { LockScreen } from './components/ui/LockScreen';
 import { ScopePickerModal } from './components/ui/ScopePickerModal';
 import { startScanPaste } from './desktop/scanPaste';
@@ -213,6 +214,7 @@ function MapApp() {
   // A pop-out window shows one pane. It loads the map like the main window,
   // but tracks no jumps and speaks no announcements: the main window does.
   useLocationTracking(!!mapId && !POPOUT_PANE);
+  useAltJumpLog(!!mapId && !POPOUT_PANE);
   useMapEventStream();
   useAnnouncerEvents(!POPOUT_PANE);
   useMapPresence();

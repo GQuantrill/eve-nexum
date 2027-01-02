@@ -46,6 +46,7 @@ import {
 } from '../services/connectionRules.js';
 import { sdeSystemFacts } from '../services/sdeFacts.js';
 import { contributorIsAtSystem, contributorMayLinkSystems } from '../services/contributorMovement.js';
+import { readEsiShip } from './character.js';
 import { listConnectionJumps, recordConnectionJump, setConnectionJumpHot, clearConnectionJumps } from '../services/connectionJumps.js';
 import {
   createSignature, updateSignature, deleteSignature, DuplicateSignatureError, removeUnscannedOnSyncedMaps,
@@ -4818,11 +4819,11 @@ mapsRouter.post('/:mapId/connections/:connectionId/restore', async (req, res) =>
 // pilot; otherwise it falls back to the session character.
 async function resolveActingPilot(
   sessionUserId: number, actingCharId: unknown,
-): Promise<{ characterId: number | null; characterName: string | null }> {
+): Promise<{ userId: number; characterId: number | null; characterName: string | null }> {
   const raw = Number(actingCharId);
   if (Number.isInteger(raw) && raw > 0 && raw !== sessionUserId) {
-    const { rows } = await db.query<{ characterId: number | null; characterName: string | null }>(
-      `SELECT character_id AS "characterId", character_name AS "characterName"
+    const { rows } = await db.query<{ userId: number; characterId: number | null; characterName: string | null }>(
+      `SELECT u.id AS "userId", character_id AS "characterId", character_name AS "characterName"
          FROM users u
         WHERE u.id = $1
           AND ( u.id = $2 OR u.owner_id = (SELECT owner_id FROM users WHERE id = $2) )`,
@@ -4830,11 +4831,11 @@ async function resolveActingPilot(
     );
     if (rows.length) return rows[0];
   }
-  const { rows } = await db.query<{ characterId: number | null; characterName: string | null }>(
-    `SELECT character_id AS "characterId", character_name AS "characterName" FROM users WHERE id = $1`,
+  const { rows } = await db.query<{ userId: number; characterId: number | null; characterName: string | null }>(
+    `SELECT id AS "userId", character_id AS "characterId", character_name AS "characterName" FROM users WHERE id = $1`,
     [sessionUserId],
   );
-  return rows[0] ?? { characterId: null, characterName: null };
+  return rows[0] ?? { userId: sessionUserId, characterId: null, characterName: null };
 }
 
 mapsRouter.get('/:mapId/connections/:connectionId/jumps', async (req, res) => {
@@ -4853,19 +4854,32 @@ mapsRouter.post('/:mapId/connections/:connectionId/jumps', async (req, res) => {
 
   const body = req.body as {
     shipTypeId?: unknown; direction?: unknown; actingCharId?: unknown;
-    fromEveSystemId?: unknown; toEveSystemId?: unknown;
+    fromEveSystemId?: unknown; toEveSystemId?: unknown; shipFromEsi?: unknown;
   };
   const posInt = (v: unknown): number | null =>
     Number.isInteger(Number(v)) && Number(v) > 0 ? Number(v) : null;
-  const shipTypeId = posInt(body.shipTypeId);
+  let shipTypeId = posInt(body.shipTypeId);
   const direction: 'forward' | 'reverse' = body.direction === 'reverse' ? 'reverse' : 'forward';
   const pilot = await resolveActingPilot(req.session.userId!, body.actingCharId);
+  // An alt seen crossing by the position poll, which has no ship: read it now,
+  // once per crossing (ESI's own 5 s cache is shared with the ship panel).
+  // Only ever one of the caller's own characters (resolveActingPilot).
+  if (shipTypeId == null && body.shipFromEsi === true) {
+    if (pilot.characterId != null) {
+      shipTypeId = (await readEsiShip(pilot.userId, pilot.characterId).catch(() => null))?.typeId ?? null;
+    }
+    // No ship (docked, offline, no scope): nothing worth logging, as the
+    // browser decides for its own pilot.
+    if (shipTypeId == null) { res.status(204).end(); return; }
+  }
 
   const jump = await recordConnectionJump({
     mapId, connectionId, direction,
     fromEveSystemId: posInt(body.fromEveSystemId), toEveSystemId: posInt(body.toEveSystemId),
     characterId: pilot.characterId, characterName: pilot.characterName, shipTypeId,
   });
+  // Already logged by another tab: nothing new to tell anyone.
+  if (!jump) { res.status(204).end(); return; }
   publishToMap(mapId, { type: 'jump.logged', actor: req.get('x-client-id') ?? null, connectionId, jump });
   res.status(201).json(jump);
 });

@@ -276,6 +276,7 @@ export function ConnectionPanel() {
   // (SSE keeps it live after that via jumpLogStore). Read from the store so live
   // `jump.logged` events update the panel without a refetch.
   const jumps = useConnectionJumps(conn?.id ?? null);
+  const [jumpLogFolded, setJumpLogFolded] = useUserSetting<boolean>('nexum.connPanel.jumpLogFolded', false);
   useEffect(() => {
     if (!conn || !map.id || conn.connectionType !== 'standard') return;
     const cid = conn.id;
@@ -1047,7 +1048,22 @@ export function ConnectionPanel() {
           rolling calculator on purpose. */}
       <div className="conn-col conn-col--jumplog">
         <div className="mass-tracker__header">
-          <span className="mass-tracker__label">{t('connPanel.jumpLog.title')}</span>
+          {jumps.length > 0 ? (
+            // Folds the list away (the total stays): fifty frigate passes make
+            // a long list.
+            <button
+              type="button"
+              className="mass-tracker__label jumplog__toggle"
+              aria-expanded={!jumpLogFolded}
+              title={t(jumpLogFolded ? 'connPanel.jumpLog.expand' : 'connPanel.jumpLog.collapse')}
+              onClick={() => setJumpLogFolded(!jumpLogFolded)}
+            >
+              <span className="jumplog__caret" aria-hidden="true">{jumpLogFolded ? '\u25B8' : '\u25BE'}</span>
+              {t('connPanel.jumpLog.title')}
+            </button>
+          ) : (
+            <span className="mass-tracker__label">{t('connPanel.jumpLog.title')}</span>
+          )}
           {canEdit && jumps.length > 0 && (
             <button
               type="button"
@@ -1092,7 +1108,7 @@ export function ConnectionPanel() {
               <div className="jumplog__total">
                 {t('connPanel.jumpLog.total', { count: jumps.length, mass: fmtMass(totalMass) })}
               </div>
-              <ul className="jumplog__list">
+              {!jumpLogFolded && <ul className="jumplog__list">
                 {jumps.map((j) => (
                   <li key={j.id} className="jumplog__row">
                     <div className="jumplog__line">
@@ -1125,7 +1141,7 @@ export function ConnectionPanel() {
                     </div>
                   </li>
                 ))}
-              </ul>
+              </ul>}
             </>
           );
         })()}

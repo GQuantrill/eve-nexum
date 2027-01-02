@@ -1019,7 +1019,9 @@
       "hotTitle": "Massa base + propulsor ({{prop}} por nave)",
       "clear": "Limpar",
       "clearTitle": "Limpar o registo de saltos desta ligação",
-      "unknownShip": "Nave desconhecida"
+      "unknownShip": "Nave desconhecida",
+      "collapse": "Ocultar a lista",
+      "expand": "Mostrar a lista"
     },
     "noMassData": "Sem dados de massa para o tipo «{{type}}».",
     "enterWhType": "Introduz um tipo de buraco de minhoca acima para ativar o seguimento de massa.",
@@ -3847,7 +3849,9 @@
     "folderFull": "Uma pasta leva até {{n}} sistemas.",
     "foldersFull": "Podes ter até {{n}} pastas.",
     "addToFolder": "Adicionar à pasta",
-    "addToFolderTitle": "Adicionar a {{folder}}"
+    "addToFolderTitle": "Adicionar a {{folder}}",
+    "exitVia": "por {{system}}",
+    "exitTitle": "A saída do mapa por onde esta rota deixa a cadeia"
   },
   "pilots": {
     "feed": "Canais de intel",

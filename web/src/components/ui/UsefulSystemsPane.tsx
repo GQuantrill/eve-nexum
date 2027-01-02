@@ -23,6 +23,7 @@ import { LIST_KEY, HIDDEN_HOME_KEY, ALL_MAPS_KEY, HUB_DEFAULTS, sanitiseList, ty
 import { structureKind, STRUCTURE_KINDS, type StructureKind } from '../../utils/structureKind';
 import { jumps as jumpsLabel } from '../../i18n/format';
 import { Select } from './Select';
+import { routeExit } from '../../utils/routeExit';
 import { RouteSquares, RouteOriginNote } from './routeUi';
 import { PanelVisibilityModal } from './PanelVisibilityModal';
 import { PromptModal } from './PromptModal';
@@ -305,6 +306,9 @@ export function UsefulSystemsPane() {
     const isOpen = open === rowKey;
     const autopilot = canSetAutopilot(r);
     const here = g === 'structure' ? structuresBySystem.get(r.id) ?? [] : [];
+    // Which map exit the route leaves the chain by, so it's known without
+    // opening the route.
+    const exit = routeExit(r.path);
     return (
       <div key={r.id} className="scout-row">
         <div className="scout-row__sys">
@@ -337,6 +341,11 @@ export function UsefulSystemsPane() {
         )}
         <div className="scout-row__actions">
           <span className="scout-row__jumps">{jumpsLabel(t, r.jumps)}</span>
+          {exit && exit.id !== r.id && (
+            <span className="scout-row__exit" data-tooltip={t('useful.exitTitle')}>
+              {t('useful.exitVia', { system: aliasName(exit.name) })}
+            </span>
+          )}
           <button type="button" className="sys-btn scout-row__btn scout-row__btn--icon"
             onClick={() => setWaypoint(r.id, name, true)} disabled={!autopilot}
             aria-label={t('waypoint.setDestination')}

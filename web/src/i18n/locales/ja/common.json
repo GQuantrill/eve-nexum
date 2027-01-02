@@ -1019,7 +1019,9 @@
       "hotTitle": "基本質量 + プロップ（艦船ごとに {{prop}}）",
       "clear": "クリア",
       "clearTitle": "この接続のジャンプログをクリア",
-      "unknownShip": "不明な艦船"
+      "unknownShip": "不明な艦船",
+      "collapse": "リストを隠す",
+      "expand": "リストを表示"
     },
     "noMassData": "タイプ「{{type}}」の質量データがありません。",
     "enterWhType": "質量トラッキングを有効にするには、上にワームホールタイプを入力してください。",
@@ -3841,7 +3843,9 @@
     "folderFull": "1つのフォルダに入る星系は最大 {{n}} 個です。",
     "foldersFull": "フォルダは最大 {{n}} 個まで作れます。",
     "addToFolder": "フォルダに追加",
-    "addToFolderTitle": "{{folder}} に追加"
+    "addToFolderTitle": "{{folder}} に追加",
+    "exitVia": "{{system}} 経由",
+    "exitTitle": "このルートがチェーンを出るマップの出口"
   },
   "pilots": {
     "feed": "インテルチャンネル",

@@ -1019,7 +1019,9 @@
       "hotTitle": "基础质量 + 推进器（每艘 {{prop}}）",
       "clear": "清空",
       "clearTitle": "清空此连接的跳跃日志",
-      "unknownShip": "未知舰船"
+      "unknownShip": "未知舰船",
+      "collapse": "隐藏列表",
+      "expand": "显示列表"
     },
     "noMassData": "没有类型「{{type}}」的质量数据。",
     "enterWhType": "在上方输入虫洞类型以启用质量跟踪。",
@@ -3841,7 +3843,9 @@
     "folderFull": "一个文件夹最多容纳 {{n}} 个星系。",
     "foldersFull": "你最多可以有 {{n}} 个文件夹。",
     "addToFolder": "添加到文件夹",
-    "addToFolderTitle": "添加到 {{folder}}"
+    "addToFolderTitle": "添加到 {{folder}}",
+    "exitVia": "经由 {{system}}",
+    "exitTitle": "此路线离开链路时使用的地图出口"
   },
   "pilots": {
     "feed": "情报频道",

@@ -13,10 +13,12 @@ interface RecordArgs {
   toMapSystemId:   string;   // map-system id the pilot arrived at
   shipTypeId:      number | null;
   actingCharId:    number | null;   // users.id the tab is following (verified server-side)
+  /** No ship known here (an alt seen by the position poll): the server reads it. */
+  shipFromEsi?:    boolean;
 }
 
 export function recordConnectionJump(args: RecordArgs): void {
-  const { mapId, connId, fromMapSystemId, toMapSystemId, shipTypeId, actingCharId } = args;
+  const { mapId, connId, fromMapSystemId, toMapSystemId, shipTypeId, actingCharId, shipFromEsi } = args;
   if (!mapId || !connId) return;
 
   void (async () => {
@@ -34,7 +36,7 @@ export function recordConnectionJump(args: RecordArgs): void {
         return;
       }
       // No ship (offline / capsule with no type) → nothing worth logging.
-      if (shipTypeId == null) return;
+      if (shipTypeId == null && !shipFromEsi) return;
 
       const { connections, systems } = useMapStore.getState().map;
       // Direction is relative to the connection's stored endpoints (a cheap
@@ -46,7 +48,7 @@ export function recordConnectionJump(args: RecordArgs): void {
 
       await api(`/api/maps/${mapId}/connections/${connId}/jumps`, {
         method: 'POST',
-        body: JSON.stringify({ shipTypeId, direction, actingCharId, fromEveSystemId, toEveSystemId }),
+        body: JSON.stringify({ shipTypeId, direction, actingCharId, fromEveSystemId, toEveSystemId, ...(shipFromEsi ? { shipFromEsi: true } : {}) }),
       });
     } catch {
       /* best-effort — swallow (share mode, offline, permission, etc.) */
